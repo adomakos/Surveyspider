@@ -10,6 +10,21 @@ Rules followed:
 - Desktop: text and image side by side, about 50/50, 4:3 images. Under 860 px: text first, then the image (16:10).
 - Slideshows (owner's request): every image slot on the public pages cycles through its photos every 5 seconds, starting with that section's own picture. There is a Pause button; it starts paused for people who ask for reduced motion; only the photo on show is downloaded with the page. About and Contact cycle through real photos only. Screenshots (Digital Solutions, Surveys) stay still. No overlays.
 
+## Current state (28 November 2026): photos with unconfirmed rights removed
+
+At the owner's request, every photo whose source or licence was not confirmed was deleted from the site (audit item CONT-04). The site now uses only:
+
+| Kind | Files | Rights |
+|---|---|---|
+| AI illustrations | P01, P03, P04, P05, P06, P08, P09, P10; `home`, `training`, `surveys`, `analytics`, `consultancy`, `fieldwork-team` | Generated for Afrimetrica; no third-party photographer |
+| Product screenshots | `screen-builder`, `screen-results` | Afrimetrica's own software, sample data only |
+| Logos | `logo-full`, `logo-header`, `logo-sun` | Afrimetrica |
+| Team portraits | `team-*.webp` | Supplied by Afrimetrica with each person's agreement. Copyright normally sits with the photographer: get written permission from the person (and photographer, if known) and keep it on file |
+
+Removed (files deleted): `about-memorial-park`, `venues-city`, `training-executive`, `analytics-team`, `consultancy-workshop`, P02, P07, P11–P18, `org-presentation`, `org-meeting`, `org-discussion`, `org-laptop`, `mission-meeting`, `mission-training`, `mission-speaker`, `mission-audience`. Every slideshow that used them now cycles through the images above (`SLIDE_SETS` in `public/index.html`).
+
+To bring a photo back, first record its creator, source URL and licence (or a written release if Afrimetrica took it), then follow "Swapping in the real photos" below. The tables that follow are the earlier placement history.
+
 ## Manifest
 
 | Page (route) | Component / section | Asset | Source / licence | Status |
