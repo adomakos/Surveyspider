@@ -26,6 +26,8 @@ Phase 1: a single Node.js service (`server.mjs`) plus a single-page front end (`
 
 - Questionnaire upload: the reader is between `/*IMPORT-START*/` and `/*IMPORT-END*/` in `public/index.html` (rated statements ending in scale numbers, sections, legends, contact blocks, gaps as `\t`), tested in `tests/import.test.mjs` with synthetic fixtures. Questions can carry `section: {title, text, sub}`; consecutive rating/likert questions on the same scale are shown as a grid (`qList`/`qGrid`); `display: "dropdown"` shows a single choice as a list. Analysis ignores these display fields.
 
+- Word uploads: every version from Word 97 is read in the browser. `.docx/.docm/.dotx/.dotm` via mammoth (table rows stay one line, cells separated by `\t`); `.doc/.dot` (Word 97–2003 binary) and `.rtf` by `wordBinaryToLines`/`rtfToLines` between `/*DOC-START*/` and `/*DOC-END*/`; the file's bytes decide the reader. Tested in `tests/word.test.mjs` with files in `tests/fixtures/word/` (synthetic content).
+
 ## Commands
 - `npm test` — 20 statistics checks + 147 API checks. Must pass before pushing.
 - `npm start` — runs on port 10000.

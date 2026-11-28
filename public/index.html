@@ -3122,7 +3122,7 @@ ${richSummary(st, rows)}`;
     const source = sv ? `<section class="card"><div class="qmeta"><div><span class="eyebrow gold">Your survey</span><h2>${esc(sv.title || "Uploaded survey")}</h2></div><button class="btn small ghost" data-act="f2fClear">Use a different survey</button></div>
         <p class="muted">${sv.questions.length} questions · about ${f2fMinutes({ ...F, minutes: "" }, sv)} minutes per ${F.method === "fgd" ? "group" : "interview"} face to face</p>
         <details><summary>See the questions</summary><ol class="steps">${sv.questions.map((q) => `<li>${esc(q.text)} <span class="hint">(${esc(typeLabel(q))})</span></li>`).join("")}</ol></details></section>`
-      : `<label class="drop" for="impFile"><b>Upload your questionnaire or interview guide</b><span class="muted">Word, PDF, Excel or text. It's read in your browser and priced instantly.</span><span class="types"><span class="pill">Word .docx</span><span class="pill">PDF</span><span class="pill">Excel .xlsx</span><span class="pill">Text</span></span><input class="sr-only" type="file" id="impFile" accept=".docx,.pdf,.xlsx,.csv,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></label>${status}
+      : `<label class="drop" for="impFile"><b>Upload your questionnaire or interview guide</b><span class="muted">Word, PDF, Excel or text. It's read in your browser and priced instantly.</span><span class="types"><span class="pill">Word 97 to 365 (.doc, .docx)</span><span class="pill">Rich Text .rtf</span><span class="pill">PDF</span><span class="pill">Excel .xlsx</span><span class="pill">Text</span></span><input class="sr-only" type="file" id="impFile" accept=".docx,.doc,.docm,.dotx,.dotm,.dot,.rtf,.pdf,.xlsx,.csv,.txt,.md,application/pdf,application/msword,application/rtf,text/rtf,application/vnd.ms-word.document.macroEnabled.12,application/vnd.openxmlformats-officedocument.wordprocessingml.template,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></label>${status}
         <details><summary>Or paste the questions as text</summary><div class="stack" style="margin-top:10px"><textarea id="impText" rows="6" placeholder="1. How often do you visit the clinic?&#10;a) Weekly&#10;b) Monthly&#10;c) Rarely"></textarea><div><button class="btn" data-act="impPaste">Read pasted text</button></div></div></details>
         ${mine.length ? `<label for="f2fPick">Or use one of your surveys<select id="f2fPick"><option value="">Choose a survey…</option>${mine.map((s) => `<option value="${esc(s.id)}">${esc(s.title || "Untitled")}</option>`).join("")}</select></label>` : ""}`;
     const sizeFields = F.method === "fgd" ? `<div class="grid2">${num("groups", "Number of groups", 'min="1" max="60" step="1"')}${num("perGroup", "People per group", 'min="4" max="12" step="1"')}</div>` : num("n", F.method === "idi" ? "Number of interviews" : "Completed interviews needed", 'min="1" step="1"');
@@ -5281,8 +5281,8 @@ ${richSummary(st, rows)}`;
       <label class="drop" for="impFile">
         <b>Drop your questionnaire here</b>
         <span class="muted">or click to choose a file from your computer</span>
-        <span class="types"><span class="pill">Word .docx</span><span class="pill">PDF</span><span class="pill">Excel .xlsx</span><span class="pill">Text .txt</span></span>
-        <input class="sr-only" type="file" id="impFile" accept=".docx,.pdf,.xlsx,.csv,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+        <span class="types"><span class="pill">Word 97 to 365 (.doc, .docx)</span><span class="pill">Rich Text .rtf</span><span class="pill">PDF</span><span class="pill">Excel .xlsx</span><span class="pill">Text .txt</span></span>
+        <input class="sr-only" type="file" id="impFile" accept=".docx,.doc,.docm,.dotx,.dotm,.dot,.rtf,.pdf,.xlsx,.csv,.txt,.md,application/pdf,application/msword,application/rtf,text/rtf,application/vnd.ms-word.document.macroEnabled.12,application/vnd.openxmlformats-officedocument.wordprocessingml.template,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
       </label>
       <details><summary>Or paste the questions as text</summary>
         <div class="stack" style="margin-top:10px"><textarea id="impText" rows="8" placeholder="1. How often do you shop online?&#10;a) Daily&#10;b) Weekly&#10;c) Monthly&#10;&#10;2. What would make you shop online more?"></textarea><div><button class="btn" data-act="impPaste">Read pasted text</button></div></div>
@@ -5307,14 +5307,29 @@ ${richSummary(st, rows)}`;
     const name = file.name || "your file", ext = (name.split(".").pop() || "").toLowerCase();
     if (file.size > 20 * 1024 * 1024) { S.imp = { status: "error", error: "That file is over 20 MB. Upload a smaller file or paste the questions instead." }; render(); return; }
     if (ext === "xls") { S.imp = { status: "error", error: "Older .xls files can't be read. In Excel, choose File › Save As › Excel Workbook (.xlsx), then upload that." }; render(); return; }
-    if (ext === "doc") { S.imp = { status: "error", error: "Older .doc files can't be read. In Word, choose File › Save As › Word Document (.docx), then upload that." }; render(); return; }
     S.imp = { status: "reading", file: name }; render();
     try {
       let lines;
-      if (ext === "docx") {
-        await loadScript(LIBS.mammoth);
-        const out = await window.mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
-        lines = htmlToLines(out.value);
+      const WORD = ["doc", "dot", "docx", "docm", "dotx", "dotm", "rtf"];
+      if (WORD.includes(ext)) {
+        // Word 97 to Word 365: the file's own bytes decide how it's read (a .doc may really be .docx, RTF or HTML).
+        const buf = await file.arrayBuffer(), head = new Uint8Array(buf.slice(0, 8)), start = new TextDecoder("latin1").decode(head);
+        if (head[0] === 0x50 && head[1] === 0x4b) {
+          await loadScript(LIBS.mammoth);
+          const out = await window.mammoth.convertToHtml({ arrayBuffer: buf });
+          lines = htmlToLines(out.value);
+        } else if (start.startsWith("{\\rtf")) lines = rtfToLines(new TextDecoder("latin1").decode(buf));
+        else if (/^\s*</.test(start)) lines = htmlToLines(new TextDecoder().decode(buf));
+        else if (head[0] === 0xd0 && head[1] === 0xcf) {
+          try { lines = wordBinaryToLines(buf); }
+          catch (e) {
+            const why = e && e.doc === "encrypted" ? "This document is password-protected. In Word, remove the password (File › Info › Protect Document), save it, and upload it again."
+              : e && e.doc === "old" ? "This file was made with Word 95 or earlier. Open it in Word and save it as a Word Document (.docx), then upload that."
+              : "This Word file couldn't be read. Open it in Word and save it again (File › Save As › Word Document), then upload it.";
+            S.imp = { status: "error", file: name, error: why }; render(); return;
+          }
+        } else { S.imp = { status: "error", file: name, error: "This doesn't look like a Word file. Open it in Word and save it as a Word Document (.docx), then upload that." }; render(); return; }
+        if (!lines.join("").replace(/\s/g, "")) { S.imp = { status: "error", file: name, error: "This Word file has no text to read. If the questionnaire is a picture or scan, upload the original document or paste the questions instead." }; render(); return; }
       } else if (ext === "pdf" || file.type === "application/pdf") {
         await loadScript(LIBS.pdfWorker); await loadScript(LIBS.pdf);
         const lib = window.pdfjsLib;
@@ -5341,7 +5356,7 @@ ${richSummary(st, rows)}`;
       } else if (["txt", "md", "text", "csv"].includes(ext) || (file.type || "").startsWith("text/")) {
         lines = (await file.text()).split(/\r?\n/);
       } else {
-        S.imp = { status: "error", error: "Upload a Word (.docx), PDF or text (.txt) file." }; render(); return;
+        S.imp = { status: "error", error: "Upload a Word file (Word 97 to 365: .doc, .docx, .rtf), a PDF, an Excel workbook or a text file." }; render(); return;
       }
       finishExtract(name, lines);
     } catch (e) {
@@ -5370,7 +5385,8 @@ ${richSummary(st, rows)}`;
     function walk(el) {
       for (const n of el.children) {
         if (isList(n)) walkList(n, 0);
-        else if (n.tagName === "TABLE") n.querySelectorAll("tr").forEach((tr) => [...tr.children].forEach((td) => { const t = td.textContent.trim(); if (t) out.push(t); }));
+        // a table row stays one line, its cells separated by "\t" (a statement and its 1–7 stay together)
+        else if (n.tagName === "TABLE") n.querySelectorAll("tr").forEach((tr) => { const cells = [...tr.children].map((td) => td.textContent.replace(/\s+/g, " ").trim()); if (cells.some(Boolean)) out.push(cells.join("\t").replace(/^\t+|\t+$/g, "")); });
         else if (/^H[1-6]$/.test(n.tagName)) { const t = n.textContent.trim(); if (t) out.push("\u0003" + t); }
         else if (n.tagName === "P") { n.textContent.split(/\n/).forEach((t) => { t = t.trim(); if (t) out.push(t); }); }
         else walk(n);
@@ -5504,7 +5520,7 @@ ${richSummary(st, rows)}`;
       let t = cleanQ(text);
       const sub = t.match(/^([A-Z][^.?!:\d]{2,60}?)\s+\d{1,2}\s*[.)]\s+([A-Z].*)$/);
       if (sub && sub[1].split(/\s+/).length <= 7) { if (section) section.sub = sub[1].trim(); else section = { title: "", text: [], sub: sub[1].trim() }; t = sub[2]; }
-      t = t.replace(/^\d{1,3}\s*[.)]\s*/, "").replace(/^[a-z]\)\s*/i, "");
+      t = t.replace(/^\d{1,3}\s*[.)]\s*/, "").replace(/^[a-z]\)\s*/i, "").replace(/(?:\s+\d{1,2}){2,}\s*$/, "");
       if (t.length < 2) return;
       newQ({ text: t, options: [], fixed: true, type: "rating", scale: { min: sc.min, max: sc.max, ...(labels || { minLabel: "", maxLabel: "" }) } });
     };
@@ -5598,6 +5614,8 @@ ${richSummary(st, rows)}`;
         if (parts.length > 1 && /^(?:Q(?:uestion)?\s*)?\d{1,3}\s*[.):]?$/i.test(parts[0])) parts.splice(0, 2, parts[0] + " " + parts[1]); // "1." in its own column
         const head = parts[0], rest = parts.slice(1);
         const numbered = RX_NUM.test(head) && !/^\d+\s*[-–]\s*\d/.test(head);
+        // a row of ranges under a question ("Company size" / "Less than 100 … | 101-200 … | …") holds its options
+        if (cur && !cur.fixed && !cur.type && parts.length >= 2 && parts.every((x) => RX_RANGE_LINE.test(x) && x.length <= 60)) { parts.forEach(addOpt); continue; }
         const waiting = cur && !cur.fixed && !cur.type && (cur.options.length || /[?:]\s*$/.test(cur.text));
         if (waiting && !/[?:]\s*$/.test(head) && !numbered && parts.every((x) => x.length <= 80)) { parts.forEach(addOpt); continue; }
         if (rest.length && rest.every((x) => RX_UNIT.test(x))) { startQ(head, rest); continue; }
@@ -5678,6 +5696,160 @@ ${richSummary(st, rows)}`;
     return { title: cleanQ(t).slice(0, 120), description, questions };
   }
   /*IMPORT-END*/
+  /*DOC-START*/
+  // Reads Word 97–2003 documents and templates (.doc, .dot) and Rich Text (.rtf) in the browser, as text lines for
+  // parseQuestionnaire: "\t" between table cells, one line per paragraph or table row. Tested in tests/word.test.mjs.
+  // Files are read only in the visitor's browser; nothing is uploaded.
+  function cfbStreams(buf, names) {
+    const u8 = new Uint8Array(buf), dv = new DataView(buf);
+    if (![0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].every((b, i) => u8[i] === b)) throw { doc: "notword" };
+    const secSize = 1 << dv.getUint16(30, true), miniSize = 1 << dv.getUint16(32, true), END = 0xfffffffa;
+    const nFat = dv.getUint32(44, true), dirStart = dv.getUint32(48, true), miniCutoff = dv.getUint32(56, true);
+    const miniFatStart = dv.getUint32(60, true), nMiniFat = dv.getUint32(64, true);
+    const off = (s) => (s + 1) * secSize, per = secSize / 4;
+    const fatSecs = [];
+    for (let i = 0; i < 109 && fatSecs.length < nFat; i++) { const s = dv.getUint32(76 + i * 4, true); if (s >= END) break; fatSecs.push(s); }
+    for (let d = dv.getUint32(68, true), g = 0; fatSecs.length < nFat && d < END && g < 100000 && off(d) + secSize <= u8.length; g++) {
+      for (let i = 0; i < per - 1 && fatSecs.length < nFat; i++) { const s = dv.getUint32(off(d) + i * 4, true); if (s < END) fatSecs.push(s); }
+      d = dv.getUint32(off(d) + (per - 1) * 4, true);
+    }
+    const fat = new Uint32Array(fatSecs.length * per);
+    fatSecs.forEach((s, k) => { for (let i = 0; i < per; i++) fat[k * per + i] = off(s) + i * 4 + 4 <= u8.length ? dv.getUint32(off(s) + i * 4, true) : END; });
+    const chain = (start, table) => { const out = []; for (let s = start, g = 0; s < END && s < table.length && g < 2000000; g++) { out.push(s); s = table[s]; } return out; };
+    const read = (start, size) => {
+      const secs = chain(start, fat), out = new Uint8Array(secs.length * secSize);
+      secs.forEach((s, i) => out.set(u8.subarray(off(s), Math.min(off(s) + secSize, u8.length)), i * secSize));
+      return size == null ? out : out.subarray(0, Math.min(size, out.length));
+    };
+    const dir = read(dirStart), entries = [];
+    for (let i = 0; i + 128 <= dir.length; i += 128) {
+      const e = new DataView(dir.buffer, dir.byteOffset + i, 128), nl = Math.min(64, e.getUint16(64, true));
+      let name = ""; for (let k = 0; k + 2 < nl; k += 2) name += String.fromCharCode(e.getUint16(k, true));
+      entries.push({ name, type: dir[i + 66], start: e.getUint32(116, true), size: e.getUint32(120, true) });
+    }
+    const root = entries[0] || { start: END, size: 0 };
+    let mini = null, minifat = null;
+    const out = {};
+    for (const n of names) {
+      const e = entries.find((x) => x.type === 2 && x.name === n);
+      if (!e) continue;
+      if (e.size < miniCutoff) {
+        if (!mini) { mini = read(root.start, root.size); const b = nMiniFat ? read(miniFatStart) : new Uint8Array(0); minifat = new Uint32Array(b.buffer, b.byteOffset, b.length >> 2); }
+        const secs = chain(e.start, minifat), b = new Uint8Array(secs.length * miniSize);
+        secs.forEach((s, i) => b.set(mini.subarray(s * miniSize, (s + 1) * miniSize), i * miniSize));
+        out[n] = b.subarray(0, e.size);
+      } else out[n] = read(e.start, e.size);
+    }
+    return out;
+  }
+  function wordBinaryToLines(buf) {
+    const st = cfbStreams(buf, ["WordDocument", "0Table", "1Table", "Data"]), wd = st.WordDocument, data = st.Data;
+    if (!wd || wd.length < 0x1aa) throw { doc: "notword" };
+    const dv = new DataView(wd.buffer, wd.byteOffset, wd.byteLength);
+    if (dv.getUint16(0, true) !== 0xa5ec) throw { doc: "notword" };
+    if (dv.getUint16(2, true) < 0xc1) throw { doc: "old" }; // Word 6 and Word 95 use an older layout
+    const flags = dv.getUint16(0x0a, true);
+    if (flags & 0x0100) throw { doc: "encrypted" };
+    const tbl = st[flags & 0x0200 ? "1Table" : "0Table"];
+    if (!tbl) throw { doc: "notword" };
+    const tv = new DataView(tbl.buffer, tbl.byteOffset, tbl.byteLength);
+    const ccpText = dv.getUint32(0x4c, true), fcClx = dv.getUint32(0x1a2, true), lcbClx = dv.getUint32(0x1a6, true);
+    const fcBte = dv.getUint32(0x102, true), lcbBte = dv.getUint32(0x106, true);
+    // Paragraphs that end a table row ("table terminating paragraphs"), from the paragraph properties.
+    const rowEnds = [];
+    // Scans a list of paragraph properties for "this paragraph ends a table row". Large property lists are kept in
+    // the Data stream and pointed to (sprmPHugePapx).
+    const ttp = (bytes, q, stop) => {
+      const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      while (q + 2 <= stop) {
+        const sprm = v.getUint16(q, true), spra = sprm >> 13; q += 2;
+        if ((sprm === 0x2417 || sprm === 0x244c) && bytes[q]) return true;
+        if (sprm === 0x6646 && data && q + 4 <= stop) { const at = v.getUint32(q, true); if (at + 2 <= data.length) { const cb = new DataView(data.buffer, data.byteOffset, data.byteLength).getUint16(at, true); if (ttp(data, at + 2, Math.min(at + 2 + cb, data.length))) return true; } }
+        const size = spra === 0 || spra === 1 ? 1 : spra === 2 || spra === 4 || spra === 5 ? 2 : spra === 3 ? 4 : spra === 7 ? 3 : sprm === 0xd608 || sprm === 0xd606 ? v.getUint16(q, true) + 1 : bytes[q] + 1;
+        q += size;
+      }
+      return false;
+    };
+    if (lcbBte >= 8 && fcBte + lcbBte <= tbl.length) {
+      const n = (lcbBte - 4) / 8;
+      for (let i = 0; i < n; i++) {
+        const pn = tv.getUint32(fcBte + (n + 1) * 4 + i * 4, true) & 0x3fffff, page = pn * 512;
+        if (page + 512 > wd.length) continue;
+        const crun = wd[page + 511];
+        for (let r = 0; r < crun; r++) {
+          const fcA = dv.getUint32(page + r * 4, true), fcB = dv.getUint32(page + (r + 1) * 4, true), bOff = wd[page + (crun + 1) * 4 + r * 13] * 2;
+          if (!bOff) continue;
+          let cb = wd[page + bOff], p = page + bOff + 1, len;
+          if (cb === 0) { cb = wd[p]; p++; len = cb * 2; } else len = cb * 2 - 1;
+          if (ttp(wd, p + 2, Math.min(p + len, page + 511))) rowEnds.push([fcA, fcB]); // p + 2: after the style index
+        }
+      }
+    }
+    const isRowEnd = (b) => rowEnds.some(([a, z]) => b >= a && b < z);
+    // The text, piece by piece (Word stores edits as pieces; some pieces are 8-bit, others UTF-16).
+    let p = fcClx;
+    while (p < fcClx + lcbClx && tbl[p] === 0x01) p += 3 + tv.getUint16(p + 1, true);
+    if (tbl[p] !== 0x02) throw { doc: "notword" };
+    const lcb = tv.getUint32(p + 1, true); p += 5;
+    const n = Math.floor((lcb - 4) / 12), win = new TextDecoder("windows-1252");
+    let text = "", cp = 0;
+    for (let i = 0; i < n && cp < ccpText; i++) {
+      const c0 = tv.getUint32(p + i * 4, true), c1 = tv.getUint32(p + (i + 1) * 4, true), raw = tv.getUint32(p + (n + 1) * 4 + i * 8 + 2, true);
+      const compressed = (raw & 0x40000000) !== 0, fc = raw & 0x3fffffff, len = Math.min(c1 - c0, ccpText - cp);
+      for (let k = 0; k < len; k++) {
+        const b = compressed ? fc / 2 + k : fc + 2 * k;
+        if (b + (compressed ? 1 : 2) > wd.length) break;
+        let ch = compressed ? win.decode(wd.subarray(b, b + 1)) : String.fromCharCode(dv.getUint16(b, true));
+        if (ch === "\u0007") ch = isRowEnd(b) ? "\u0007R" : "\u0007C";
+        text += ch;
+      }
+      cp += len;
+    }
+    // Fields: keep the result, drop the code; a check-box form field becomes a box.
+    let out = "", depth = 0, inCode = [], code = [];
+    for (const ch of text) {
+      if (ch === "\u0013") { depth++; inCode.push(true); code.push(""); continue; }
+      if (ch === "\u0014" && depth) { inCode[depth - 1] = false; continue; }
+      if (ch === "\u0015" && depth) { const c = code.pop(); inCode.pop(); depth--; if (/FORMCHECKBOX/.test(c)) out += " ☐ "; continue; }
+      if (depth && inCode[depth - 1]) { code[depth - 1] += ch; continue; }
+      out += ch;
+    }
+    out = out.replace(/\u0007C\u0007R/g, "\n").replace(/\u0007R/g, "\n").replace(/\u0007C/g, "\t")
+      .replace(/[\r\u000b\u000c]/g, "\n").replace(/\u001e/g, "-").replace(/[\u0001\u0002\u0003\u0004\u0005\u0008\u001f]/g, "");
+    return out.split("\n").map((l) => l.replace(/\t+$/, "")).filter((l) => l.trim());
+  }
+  function rtfToLines(rtf) {
+    let out = "", i = 0, uc = 1;
+    const skipStack = [], dests = /^(?:fonttbl|colortbl|stylesheet|info|pict|object|header|footer|headerl|headerr|headerf|footerl|footerr|footerf|footnote|xmlnstbl|listtable|listoverridetable|rsidtbl|generator|themedata|colorschememapping|latentstyles|datastore|pgdsctbl|mmathPr|fldinst)$/;
+    let skip = false, depth = 0, skipAt = -1, field = "";
+    while (i < rtf.length) {
+      const c = rtf[i];
+      if (c === "{") { depth++; i++; if (rtf.startsWith("\\*", i) && !skip) { skip = true; skipAt = depth; } continue; }
+      if (c === "}") { if (skip && depth === skipAt) { skip = false; skipAt = -1; if (/FORMCHECKBOX/.test(field)) out += " ☐ "; field = ""; } depth--; i++; continue; }
+      if (c === "\\") {
+        const m = rtf.slice(i).match(/^\\([a-zA-Z]+)(-?\d+)? ?|^\\'([0-9a-fA-F]{2})|^\\([^a-zA-Z])/);
+        if (!m) { i++; continue; }
+        i += m[0].length;
+        if (m[3]) { if (!skip) out += new TextDecoder("windows-1252").decode(new Uint8Array([parseInt(m[3], 16)])); continue; }
+        if (m[4]) { if (!skip) out += m[4] === "~" ? " " : m[4] === "-" ? "" : m[4] === "_" ? "-" : /[\\{}]/.test(m[4]) ? m[4] : ""; continue; }
+        const w = m[1], arg = m[2];
+        if (dests.test(w)) { if (!skip) { skip = true; skipAt = depth; } if (w === "fldinst") field = ""; continue; }
+        if (skip) { if (skipAt === depth && w === "fldinst") field += ""; continue; }
+        if (w === "par" || w === "line" || w === "row" || w === "sect" || w === "page") out += "\n";
+        else if (w === "cell" || w === "tab") out += "\t";
+        else if (w === "uc") uc = +arg || 0;
+        else if (w === "u") { let code = +arg; if (code < 0) code += 65536; out += String.fromCharCode(code); let k = uc; while (k-- > 0 && i < rtf.length) { if (rtf[i] === "\\" && rtf[i + 1] === "'") i += 4; else i++; } }
+        else if (w === "emdash") out += "—"; else if (w === "endash") out += "–"; else if (w === "bullet") out += "•";
+        else if (w === "lquote" || w === "rquote") out += "'"; else if (w === "ldblquote" || w === "rdblquote") out += '"';
+        continue;
+      }
+      if (c === "\r" || c === "\n") { i++; continue; }
+      if (skip) { if (skipAt === depth || field !== "") field += c; i++; continue; }
+      out += c; i++;
+    }
+    return out.split("\n").map((l) => l.replace(/\t+$/, "")).filter((l) => l.trim());
+  }
+  /*DOC-END*/
 
   async function readWithAI() {
     const im = S.imp;

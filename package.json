@@ -7,7 +7,7 @@
   "main": "server.mjs",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node tests/stats.test.mjs && node tests/import.test.mjs && node tests/api.test.mjs",
+    "test": "node tests/stats.test.mjs && node tests/import.test.mjs && node tests/word.test.mjs && node tests/api.test.mjs",
     "pages": "node scripts/build-pages.mjs"
   },
   "engines": { "node": ">=20" },
