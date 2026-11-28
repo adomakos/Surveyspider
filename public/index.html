@@ -187,6 +187,7 @@ details summary { cursor: pointer; font-size: 0.88rem; font-weight: 500; }
 
 /* Panel */
 .panel-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .earn { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .earn div { display: flex; flex-direction: column; }
 .earn b { font-family: var(--font-display); font-size: 1.3rem; font-variant-numeric: tabular-nums; }
@@ -825,6 +826,9 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
 (function () {
   "use strict";
   const FEE = 0.25;          // platform commission on participant rewards
+  // Online payments are not connected. While this is false, no prices, rewards, earnings or fees are shown
+  // or recorded anywhere; every survey feature is free. Switch on only once a payment provider is live.
+  const PAYMENTS = false;
   const MIN_HOURLY = 8;      // recommended minimum pay, USD per hour
   const COUNTRIES = ["United States", "United Kingdom", "Canada", "Ghana", "Nigeria", "Kenya", "South Africa", "India", "Germany", "France", "Netherlands", "Spain", "Italy", "Australia", "Brazil", "Mexico", "Philippines", "Other"];
   const OCCUPATIONS = ["Student", "Employed full-time", "Employed part-time", "Self-employed / business owner", "Looking for work", "Retired", "Homemaker"];
@@ -1084,7 +1088,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     return `<div class="auth-wrap"><section class="card auth-card">
       <span class="eyebrow gold">${up ? "Free account" : "Welcome back"}</span>
       <h1>${up ? "Create your account" : "Sign in to Afrimetrica"}</h1>
-      <p class="muted">${up ? "Build and launch surveys, take part and get paid, and see your results on any device." : "Pick up where you left off, on any device."}</p>
+      <p class="muted">${up ? (PAYMENTS ? "Build and launch surveys, take part and get paid, and see your results on any device." : "Build and launch surveys, take part in studies, and see your results on any device.") : "Pick up where you left off, on any device."}</p>
       ${S.authCfg.google ? `<a class="btn google" href="/auth/google?next=${encodeURIComponent(S.returnTo || "studies")}">${GOOGLE_G}<span>Continue with Google</span></a><div class="or"><span>or with your email</span></div>` : ""}
       ${S.authError ? `<div class="errs" role="alert">${esc(S.authError)}</div>` : ""}
       <form id="authForm" class="stack" novalidate>
@@ -1225,7 +1229,9 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     b.hidden = !msg; b.textContent = msg;
     if (!msg && unverified()) { b.hidden = false; b.innerHTML = `<b>Confirm your email address.</b> We sent a link to ${esc(S.user.email)}. You can browse and save drafts now; confirm to launch surveys, take paid studies and use AI. <button type="button" class="linkbtn" data-act="resendVerify">Send it again</button>`; }
     document.documentElement.style.setProperty("--header-h", `${($(".topbar") || {}).offsetHeight || 110}px`);
-    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-full.webp" width="216" height="72" alt="Afrimetrica: Data, Research, Advisory, Executive Education"><br><b>Afrimetrica</b> · Data. Research. Advisory. Executive Education.<br><span class="hint">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.</span><br><span class="hint">${PRACTICES.map((x) => `<a href="#practices/${x.id}">${esc(x.name)}</a>`).join(" · ")}</span><br><span class="hint"><a href="#about/team">Our people</a> · <a href="#resources">Insights</a> · <a href="#contact">Contact</a> · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">Afrimetrica Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ${S.mode === "live" ? (API ? "Survey answers are stored on Afrimetrica's server and shown only to the survey's owner." : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
+    // Contact details come from Admin → Settings, so the footer shows only what the owner has confirmed.
+    const footContact = () => { const c = S.settings || {}, bits = [c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "", c.phone ? esc(c.phone) : ""].filter(Boolean); return bits.length ? `<span class="hint">Contact: ${bits.join(" · ")}</span><br>` : ""; };
+    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-full.webp" width="216" height="72" alt="Afrimetrica: Data, Research, Advisory, Executive Education"><br><b>Afrimetrica</b> · Data. Research. Advisory. Executive Education.<br><span class="hint">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.</span><br><span class="hint">${PRACTICES.map((x) => `<a href="#practices/${x.id}">${esc(x.name)}</a>`).join(" · ")}</span><br>${footContact()}<span class="hint"><a href="#about/team">Our people</a> · <a href="#resources">Insights</a> · <a href="#contact">Contact</a> · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Afrimetrica Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "Survey answers are stored on Afrimetrica's server and shown only to the survey's owner." : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
   }
   // Each page gets its own browser-tab title and description (used when people bookmark or share it).
   const SITE_TITLE = "Afrimetrica — Data, Research, Advisory and Executive Education";
@@ -1371,7 +1377,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
       <div class="stat"><span class="v">${int(live)}</span><span class="l">Surveys open now</span></div>
       <div class="stat"><span class="v">${int(S.responses.length)}</span><span class="l">Responses collected</span></div>
       <div class="stat"><span class="v">${int(people)}</span><span class="l">Participants</span></div>
-      <div class="stat"><span class="v">${money(paid)}</span><span class="l">Paid to participants</span></div>
+      ${PAYMENTS ? `<div class="stat"><span class="v">${money(paid)}</span><span class="l">Paid to participants</span></div>` : ""}
     </section>
     <section class="stack">
       <div class="section-head"><span class="eyebrow gold">Three ways to start</span><h2 class="h2xl">From idea to live survey in minutes</h2></div>
@@ -1396,16 +1402,16 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
       </ul>
     </section>
     <section class="stack">
-      <div class="section-head"><span class="eyebrow gold">What makes us different</span><h2 class="h2xl">Everything in one place, at a lower price</h2></div>
+      <div class="section-head"><span class="eyebrow gold">What makes us different</span><h2 class="h2xl">${PAYMENTS ? "Everything in one place, at a lower price" : "Everything in one place"}</h2></div>
       <div class="diff">
-        <div class="card"><h3>Survey, panel and analysis together</h3><p>Build the survey, pay real participants and analyse the answers in one account.</p></div>
+        <div class="card"><h3>Survey, panel and analysis together</h3><p>Build the survey, ${PAYMENTS ? "pay real participants" : "reach participants"} and analyse the answers in one account.</p></div>
         <div class="card"><h3>AI question checker</h3><p>Flags leading, double-barrelled and vague questions before you launch, with better wording.</p></div>
-        <div class="card"><h3>Fair-pay meter</h3><p>Every study shows participants their hourly rate, with an $8 per hour minimum guide.</p></div>
-        <div class="card"><h3>Built-in quality control</h3><p>Attention checks and speed flags hold careless answers for review, so you only pay for good data.</p></div>
+        ${PAYMENTS ? `<div class="card"><h3>Fair-pay meter</h3><p>Every study shows participants their hourly rate, with an $8 per hour minimum guide.</p></div>` : ""}
+        <div class="card"><h3>Built-in quality control</h3><p>Attention checks and speed flags hold careless answers for review, so you only ${PAYMENTS ? "pay for" : "keep"} good data.</p></div>
         <div class="card"><h3>Word, PDF and Excel upload</h3><p>No retyping. Your existing questionnaire becomes a live survey.</p></div>
         <div class="card"><h3>Rating and Likert scales</h3><p>1–5 to 0–10 ratings, Net Promoter and ten labelled Likert sets, scored for you.</p></div>
         <div class="card"><h3>Excel in, Excel out</h3><p>Download any survey or full analysis as a formatted Excel workbook with live formulas, and upload questions from Excel.</p></div>
-        <div class="card"><h3>Lower panel fee</h3><p>${Math.round(FEE * 100)}% platform fee on participant rewards. Prolific charges 33.3% to 42.8%.</p></div>
+        ${PAYMENTS ? `<div class="card"><h3>Lower panel fee</h3><p>${Math.round(FEE * 100)}% platform fee on participant rewards. Prolific charges 33.3% to 42.8%.</p></div>` : `<div class="card"><h3>Share by link</h3><p>Send a survey link by email, WhatsApp or social media and see answers arrive as they come in.</p></div>`}
       </div>
     </section>
     <section class="band">
@@ -1421,8 +1427,9 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
       <div class="row wrap" style="justify-content:flex-end"><a class="btn gold" href="#paper-survey">Get an instant quote</a></div>
     </section>
     <section class="cta-strip">
-      <div><h2>Paid plans from $15 a month</h2><p class="muted">Up to 75% less than comparable SurveyMonkey plans. Start free with 300 responses a month.</p></div>
-      <a class="btn primary" href="#pricing">Compare plans</a>
+      ${PAYMENTS ? `<div><h2>Paid plans from $15 a month</h2><p class="muted">Up to 75% less than comparable SurveyMonkey plans. Start free with 300 responses a month.</p></div>
+      <a class="btn primary" href="#pricing">Compare plans</a>` : `<div><h2>Free while we launch</h2><p class="muted">Every survey feature is free while online payment is being set up. Nothing is ever charged without your agreement.</p></div>
+      <a class="btn primary" href="#pricing">See what's included</a>`}
     </section>`;
   }
 
@@ -1442,7 +1449,17 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     ["Free plan", "300 responses a month, unlimited questions", "Limited free plan", "10 questions per survey (reported)", "500 responses in total, 30 questions per survey (reported)"],
     ["Paid participant panel", `Built in, ${Math.round(FEE * 100)}% fee`, "Paid add-on", "Not offered", "Paid add-on"]
   ];
+  function viewPricingLaunch() {
+    const incl = ["Unlimited surveys and questions", "Word, PDF and Excel questionnaire upload", "Rating, Likert, NPS and grid questions", "Share links for email, WhatsApp and social media", "Charts, group comparisons and key driver analysis", "AI survey drafting and question checks", "Excel and CSV export"];
+    return `<div class="page-head"><div><span class="eyebrow gold">Online Survey Plans</span><h1>Free while we launch</h1><p class="muted" style="max-width:62ch">Every Afrimetrica Surveys feature is free while online payment is being set up. Paid plans will be introduced later; you will be told before any charge applies, and nothing is charged without your agreement.</p></div></div>
+      <div class="split">
+        <section class="card"><h2>What's included</h2><ul class="ticks small">${incl.map((f) => `<li><div><b>${esc(f)}</b></div></li>`).join("")}</ul><a class="btn primary" href="#create" style="align-self:flex-start">Create a survey</a></section>
+        <section class="card"><h2>Larger projects</h2><p class="muted">For universities, agencies and organisations that need many users, a research adviser or invoice billing, tell us what you need and we'll reply with a proposal.</p><a class="btn" href="#contact" style="align-self:flex-start">Talk to us</a>
+          <h2 style="margin-top:12px">Paper survey fieldwork</h2><p class="muted">Face-to-face questionnaires, in-depth interviews and focus groups are priced per project. Upload your questionnaire on the Paper Survey tab for an instant quote in US dollars.</p><a class="btn" href="#paper-survey" style="align-self:flex-start">Get a quote</a></section>
+      </div>`;
+  }
   function viewPricing() {
+    if (!PAYMENTS) return viewPricingLaunch();
     const yearly = S.billing === "annual";
     return `<div class="page-head"><div><span class="eyebrow gold">Pricing</span><h1>Simple plans. Lower prices.</h1><p class="muted" style="max-width:60ch">All prices in US dollars. Every plan includes the survey builder, Word and PDF upload, rating and Likert scales, and charts.</p></div>
       <div class="bill-toggle" role="group" aria-label="Billing period"><button data-act="billing" data-v="annual" aria-pressed="${yearly}">Billed yearly</button><button data-act="billing" data-v="monthly" aria-pressed="${!yearly}">Billed monthly</button></div></div>
@@ -1823,7 +1840,7 @@ ${richSummary(st, rows)}`;
   function viewCreate() {
     if (!S.draft) {
       const g = S.gen, busy = g.status === "busy";
-      const tplCard = ([k, t]) => `<button class="card tpl" data-act="tpl" data-key="${k}"><h2>${esc(t.name)}</h2><p class="muted">${esc(t.blurb)}</p><span class="meta">${t.questions.length} questions · ${t.minutes} min · ${money(t.reward)}</span></button>`;
+      const tplCard = ([k, t]) => `<button class="card tpl" data-act="tpl" data-key="${k}"><h2>${esc(t.name)}</h2><p class="muted">${esc(t.blurb)}</p><span class="meta">${t.questions.length} questions · ${t.minutes} min${PAYMENTS ? ` · ${money(t.reward)}` : ""}</span></button>`;
       return `
       <div class="page-head"><div><span class="eyebrow gold">New survey</span><h1>How would you like to start?</h1></div></div>
       <section class="card gen">
@@ -1860,13 +1877,13 @@ ${richSummary(st, rows)}`;
       </div>
       <aside class="stack side">
         <section class="card">
-          <h2>Audience and pay</h2>
+          <h2>${PAYMENTS ? "Audience and pay" : "Audience"}</h2>
           <div class="grid2">
             <label for="f-target">Participants<input id="f-target" type="number" min="1" step="1" data-f="target" value="${d.target}"></label>
             <label for="f-minutes">Minutes to complete<input id="f-minutes" type="number" min="1" step="1" data-f="minutes" value="${d.minutes}"></label>
-            <label class="span2" for="f-reward">Reward per participant (USD)<input id="f-reward" type="number" min="0.05" step="0.05" data-f="reward" value="${d.reward}"></label>
+            ${PAYMENTS ? `<label class="span2" for="f-reward">Reward per participant (USD)<input id="f-reward" type="number" min="0.05" step="0.05" data-f="reward" value="${d.reward}"></label>` : ""}
           </div>
-          <p class="hint" id="hourly"></p>
+          ${PAYMENTS ? `<p class="hint" id="hourly"></p>` : ""}
           <h3>Who can take part</h3>
           <div class="grid2">
             <label for="f-minage">Minimum age<input id="f-minage" type="number" min="18" max="120" data-f="screen.minAge" value="${d.screen.minAge}"></label>
@@ -1877,7 +1894,7 @@ ${richSummary(st, rows)}`;
           <label class="inline" for="f-attn"><input type="checkbox" id="f-attn" data-f="attention" ${d.attention ? "checked" : ""}>Add an attention check question</label>
         </section>
         ${aiCheckCard()}
-        <section class="card" id="costBox" aria-live="polite"></section>
+        ${PAYMENTS ? `<section class="card" id="costBox" aria-live="polite"></section>` : ""}
         <div id="errs"></div>
         <div class="row wrap"><button class="btn" data-act="savedraft">Save draft</button><button class="btn primary" data-act="launch">Launch study</button><button class="btn ghost" data-act="xlSurvey">Download as Excel</button></div>
       </aside>
@@ -1941,7 +1958,7 @@ ${richSummary(st, rows)}`;
     });
     if (!(d.target >= 1)) p.push("Set at least 1 participant.");
     if (!(d.minutes >= 1)) p.push("Set how many minutes the study takes.");
-    if (!(d.reward > 0)) p.push("Set a reward above $0.");
+    if (PAYMENTS && !(d.reward > 0)) p.push("Set a reward above $0.");
     if (d.screen.minAge > d.screen.maxAge) p.push("The minimum age is higher than the maximum age.");
     return p;
   }
@@ -1975,7 +1992,7 @@ ${richSummary(st, rows)}`;
       return `<article class="card study">
         <div class="study-info">
           <div class="study-title"><h2>${esc(s.title || "Untitled study")}</h2>${pill}${s.library ? `<span class="pill live">In library</span>` : ""}</div>
-          <div class="meta-row"><span>${int(used)} / ${int(s.target)} responses</span>${s.link && s.link.on || linkResponses(s.id) ? `<span>${int(linkResponses(s.id))} via link</span>` : ""}<span>${s.questions.length} questions</span><span>${s.minutes} min</span><span>${money(s.reward)} each</span><span>Budget ${money(cost)}</span></div>
+          <div class="meta-row"><span>${int(used)} / ${int(s.target)} responses</span>${s.link && s.link.on || linkResponses(s.id) ? `<span>${int(linkResponses(s.id))} via link</span>` : ""}<span>${s.questions.length} questions</span><span>${s.minutes} min</span>${PAYMENTS ? `<span>${money(s.reward)} each</span><span>Budget ${money(cost)}</span>` : ""}</div>
           ${s.status !== "draft" ? `<div class="progress" aria-hidden="true"><i style="width:${Math.min(100, pct(used, s.target))}%"></i></div>` : ""}
         </div>
         <div class="row wrap">${actions}</div>
@@ -2003,7 +2020,7 @@ ${richSummary(st, rows)}`;
   function viewRespond() {
     const P = S.pub || {};
     if (!API) return `<div class="empty"><h2>Survey links work on the live site</h2></div>`;
-    if (!P.loaded && !P.loading) { P.loading = true; api("GET", "/api/public/" + encodeURIComponent(P.id)).then((j) => Object.assign(P, { loaded: true, loading: false, survey: j.survey, done: j.done, start: Date.now() })).catch((e) => Object.assign(P, { loaded: true, loading: false, error: e.message || "We couldn't open this survey." })).then(render); }
+    if (!P.loaded && !P.loading) { P.loading = true; api("GET", "/api/public/" + encodeURIComponent(P.id)).then((j) => Object.assign(P, { loaded: true, loading: false, survey: j.survey, done: j.done, t: j.t, start: Date.now() })).catch((e) => Object.assign(P, { loaded: true, loading: false, error: e.message || "We couldn't open this survey." })).then(render); }
     if (!P.loaded) return loading();
     const brand = `<p class="hint respond-brand">Survey hosted on Afrimetrica Surveys</p>`;
     if (P.error) return `<div class="take"><div class="empty"><h1>Survey not available</h1><p class="muted">${esc(P.error)}</p></div>${brand}</div>`;
@@ -2016,6 +2033,7 @@ ${richSummary(st, rows)}`;
         ${qList(qs)}
         <fieldset class="card"><legend>Your consent</legend><label class="inline" for="respondConsent"><input type="checkbox" id="respondConsent" name="consent" required> I agree to take part. My answers will be shared with the person or organisation that created this survey.</label>
         <p class="hint">Afrimetrica stores the answers for the survey's owner and doesn't use them for anything else. Please don't include names or contact details unless the survey asks for them. See our <a href="#privacy">privacy notice</a>.</p></fieldset>
+        <div class="hp" aria-hidden="true"><label for="respondWebsite">Leave this empty<input id="respondWebsite" name="website" tabindex="-1" autocomplete="off"></label></div>
         <div id="respondErr"></div>
         <button class="btn primary big" type="submit">Submit answers</button>
       </form>${brand}</div>`;
@@ -2042,7 +2060,7 @@ ${richSummary(st, rows)}`;
     if (!form.querySelector("#respondConsent").checked) { err.innerHTML = `<div class="errs" role="alert">Please tick the consent box to send your answers.</div>`; return; }
     const attention = ans.attn; delete ans.attn;
     const btn = form.querySelector('button[type="submit"]'); btn.disabled = true;
-    try { await api("POST", "/api/public/" + encodeURIComponent(st.id), { answers: ans, attention, consent: true, durationSec: Math.round((Date.now() - P.start) / 1000) }); P.sent = true; render(); window.scrollTo(0, 0); }
+    try { await api("POST", "/api/public/" + encodeURIComponent(st.id), { answers: ans, attention, consent: true, durationSec: Math.round((Date.now() - P.start) / 1000), t: P.t, hp: (form.querySelector("#respondWebsite") || {}).value || "" }); P.sent = true; render(); window.scrollTo(0, 0); }
     catch (e) { btn.disabled = false; err.innerHTML = `<div class="errs" role="alert">${esc(e.message || "Your answers couldn't be sent. Please try again.")}</div>`; }
   }
 
@@ -2050,33 +2068,34 @@ ${richSummary(st, rows)}`;
   function viewPanel() {
     if (S.taking) { const st = studyById(S.taking); if (st) return viewTake(st); S.taking = null; }
     if (S.mode === "loading") return loading();
-    if (API && !S.user) return `<div class="page-head"><div><span class="eyebrow">Participant</span><h1>Studies you can take</h1></div></div>` + signInPrompt("Sign in to take surveys and get paid", "Create a free participant account, fill in a short profile, and we'll show you the studies you qualify for.");
+    if (API && !S.user) return `<div class="page-head"><div><span class="eyebrow">Participant</span><h1>Studies you can take</h1></div></div>` + signInPrompt(PAYMENTS ? "Sign in to take surveys and get paid" : "Sign in to take part in studies", "Create a free participant account, fill in a short profile, and we'll show you the studies you qualify for.");
     const p = S.profile;
     const mineR = myResponses();
     const approved = mineR.filter((r) => r.status === "approved").reduce((a, r) => a + r.reward, 0);
     const review = mineR.filter((r) => r.status === "flagged").reduce((a, r) => a + r.reward, 0);
-    const done = S.justDone ? `<div class="card done"><span class="eyebrow">Submitted</span><h2>Thanks, your answers were sent.</h2><p class="muted">${S.justDone.status === "approved" ? `${money(S.justDone.reward)} was added to your approved earnings.` : `Your response is under review, so ${money(S.justDone.reward)} is pending until the researcher checks it.`}</p></div>` : "";
+    const done = S.justDone ? `<div class="card done"><span class="eyebrow">Submitted</span><h2>Thanks, your answers were sent.</h2><p class="muted">${!PAYMENTS ? "Thank you for taking part." : S.justDone.status === "approved" ? `${money(S.justDone.reward)} was added to your approved earnings.` : `Your response is under review, so ${money(S.justDone.reward)} is pending until the researcher checks it.`}</p></div>` : "";
     S.justDone = null;
     let side;
     if (!p || S.editProfile) side = profileForm(p);
     else side = `<section class="card"><div class="qmeta"><h2>Your profile</h2><button class="btn small ghost" data-act="editprofile">Edit</button></div>
       <dl class="kv"><dt>Age</dt><dd>${esc(p.age)}</dd><dt>Gender</dt><dd>${esc(p.gender)}</dd><dt>Country</dt><dd>${esc(p.country)}</dd><dt>Occupation</dt><dd>${esc(p.occupation)}</dd></dl>
       <p class="hint">Researchers never see your name. They see these four answers next to your responses.</p></section>`;
-    const earn = `<section class="card"><h2>Earnings</h2><div class="earn"><div><b>${money(approved)}</b><span>Approved</span></div><div><b>${money(review)}</b><span>Under review</span></div><div><b>${int(mineR.length)}</b><span>Studies done</span></div></div><p class="hint">Payouts are not connected in this prototype.</p></section>`;
+    const earn = PAYMENTS ? `<section class="card"><h2>Earnings</h2><div class="earn"><div><b>${money(approved)}</b><span>Approved</span></div><div><b>${money(review)}</b><span>Under review</span></div><div><b>${int(mineR.length)}</b><span>Studies done</span></div></div></section>`
+      : `<section class="card"><h2>Your studies</h2><div class="earn"><div><b>${int(mineR.length)}</b><span>Studies done</span></div></div><p class="hint">Taking part is voluntary and unpaid.</p></section>`;
     let mainCol;
     if (!p) mainCol = `<div class="empty"><h2>Set up your profile first</h2><p class="muted">Studies are matched to you by age, country and occupation. Fill in the form to see the studies you can take.</p></div>`;
     else {
       const open = openStudies();
       const mineOk = open.filter((s) => eligible(s, p));
       const hidden = open.length - mineOk.length;
-      mainCol = mineOk.length ? `<div class="list">${mineOk.sort((a, b) => hourly(b) - hourly(a)).map((s) => `
+      mainCol = mineOk.length ? `<div class="list">${mineOk.sort((a, b) => PAYMENTS ? hourly(b) - hourly(a) : (b.updatedAt || 0) - (a.updatedAt || 0)).map((s) => `
         <article class="card study">
           <div class="study-info">
             <div class="study-title"><h2>${esc(s.title)}</h2>${s.ownerId === S.uid ? `<span class="pill flag">Your study · test run</span>` : ""}</div>
             <p class="muted">${esc(s.description)}</p>
-            <div class="meta-row"><span>${s.minutes} min</span><span>${money(hourly(s))}/hour</span><span>${int(s.target - usedSlots(s.id))} places left</span></div>
+            <div class="meta-row"><span>${s.minutes} min</span>${PAYMENTS ? `<span>${money(hourly(s))}/hour</span>` : ""}<span>${int(s.target - usedSlots(s.id))} places left</span></div>
           </div>
-          <div class="stack" style="align-items:flex-end;gap:8px"><span class="reward">${money(s.reward)}</span><button class="btn primary" data-act="take" data-id="${s.id}">Start study</button></div>
+          <div class="stack" style="align-items:flex-end;gap:8px">${PAYMENTS ? `<span class="reward">${money(s.reward)}</span>` : ""}<button class="btn primary" data-act="take" data-id="${s.id}">Start study</button></div>
         </article>`).join("")}</div>` : `<div class="empty"><h2>No studies for you right now</h2><p class="muted">New studies appear here as soon as researchers launch them.${hidden ? ` ${hidden} open ${hidden === 1 ? "study is" : "studies are"} looking for a different audience.` : ""}</p></div>`;
     }
     return `${done}<div class="page-head"><div><span class="eyebrow">Participant</span><h1>Studies you can take</h1></div></div>
@@ -2100,7 +2119,7 @@ ${richSummary(st, rows)}`;
     const qs = takeQuestions(st);
     return `<div class="take">
       <div><button class="btn small ghost" data-act="leave">← Back to studies</button></div>
-      <header class="card"><span class="eyebrow">Study</span><h1>${esc(st.title)}</h1><p class="muted">${esc(st.description)}</p><div class="meta-row"><span>About ${st.minutes} min</span><span>${money(st.reward)} reward</span><span>${qs.length} questions</span></div></header>
+      <header class="card"><span class="eyebrow">Study</span><h1>${esc(st.title)}</h1><p class="muted">${esc(st.description)}</p><div class="meta-row"><span>About ${st.minutes} min</span>${PAYMENTS ? `<span>${money(st.reward)} reward</span>` : ""}<span>${qs.length} questions</span></div></header>
       <form id="takeForm" class="stack" novalidate>
         ${qList(qs)}
         <div id="takeErr"></div>
@@ -2286,7 +2305,7 @@ ${richSummary(st, rows)}`;
         ${kpi(int(approved.length), "Approved")}
         ${kpi(int(flagged.length), "Waiting for review")}
         ${kpi(mmss(median(base.map((r) => r.durationSec))), "Median time")}
-        ${kpi(money(spent), "Spent so far")}
+        ${PAYMENTS ? kpi(money(spent), "Spent so far") : ""}
       </section>
       <label class="inline" for="excl"><input type="checkbox" id="excl" ${S.excludeFlagged ? "checked" : ""}>Analyse approved responses only (${int(approved.length)})</label>
       ${subnav}
@@ -2803,13 +2822,15 @@ ${richSummary(st, rows)}`;
     try {
       const wb = await xlBook();
       const o = xlSheet(wb, "Survey", st.title || "Untitled survey");
-      const info = [["Description", st.description || ""], ["Status", st.status || "draft"], ["Questions", st.questions.length], ["Participants wanted", +st.target], ["Minutes to complete", +st.minutes], ["Reward per participant (USD)", +st.reward]];
+      const info = [["Description", st.description || ""], ["Status", st.status || "draft"], ["Questions", st.questions.length], ["Participants wanted", +st.target], ["Minutes to complete", +st.minutes]].concat(PAYMENTS ? [["Reward per participant (USD)", +st.reward]] : []);
       xlRows(o, info, (r) => (r.getCell(1).font = { bold: true, color: { argb: XL.navy } }));
       const tRow = 4 + 3, mRow = 4 + 4, rRow = 4 + 5;
-      xlRows(o, [["Hourly pay (USD)", { formula: `B${rRow}/(B${mRow}/60)`, result: hourly(st) }], ["Platform fee", FEE], ["Estimated total cost (USD)", { formula: `B${tRow}*B${rRow}*(1+B${rRow + 2})`, result: st.target * st.reward * (1 + FEE) }],
-        ["Ages", `${st.screen.minAge}–${st.screen.maxAge}`], ["Countries", st.screen.countries.join(", ") || "All"], ["Occupations", st.screen.occupations.join(", ") || "All"], ["Attention check", st.attention ? "Yes" : "No"]], (r) => (r.getCell(1).font = { bold: true, color: { argb: XL.navy } }));
-      o.getCell(`B${rRow}`).numFmt = o.getCell(`B${rRow + 1}`).numFmt = o.getCell(`B${rRow + 3}`).numFmt = '"$"#,##0.00';
-      o.getCell(`B${rRow + 2}`).numFmt = "0%";
+      xlRows(o, (PAYMENTS ? [["Hourly pay (USD)", { formula: `B${rRow}/(B${mRow}/60)`, result: hourly(st) }], ["Platform fee", FEE], ["Estimated total cost (USD)", { formula: `B${tRow}*B${rRow}*(1+B${rRow + 2})`, result: st.target * st.reward * (1 + FEE) }]] : []).concat([
+        ["Ages", `${st.screen.minAge}–${st.screen.maxAge}`], ["Countries", st.screen.countries.join(", ") || "All"], ["Occupations", st.screen.occupations.join(", ") || "All"], ["Attention check", st.attention ? "Yes" : "No"]]), (r) => (r.getCell(1).font = { bold: true, color: { argb: XL.navy } }));
+      if (PAYMENTS) {
+        o.getCell(`B${rRow}`).numFmt = o.getCell(`B${rRow + 1}`).numFmt = o.getCell(`B${rRow + 3}`).numFmt = '"$"#,##0.00';
+        o.getCell(`B${rRow + 2}`).numFmt = "0%";
+      }
       xlWidths(o, [30, 80]);
       xlSection(o, "How to use this workbook");
       xlRows(o, [["Questions", "Every question, its type and answer options. Edit it and upload it on the Upload page to create a new survey."], ["Answer sheet", "Collect answers offline or on paper. Dropdowns limit each cell to valid answers."]]);
@@ -3104,7 +3125,7 @@ ${richSummary(st, rows)}`;
       <div class="table-wrap" tabindex="0"><table class="quote-table"><thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Amount</th></tr></thead><tbody>
       ${groups.map((g) => `<tr class="qgroup"><td colspan="4">${esc(g)}</td></tr>` + q.lines.filter((l) => l.group === g).map((l) => `<tr><td>${esc(l.label)}</td><td class="n">${int(l.qty)}</td><td class="n">${usd(l.unit)}</td><td class="n">${usd(l.amount)}</td></tr>`).join("")).join("")}
       <tr class="qtotal"><td colspan="3">Total</td><td class="n">${usd(q.total)}</td></tr></tbody></table></div>
-      ${F.method === "questionnaire" ? `<p class="callout">Running the same survey online with the Afrimetrica Surveys panel would cost about <b>${usd0(online)}</b>. Face-to-face reaches people who aren't online, can't read well, or need an interviewer to explain questions.</p>` : ""}
+      ${PAYMENTS && F.method === "questionnaire" ? `<p class="callout">Running the same survey online with the Afrimetrica Surveys panel would cost about <b>${usd0(online)}</b>. Face-to-face reaches people who aren't online, can't read well, or need an interviewer to explain questions.</p>` : ""}
       <details><summary>What this price assumes</summary><ul class="steps">
         <li>${q.mins} minutes per ${F.method === "fgd" ? "group" : "interview"}${+F.minutes > 0 ? " (your figure)" : sv ? ` (estimated from ${q.qn} questions)` : ""}.</li>
         <li>${esc(F.country)} fieldwork at ${q.tier === "A" ? "high-cost" : q.tier === "B" ? "middle" : "standard"} market rates, ${esc(SETTING[F.setting][0].toLowerCase())}.</li>
@@ -3207,7 +3228,7 @@ ${richSummary(st, rows)}`;
 
   // ---------- BUSINESS ----------
   function viewBusiness() {
-    if (!S.isOwner) return API ? `<form class="card" id="adminForm" style="max-width:460px"><h2>Owner sign-in</h2><p class="muted">Enter the admin code from your Render dashboard (Environment → ADMIN_CODE), or sign in with an email listed in ADMIN_EMAILS.</p><label for="adminCode">Admin code<input id="adminCode" type="password" autocomplete="off"></label><div class="row"><button class="btn primary" type="submit">Open admin area</button></div></form>` : `<div class="empty"><h2>Only the site owner can see this page</h2></div>`;
+    if (!S.isOwner) return API ? `<form class="card" id="adminForm" style="max-width:460px"><h2>Owner sign-in</h2><p class="muted">Enter your administrator code, or sign in with an administrator account.</p><label for="adminCode">Admin code<input id="adminCode" type="password" autocomplete="off"></label><div class="row"><button class="btn primary" type="submit">Open admin area</button></div></form>` : `<div class="empty"><h2>Only the site owner can see this page</h2></div>`;
     if (S.mode === "loading") return loading();
     if (S.notifyOk === false) return `<div class="notice-warn card"><b>Email notifications are off.</b> New enquiries, registrations and requests are saved here, but nobody is emailed about them. In Render → surveyspider → Environment, set <code>RESEND_API_KEY</code> and list the addresses to notify in <code>ADMIN_EMAILS</code>.</div>` + viewBusinessMain();
     return viewBusinessMain();
@@ -3232,7 +3253,7 @@ ${richSummary(st, rows)}`;
     if (S.admTab === "fieldwork") return head + fieldworkAdmin();
     if (S.admTab === "settings") return head + settingsAdmin();
     return head + `
-      <section class="kpis">${kpi(money(gmv * FEE), "Fee revenue earned")}${kpi(money(gmv), "Paid to participants")}${kpi(money(booked), "Fees on live studies if they fill")}${kpi(int(researchers), "Researchers")}${kpi(int(participants), "Participants")}</section>
+      <section class="kpis">${PAYMENTS ? kpi(money(gmv * FEE), "Fee revenue earned") + kpi(money(gmv), "Paid to participants") + kpi(money(booked), "Fees on live studies if they fill") : ""}${kpi(int(researchers), "Researchers")}${kpi(int(participants), "Participants")}</section>
       <section class="card"><div class="qmeta"><h2>All studies</h2><span class="hint">Average pay ${money(meanH)}/hour · test responses excluded</span></div>
         ${S.studies.length ? `<div class="table-wrap" tabindex="0"><table><thead><tr><th>Study</th><th>Status</th><th>Responses</th><th>Reward</th><th>Per hour</th><th>Fee earned</th></tr></thead><tbody>
         ${[...S.studies].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).map((s) => { const ap = approved.filter((r) => r.studyId === s.id); return `<tr><td>${esc(s.title || "Untitled")}</td><td><span class="pill${s.status === "live" ? " live" : ""}">${s.status}</span></td><td class="n">${int(usedSlots(s.id))} / ${int(s.target)}</td><td class="n">${money(s.reward)}</td><td class="n${hourly(s) < MIN_HOURLY ? " warn" : ""}">${money(hourly(s))}</td><td class="n">${money(ap.reduce((a, r) => a + r.reward, 0) * FEE)}</td></tr>`; }).join("")}
@@ -5085,7 +5106,7 @@ ${richSummary(st, rows)}`;
     switch (act) {
       case "tpl": S.draft = draftFromTemplate(b.dataset.key); S.aiCheck = null; S.importNote = null; saveDraftLocal(); if (S.view !== "create") go("create"); else { render(); window.scrollTo(0, 0); } break;
       case "billing": S.billing = b.dataset.v; render(); break;
-      case "plan": toast(b.dataset.id === "free" ? "You're on the Free plan. Every feature is unlocked in this prototype." : "Payments aren't connected yet, so every feature is unlocked in this prototype."); go("create"); break;
+      case "plan": toast("Every survey feature is free while we launch."); go("create"); break;
       case "genAI": generateSurvey(($("#genGoal").value || "").trim(), ($("#genAud").value || "").trim(), +$("#genN").value || 10); break;
       case "aiCheck": runAiCheck(); break;
       case "aiApply": { const it = S.aiCheck && S.aiCheck.items[+b.dataset.j]; const q = it && S.draft.questions.find((x) => x.id === it.qid); if (q && it.rewrite) { q.text = it.rewrite; S.aiCheck.items.splice(+b.dataset.j, 1); saveDraftLocal(); render(); toast("Question updated."); } break; }
@@ -5126,7 +5147,7 @@ ${richSummary(st, rows)}`;
       case "shareNative": try { await navigator.share({ title: st.title, text: `Please take a few minutes to answer this survey: ${st.title}`, url: surveyLink(st) }); } catch (_) {} break;
       case "reopen": await save(() => backend.putStudy({ ...clone(st), status: "live", updatedAt: Date.now() }), "Study reopened."); break;
       case "results": S.resultsId = id; go("results"); break;
-      case "take": if (API && !S.user) { requireSignIn("Sign in to take surveys and get paid."); break; } if (unverified()) { toast(`Confirm your email first. We sent a link to ${S.user.email}.`); break; } S.taking = id; S.takeStart = Date.now(); render(); window.scrollTo(0, 0); break;
+      case "take": if (API && !S.user) { requireSignIn(PAYMENTS ? "Sign in to take surveys and get paid." : "Sign in to take part in studies."); break; } if (unverified()) { toast(`Confirm your email first. We sent a link to ${S.user.email}.`); break; } S.taking = id; S.takeStart = Date.now(); render(); window.scrollTo(0, 0); break;
       case "leave": S.taking = null; render(); break;
       case "editprofile": S.editProfile = true; render(); break;
       case "cancelprofile": S.editProfile = false; render(); break;

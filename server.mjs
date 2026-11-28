@@ -2,8 +2,8 @@
 // Serves the single-page app, stores shared data in a JSON file, enforces who may change what,
 // and calls Claude for the AI features with the server's own ANTHROPIC_API_KEY.
 import http from "node:http";
-import { readFileSync, existsSync, mkdirSync, writeFileSync, renameSync, readdirSync } from "node:fs";
-import { createHash, timingSafeEqual, randomBytes, scrypt as scryptCb } from "node:crypto";
+import { readFileSync, existsSync, mkdirSync, writeFileSync, renameSync, readdirSync, copyFileSync, unlinkSync, statSync } from "node:fs";
+import { createHash, createHmac, timingSafeEqual, randomBytes, scrypt as scryptCb } from "node:crypto";
 import { promisify } from "node:util";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,6 +32,14 @@ const RESEND_KEY = process.env.RESEND_API_KEY || "";
 const RESEND_URL = process.env.RESEND_API_URL || "https://api.resend.com/emails";
 const EMAIL_FROM = process.env.EMAIL_FROM || "Afrimetrica <onboarding@resend.dev>";
 const RESET_MINUTES = 60;
+// Online payments are not connected. Until PAYMENTS=on, responses record no reward and the site shows no prices.
+const PAYMENTS = process.env.PAYMENTS === "on";
+// Share-link limits per connection (IP address) per hour. Offices, campuses and mobile networks put many people
+// behind one address, so these are generous; the bot check below stops scripted floods instead.
+const LINK_PER_IP = Number(process.env.LINK_RESPONSES_PER_IP_HOUR) || 600;
+const LINK_PER_IP_SURVEY = Number(process.env.LINK_RESPONSES_PER_IP_SURVEY_HOUR) || 300;
+const LINK_MIN_SECONDS = Number(process.env.LINK_MIN_SECONDS) || 3; // a form sent sooner than this after it was opened is treated as a bot
+const BACKUP_KEEP = Number(process.env.BACKUP_KEEP_DAYS) || 14;
 
 // ---------- page ----------
 // Google Search Console ownership check: paste only the code from Google's "HTML tag" method into
@@ -85,7 +93,34 @@ let db = { studies: {}, responses: {}, actions: {}, profiles: {}, fieldwork: {},
 if (existsSync(FILE)) { try { db = { ...db, ...JSON.parse(readFileSync(FILE, "utf8")) }; } catch (e) { console.error("Could not read store.json; starting empty.", e); } }
 let saveTimer = null;
 function flush() { const tmp = FILE + ".tmp"; writeFileSync(tmp, JSON.stringify(db)); renameSync(tmp, FILE); }
-function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 250); }
+function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { flush(); snapshot(); }, 250); }
+// Daily copies of the store in DATA_DIR/backups (kept BACKUP_KEEP_DAYS days). They guard against a bad write or a
+// mistaken deletion; they live on the same disk, so an off-site copy is still needed (see docs/backups.md).
+const BACKUP_DIR = path.join(DATA_DIR, "backups");
+function snapshot() {
+  try {
+    if (!existsSync(FILE)) return;
+    mkdirSync(BACKUP_DIR, { recursive: true });
+    const name = `store-${new Date().toISOString().slice(0, 10)}.json`, dest = path.join(BACKUP_DIR, name);
+    if (!existsSync(dest)) copyFileSync(FILE, dest);
+    const old = readdirSync(BACKUP_DIR).filter((f) => /^store-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().reverse().slice(BACKUP_KEEP);
+    for (const f of old) unlinkSync(path.join(BACKUP_DIR, f));
+  } catch (e) { console.error("Daily backup failed:", e.message); }
+}
+snapshot();
+// Secret for the share-link form tokens; kept in the store so a restart doesn't break forms people have open.
+if (!db.linkKey) { db.linkKey = randomBytes(32).toString("hex"); flush(); }
+const linkSig = (sid, uid, ts) => createHmac("sha256", db.linkKey).update(`${sid}|${uid}|${ts}`).digest("hex").slice(0, 32);
+const linkToken = (sid, uid) => { const ts = Date.now(); return `${ts}.${linkSig(sid, uid, ts)}`; };
+// "ok", "fast" (sent too soon after opening) or "bad" (missing, forged or older than two days).
+function linkTokenCheck(tok, sid, uid) {
+  const [ts, sig] = String(tok || "").split(".");
+  if (!/^\d{13}$/.test(ts || "") || !/^[0-9a-f]{32}$/.test(sig || "")) return "bad";
+  if (!timingSafeEqual(Buffer.from(sig), Buffer.from(linkSig(sid, uid, ts)))) return "bad";
+  const age = Date.now() - Number(ts);
+  if (age > 2 * 864e5 || age < -60e3) return "bad";
+  return age < LINK_MIN_SECONDS * 1000 ? "fast" : "ok";
+}
 for (const [k, v] of Object.entries(db.sessions)) if (v.expires < Date.now()) delete db.sessions[k];
 for (const [k, v] of Object.entries(db.resets)) if (v.expires < Date.now()) delete db.resets[k];
 for (const [k, v] of Object.entries(db.verifies)) if (v.expires < Date.now()) delete db.verifies[k];
@@ -234,7 +269,7 @@ const resetEmail = (user, link) => brandEmail(user, {
   paragraphs: [`We received a request to reset the password for your Afrimetrica account (${user.email}). Click the button to choose a new one. The link works for ${RESET_MINUTES} minutes and can be used once.`],
   button: "Choose a new password", link, footer: "If you didn't ask for this, you can ignore this email. Your password won't change." });
 const verifyEmailMsg = (user, link) => brandEmail(user, {
-  paragraphs: [`Welcome to Afrimetrica! Please confirm that ${user.email} is your email address.`, `Once it's confirmed you can launch surveys, take paid studies and use the AI features. The link works for ${VERIFY_HOURS} hours.`],
+  paragraphs: [`Welcome to Afrimetrica! Please confirm that ${user.email} is your email address.`, `Once it's confirmed you can launch surveys, take part in studies and use the AI features. The link works for ${VERIFY_HOURS} hours.`],
   button: "Confirm my email", link, footer: "If you didn't create an Afrimetrica account, you can ignore this email." });
 // Create a confirmation link and email it in the background. Returns false if no email can be sent.
 function queueVerification(req, user) {
@@ -376,6 +411,15 @@ function notifyAdmins(req, subject, paragraphs) {
   const m = brandEmail({ name: "" }, { paragraphs, button: "Open the admin area", link: `${base}/#business`, footer: "You're getting this because your address is listed in ADMIN_EMAILS." });
   for (const to of ADMIN_EMAILS) sendEmail(to, subject, m.html, m.text).catch((e) => console.error("Admin notification failed:", e.message));
 }
+// Tell the person who sent an enquiry or request that it arrived. Nothing they typed is repeated in the email, so the
+// form can't be used to send someone else a message, and each address gets at most 3 of these a day.
+function ackSender(req, email, what, ref) {
+  const base = trustedBase(req);
+  if (!RESEND_KEY || !base || tooMany("ack|" + email, 3, 864e5)) return;
+  const m = brandEmail({ name: "" }, { paragraphs: [`Thank you for contacting Afrimetrica. We have received your ${what} and will reply within two working days.`, `Your reference is ${ref}. Please quote it if you write to us about this.`],
+    button: "Visit Afrimetrica", link: `${base}/`, footer: "If you didn't send this, you can ignore this email. We won't contact you again about it." });
+  sendEmail(email, "We received your message - Afrimetrica", m.html, m.text).catch((e) => console.error("Acknowledgement email failed:", e.message));
+}
 function cleanCourse(b, id, cur) {
   const sessions = (Array.isArray(b.sessions) ? b.sessions : []).slice(0, 50).map((x) => ({
     id: okId(x && x.id) ? x.id : "ss" + randomBytes(5).toString("hex"),
@@ -489,16 +533,22 @@ async function handleApi(req, res, url) {
     const st = db.studies[id], uidDone = () => !!db.responses[`${id}-${uid}`];
     if (m === "GET") {
       if (!linkOpen(st)) return fail(res, st && st.status !== "draft" ? 410 : 404, "not_found", st && st.status !== "draft" ? "This survey is no longer taking responses." : "We couldn't find this survey. Check the link you were sent.");
-      return send(res, 200, { survey: { id, title: st.title, description: st.description || "", minutes: st.minutes, attention: !!st.attention, questions: st.questions }, done: uidDone() });
+      return send(res, 200, { survey: { id, title: st.title, description: st.description || "", minutes: st.minutes, attention: !!st.attention, questions: st.questions }, done: uidDone(), t: linkToken(id, uid) });
     }
     if (m === "POST") {
       const ip = clientIp(req);
-      if (tooMany("link-ip|" + ip, 60, 3600e3) || tooMany("link-ip-survey|" + ip + "|" + id, 15, 3600e3)) return fail(res, 429, "rate_limited", "Too many responses from this connection. Please try again later.");
+      if (tooMany("link-ip|" + ip, LINK_PER_IP, 3600e3) || tooMany("link-ip-survey|" + ip + "|" + id, LINK_PER_IP_SURVEY, 3600e3)) return fail(res, 429, "rate_limited", "Too many responses from this connection. Please try again later.");
       const b = await readBody(req, 100_000);
       if (!linkOpen(st)) return fail(res, 409, "invalid_argument", "This survey is no longer taking responses.");
       if (!isObj(b) || !isObj(b.answers) || b.consent !== true) return fail(res, 400, "invalid_argument", "That isn't a valid response.");
       if (uidDone()) return fail(res, 409, "invalid_argument", "You have already answered this survey. Thank you.");
       if (linkCount(id) >= LINK_CAP) return fail(res, 409, "invalid_argument", "This survey has reached its response limit.");
+      // Bot check: a hidden field people never see ("hp") must be empty, and the form must come from this page,
+      // opened at least a few seconds earlier. Filled hidden fields get a normal reply so bots learn nothing.
+      if (isObj(b) && typeof b.hp === "string" && b.hp.trim()) return send(res, 200, { ok: true });
+      const tk = linkTokenCheck(isObj(b) ? b.t : "", id, uid);
+      if (tk === "bad") return fail(res, 400, "invalid_argument", "This page has expired. Reload the page and answer again.");
+      if (tk === "fast") return fail(res, 400, "invalid_argument", "That was sent too quickly. Please check your answers and send them again.");
       // Keep only answers to this survey's questions, in the expected shapes and lengths.
       const qs = new Map(st.questions.filter(isObj).map((q) => [q.id, q])), answers = {};
       for (const [k, v] of Object.entries(b.answers)) {
@@ -537,13 +587,13 @@ async function handleApi(req, res, url) {
     const cur = db.responses[id];
     if (m === "PUT") {
       const b = await readBody(req, 200_000), st = isObj(b) ? db.studies[b.studyId] : null;
-      if (needsVerify(me.user)) return fail(res, 403, "verify_required", `Confirm your email address before taking paid surveys. We sent a link to ${me.user.email}.`);
+      if (needsVerify(me.user)) return fail(res, 403, "verify_required", `Confirm your email address before taking surveys. We sent a link to ${me.user.email}.`);
       if (!st || id !== `${st.id}-${uid}` || !isObj(b.answers)) return fail(res, 400, "invalid_argument", "That isn't a valid response.");
       if (cur || Object.values(db.responses).some((r) => r.studyId === st.id && r.participantId === uid)) return fail(res, 409, "invalid_argument", "You have already taken this survey.");
       if (st.status !== "live") return fail(res, 409, "invalid_argument", "This survey is closed.");
       if (usedSlots(st.id) >= st.target) return fail(res, 409, "invalid_argument", "This survey is full.");
       const status = b.passedAttention !== false && !b.speeder ? "approved" : "flagged";
-      db.responses[id] = { ...b, id, participantId: uid, ownerId: st.ownerId, reward: st.reward, status, test: st.ownerId === uid, createdAt: Date.now() };
+      db.responses[id] = { ...b, id, participantId: uid, ownerId: st.ownerId, reward: PAYMENTS ? st.reward : 0, status, test: st.ownerId === uid, createdAt: Date.now() };
       persist(); return send(res, 200, { ok: true });
     }
     if (m === "PATCH") {
@@ -582,6 +632,7 @@ async function handleApi(req, res, url) {
         contact: { name: clip(c.name, 80), org: clip(c.org, 120), email: clip(c.email, 160), phone: clip(c.phone, 40), start: clip(c.start, 10), notes: clip(c.notes, 1200) },
         inputs: b.inputs, survey: isObj(b.survey) ? b.survey : null, quote: b.quote };
       persist();
+      ackSender(req, db.fieldwork[id].contact.email.trim().toLowerCase(), "paper survey request", db.fieldwork[id].ref || id.slice(-8).toUpperCase());
       notifyAdmins(req, `New paper survey request from ${db.fieldwork[id].contact.name}`, [`${db.fieldwork[id].contact.name} (${db.fieldwork[id].contact.email}) requested fieldwork. Quote ${db.fieldwork[id].ref}: US$${Math.round(+(b.quote && b.quote.total) || 0).toLocaleString("en-US")}.`]);
       return send(res, 200, { ok: true });
     }
@@ -646,6 +697,7 @@ async function handleApi(req, res, url) {
         subject: clip(b.subject, 160), message: clip(b.message, 4000), details: { service: clip(d.service, 120), timeline: clip(d.timeline, 80), budget: clip(d.budget, 80) } };
       persist();
       const q = db.enquiries[id];
+      ackSender(req, q.contact.email, "enquiry", "E-" + id.slice(-8).toUpperCase());
       notifyAdmins(req, `New ${q.type} enquiry from ${q.contact.name}`, [`${q.contact.name} (${q.contact.email}${q.contact.organisation ? ", " + q.contact.organisation : ""}) sent a ${q.type} enquiry${q.details.service ? " about " + q.details.service : ""}.`, q.message.slice(0, 600)]);
       return send(res, 200, { ok: true });
     }

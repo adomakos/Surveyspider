@@ -37,6 +37,8 @@ process.env.RESEND_API_KEY = "test-resend-key";
 process.env.RESEND_API_URL = `http://127.0.0.1:${fakeResend.address().port}/emails`;
 process.env.EMAIL_FROM = "Afrimetrica <hello@afrimetrica.test>";
 process.env.PUBLIC_URL = "https://surveyspider.test";
+process.env.LINK_MIN_SECONDS = "1";
+process.env.LINK_RESPONSES_PER_IP_SURVEY_HOUR = "15";
 process.env.BING_SITE_VERIFICATION = "ABCDEF0123456789ABCDEF0123456789";
 process.env.GOOGLE_SITE_VERIFICATION = '<meta name="google-site-verification" content="abcDEF123_-xyz456" />';
 const { server } = await import("../server.mjs");
@@ -205,7 +207,7 @@ check("user cannot answer as someone else", (await B.call("PUT", `/api/responses
 check("user can submit their own answer", (await B.call("PUT", `/api/responses/s1-${meB.uid}`, { studyId: "s1", answers: { q1: "A" }, passedAttention: true, reward: 999 })).status === 200);
 check("answering twice is blocked", (await B.call("PUT", `/api/responses/s1-${meB.uid}`, { studyId: "s1", answers: { q1: "B" } })).status === 409);
 const own = (await A.call("GET", "/api/data")).json.responses.find((r) => r.participantId === meB.uid);
-check("server sets the reward, not the participant", own && own.reward === 1);
+check("while payments are off no reward is recorded, whatever the participant sends", own && own.reward === 0);
 const anonView = (await C.call("GET", "/api/data")).json.responses;
 check("signed-out visitors only see anonymous counts", anonView.length === 1 && !anonView[0].answers && !anonView[0].participantId);
 check("only the owner can approve or reject", (await B.call("PATCH", `/api/responses/s1-${meB.uid}`, { status: "rejected" })).status === 403 && (await A.call("PATCH", `/api/responses/s1-${meB.uid}`, { status: "rejected" })).status === 200);
@@ -289,6 +291,11 @@ check("an enquiry sent before signing up moves into the new account", (await Ano
 let enqLimited = false; const Spam = browser("6");
 for (let i = 0; i < 12; i++) if ((await Spam.call("PUT", "/api/enquiries/sp" + i, enq, { "X-Forwarded-For": "203.0.113.9" })).status === 429) enqLimited = true;
 check("enquiries are rate limited per connection", enqLimited);
+await wait(150);
+const acks = emails.filter((m) => m.to[0] === "kofi@example.com" && /We received your message/.test(m.subject));
+check("the sender gets an acknowledgement with a reference", acks.length >= 1 && /reference is E-Q1/i.test(acks[0].text) && /two working days/.test(acks[0].text));
+check("the acknowledgement repeats nothing the sender typed", acks.every((m) => !m.text.includes("We need an evaluation") && !m.text.includes("Kofi")));
+check("at most 3 acknowledgements per address per day", acks.length === 3);
 
 // --- site settings ---
 check("only administrators can change contact details", (await A.call("PUT", "/api/settings", { email: "x@example.com" })).status === 403);
@@ -310,11 +317,18 @@ check("contact details are public and unsafe links are dropped", st1.email === "
   const sp = await fetch(base + "/s/s9"), spHtml = await sp.text();
   check("the link's page opens, isn't indexed, and previews the survey's title safely", sp.status === 200 && /noindex/.test(sp.headers.get("x-robots-tag") || "") && spHtml.includes("<title>Link &lt;survey&gt; | Afrimetrica Surveys</title>") && !spHtml.includes("Link <survey>"));
   check("an unknown survey link is not found", (await anon(1, "GET", "/api/public/nope")).status === 404 && (await fetch(base + "/s/nope")).status === 404);
-  check("a response needs the respondent's consent", (await anon(1, "POST", "/api/public/s9", { answers: { q1: "A" } })).status === 400);
-  check("required questions must be answered", (await anon(1, "POST", "/api/public/s9", { answers: { q2: "x" }, consent: true })).status === 400);
-  check("anyone with the link can answer without an account", (await anon(1, "POST", "/api/public/s9", { answers: { q1: "A", q2: "Because", junk: "drop me" }, consent: true, durationSec: 120 })).status === 200);
-  check("answering twice from the same browser is refused", (await anon(1, "POST", "/api/public/s9", { answers: { q1: "B" }, consent: true })).status === 409 && (await anon(1, "GET", "/api/public/s9")).json.done === true);
-  await anon(2, "POST", "/api/public/s9", { answers: { q1: "B" }, consent: true, durationSec: 120 });
+  // Each respondent's page gets a signed form token when it opens; answers must come back with it, after a moment.
+  const T = {}; for (const n of [1, 2, 4, 5, 6]) T[n] = (await anon(n, "GET", "/api/public/s9")).json.t;
+  check("answers sent without the page's form token are refused", (await anon(4, "POST", "/api/public/s9", { answers: { q1: "A" }, consent: true, durationSec: 120 })).status === 400);
+  check("answers sent with another browser's form token are refused", (await anon(4, "POST", "/api/public/s9", { answers: { q1: "A" }, consent: true, durationSec: 120, t: T[5] })).status === 400);
+  check("answers sent the instant the page opens are refused as a bot", (await anon(4, "POST", "/api/public/s9", { answers: { q1: "A" }, consent: true, durationSec: 120, t: T[4] })).status === 400);
+  await new Promise((r) => setTimeout(r, 1100));
+  check("a filled-in hidden field gets a normal reply but nothing is stored", (await anon(6, "POST", "/api/public/s9", { answers: { q1: "A" }, consent: true, durationSec: 120, t: T[6], hp: "http://spam.example" })).status === 200 && (await anon(6, "GET", "/api/public/s9")).json.done === false);
+  check("a response needs the respondent's consent", (await anon(1, "POST", "/api/public/s9", { answers: { q1: "A" }, t: T[1] })).status === 400);
+  check("required questions must be answered", (await anon(1, "POST", "/api/public/s9", { answers: { q2: "x" }, consent: true, t: T[1] })).status === 400);
+  check("anyone with the link can answer without an account", (await anon(1, "POST", "/api/public/s9", { answers: { q1: "A", q2: "Because", junk: "drop me" }, consent: true, durationSec: 120, t: T[1] })).status === 200);
+  check("answering twice from the same browser is refused", (await anon(1, "POST", "/api/public/s9", { answers: { q1: "B" }, consent: true, t: T[1] })).status === 409 && (await anon(1, "GET", "/api/public/s9")).json.done === true);
+  await anon(2, "POST", "/api/public/s9", { answers: { q1: "B" }, consent: true, durationSec: 120, t: T[2] });
   const mine = (await A.call("GET", "/api/data")).json.responses.filter((r) => r.studyId === "s9");
   check("the owner sees link responses, marked as unpaid link responses with consent recorded", mine.length === 2 && mine.every((r) => r.source === "link" && r.reward === 0 && r.consentAt) && mine.some((r) => r.answers.q2 === "Because") && mine.every((r) => !("junk" in r.answers)));
   check("other people don't see link answers", (await C.call("GET", "/api/data")).json.responses.filter((r) => r.studyId === "s9").every((r) => r.answers === undefined && r.source === "link"));
@@ -323,6 +337,7 @@ check("contact details are public and unsafe links are dropped", st1.email === "
   check("closing the link stops new responses", (await anon(3, "POST", "/api/public/s9", { answers: { q1: "A" }, consent: true })).status === 409 && (await anon(3, "GET", "/api/public/s9")).status === 410);
   await A.call("PUT", "/api/studies/s9", { ...ls, link: { on: true } });
   let limited = false; for (let n = 10; n < 30; n++) if ((await anon(n, "POST", "/api/public/s9", { answers: { q1: "A" }, consent: true, durationSec: 120 })).status === 429) { limited = true; break; }
+  check("the share-link limit is generous by default, for offices and campuses on one connection", /LINK_RESPONSES_PER_IP_SURVEY_HOUR\) \|\| 300;/.test(readFileSync(new URL("../server.mjs", import.meta.url), "utf8")));
   check("many responses from one connection are rate-limited", limited);
   await A.call("DELETE", "/api/studies/s9");
 }
@@ -394,5 +409,15 @@ check("the bare domain redirects too", (await viaHost("bare-domain.test", "/pric
 check("the public address itself is served", (await viaHost("surveyspider.test", "/")).status === 200);
 check("Render's health check is never redirected", (await viaHost("surveyspider.onrender.com", "/healthz")).status === 200);
 
+// --- launch fixes from the pre-launch audit ---
+{
+  const { readdirSync } = await import("node:fs");
+  check("the store is copied to a dated daily backup", readdirSync(path.join(process.env.DATA_DIR, "backups")).some((f) => /^store-\d{4}-\d{2}-\d{2}\.json$/.test(f)));
+  check("the form-token secret never reaches the browser", !JSON.stringify((await Boss.call("GET", "/api/data")).json).includes("linkKey"));
+  const page = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  check("payments are switched off on the page until a provider is connected", /const PAYMENTS = false;/.test(page));
+  check("no 'prototype' wording reaches visitors", !/in this prototype/i.test(page));
+  check("the admin sign-in doesn't name the host or its settings", !/Render dashboard|Environment → ADMIN_CODE/.test(page));
+}
 console.log(`\n${pass} passed, ${failN} failed`);
 server.close(); fakeGoogle.close(); fakeResend.close(); process.exit(failN ? 1 : 0);
