@@ -5404,8 +5404,20 @@ ${richSummary(st, rows)}`;
   const RX_SCALE_END = /^(.*?)(?:^|\s)((?:\d{1,2}[ \t]+){2,10}\d{1,2})\s*$/;
   // Words used in scale legends ("I strongly disagree … I neither agree nor disagree … I strongly agree").
   const LEGEND_WORD = /^(?:i|strongly|disagree|agree|neither|nor|neutral|somewhat|slightly|moderately|mildly|completely|totally|very|not|at|all|extremely|fairly|quite|satisfied|dissatisfied|unsatisfied|likely|unlikely|important|unimportant|never|always|rarely|seldom|often|sometimes|undecided|unsure|no|opinion|nor|and|or|to|=|-|–|—|\d{1,2}|\d{1,2}=|\(\d{1,2}\))$/i;
+  // Blanks to fill in after a question ("… years … months", "US$ …") are units, not answer choices.
+  const RX_UNIT = /^(?:years?|yrs?|months?|weeks?|days?|hours?|minutes?|km|kg|%|us\$|u\$|\$|ghs|gh₵|cedis?|naira|ngn|kes|usd|eur|£|€|no\.?)$/i;
+  // "Female Male", "High school HND Bachelors", "State owned Non-state owned": a word starting in lower case
+  // belongs to the word before it.
+  const wordOpts = (txt) => { const out = []; for (const w of txt.trim().split(/\s+/)) { if (out.length && /^[a-z(]/.test(w)) out[out.length - 1] += " " + w; else out.push(w); } return out.map((x) => x.replace(/[,;]\s*$/, "")); };
+  // "Less than 100 Full-time Employees 101-200 … 400+ …", "1–10%, 11–25%, …": split at each range.
+  function rangeOpts(txt) {
+    const rx = /(?:\b(?:less|more|fewer|under|over|above|below|up to)\s+(?:than\s+)?[$£€]?\d|(?:^|\s)[$£€]?\d[\d,.]*\s*[-–]\s*\d|(?:^|\s)[$£€]?\d[\d,.]*\s*\+)/gi, idx = [];
+    let m; while ((m = rx.exec(txt))) idx.push(m.index + (/^\s/.test(m[0]) ? 1 : 0));
+    if (idx.length < 2) return null;
+    return { head: txt.slice(0, idx[0]).trim(), opts: idx.map((a, i) => txt.slice(a, i + 1 < idx.length ? idx[i + 1] : txt.length).replace(/[,;]\s*$/, "").replace(/\s+/g, " ").trim()).filter(Boolean) };
+  }
   const cleanQ = (t) => t.replace(/\t+/g, " ").replace(/\s*[_.…]{3,}.*$/, "").replace(/\s*…+\s*$/, "").replace(/\s+/g, " ").trim();
-  const cleanOpt = (t) => t.replace(/[□☐❑◻▢⬜○◯]/g, "").replace(/^\s*(?:\(?[a-hA-H][).\]]|[•●◦▪■\-–—*·])\s+/, "").replace(/\s*[_.…]{3,}\s*$/, "").replace(/[:,;\s]+$/, "").replace(/\s+/g, " ").trim();
+  const cleanOpt = (t) => t.replace(/(\d)\s*([-–])\s+(\d)/g, "$1$2$3").replace(/([A-Za-z])-\s+([a-z])/g, "$1-$2").replace(/[□☐❑◻▢⬜○◯]/g, "").replace(/^\s*(?:\(?[a-hA-H][).\]]|[•●◦▪■\-–—*·])\s+/, "").replace(/\s*[_.…]{3,}\s*$/, "").replace(/[:,;\s]+$/, "").replace(/\s+/g, " ").trim();
   const scaleRun = (s) => {
     const ns = s.trim().split(/\s+/).map(Number);
     if (ns.length < 3 || ns.length > 11 || !(ns[0] === 0 || ns[0] === 1)) return null;
@@ -5474,8 +5486,19 @@ ${richSummary(st, rows)}`;
     const qs = [], pre = [];
     let cur = null, lastN = 0, section = null, scaleMode = false, labels = null, pending = "", contact = false, legendBuf = "", instrOpen = false;
     const newQ = (q) => { if (section) { q.section = { title: section.title, text: section.text.join(" ").slice(0, 1000), ...(section.sub ? { sub: section.sub } : {}) }; section = null; } qs.push(q); cur = q; return q; };
-    const startQ = (text) => { const m = String(text).match(/^\s*(?:Q(?:uestion)?\s*)?(\d{1,3})\s*[.)]\s+(.+)$/i); if (m) lastN = +m[1]; return newQ({ text: cleanQ(m ? m[2] : text), options: [] }); };
-    const addOpt = (text) => { const o = cleanOpt(text); if (o && cur.options.length < 40 && !cur.options.includes(o)) cur.options.push(o); };
+    const startQ = (text, units) => {
+      const m = String(text).match(/^\s*(?:Q(?:uestion)?\s*)?(\d{1,3})\s*[.)]\s+(.+)$/i); if (m) lastN = +m[1];
+      let t = cleanQ(m ? m[2] : text), u = units || [];
+      const tail = t.match(/^(.*\?)\s+((?:\S+\s*){1,4})$/);
+      if (tail && tail[2].trim().split(/\s+/).every((x) => RX_UNIT.test(x))) { t = tail[1]; u = u.concat(tail[2].trim().split(/\s+/)); }
+      const q = newQ({ text: u.length ? `${t} (${u.join(", ")})` : t, options: [] });
+      if (u.length > 1) q.type = "text"; // "… years … months": written answer
+      else if (u.length === 1) q.type = "number";
+      return q;
+    };
+    let optLine = -1, lineNo = 0;
+    const addOpt = (text) => { const o = cleanOpt(text); if (o && cur.options.length < 40 && !cur.options.includes(o)) { cur.options.push(o); optLine = lineNo; } };
+    const RX_RANGE_LINE = /^(?:(?:less|more|fewer|under|over|above|below|up to)\s+(?:than\s+)?[$£€]?\d|[$£€]?\d[\d,.]*\s*[-–]\s*\d|[$£€]?\d[\d,.]*\s*\+)/i;
     const optionLike = (text) => cur && !cur.fixed && text.length < 90 && !/\?\s*$/.test(text) && (cur.options.length > 0 || /[?:]\s*$/.test(cur.text) || /\((please )?(select|tick|choose|check|circle)/i.test(cur.text));
     const scaleItem = (text, sc) => {
       let t = cleanQ(text);
@@ -5500,6 +5523,7 @@ ${richSummary(st, rows)}`;
 
     let subOpen = false;
     for (let line of lines) {
+      lineNo++;
       let kind = "";
       if (line[0] === "\u0001") { kind = "num"; line = line.slice(1).trim(); }
       else if (line[0] === "\u0002") { kind = "bullet"; line = line.slice(1).trim(); }
@@ -5574,10 +5598,11 @@ ${richSummary(st, rows)}`;
         if (parts.length > 1 && /^(?:Q(?:uestion)?\s*)?\d{1,3}\s*[.):]?$/i.test(parts[0])) parts.splice(0, 2, parts[0] + " " + parts[1]); // "1." in its own column
         const head = parts[0], rest = parts.slice(1);
         const numbered = RX_NUM.test(head) && !/^\d+\s*[-–]\s*\d/.test(head);
-        if (cur && !cur.fixed && cur.options.length && !/[?:]\s*$/.test(head) && !numbered && parts.every((x) => x.length <= 80)) { parts.forEach(addOpt); continue; }
+        const waiting = cur && !cur.fixed && !cur.type && (cur.options.length || /[?:]\s*$/.test(cur.text));
+        if (waiting && !/[?:]\s*$/.test(head) && !numbered && parts.every((x) => x.length <= 80)) { parts.forEach(addOpt); continue; }
+        if (rest.length && rest.every((x) => RX_UNIT.test(x))) { startQ(head, rest); continue; }
         const headQ = head.length <= 160 && (/[?:]\s*$/.test(head) || numbered || (rest.length >= 2 && head.length <= 60 && rest.every((x) => x.length <= 70)));
         if (rest.length && rest.every((x) => x.length <= 80) && headQ) { const m = head.match(RX_NUM) || head.match(RX_QN); if (m) lastN = +m[1]; startQ(m ? m[2] : head); rest.forEach(addOpt); continue; }
-        if (cur && !cur.fixed && parts.every((x) => x.length <= 80) && cur.options.length) { parts.forEach(addOpt); continue; }
         line = parts.join(" ");
       }
       // "Do you smoke? ☐ Yes ☐ No" → question + inline options
@@ -5590,8 +5615,31 @@ ${richSummary(st, rows)}`;
           continue;
         }
       }
-      // "Your gender: Female Male" (single words after a colon) → question + options
-      { const m = line.match(/^(.{3,80}?):\s+((?:[A-Z][a-z]+\s+){1,5}[A-Z][a-z]+)$/); if (m) { startQ(m[1] + ":"); m[2].split(/\s+/).forEach(addOpt); continue; } }
+      // "Your gender: Female Male", "Your education: High school HND Bachelors Postgraduate" → question + options
+      { const m = line.match(/^(.{3,80}?):\s+(.{2,160})$/);
+        if (m && !/\?/.test(m[2]) && !RX_SCALE_END.test(m[2])) {
+          const r = rangeOpts(m[2]), opts = r && !r.head ? r.opts : wordOpts(m[2]);
+          if (opts.length >= 2 && opts.length <= 12 && opts.every((o) => o.length <= 50 && /^[A-Z0-9$£€<>]/.test(o))) { startQ(m[1] + ":"); opts.forEach(addOpt); continue; }
+        } }
+      // "Company size Less than 100 Full-time Employees 101-200 …" and its continuation lines
+      if (!scaleMode) {
+        const r = rangeOpts(line);
+        if (r && r.opts.length >= 2 && r.opts.every((o) => o.length <= 60) && !/\?/.test(r.opts.join(" "))) {
+          if (r.head && r.head.length <= 80 && !/\.\s*$/.test(r.head)) { startQ(r.head); r.opts.forEach(addOpt); continue; }
+          if (!r.head && cur && !cur.fixed && !cur.type && (cur.options.length || /[?:]\s*$/.test(cur.text))) { r.opts.forEach(addOpt); continue; }
+        }
+        // "Ownership Structure State owned Non-state owned"
+        const k = line.match(/^((?:[A-Z][\w-]*\s+){0,2}(?:structure|size|type|status|level|sector|category|ownership|gender|sex|education|qualification|industry|region|location|age group|marital status))\s+([A-Z].{2,120})$/i);
+        if (k && !/[?.]/.test(k[2])) { const opts = wordOpts(k[2]); if (opts.length >= 2 && opts.length <= 12) { startQ(k[1]); opts.forEach(addOpt); continue; } }
+      }
+      if (!scaleMode && cur && !cur.fixed && !cur.type && !/\?/.test(line)) {
+        // an option that starts with a range ("101-200 Full-time", "Less than 100 …", "400+ …")
+        if (RX_RANGE_LINE.test(line) && line.length <= 60) { addOpt(line); cur.rangeOpt = lineNo; continue; }
+        // the second line of an option that wrapped in a table cell ("Employees")
+        if (cur.rangeOpt === lineNo - 1 && optLine === lineNo - 1 && !RX_OPT.test(line) && cur.options.length && line.split(/\s+/).length <= 2 && line.length <= 25 && /^[A-Za-z]/.test(line) && !RX_NUM.test(line)) {
+          const i = cur.options.length - 1; cur.options[i] = cleanOpt(cur.options[i] + " " + line); optLine = lineNo; cur.rangeOpt = lineNo; continue;
+        }
+      }
       if (kind === "bullet") { if (cur && !cur.fixed) addOpt(line); else if (!qs.length) pre.push(line); continue; }
       if (kind === "num") {
         const asOption = cur && !/\?/.test(line) && line.length < 60 && optionLike(line) && (!cur.options.length || cur.optSrc === "num");
@@ -5612,7 +5660,8 @@ ${richSummary(st, rows)}`;
       if (cur && !cur.fixed) {
         const scaleWord = line.length < 45 && !/\?/.test(line) && LIKERT_WORDS.test(line);
         if ((optionLike(line) || scaleWord) && line.length < 70 && !/\.\s*$/.test(line)) addOpt(line);
-        else if (!cur.options.length && cur.text.length < 400 && line.length < 200) cur.text = cleanQ(cur.text + " " + line);
+        else if (!cur.options.length && cur.text.length < 400 && line.length < 200 && (/^[a-z(]/.test(line) || !/[?:.]\s*$/.test(cur.text))) cur.text = cleanQ(cur.text + " " + line);
+        else if (line.length > 3 && line.length < 200 && !/\.\s*$/.test(line)) startQ(line);
         continue;
       }
       if (!qs.length) pre.push(flat);

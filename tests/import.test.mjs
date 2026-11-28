@@ -61,7 +61,7 @@ check("'Your gender: Female  Male' becomes a choice with two options", gender &&
 check("options separated by gaps are split", edu && edu.options.join("|") === "High school|HND|Bachelors|Postgraduate", edu);
 const howLong = byText(/^How long has your company/), sales = byText(/estimated annual sales/);
 check("two numbered questions on one line are split", howLong && sales && howLong !== sales, qs.map((q) => q.text));
-check("'How long…' asks for a number", howLong && howLong.type === "number", howLong);
+check("'How long… years … months' asks for a written answer and shows the units", howLong && howLong.type === "text" && /\(years, months\)$/.test(howLong.text), howLong);
 const size = byText(/^Company size/);
 check("options continuing on the next line are added", size && size.type === "single" && size.options.length === 4, size);
 const age = byText(/^Your Age/);
@@ -126,6 +126,22 @@ const pieces = parseQuestionnaire(["SURVEY OF FIRMS", "Thank you for taking part
   "1.\tIn this firm we communicate the change vision" + T, "2.\tIn this firm we explain the reasons for the change and its", "benefits" + T], "file");
 check("a legend given word by word gives the labels and no question", pieces.questions.length === 2 && pieces.questions[0].scale.minLabel === "Strongly disagree", pieces.questions.map((q) => q.text));
 check("a sub-heading wrapped over three lines is kept whole", pieces.questions[0].section.sub === "Preparing Employees for Change", pieces.questions[0].section);
+
+// --- a company-characteristics section, with and without gaps between the options ---
+const head7 = ["SURVEY OF FIRMS", "Thank you for taking part.", "SECTION VIII : ABOUT ENVIRONMENTAL PERFORMANCE", "To what extent do you agree or disagree with the following statements", "Our firm reduced waste and emissions from operations." + S];
+const flat7 = ["SECTION VII: ABOUT YOUR COMPANY CHARACTERISTICS", "Your gender: Female Male", "Your education: High school HND Bachelors Postgraduate", "What is your current position in your company?", "How long has your company been in business? years months 5. What is your company’s estimated annual sales/revenue (before tax deductions)? U$", "Which industry does your company operates in?", "Company size Less than 100 Full-time Employees 101-200 Ful- time Employees", "201- 300 Full-time Employees 301-400 Full-time Employees 400+ Full-time Employees", "Ownership Structure State owned Non-state owned", "What percentage of our firm’s total sales comes from exports?", "1–10%,", "11–25%,", "26–50%,", "51–75%,", "76–100%", "Your Age? …………………… This ends the questionnaire. Thank you very much for your time and participation."];
+const tab7 = ["SECTION VII: ABOUT YOUR COMPANY CHARACTERISTICS", "1.\tYour gender:\tFemale\tMale", "2.\tYour education:\tHigh school\tHND\tBachelors\tPostgraduate", "3.\tWhat is your current position in your company? ……………………", "4.\tHow long has your company been in business?\t……… years\t……… months", "5.\tWhat is your company’s estimated annual sales/revenue (before tax deductions)? US$ ………", "6.\tWhich industry does your company operates in? ……………", "7.\tCompany size\tLess than 100 Full-time Employees\t101-200 Full-time Employees", "201-300 Full-time Employees\t301-400 Full-time Employees\t400+ Full-time Employees", "8.\tOwnership Structure\tState owned\tNon-state owned", "9.\tWhat percentage of our firm’s total sales comes from exports?", "1–10%,\t11–25%,\t26–50%,\t51–75%,\t76–100%", "10.\tYour Age? …………………"];
+for (const [name, rows] of [["without gaps", flat7], ["with gaps", tab7]]) {
+  const q7 = parseQuestionnaire([...head7, ...rows], "f").questions.slice(1), sum = q7.map((q) => `${q.type}:${q.text}${q.options.length ? "=" + q.options.join("|") : ""}`);
+  check(`section VII (${name}): ten questions, the first under the section heading`, q7.length === 10 && /^SECTION VII/.test(q7[0].section.title), sum);
+  check(`section VII (${name}): choices`, sum[0] === "single:Your gender:=Female|Male" && sum[1] === "single:Your education:=High school|HND|Bachelors|Postgraduate" && sum[7] === "single:Ownership Structure=State owned|Non-state owned" && sum[8].endsWith("=1–10%|11–25%|26–50%|51–75%|76–100%"), sum);
+  check(`section VII (${name}): company size has five ranges`, q7[6].text === "Company size" && q7[6].options.length === 5 && /^101-200 Full?-time Employees$/.test(q7[6].options[1]) && q7[6].options[2] === "201-300 Full-time Employees", q7[6]);
+  check(`section VII (${name}): open questions get a written answer, with units shown`, q7[2].type === "text" && q7[3].type === "text" && /\(years, months\)$/.test(q7[3].text) && q7[5].type === "text" && /^Which industry/.test(q7[5].text) && q7[9].type === "number" && q7[9].text === "Your Age?", sum);
+}
+
+// --- options in table cells that wrap onto a second line ---
+const cells = parseQuestionnaire(["Survey", "Intro text.", "6. Which industry does your company operate in?", "7. Company", "size", "Less than 100 Full-time", "Employees", "101-200 Full-time", "Employees", "201-300 Full-time", "Employees", "400+ Full-time", "Employees", "8. Ownership Structure\tState owned\tNon-state owned"], "f").questions;
+check("wrapped table cells: the question and each range option are joined", cells.length === 3 && cells[1].text === "Company size" && cells[1].options.join("|") === "Less than 100 Full-time Employees|101-200 Full-time Employees|201-300 Full-time Employees|400+ Full-time Employees" && cells[2].options.length === 2, cells);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
