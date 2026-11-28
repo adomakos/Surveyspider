@@ -1210,7 +1210,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
   function renderTabs() {
     const avail = S.profile ? openStudies().filter((s) => eligible(s, S.profile)).length : 0;
     renderAcct();
-    const inSurveys = SURVEY_NAV.some(([k]) => k === S.view);
+    const inSurveys = SURVEY_NAV.some(([k]) => k === S.view) || !!SURVEY_EXTRA[S.view], navOn = SURVEY_EXTRA[S.view] || S.view;
     const top = inSurveys ? "surveys" : S.view === "business" || S.view === "signin" ? "account" : S.view === "analytics" || S.view === "consultancy" ? "practices" : S.view;
     $("#tabs").innerHTML = TOPNAV.map(([k, v]) => `<a href="#${k}"${top === k ? ' aria-current="page"' : ""}${navDropGroups(k) ? ` data-drop="${k}"` : ""}>${v}</a>`).join("");
     const sub = $("#subnav");
@@ -1218,7 +1218,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     if (sectionNav) { sub.hidden = false; sub.innerHTML = sectionNav(); sub.setAttribute("aria-label", `${(sub.querySelector(".subnav-label") || {}).textContent || "Section"} pages`); }
     else {
     sub.hidden = !inSurveys;
-    sub.innerHTML = inSurveys ? `<div class="subnav-inner"><span class="subnav-label">Afrimetrica Surveys</span><div class="subnav-links">${SURVEY_NAV.map(([k, v]) => `<a href="#${k}"${S.view === k ? ' aria-current="page"' : ""}>${v}${k === "panel" && avail ? `<span class="count">${avail}</span>` : ""}</a>`).join("")}</div></div>` : "";
+    sub.innerHTML = inSurveys ? `<div class="subnav-inner"><span class="subnav-label">Afrimetrica Surveys</span><div class="subnav-links">${SURVEY_NAV.map(([k, v]) => `<a href="#${k}"${navOn === k ? ' aria-current="page"' : ""}>${v}${k === "panel" && avail ? `<span class="count">${avail}</span>` : ""}</a>`).join("")}</div></div>` : "";
     }
     const b = $("#banner");
     const msg = S.notice || (S.mode === "demo" ? "Demo mode: everything you create is saved in this browser only. Open the published page while signed in to claude.ai to share data with other people." : "") || (S.stale ? "Can't reach the saved data yet. What you see may be out of date." : "");
@@ -3244,8 +3244,10 @@ ${richSummary(st, rows)}`;
   // Main menu. Analytics and Consultancy pages keep their addresses and sit under Practices (Data & Intelligence,
   // Research & Evaluation, Strategy & Advisory); Training is the Executive Education practice; Resources is Insights.
   const TOPNAV = [["home", "Home"], ["about", "About Us"], ["practices", "What We Do"], ["training", "Executive Education"], ["surveys", "Surveys"], ["resources", "Insights"], ["contact", "Contact"], ["account", "My Account"]];
-  const SURVEY_NAV = [["surveys", "Overview"], ["create", "Create"], ["import", "Upload"], ["paper-survey", "Paper surveys"], ["studies", "My surveys"], ["results", "Analyze"], ["panel", "Take surveys"], ["pricing", "Plans"]];
-  const ROUTES = new Set([...TOPNAV.map(([k]) => k), ...SURVEY_NAV.map(([k]) => k), "analytics", "consultancy", "signin", "business", "privacy", "terms", "respond"]);
+  // The Surveys menu (owner's wording). Upload (#import) is reached from Create Online Surveys and counts as part of it.
+  const SURVEY_NAV = [["surveys", "Overview"], ["create", "Create Online Surveys"], ["paper-survey", "Create Paper Surveys"], ["studies", "My Surveys"], ["results", "Analyse"], ["panel", "Take Surveys"], ["pricing", "Online Survey Plans"]];
+  const SURVEY_EXTRA = { import: "create" };
+  const ROUTES = new Set([...TOPNAV.map(([k]) => k), ...SURVEY_NAV.map(([k]) => k), ...Object.keys(SURVEY_EXTRA), "analytics", "consultancy", "signin", "business", "privacy", "terms", "respond"]);
   const CUR = { USD: "US$", GHS: "GH₵", GBP: "£", EUR: "€" };
   const fee = (x, c) => (+x > 0 ? (CUR[c] || "") + (+x).toLocaleString("en-US", { maximumFractionDigits: 2 }) : "Free");
   const fmtDay = (d) => (d ? new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Date to be confirmed");
