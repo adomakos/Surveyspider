@@ -32,6 +32,9 @@ const RESEND_KEY = process.env.RESEND_API_KEY || "";
 const RESEND_URL = process.env.RESEND_API_URL || "https://api.resend.com/emails";
 const EMAIL_FROM = process.env.EMAIL_FROM || "Afrimetrica <onboarding@resend.dev>";
 const RESET_MINUTES = 60;
+// The public contact address. Admin > Settings can override it; this is what shows until then.
+const CONTACT_EMAIL = (process.env.CONTACT_EMAIL || "info@afrimetrica.com").trim();
+const publicSettings = () => ({ ...(db.settings || {}), email: (db.settings && db.settings.email) || CONTACT_EMAIL });
 // Online payments are not connected. Until PAYMENTS=on, responses record no reward and the site shows no prices.
 const PAYMENTS = process.env.PAYMENTS === "on";
 // Share-link limits per connection (IP address) per hour. Offices, campuses and mobile networks put many people
@@ -73,7 +76,7 @@ const shorten = (t, n = 160) => { t = String(t || "").replace(/\s+/g, " ").trim(
 function pageHtml(info, base, known) {
   const url = base + info.path, title = info.title || DEFAULT_TITLE;
   const desc = shorten(info.description && info.description !== DEFAULT_DESC ? info.description : info.h1 && info.path !== "/" ? `${info.h1}. ${DEFAULT_DESC}` : DEFAULT_DESC);
-  const org = { "@type": "Organization", name: "Afrimetrica", url: base + "/", logo: base + "/photos/logo-full.webp", description: DEFAULT_DESC };
+  const org = { "@type": "Organization", name: "Afrimetrica", url: base + "/", logo: base + "/photos/logo-full.webp", description: DEFAULT_DESC, email: (db.settings && db.settings.email) || CONTACT_EMAIL, contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: (db.settings && db.settings.email) || CONTACT_EMAIL } };
   const ld = info.path === "/" ? { "@context": "https://schema.org", "@graph": [org, { "@type": "WebSite", name: "Afrimetrica", url: base + "/" }] }
     : info.path.startsWith("/training/course/") ? { "@context": "https://schema.org", "@type": "Course", name: info.h1 || title, description: desc, url, provider: org } : null;
   const head = (staging() ? `<meta name="robots" content="noindex, nofollow">` : "") + (known ? `<link rel="canonical" href="${attr(info.canonical ? base + info.canonical : url)}">` : `<meta name="robots" content="noindex"><meta name="afrimetrica-status" content="not-found">`) +
@@ -698,7 +701,7 @@ async function handleApi(req, res, url) {
       .map((c) => ({ ...c, sessions: (c.sessions || []).map((s) => ({ ...s, taken: live.filter((e) => e.courseId === c.id && e.sessionId === s.id).length })) }));
     const enrollments = Object.values(db.enrollments).filter((x) => me.isAdmin || x.userId === uid);
     const enquiries = Object.values(db.enquiries).filter((x) => me.isAdmin || x.requesterId === uid);
-    return send(res, 200, { studies, responses, counts, totals, actions, fieldwork, courses, enrollments, enquiries, settings: db.settings || {}, profile: db.profiles[uid] || null, ai: !!client }, { ETag: etag });
+    return send(res, 200, { studies, responses, counts, totals, actions, fieldwork, courses, enrollments, enquiries, settings: publicSettings(), profile: db.profiles[uid] || null, ai: !!client }, { ETag: etag });
   }
 
   if (kind === "public" && okId(id)) {

@@ -318,6 +318,11 @@ check("the sender gets an acknowledgement with a reference", acks.length >= 1 &&
 check("the acknowledgement repeats nothing the sender typed", acks.every((m) => !m.text.includes("We need an evaluation") && !m.text.includes("Kofi")));
 check("at most 3 acknowledgements per address per day", acks.length === 3);
 
+// --- public contact address ---
+{
+  const s0 = (await C.call("GET", "/api/data")).json.settings, home = await (await fetch(base + "/")).text();
+  check("info@afrimetrica.com is the contact address until Admin > Settings sets one", s0.email === "info@afrimetrica.com" && home.includes('"email":"info@afrimetrica.com"'));
+}
 // --- site settings ---
 check("only administrators can change contact details", (await A.call("PUT", "/api/settings", { email: "x@example.com" })).status === 403);
 check("administrators can set contact details", (await Boss.call("PUT", "/api/settings", { email: "info@afrimetrica.test", phone: "+233 30 000 0000", linkedin: "javascript:alert(1)" })).status === 200);
