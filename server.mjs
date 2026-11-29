@@ -372,8 +372,8 @@ function trustedBase(req) {
   const host = String(req.headers.host || "");
   return /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? `http://${host}` : null;
 }
-async function sendEmail(to, subject, html, text) {
-  const r = await fetch(RESEND_URL, { method: "POST", headers: { Authorization: `Bearer ${RESEND_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ from: EMAIL_FROM, to: [to], subject, html, text }) });
+async function sendEmail(to, subject, html, text, replyTo) {
+  const r = await fetch(RESEND_URL, { method: "POST", headers: { Authorization: `Bearer ${RESEND_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ from: EMAIL_FROM, to: [to], subject, html, text, ...(replyTo && EMAIL_RX.test(replyTo) ? { reply_to: replyTo } : {}) }) });
   if (!r.ok) throw new Error(`Resend ${r.status}: ${(await r.text()).slice(0, 300)}`);
 }
 // One branded layout for every Afrimetrica email (HTML plus a plain-text version).
@@ -553,11 +553,14 @@ const ENQUIRY_TYPES = ["analytics", "consultancy", "contact", "training", "maili
 const ENQUIRY_STATUS = ["new", "contacted", "in_progress", "won", "closed", "subscribed", "unsubscribed"];
 const ENROL_STATUS = ["registered", "interest", "confirmed", "attended", "completed", "cancelled"];
 // Email the site owners (ADMIN_EMAILS) about new enquiries and registrations, when Resend is configured.
-function notifyAdmins(req, subject, paragraphs) {
+// New enquiries, requests and registrations go to the public contact address (info@afrimetrica.com unless Admin >
+// Settings sets another) and to everyone in ADMIN_EMAILS. Replying goes straight to the person who wrote.
+function notifyAdmins(req, subject, paragraphs, replyTo) {
   const base = trustedBase(req);
-  if (!RESEND_KEY || !ADMIN_EMAILS.length || !base) return;
-  const m = brandEmail({ name: "" }, { paragraphs, button: "Open the admin area", link: `${base}/#business`, footer: "You're getting this because your address is listed in ADMIN_EMAILS." });
-  for (const to of ADMIN_EMAILS) sendEmail(to, subject, m.html, m.text).catch((e) => console.error("Admin notification failed:", e.message));
+  const to = [...new Set([String(publicSettings().email || "").toLowerCase(), ...ADMIN_EMAILS].filter((x) => EMAIL_RX.test(x)))];
+  if (!RESEND_KEY || !to.length || !base) return;
+  const m = brandEmail({ name: "" }, { paragraphs, button: "Open the admin area", link: `${base}/#business`, footer: replyTo ? "Reply to this email to answer the sender directly." : "Sent by the Afrimetrica website." });
+  for (const addr of to) sendEmail(addr, subject, m.html, m.text, replyTo).catch((e) => console.error("Admin notification failed:", e.message));
 }
 // Tell the person who sent an enquiry or request that it arrived. Nothing they typed is repeated in the email, so the
 // form can't be used to send someone else a message, and each address gets at most 3 of these a day.
@@ -568,12 +571,12 @@ function ackSender(req, email, what, ref, subId) {
   if (subId) {
     const link = `${base}/unsubscribe?id=${encodeURIComponent(subId)}&t=${unsubSig(subId)}`;
     const m = brandEmail({ name: "" }, { paragraphs: ["Thank you for joining the Afrimetrica mailing list. We'll email you about new courses and dates, guides and events, and nothing else.", "You can leave the list at any time with the link below."], button: "Leave the mailing list", link, footer: "If you didn't sign up, use the link above and we won't email you again." });
-    sendEmail(email, "You're on the Afrimetrica mailing list", m.html, m.text).catch((e) => console.error("Mailing-list confirmation failed:", e.message));
+    sendEmail(email, "You're on the Afrimetrica mailing list", m.html, m.text, publicSettings().email).catch((e) => console.error("Mailing-list confirmation failed:", e.message));
     return;
   }
   const m = brandEmail({ name: "" }, { paragraphs: [`Thank you for contacting Afrimetrica. We have received your ${what} and will reply within two working days.`, `Your reference is ${ref}. Please quote it if you write to us about this.`],
     button: "Visit Afrimetrica", link: `${base}/`, footer: "If you didn't send this, you can ignore this email. We won't contact you again about it." });
-  sendEmail(email, "We received your message - Afrimetrica", m.html, m.text).catch((e) => console.error("Acknowledgement email failed:", e.message));
+  sendEmail(email, "We received your message - Afrimetrica", m.html, m.text, publicSettings().email).catch((e) => console.error("Acknowledgement email failed:", e.message));
 }
 function cleanCourse(b, id, cur) {
   const sessions = (Array.isArray(b.sessions) ? b.sessions : []).slice(0, 50).map((x) => ({
@@ -836,7 +839,7 @@ async function handleApi(req, res, url) {
         inputs: b.inputs, survey: isObj(b.survey) ? b.survey : null, quote: b.quote };
       persist();
       ackSender(req, db.fieldwork[id].contact.email.trim().toLowerCase(), "paper survey request", db.fieldwork[id].ref || id.slice(-8).toUpperCase());
-      notifyAdmins(req, `New paper survey request from ${db.fieldwork[id].contact.name}`, [`${db.fieldwork[id].contact.name} (${db.fieldwork[id].contact.email}) requested fieldwork. Quote ${db.fieldwork[id].ref}: US$${Math.round(+(b.quote && b.quote.total) || 0).toLocaleString("en-US")}.`]);
+      notifyAdmins(req, `New paper survey request from ${db.fieldwork[id].contact.name}`, [`From: ${db.fieldwork[id].contact.name} <${db.fieldwork[id].contact.email}>${db.fieldwork[id].contact.phone ? ", " + db.fieldwork[id].contact.phone : ""}`, `${db.fieldwork[id].contact.name} (${db.fieldwork[id].contact.email}) requested fieldwork. Quote ${db.fieldwork[id].ref}: US$${Math.round(+(b.quote && b.quote.total) || 0).toLocaleString("en-US")}.`, ...(db.fieldwork[id].contact.notes ? [`Notes: ${db.fieldwork[id].contact.notes}`] : [])], db.fieldwork[id].contact.email);
       return send(res, 200, { ok: true });
     }
     if (m === "PATCH") {
@@ -879,7 +882,7 @@ async function handleApi(req, res, url) {
           const m = brandEmail(me.user, { paragraphs: session ? [`You're registered for ${course.title} (${when}).`, "We'll email you the payment details to confirm your place. You can see or cancel your registration in My Account."] : [`Thank you for your interest in ${course.title}.`, "We'll let you know when new dates are set. You can see your registrations in My Account."], button: "Open My Account", link: `${base}/#account`, footer: `Reference R-${id.slice(-8).toUpperCase()}. If you didn't register, reply to this email.` });
           sendEmail(en.email, session ? `Registration received: ${course.title}` : `Interest registered: ${course.title}`, m.html, m.text).catch((e) => console.error("Registration confirmation failed:", e.message));
         } }
-      notifyAdmins(req, `New ${session ? "course registration" : "course interest"}: ${course.title}`, [`${db.enrollments[id].name || me.user.email} (${me.user.email}) ${session ? `registered for ${course.title}, session starting ${session.start || "date to be confirmed"}` : `registered interest in ${course.title}`}.`]);
+      notifyAdmins(req, `New ${session ? "course registration" : "course interest"}: ${course.title}`, [`${db.enrollments[id].name || me.user.email} (${me.user.email}) ${session ? `registered for ${course.title}, session starting ${session.start || "date to be confirmed"}` : `registered interest in ${course.title}`}.`, ...(db.enrollments[id].phone ? [`Phone: ${db.enrollments[id].phone}`] : [])], me.user.email);
       return send(res, 200, { ok: true });
     }
     if (m === "PATCH") {
@@ -908,7 +911,13 @@ async function handleApi(req, res, url) {
       const q = db.enquiries[id];
       if (q.type === "mailing") { q.status = "subscribed"; q.consentAt = Date.now(); persist(); }
       ackSender(req, q.contact.email, "enquiry", "E-" + id.slice(-8).toUpperCase(), q.type === "mailing" ? id : null);
-      notifyAdmins(req, `New ${q.type} enquiry from ${q.contact.name}`, [`${q.contact.name} (${q.contact.email}${q.contact.organisation ? ", " + q.contact.organisation : ""}) sent a ${q.type} enquiry${q.details.service ? " about " + q.details.service : ""}.`, q.message.slice(0, 600)]);
+      const kind = { contact: "message", mailing: "mailing-list sign-up", analytics: "data analysis enquiry", consultancy: "research and advisory enquiry", training: "training enquiry" }[q.type] || "enquiry";
+      notifyAdmins(req, `New ${kind} from ${q.contact.name}${q.subject ? ": " + q.subject.slice(0, 80) : ""}`, [
+        `From: ${q.contact.name} <${q.contact.email}>`,
+        ...(q.contact.phone ? [`Phone: ${q.contact.phone}`] : []), ...(q.contact.organisation ? [`Organisation: ${q.contact.organisation}`] : []),
+        ...(q.subject ? [`Subject: ${q.subject}`] : []), ...(q.details.service ? [`Service: ${q.details.service}`] : []),
+        ...(q.details.timeline ? [`Timeline: ${q.details.timeline}`] : []), ...(q.details.budget ? [`Budget: ${q.details.budget}`] : []),
+        `Reference: E-${id.slice(-8).toUpperCase()}`, q.message], q.contact.email);
       return send(res, 200, { ok: true });
     }
     if (m === "PATCH") {

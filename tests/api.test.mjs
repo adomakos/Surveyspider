@@ -306,7 +306,15 @@ check("other people can't see the enquiry", (await B.call("GET", "/api/data")).j
 check("administrators see enquiries", (await Boss.call("GET", "/api/data")).json.enquiries.some((e) => e.id === "q1"));
 check("only administrators can update enquiries", (await Anon.call("PATCH", "/api/enquiries/q1", { status: "won" })).status === 403 && (await Boss.call("PATCH", "/api/enquiries/q1", { status: "contacted" })).status === 200);
 await wait(150);
-check("administrators are emailed about enquiries", emails.some((m) => m.to[0] === "boss@example.com" && /consultancy enquiry from Kofi/.test(m.subject)));
+check("administrators are emailed about enquiries", emails.some((m) => m.to[0] === "boss@example.com" && /research and advisory enquiry from Kofi/.test(m.subject)));
+{
+  const toInfo = emails.find((m) => m.to[0] === "info@afrimetrica.com" && /enquiry from Kofi/.test(m.subject));
+  check("enquiries are emailed to the public contact address (info@afrimetrica.com)", !!toInfo);
+  const ackK = emails.find((m) => m.to[0] === "kofi@example.com" && /We received your message/.test(m.subject));
+  check("replies to the acknowledgement go to info@afrimetrica.com", !!ackK && ackK.reply_to === "info@afrimetrica.com");
+  check("pressing Reply answers the person who sent the enquiry", !!toInfo && toInfo.reply_to === "kofi@example.com");
+  check("the email carries the sender's details and whole message", !!toInfo && /From: Kofi <kofi@example.com>/.test(toInfo.text) && /Organisation: NGO/.test(toInfo.text) && toInfo.text.includes(enq.message) && /Reference: E-/.test(toInfo.text));
+}
 await Anon.call("POST", "/api/auth/signup", { email: "kofi@example.com", password: "kofi password 1" });
 check("an enquiry sent before signing up moves into the new account", (await Anon.call("GET", "/api/data")).json.enquiries.some((e) => e.id === "q1"));
 let enqLimited = false; const Spam = browser("6");
