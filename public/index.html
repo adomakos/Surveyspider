@@ -89,6 +89,8 @@ a { color: var(--accent); }
 .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
 .tabs a { padding: 7px 11px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
 .tabs a:hover { color: var(--ink); background: var(--bg); }
+.tabs a.nav-mail { color: var(--gold-hi, var(--gold)); margin-left: 8px; }
+.tabs a.nav-mail svg { flex: none; }
 .tabs a[aria-current="page"] { color: var(--ink); background: var(--accent-soft); }
 .count { font-family: var(--font-mono); font-size: 0.7rem; background: var(--gold); color: #0e1d3a; border-radius: 999px; padding: 0 6px; }
 
@@ -1294,7 +1296,8 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     renderAcct();
     const inSurveys = SURVEY_NAV.some(([k]) => k === S.view) || !!SURVEY_EXTRA[S.view], navOn = SURVEY_EXTRA[S.view] || S.view;
     const top = inSurveys ? "surveys" : S.view === "business" || S.view === "signin" ? "account" : S.view === "analytics" || S.view === "consultancy" ? "practices" : S.view;
-    $("#tabs").innerHTML = TOPNAV.map(([k, v]) => `<a href="#${k}"${top === k ? ' aria-current="page"' : ""}${navDropGroups(k) ? ` data-drop="${k}"` : ""}>${v}</a>`).join("");
+    $("#tabs").innerHTML = TOPNAV.map(([k, v]) => `<a href="#${k}"${top === k ? ' aria-current="page"' : ""}${navDropGroups(k) ? ` data-drop="${k}"` : ""}>${v}</a>`).join("")
+      + (() => { const em = (S.settings && S.settings.email) || "info@afrimetrica.com"; return `<a class="nav-mail" href="mailto:${esc(em)}" aria-label="Email us at ${esc(em)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(em)}</a>`; })();
     const sub = $("#subnav");
     const sectionNav = { account: accNav, about: abNav, practices: prNav, training: trNav, analytics: anNav, consultancy: coNav, resources: resNav, contact: ctNav }[S.view];
     if (sectionNav) { sub.hidden = false; sub.innerHTML = sectionNav(); sub.setAttribute("aria-label", `${(sub.querySelector(".subnav-label") || {}).textContent || "Section"} pages`); }
