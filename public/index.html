@@ -325,6 +325,26 @@ a.band-item { text-decoration: none; }
 .bill-toggle { flex: none; white-space: nowrap; display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--surface); }
 .bill-toggle button { font: inherit; font-size: 0.88rem; border: 0; background: transparent; color: var(--muted); padding: 7px 14px; border-radius: 999px; cursor: pointer; }
 .bill-toggle button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.tier { display: flex; flex-direction: column; gap: 12px; padding: 24px; }
+.tier h2 { font-size: 1.35rem; margin: 0 0 4px; }
+.tier-price { display: flex; align-items: baseline; gap: 6px; min-height: 52px; }
+.tier-price b { font-family: var(--font-display); font-size: 2.6rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1; }
+.tier-price span { color: var(--muted); }
+.tier-price .tier-custom { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; color: var(--ink); }
+.tier .btn { justify-content: center; }
+.tier ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.tier ul.tier-limits { border-top: 1px solid var(--line); padding-top: 12px; }
+.tier-limits li { display: flex; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 8px; font-size: 0.92rem; }
+.tier-limits li.hl { background: color-mix(in srgb, var(--gold) 22%, transparent); font-weight: 600; }
+.tier-limits svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tier ul.tier-feats { padding-top: 8px; }
+.tier-feats li { position: relative; padding: 5px 0 5px 26px; font-size: 0.9rem; }
+.tier-feats li.head { font-weight: 700; }
+.tier-feats li::before { position: absolute; left: 4px; top: 4px; font-weight: 700; }
+.tier-feats li.tick::before, .tier-feats li.head::before { content: "\2713"; }
+.tier-feats li.plus::before { content: "+"; }
+@media (max-width: 900px) { .tiers { grid-template-columns: 1fr; } }
 .plans { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: stretch; padding-top: 10px; }
 .plan { position: relative; }
 .plan.popular { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
@@ -1504,66 +1524,48 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
       <div class="row wrap" style="justify-content:flex-end"><a class="btn gold" href="#paper-survey">Get an instant quote</a></div>
     </section>
     <section class="cta-strip">
-      ${PAYMENTS ? `<div><h2>Paid plans from $15 a month</h2><p class="muted">Up to 75% less than comparable SurveyMonkey plans. Start free with 300 responses a month.</p></div>
-      <a class="btn primary" href="#pricing">Compare plans</a>` : `<div><h2>Free while we launch</h2><p class="muted">Every survey feature is free while online payment is being set up. Nothing is ever charged without your agreement.</p></div>
-      <a class="btn primary" href="#pricing">See what's included</a>`}
+      ${PAYMENTS ? `<div><h2>Team plans from $21 per user a month</h2><p class="muted">Unlimited surveys and questions, AI drafting and built-in statistics.</p></div>
+      <a class="btn primary" href="#pricing">Compare plans</a>` : `<div><h2>Free while we launch</h2><p class="muted">Every survey feature is free while online payment is being set up. Team plans will start from $21 per user a month; nothing is ever charged without your agreement.</p></div>
+      <a class="btn primary" href="#pricing">See the plans</a>`}
       <a class="btn" href="#surveys/help">Help and answers</a>
     </section>`;
   }
 
   // ---------- PRICING ----------
-  const PLANS = [
-    { id: "free", name: "Free", annual: 0, monthly: 0, unit: "", blurb: "Try every core feature.", feats: ["3 live surveys", "Unlimited questions", "300 responses a month", "Word, PDF and Excel upload", "Charts and insight cards", "10 AI actions a month", "Excel and CSV export"] },
-    { id: "starter", name: "Starter", annual: 15, monthly: 19, unit: "/month", blurb: "For individuals and small projects.", vs: [39, "SurveyMonkey Advantage"], feats: ["Unlimited surveys and questions", "15,000 responses a year", "200 AI actions a month", "Rating, Likert and NPS scales", "Compare groups", "Attention checks and quality review"] },
-    { id: "pro", name: "Professional", annual: 35, monthly: 45, unit: "/month", popular: true, blurb: "Full analytics and AI for researchers.", vs: [139, "SurveyMonkey Premier"], feats: ["Everything in Starter", "40,000 responses a year", "Unlimited AI reports and Ask your data", "Key driver analysis", "AI question checker", "Publish to the insights library", "Priority email support"] },
-    { id: "team", name: "Team", annual: 22, monthly: 28, unit: "/user/month", note: "Minimum 3 users", blurb: "For HR, L&D and research teams.", vs: [30, "SurveyMonkey Team Advantage"], feats: ["Everything in Professional for each user", "60,000 responses a year, shared", "Training and development toolkit", "Central billing", "Onboarding call"] },
-    { id: "research", name: "Research", annual: 149, monthly: 189, unit: "/month", blurb: "For universities and agencies.", vs: [420, "Qualtrics Strategic Research"], feats: ["Everything in Team for up to 5 users", "150,000 responses a year", "Participant panel fee cut to 20%", "Dedicated research adviser", "Invoice billing"] }
+  // Team plans priced 30% below SurveyMonkey's US list prices (Team Advantage $30, Team Premier $92 per user per
+  // month, billed annually, 3-user minimum; third-party pricing guides, November 2026). Only features the platform
+  // has today are listed. Until PAYMENTS is on, every plan is free and the buttons start a free survey.
+  const ICON = {
+    users: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>',
+    surveys: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+    questions: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16"/></svg>',
+    responses: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 7 0 1 1 3.5 5.8L4 19l1-3.3A7 7 0 0 1 4 12z"/></svg>',
+  };
+  const TIERS = [
+    { id: "team", name: "Team Standard", blurb: "Reliable surveys and clear results for your team.", price: 21, unit: "/ user / month", note: "Starting at 3 users, billed annually",
+      limits: [["users", "3+ users"], ["surveys", "Unlimited surveys"], ["questions", "Unlimited questions"], ["responses", "50,000 responses per year"]],
+      head: "", feats: ["AI survey drafting, up to 60 questions", "AI question checker", "Word, PDF and Excel questionnaire upload", "Likert, rating, NPS and grid questions with sections", "Share links for WhatsApp, email and social media", "Attention checks and quality review", "Charts for every question", "Excel and CSV export"] },
+    { id: "premier", name: "Team Premier", blurb: "Deeper statistical analysis and AI insight.", price: 64, unit: "/ user / month", note: "Starting at 3 users, billed annually",
+      limits: [["users", "3+ users"], ["surveys", "Unlimited surveys"], ["questions", "Unlimited questions"], ["responses", "100,000 responses per year"]],
+      head: "Everything in Team Standard", feats: ["Cross-tabs with chi-square tests", "Group comparisons with t-tests and ANOVA", "Correlation matrix", "Key driver analysis", "AI insight reports", "Ask your data in plain English", "Publish findings to the insights library", "Priority email support"] },
+    { id: "enterprise", name: "Enterprise", blurb: "For organisations, universities and agencies with larger programmes.", price: null, note: "Custom pricing for your organisation",
+      limits: [["users", "5+ users"], ["surveys", "Unlimited surveys"], ["questions", "Unlimited questions"], ["responses", "Custom response limit"]],
+      head: "Everything in Team Premier", feats: ["Dedicated research adviser", "Face-to-face fieldwork by our field teams", "Survey methods training for your staff", "Invoice billing", "Onboarding call"] },
   ];
-  const COMPARE = [
-    ["Entry paid plan (billed yearly)", "$15/month", "$39/month (Advantage)", "About $35/month (Professional)", "Not published"],
-    ["Advanced individual plan", "$35/month", "$139/month (Premier)", "About $59/month (Business)", "Not published"],
-    ["Team plan, per user", "$22/month, 3+ users", "$30/month, 3+ users (Team Advantage)", "Not listed", "Not published"],
-    ["Research plan", "$149/month, 150,000 responses a year", "Not listed", "About $255/month (Enterprise)", "$420/month (Strategic Research, 1,000 responses)"],
-    ["Free plan", "300 responses a month, unlimited questions", "Limited free plan", "10 questions per survey (reported)", "500 responses in total, 30 questions per survey (reported)"],
-    ["Paid participant panel", `Built in, ${Math.round(FEE * 100)}% fee`, "Paid add-on", "Not offered", "Paid add-on"]
-  ];
-  function viewPricingLaunch() {
-    const incl = ["Unlimited surveys and questions", "Word, PDF and Excel questionnaire upload", "Rating, Likert, NPS and grid questions", "Share links for email, WhatsApp and social media", "Charts, group comparisons and key driver analysis", "AI survey drafting and question checks", "Excel and CSV export"];
-    return `<div class="page-head"><div><span class="eyebrow gold">Online Survey Plans</span><h1>Free while we launch</h1><p class="muted" style="max-width:62ch">Every Afrimetrica Surveys feature is free while online payment is being set up. Paid plans will be introduced later; you will be told before any charge applies, and nothing is charged without your agreement.</p></div></div>
-      <div class="split">
-        <section class="card"><h2>What's included</h2><ul class="ticks small">${incl.map((f) => `<li><div><b>${esc(f)}</b></div></li>`).join("")}</ul><a class="btn primary" href="#create" style="align-self:flex-start">Create a survey</a></section>
-        <section class="card"><h2>Larger projects</h2><p class="muted">For universities, agencies and organisations that need many users, a research adviser or invoice billing, tell us what you need and we'll reply with a proposal.</p><a class="btn" href="#contact" style="align-self:flex-start">Talk to us</a>
-          <h2 style="margin-top:12px">Paper survey fieldwork</h2><p class="muted">Face-to-face questionnaires, in-depth interviews and focus groups are priced per project. Upload your questionnaire on the Paper Survey tab for an instant quote in US dollars.</p><a class="btn" href="#paper-survey" style="align-self:flex-start">Get a quote</a></section>
-      </div>`;
-  }
   function viewPricing() {
-    if (!PAYMENTS) return viewPricingLaunch();
-    const yearly = S.billing === "annual";
-    return `<div class="page-head"><div><span class="eyebrow gold">Pricing</span><h1>Simple plans. Lower prices.</h1><p class="muted" style="max-width:60ch">All prices in US dollars. Every plan includes the survey builder, Word and PDF upload, rating and Likert scales, and charts.</p></div>
-      <div class="bill-toggle" role="group" aria-label="Billing period"><button data-act="billing" data-v="annual" aria-pressed="${yearly}">Billed yearly</button><button data-act="billing" data-v="monthly" aria-pressed="${!yearly}">Billed monthly</button></div></div>
-      <section class="plans">${PLANS.map((p) => {
-        const price = yearly ? p.annual : p.monthly;
-        const save = p.vs && yearly ? Math.round((1 - p.annual / p.vs[0]) * 100) : 0;
-        return `<article class="card plan${p.popular ? " popular" : ""}">${p.popular ? `<span class="badge">Most popular</span>` : ""}
-          <div><h2>${p.name}</h2><p class="hint">${esc(p.blurb)}</p></div>
-          <div class="price"><b>$${price}</b><span>${price ? p.unit : "forever"}</span></div>
-          ${p.note ? `<span class="hint">${p.note}</span>` : ""}${save > 0 ? `<span class="save">${save}% less than ${p.vs[1]}</span>` : yearly || !p.annual ? "" : `<span class="hint">$${p.annual}${p.unit} if billed yearly</span>`}
-          <ul>${p.feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
-          <button class="btn ${p.popular ? "gold" : p.id === "free" ? "primary" : ""}" data-act="plan" data-id="${p.id}">${p.id === "free" ? "Start free" : p.id === "research" ? "Talk to us" : "Choose " + p.name}</button>
-        </article>`;
-      }).join("")}</section>
-      <section class="card"><div class="qmeta"><h2>How we compare</h2><span class="hint">Competitor prices from public pricing guides, November 2026</span></div>
-        <div class="table-wrap" tabindex="0"><table><thead><tr><th></th><th>Afrimetrica</th><th>SurveyMonkey</th><th>SurveyHero</th><th>Qualtrics</th></tr></thead><tbody>
-        ${COMPARE.map((r) => `<tr><th scope="row" style="text-transform:none;letter-spacing:0;font-family:var(--font-body);font-size:.86rem;color:var(--ink)">${esc(r[0])}</th><td class="us">${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td></tr>`).join("")}
-        </tbody></table></div>
-        <p class="hint">Competitor figures come from third-party pricing guides, not the vendors' own pages, and can change. Sources: <a href="https://survicate.com/blog/surveymonkey-pricing/" target="_blank" rel="noopener">SurveyMonkey (Survicate)</a>, <a href="https://www.softwareadvice.com/product/450556-SurveyHero/" target="_blank" rel="noopener">SurveyHero (Software Advice)</a>, <a href="https://costbench.com/software/survey-software/qualtrics/" target="_blank" rel="noopener">Qualtrics (Costbench)</a>, <a href="https://www.qualtrics.com/support/survey-platform/managing-your-account/trial-accounts/" target="_blank" rel="noopener">Qualtrics free accounts</a>.</p>
-      </section>
+    const btn = (p) => p.id === "enterprise" ? `<a class="btn" href="#contact">Talk to us</a>` : `<a class="btn${p.id === "premier" ? " primary" : ""}" href="#create">${PAYMENTS ? "Sign up" : "Start free"}</a>`;
+    return `<div class="page-head"><div><span class="eyebrow gold">Online Survey Plans</span><h1>Plans for teams</h1><p class="muted" style="max-width:62ch">Prices in US dollars. ${PAYMENTS ? "" : "<b>Free while we launch:</b> every feature is unlocked at no cost until online payment opens. You will be told before any charge applies, and nothing is charged without your agreement."}</p></div></div>
+      <section class="tiers" aria-label="Plans">${TIERS.map((p) => `<article class="card tier" aria-labelledby="tier-${p.id}">
+        <div><h2 id="tier-${p.id}">${esc(p.name)}</h2><p class="muted">${esc(p.blurb)}</p></div>
+        <div class="tier-price">${p.price ? `<b>$${p.price}</b><span>${p.unit}</span>` : `<span class="tier-custom">Custom</span>`}</div>
+        <p class="hint">${esc(p.note)}</p>
+        ${btn(p)}
+        <ul class="tier-limits">${p.limits.map(([k, v]) => `<li${k === "responses" ? ' class="hl"' : ""}>${ICON[k]}<span>${esc(v)}</span></li>`).join("")}</ul>
+        <ul class="tier-feats">${p.head ? `<li class="head">${esc(p.head)}</li>` : ""}${p.feats.map((f) => `<li class="${p.head ? "plus" : "tick"}">${esc(f)}</li>`).join("")}</ul>
+      </article>`).join("")}</section>
       <div class="split">
-        <section class="card"><h2>Participant panel</h2><p class="muted">Recruit real people for any survey. You set the reward, with a guide of at least $8 per hour, and pay a ${Math.round(FEE * 100)}% platform fee on top. The fee drops to 20% on the Research plan and for verified academic accounts.</p><p class="hint">For comparison, Prolific charges 33.3% for academic and 42.8% for commercial customers (<a href="https://www.prolific.com/pricing" target="_blank" rel="noopener">Prolific pricing</a>).</p></section>
-        <section class="card"><h2>Paper survey fieldwork</h2><p class="muted">Face-to-face questionnaires, in-depth interviews and focus groups are priced per project. Upload your questionnaire on the Paper Survey tab for an instant quote in US dollars.</p><a class="btn" href="#paper-survey" style="align-self:flex-start">Get a quote</a></section>
-      </div>
-      <div class="split">
-        <section class="card"><h2>Questions about pricing</h2><dl class="kv" style="grid-template-columns:1fr;gap:4px 0"><dt>What counts as an AI action?</dt><dd>One AI survey draft, question check, insight report or Ask your data question.</dd><dt>Can I change plans later?</dt><dd>Yes. Upgrades apply at once and downgrades at your next billing date.</dd><dt>Do unused responses roll over?</dt><dd>No. Yearly plans give you the whole year's responses up front.</dd></dl></section>
+        <section class="card"><h2>Paper survey fieldwork</h2><p class="muted">Face-to-face questionnaires, in-depth interviews and focus groups are priced per project. Upload your questionnaire for an instant quote in US dollars.</p><a class="btn" href="#paper-survey" style="align-self:flex-start">Get a quote</a></section>
+        <section class="card"><h2>Questions about plans</h2><dl class="kv" style="grid-template-columns:1fr;gap:4px 0"><dt>What happens during the launch?</dt><dd>Everything is free. When online payment opens you choose a plan; nothing is charged automatically.</dd><dt>What counts as a response?</dt><dd>One person's completed answers to one survey, collected online or through a share link.</dd><dt>Need something else?</dt><dd><a href="#surveys/help">Read the help</a> or <a href="#contact">talk to us</a>.</dd></dl></section>
       </div>`;
   }
 

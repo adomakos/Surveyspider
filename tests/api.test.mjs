@@ -445,6 +445,8 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
   const srv = readFileSync(new URL("../server.mjs", import.meta.url), "utf8");
   check("the help page's figures match the code (5,000 link responses, groups under 3 hidden, up to 60 AI questions)",
     /const LINK_CAP = 5000;/.test(srv) && page.includes("up to 5,000 responses per survey") && /const MIN_GROUP = 3;/.test(page) && page.includes("fewer than 3 people") && page.includes('[60, "About 60 questions"]'));
+  check("team plans are $21 and $64 per user a month (30% below SurveyMonkey's $30 and $92), Enterprise is custom", /name: "Team Standard"[^\n]*price: 21,/.test(page) && /name: "Team Premier"[^\n]*price: 64,/.test(page) && /name: "Enterprise"[^\n]*price: null/.test(page));
+  check("while payments are off the plans start free and nothing offers to take payment", /\$\{PAYMENTS \? "Sign up" : "Start free"\}/.test(page) && !/"Choose " \+ p\.name/.test(page));
   check("no leftover 'paid surveys' wording", !/Take paid surveys|take paid studies|take paid surveys/.test(page));
 }
 
