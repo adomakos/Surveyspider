@@ -984,7 +984,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     if (qs.get("auth") === "google") { try { await api("POST", "/api/auth/claim"); } catch (e) {} setTimeout(() => toast("Signed in with Google."), 300); }
     const vt = qs.get("verify");
     if (vt && /^[0-9a-f]{64}$/.test(vt)) {
-      try { await api("POST", "/api/auth/verify", { token: vt }); applyMe(await api("GET", "/api/me")); setTimeout(() => toast("Email confirmed. Thanks! You can now launch surveys, take paid studies and use AI."), 300); }
+      try { await api("POST", "/api/auth/verify", { token: vt }); applyMe(await api("GET", "/api/me")); setTimeout(() => toast("Email confirmed. Thanks! You can now launch surveys, take part in studies and use AI."), 300); }
       catch (e) { S.notice = (e && e.message) || "That confirmation link didn't work."; setTimeout(() => { S.notice = ""; renderTabs(); }, 15000); }
     }
     const rt = qs.get("reset");
@@ -1255,7 +1255,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     const b = $("#banner");
     const msg = S.notice || (S.mode === "demo" ? "Demo mode: everything you create is saved in this browser only. Open the published page while signed in to claude.ai to share data with other people." : "") || (S.stale ? "Can't reach the saved data yet. What you see may be out of date." : "");
     b.hidden = !msg; b.textContent = msg;
-    if (!msg && unverified()) { b.hidden = false; b.innerHTML = `<b>Confirm your email address.</b> We sent a link to ${esc(S.user.email)}. You can browse and save drafts now; confirm to launch surveys, take paid studies and use AI. <button type="button" class="linkbtn" data-act="resendVerify">Send it again</button>`; }
+    if (!msg && unverified()) { b.hidden = false; b.innerHTML = `<b>Confirm your email address.</b> We sent a link to ${esc(S.user.email)}. You can browse and save drafts now; confirm to launch surveys, take part in studies and use AI. <button type="button" class="linkbtn" data-act="resendVerify">Send it again</button>`; }
     document.documentElement.style.setProperty("--header-h", `${($(".topbar") || {}).offsetHeight || 110}px`);
     // Contact details come from Admin → Settings, so the footer shows only what the owner has confirmed.
     const footContact = () => { const c = S.settings || {}, bits = [c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "", c.phone ? esc(c.phone) : ""].filter(Boolean); return bits.length ? `<span class="hint">Contact: ${bits.join(" · ")}</span><br>` : ""; };
@@ -4811,8 +4811,8 @@ ${richSummary(st, rows)}`;
       ]) + `<p>Some of these providers store or process data outside Ghana. We may also disclose data where the law requires it.</p>`],
       ["How long we keep it", `<p>We keep personal data only as long as we need it for the purposes above or as the law requires. You can ask us to delete your account and data at any time; some records, such as invoices, may need to be kept for legal reasons.</p>`],
       ["How we protect it", `<p>Passwords are stored only in protected (hashed) form, connections to the website are encrypted, and access to personal data is limited to people who need it to provide our services.</p>`],
-      ["Your rights", `<p>Under Ghana's Data Protection Act, 2012 (Act 843), and other laws that may apply to you, you can ask us to:</p>` + ul(["tell you what personal data we hold about you and give you a copy", "correct data that is wrong", "delete your data", "stop using your data for a purpose you object to, such as our mailing list"]) + `<p>To make a request, <a href="#contact">contact us</a>. If you are not satisfied with our answer, you can complain to Ghana's Data Protection Commission.</p>`],
-      ["Children", `<p>Our services are for adults. You must be 18 or over to create a participant profile or take paid surveys.</p>`],
+      ["Your rights", `<p>Under Ghana's Data Protection Act, 2012 (Act 843), and other laws that may apply to you, you can ask us to:</p>` + ul(["tell you what personal data we hold about you and give you a copy", "correct data that is wrong", "delete your data", "stop using your data for a purpose you object to, such as our mailing list"]) + `<p>If you have an account, you can download a copy of your data or delete your account yourself under My Account → Your data.</p><p>To make a request, <a href="#contact">contact us</a>. If you are not satisfied with our answer, you can complain to Ghana's Data Protection Commission.</p>`],
+      ["Children", `<p>Our services are for adults. You must be 18 or over to create a participant profile or take part in surveys.</p>`],
       ["Changes and contact", `<p>We will update this notice when our practices change and show the date at the top. Questions? <a href="#contact">Contact us</a>.</p>`],
     ]);
   }
@@ -4887,13 +4887,26 @@ ${richSummary(st, rows)}`;
     const enq = S.enquiries.filter((e) => e.requesterId === S.uid).sort((a, b) => b.createdAt - a.createdAt);
     const fw = S.fieldwork.filter((f) => f.requesterId === S.uid);
     const mine = myStudies();
-    const sec = { courses: `<section class="card"><div class="qmeta"><h2>My courses</h2><a class="btn small" href="#training">Browse courses</a></div>${myCourses()}`, surveys: `<section class="card"><div class="qmeta"><h2>My surveys</h2><a class="btn small" href="#studies">Open My surveys</a></div><p class="muted">${mine.length ? `${mine.length} survey${mine.length === 1 ? "" : "s"}: ${mine.filter((x) => x.status === "live").length} live, ${mine.filter((x) => x.status === "draft").length} draft.` : "You haven't created a survey yet."}</p><div class="row wrap"><a class="btn small primary" href="#create">Create a survey</a><a class="btn small" href="#panel">Take paid surveys</a></div></section>`, enquiries: `<section class="card"><h2>My enquiries</h2>${enq.length || fw.length ? `<div class="table-wrap" tabindex="0"><table><thead><tr><th>Date</th><th>About</th><th>Status</th></tr></thead><tbody>${enq.map((e) => `<tr><td class="n">${fmtDate(e.createdAt)}</td><td>${esc({ analytics: "Data analysis", consultancy: "Consultancy", contact: "General", training: "Training" }[e.type] || e.type)}${e.details && e.details.service ? ` · ${esc(e.details.service)}` : ""}</td><td><span class="pill">${st[e.status] || e.status}</span></td></tr>`).join("")}${fw.map((f) => `<tr><td class="n">${fmtDate(f.createdAt)}</td><td>Paper survey fieldwork · ${esc(f.ref || "")}</td><td><span class="pill">${esc({ new: "Received", contacted: "We've been in touch", quoted: "Final quote sent", won: "Agreed", lost: "Closed" }[f.status] || f.status)}</span></td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">No enquiries yet. Ask us about <a href="#consultancy">consultancy</a>, <a href="#practices/data-intelligence">analysis</a> or <a href="#training">training</a>.</p>`}</section>`, profile: `<section class="card"><h2>Profile</h2>${API ? `<dl class="kv"><dt>Name</dt><dd>${esc(u.name || "—")}</dd><dt>Email</dt><dd>${esc(u.email)}</dd><dt>Sign-in</dt><dd>${u.google ? "Google" : "Email and password"}</dd><dt>Email</dt><dd>${unverified() ? `<span class="warn">Not confirmed</span> <button class="linkbtn" data-act="resendVerifyAcct">Send link again</button>` : "Confirmed"}</dd></dl><div><button class="btn small ghost" data-act="signout">Sign out</button></div>` : `<p class="muted">On claude.ai, Afrimetrica uses your Claude account.</p>`}</section>`, participant: `<section class="card"><h2>Participant profile</h2><p class="muted">${S.profile ? `${esc(S.profile.age)} · ${esc(S.profile.gender)} · ${esc(S.profile.country)} · ${esc(S.profile.occupation)}` : "Set up a short profile to take paid surveys."}</p><a class="btn small" href="#panel" style="align-self:flex-start">${S.profile ? "Studies and earnings" : "Set up profile"}</a></section>` };
+    const sec = { courses: `<section class="card"><div class="qmeta"><h2>My courses</h2><a class="btn small" href="#training">Browse courses</a></div>${myCourses()}`, surveys: `<section class="card"><div class="qmeta"><h2>My surveys</h2><a class="btn small" href="#studies">Open My surveys</a></div><p class="muted">${mine.length ? `${mine.length} survey${mine.length === 1 ? "" : "s"}: ${mine.filter((x) => x.status === "live").length} live, ${mine.filter((x) => x.status === "draft").length} draft.` : "You haven't created a survey yet."}</p><div class="row wrap"><a class="btn small primary" href="#create">Create a survey</a><a class="btn small" href="#panel">Take surveys</a></div></section>`, enquiries: `<section class="card"><h2>My enquiries</h2>${enq.length || fw.length ? `<div class="table-wrap" tabindex="0"><table><thead><tr><th>Date</th><th>About</th><th>Status</th></tr></thead><tbody>${enq.map((e) => `<tr><td class="n">${fmtDate(e.createdAt)}</td><td>${esc({ analytics: "Data analysis", consultancy: "Consultancy", contact: "General", training: "Training" }[e.type] || e.type)}${e.details && e.details.service ? ` · ${esc(e.details.service)}` : ""}</td><td><span class="pill">${st[e.status] || e.status}</span></td></tr>`).join("")}${fw.map((f) => `<tr><td class="n">${fmtDate(f.createdAt)}</td><td>Paper survey fieldwork · ${esc(f.ref || "")}</td><td><span class="pill">${esc({ new: "Received", contacted: "We've been in touch", quoted: "Final quote sent", won: "Agreed", lost: "Closed" }[f.status] || f.status)}</span></td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">No enquiries yet. Ask us about <a href="#consultancy">consultancy</a>, <a href="#practices/data-intelligence">analysis</a> or <a href="#training">training</a>.</p>`}</section>`, profile: `<section class="card"><h2>Profile</h2>${API ? `<dl class="kv"><dt>Name</dt><dd>${esc(u.name || "—")}</dd><dt>Email</dt><dd>${esc(u.email)}</dd><dt>Sign-in</dt><dd>${u.google ? "Google" : "Email and password"}</dd><dt>Email</dt><dd>${unverified() ? `<span class="warn">Not confirmed</span> <button class="linkbtn" data-act="resendVerifyAcct">Send link again</button>` : "Confirmed"}</dd></dl><div><button class="btn small ghost" data-act="signout">Sign out</button></div>` : `<p class="muted">On claude.ai, Afrimetrica uses your Claude account.</p>`}</section>`, participant: `<section class="card"><h2>Participant profile</h2><p class="muted">${S.profile ? `${esc(S.profile.age)} · ${esc(S.profile.gender)} · ${esc(S.profile.country)} · ${esc(S.profile.occupation)}` : "Set up a short profile to take part in surveys."}</p><a class="btn small" href="#panel" style="align-self:flex-start">${S.profile ? "Studies and earnings" : "Set up profile"}</a></section>` };
+    // Your data: a copy of everything tied to the account, and permanent deletion (confirmed with the password,
+    // or for Google-only accounts by typing the email address).
+    if (API) sec.data = `<section class="card" aria-labelledby="dataH"><h2 id="dataH">Your data</h2>
+      <p class="muted">Download a copy of everything stored with your account: your profile, surveys, the answers to your surveys, your own answers, enquiries and course registrations.</p>
+      <button class="btn small" data-act="exportMe" style="align-self:flex-start">Download my data</button>
+      <details${S.delOpen ? " open" : ""}><summary>Delete my account</summary>
+        <form id="deleteAccountForm" class="stack" style="gap:10px;margin-top:10px">
+          <p class="muted">This permanently deletes your account, your surveys and all their answers, your answers to other surveys, your enquiries and your course registrations. It can't be undone, so download your data first if you want to keep it.</p>
+          ${u.password ? `<label for="delPw">Your password<input id="delPw" type="password" autocomplete="current-password" required></label>` : `<label for="delEmail">Type your email address (${esc(u.email)}) to confirm<input id="delEmail" type="email" autocomplete="off" required></label>`}
+          <div id="delErr"></div>
+          <button class="btn danger" type="submit" style="align-self:flex-start">Delete my account permanently</button>
+        </form></details></section>`;
+    else sec.data = "";
     const part = (S.acc || "").split("/")[0];
     const head = `<div class="page-head"><div><span class="eyebrow gold">My Account</span><h1>${API ? `Hello${firstName(u) ? ", " + esc(firstName(u)) : ""}` : "Your account"}</h1></div>${S.isOwner ? `<a class="btn gold" href="#business">Open admin area</a>` : ""}</div>`;
     if (part === "courses") return head + sec.courses;
     if (part === "surveys") return head + sec.surveys;
     if (part === "enquiries") return head + sec.enquiries;
-    if (part === "profile") return head + `<div class="split">${sec.profile}${sec.participant}</div>`;
+    if (part === "profile") return head + `<div class="split">${sec.profile}<div class="stack">${sec.participant}${sec.data}</div></div>`;
     return `${head}
       <div class="results-grid">
         <div class="stack">
@@ -4904,6 +4917,7 @@ ${richSummary(st, rows)}`;
         <aside class="stack">
           ${sec.profile}
           ${sec.participant}
+          ${sec.data}
         </aside>
       </div>`;
   }
@@ -5088,6 +5102,17 @@ ${richSummary(st, rows)}`;
     if (e.target.id === "authForm") { submitAuth(); return; }
     if (e.target.id === "forgotForm") { submitForgot(); return; }
     if (e.target.id === "resetForm") { submitReset(); return; }
+    if (e.target.id === "deleteAccountForm") {
+      const pw = $("#delPw"), em = $("#delEmail"), err = $("#delErr"), btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      try {
+        await api("POST", "/api/account/delete", pw ? { password: pw.value } : { confirm: em.value });
+        S.delOpen = false; S.chat = {}; S.reports = {}; S.draft = null; ls.del("cohortly-draft");
+        try { await reloadMe(); } catch (_) {}
+        go("home"); toast("Your account and its data have been deleted.");
+      } catch (x) { btn.disabled = false; S.delOpen = true; err.innerHTML = `<div class="errs" role="alert">${esc((x && x.message) || "Your account couldn't be deleted. Try again.")}</div>`; }
+      return;
+    }
     if (e.target.id === "adminForm") { const v = ($("#adminCode").value || "").trim(); try { localStorage.setItem("ss-admin", v); } catch (_) {} try { const me = await api("GET", "/api/me"); S.isOwner = !!me.isAdmin; if (S.isOwner) { await refreshServer(); toast("Signed in as owner."); } else toast("That code isn't right."); } catch (_) { toast("Couldn't check the code. Try again."); } render(); return; }
     if (e.target.id === "profileForm") {
       const age = Math.floor(+$("#p-age").value), gender = $("#p-gender").value, country = $("#p-country").value, occupation = $("#p-occ").value;
@@ -5158,6 +5183,7 @@ ${richSummary(st, rows)}`;
       case "goSignin": e.preventDefault(); { const h = routeKey(); if (h && h !== "signin") S.returnTo = h; } S.authMode = b.dataset.m || "signin"; S.authError = ""; go("signin"); break;
       case "authMode": { const em = $("#au-email") || $("#fp-email"); if (em && em.value) S.forgotEmail = em.value.trim(); } S.authMode = b.dataset.m; S.authError = ""; render(); break;
       case "signout": signOut(); break;
+      case "exportMe": api("GET", "/api/account/export").then((d) => DL.save({ filename: `afrimetrica-my-data-${new Date().toISOString().slice(0, 10)}.json`, data: new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }) })).then(() => toast("Your data was downloaded.")).catch((x) => { if (!x || x.code !== "declined") toast((x && x.message) || "Your data couldn't be downloaded."); }); break;
       case "f2fRequest": S.f2f.requesting = true; render(); { const f = $("#f2fForm"); if (f) { f.scrollIntoView({ block: "start" }); $("#fw-name").focus(); } } break;
       case "f2fCancel": S.f2f.requesting = false; render(); break;
       case "f2fXl": exportQuoteXlsx(); break;

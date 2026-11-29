@@ -361,6 +361,7 @@ check("contact details are public and unsafe links are dropped", st1.email === "
   check("the share-link limit is generous by default, for offices and campuses on one connection", /LINK_RESPONSES_PER_IP_SURVEY_HOUR\) \|\| 300;/.test(readFileSync(new URL("../server.mjs", import.meta.url), "utf8")));
   check("many responses from one connection are rate-limited", limited);
   await A.call("DELETE", "/api/studies/s9");
+  check("deleting a survey deletes its answers too", !(await Boss.call("GET", "/api/data")).json.responses.some((r) => r.studyId === "s9"));
 }
 
 // --- privacy: administrators don't read other people's survey answers ---
@@ -439,6 +440,42 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
   check("payments are switched off on the page until a provider is connected", /const PAYMENTS = false;/.test(page));
   check("no 'prototype' wording reaches visitors", !/in this prototype/i.test(page));
   check("the admin sign-in doesn't name the host or its settings", !/Render dashboard|Environment → ADMIN_CODE/.test(page));
+  check("no leftover 'paid surveys' wording", !/Take paid surveys|take paid studies|take paid surveys/.test(page));
+}
+
+// --- your data: download it, or delete the account (DATA-02) ---
+{
+  const Del = browser("2");
+  await Del.call("POST", "/api/auth/signup", { email: "del@example.com", password: "delete me please 1", name: "Dee" });
+  await confirmLatest("del@example.com");
+  const delUid = (await Del.call("GET", "/api/me")).json.uid;
+  await Del.call("PUT", "/api/studies/dz", { ...study, id: "dz", title: "Delete me", status: "live", target: 5 });
+  await B.call("PUT", `/api/responses/dz-${meB.uid}`, { studyId: "dz", answers: { q1: "A" } });
+  await Del.call("PUT", "/api/enquiries/qdel1", { ...enq, contact: { name: "Dee", email: "del@example.com" } });
+  const ex = await Del.call("GET", "/api/account/export");
+  const exText = JSON.stringify(ex.json);
+  check("you can download your own data", ex.status === 200 && ex.json.account.email === "del@example.com" && ex.json.yourSurveys.some((s) => s.id === "dz") && ex.json.responsesToYourSurveys.length === 1 && ex.json.enquiries.length === 1);
+  check("the download never includes password data or sessions", !/passHash|salt|"sessions"/.test(exText));
+  check("signed-out visitors can't download anything", (await browser("3").call("GET", "/api/account/export")).status === 401);
+  check("deleting an account needs the right password", (await Del.call("POST", "/api/account/delete", { password: "wrong password" })).status === 403 && (await Del.call("GET", "/api/me")).json.user !== null);
+  const gone = await Del.call("POST", "/api/account/delete", { password: "delete me please 1" });
+  check("the account holder can delete their account, and is signed out", gone.status === 200 && (await Del.call("GET", "/api/me")).json.user === null);
+  check("the deleted account can't sign in again", (await browser("3").call("POST", "/api/auth/login", { email: "del@example.com", password: "delete me please 1" })).status === 401);
+  const bd = (await Boss.call("GET", "/api/data")).json;
+  check("its surveys, their answers and its enquiries are gone", !bd.studies.some((s) => s.id === "dz") && !bd.responses.some((r) => r.studyId === "dz") && !bd.enquiries.some((x) => x.id === "qdel1") && !JSON.stringify(bd).includes(delUid));
+}
+
+// --- answers left behind by surveys deleted in the past are removed at start-up (DATA-01) ---
+{
+  const { mkdtempSync: mk, writeFileSync: wf } = await import("node:fs"), { spawn } = await import("node:child_process");
+  const dir = mk(path.join(tmpdir(), "ss-orphan-"));
+  wf(path.join(dir, "store.json"), JSON.stringify({ studies: { k1: { id: "k1", ownerId: "u_x", status: "live", questions: [] } }, responses: { "k1-a": { id: "k1-a", studyId: "k1" }, "gone-a": { id: "gone-a", studyId: "gone" } } }));
+  const child = spawn(process.execPath, [new URL("../server.mjs", import.meta.url).pathname], { env: { ...process.env, DATA_DIR: dir, PORT: "0" }, stdio: ["ignore", "pipe", "pipe"] });
+  let out = ""; child.stdout.on("data", (d) => (out += d));
+  for (let k = 0; k < 50 && !/running/.test(out); k++) await wait(100);
+  child.kill();
+  const after = JSON.parse(readFileSync(path.join(dir, "store.json"), "utf8"));
+  check("answers to deleted surveys are cleaned up at start-up, others kept", !!after.responses["k1-a"] && !after.responses["gone-a"] && /Removed 1 answers/.test(out));
 }
 console.log(`\n${pass} passed, ${failN} failed`);
 server.close(); fakeGoogle.close(); fakeResend.close(); process.exit(failN ? 1 : 0);

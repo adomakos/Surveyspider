@@ -169,6 +169,52 @@ function who(req) {
   }
   return { uid: user ? user.id : anon, user, anon, isAdmin: codeOk || (!!user && ADMIN_EMAILS.includes(user.email)) };
 }
+// Deleting a survey also deletes its answers and its action items, so nothing is left behind.
+function deleteStudy(sid) {
+  for (const [k, r] of Object.entries(db.responses)) if (r.studyId === sid) delete db.responses[k];
+  for (const [k, a] of Object.entries(db.actions)) if (a.studyId === sid) delete db.actions[k];
+  delete db.studies[sid];
+}
+// Answers left behind by surveys deleted before this rule existed are removed once, at start-up.
+{
+  let n = 0;
+  for (const [k, r] of Object.entries(db.responses)) if (!db.studies[r.studyId]) { delete db.responses[k]; n++; }
+  for (const [k, a] of Object.entries(db.actions)) if (a.studyId && !db.studies[a.studyId]) { delete db.actions[k]; n++; }
+  if (n) { console.log(`Removed ${n} answers and action items belonging to deleted surveys.`); flush(); }
+}
+// Everything stored about one account, for "Download my data".
+function accountExport(user) {
+  const uid = user.id, mine = Object.values(db.studies).filter((s) => s.ownerId === uid), ids = new Set(mine.map((s) => s.id));
+  return {
+    exportedAt: new Date().toISOString(),
+    account: { email: user.email, name: user.name || "", createdAt: user.createdAt ? new Date(user.createdAt).toISOString() : null, signInWithGoogle: !!user.googleSub, password: !!user.passHash, emailConfirmed: user.emailVerified !== false },
+    participantProfile: db.profiles[uid] || null,
+    yourSurveys: mine,
+    responsesToYourSurveys: Object.values(db.responses).filter((r) => ids.has(r.studyId)),
+    yourAnswersToOtherSurveys: Object.values(db.responses).filter((r) => r.participantId === uid && !ids.has(r.studyId)),
+    actionItems: Object.values(db.actions).filter((a) => a.ownerId === uid),
+    enquiries: Object.values(db.enquiries).filter((x) => x.requesterId === uid),
+    courseRegistrations: Object.values(db.enrollments).filter((x) => x.userId === uid),
+    paperSurveyRequests: Object.values(db.fieldwork).filter((x) => x.requesterId === uid),
+  };
+}
+// Erase an account and everything tied to it. Returns how many records went.
+function eraseAccount(user) {
+  const uid = user.id; let n = 0;
+  for (const s of Object.values(db.studies)) if (s.ownerId === uid) { deleteStudy(s.id); n++; }
+  const drop = (coll, test) => { for (const [k, v] of Object.entries(db[coll])) if (test(v)) { delete db[coll][k]; n++; } };
+  drop("responses", (r) => r.participantId === uid);
+  drop("actions", (a) => a.ownerId === uid);
+  drop("enquiries", (x) => x.requesterId === uid);
+  drop("enrollments", (x) => x.userId === uid);
+  drop("fieldwork", (x) => x.requesterId === uid);
+  drop("sessions", (x) => x.userId === uid);
+  drop("resets", (x) => x.userId === uid);
+  drop("verifies", (x) => x.userId === uid);
+  if (db.profiles[uid]) { delete db.profiles[uid]; n++; }
+  delete db.users[uid];
+  return n + 1;
+}
 // Move anything a visitor made before signing in into their account.
 function claim(anon, uid) {
   if (!anon || !uid || anon === uid) return 0;
@@ -611,7 +657,7 @@ async function handleApi(req, res, url) {
       return send(res, 200, { study: cur.ownerId === uid || me.isAdmin ? cur : { ...cur, ownerId: "" } });
     }
     if (cur && cur.ownerId !== uid && !me.isAdmin) return fail(res, 403, "invalid_argument", "Only the survey's owner can change it.");
-    if (m === "DELETE") { delete db.studies[id]; persist(); return send(res, 204); }
+    if (m === "DELETE") { deleteStudy(id); persist(); return send(res, 204); }
     if (m === "PUT") {
       const b = await readBody(req, 400_000);
       if (!isObj(b) || !Array.isArray(b.questions) || b.questions.length > 300 || typeof b.title !== "string") return fail(res, 400, "invalid_argument", "That isn't a valid survey.");
@@ -757,6 +803,27 @@ async function handleApi(req, res, url) {
     db.settings = { email: clip(b.email, 160), phone: clip(b.phone, 40), whatsapp: clip(b.whatsapp, 40), address: clip(b.address, 400), hours: clip(b.hours, 160),
       linkedin: /^https:\/\/[^\s]+$/.test(web) ? clip(web, 300) : "", updatedAt: Date.now() };
     persist(); return send(res, 200, { ok: true });
+  }
+
+  // ---- Your data: download it, or delete the account and everything tied to it ----
+  if (kind === "account" && id === "export" && m === "GET") {
+    if (!me.user) return needUser();
+    return send(res, 200, accountExport(me.user), { "Content-Disposition": `attachment; filename="afrimetrica-my-data-${new Date().toISOString().slice(0, 10)}.json"` });
+  }
+  if (kind === "account" && id === "delete" && m === "POST") {
+    if (!me.user) return needUser();
+    if (tooMany("account-delete|" + me.user.id, 5)) return fail(res, 429, "rate_limited", "Too many attempts. Wait 15 minutes and try again.");
+    const b = await readBody(req, 5_000), u = me.user;
+    // Confirm it's really the account holder: their password, or for Google-only accounts their email typed out.
+    if (u.passHash) {
+      const pw = String((isObj(b) && b.password) || "");
+      const ok = pw && timingSafeEqual(Buffer.from(await hashPassword(pw, u.salt), "hex"), Buffer.from(u.passHash, "hex"));
+      if (!ok) return fail(res, 403, "invalid_argument", "That password isn't right.");
+    } else if (String((isObj(b) && b.confirm) || "").trim().toLowerCase() !== u.email) return fail(res, 403, "invalid_argument", "Type your email address to confirm.");
+    const n = eraseAccount(u);
+    addCookie(res, cookieStr(req, "ss_session", "", 0)); persist();
+    console.log(`Account deleted at the holder's request (${n} records).`);
+    return send(res, 200, { ok: true });
   }
 
   if (kind === "profile" && m === "PUT") {
