@@ -597,6 +597,8 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
   // FQA-11: server-side limits
   check("FQA-11: an over-long title is refused", (await Q1.call("PUT", "/api/studies/qv2", { ...base, id: "qv2", title: "T".repeat(201) })).status === 400);
   check("FQA-11: a survey can't go live without a title or questions", (await Q1.call("PUT", "/api/studies/qv3", { ...base, id: "qv3", status: "live", title: " " })).status === 400 && (await Q1.call("PUT", "/api/studies/qv4", { ...base, id: "qv4", status: "live", questions: [] })).status === 400);
+  check("a survey description can be up to 20,000 characters", (await Q1.call("PUT", "/api/studies/qv6", { ...base, id: "qv6", description: "D".repeat(20000) })).status === 200 && (await Q1.call("PUT", "/api/studies/qv7", { ...base, id: "qv7", description: "D".repeat(20001) })).status === 400);
+  check("section instructions can be up to 5,000 characters", (await Q1.call("PUT", "/api/studies/qv8", { ...base, id: "qv8", questions: [{ ...base.questions[0], section: { title: "S", text: "x".repeat(5000) } }] })).status === 200 && (await Q1.call("PUT", "/api/studies/qv9", { ...base, id: "qv9", questions: [{ ...base.questions[0], section: { title: "S", text: "x".repeat(5001) } }] })).status === 400);
   check("FQA-11: an empty draft can still be saved", (await Q1.call("PUT", "/api/studies/qv5", { ...base, id: "qv5", title: "", questions: [] })).status === 200);
   // FQA-04: learner confirmation
   await Boss.call("PUT", "/api/courses/cq1", { title: "QA Course", status: "published", sessions: [{ id: "cqs1", start: "2099-03-01", end: "2099-03-02", location: "Accra", seats: 5, fee: 100, currency: "USD" }] });

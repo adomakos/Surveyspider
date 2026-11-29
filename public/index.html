@@ -1650,7 +1650,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
         const mn = +sc.min === 0 ? 0 : 1, mx = Math.min(10, Math.max(2, Math.round(+sc.max) || 5));
         scale = { min: mn, max: mx, minLabel: String(sc.minLabel || "").slice(0, 60), maxLabel: String(sc.maxLabel || "").slice(0, 60) };
       }
-      const sec = q.section && typeof q.section === "object" ? { title: String(q.section.title || "").slice(0, 160), text: String(q.section.text || "").slice(0, 1000) } : null;
+      const sec = q.section && typeof q.section === "object" ? { title: String(q.section.title || "").slice(0, 160), text: String(q.section.text || "").slice(0, 5000) } : null;
       return { type: ty, text: String(q.text || "").trim().slice(0, 500), options, required: q.required !== false, scale, ...(sec && (sec.title || sec.text) ? { section: sec } : {}) };
     }).filter((q) => q.text);
   }
@@ -1741,7 +1741,7 @@ ${GEN_RULES(m)}`, { signal: aiCtl.signal, purpose: "draft" }).then((r) => {
       r = r || {};
       if (!qs.length) throw { code: "empty" };
       const d = draftFromTemplate(null);
-      d.title = String(r.title || "").slice(0, 120); d.description = String(r.description || "").slice(0, 800);
+      d.title = String(r.title || "").slice(0, 120); d.description = String(r.description || "").slice(0, 20000);
       d.questions = qs.map((q) => ({ ...mkQ(q.type, q.text, q.options, q.scale), required: q.required !== false, ...(q.section ? { section: q.section } : {}) }));
       d.minutes = Math.min(60, Math.max(2, Math.round(+r.minutes) || Math.round(qs.length * 0.6)));
       d.reward = Math.ceil(((MIN_HOURLY * 1.25 * d.minutes) / 60) * 20) / 20;
@@ -2059,7 +2059,7 @@ ${richSummary(st, rows)}`;
         <section class="card">
           <h2>Study details</h2>
           <label for="f-title">Title<input id="f-title" data-f="title" value="${esc(d.title)}" maxlength="120" placeholder="e.g. Online shopping habits"></label>
-          <label for="f-desc">Description participants will see<textarea id="f-desc" data-f="description" rows="3" maxlength="800" placeholder="What the study is about and how answers will be used">${esc(d.description)}</textarea></label>
+          <label for="f-desc">Description participants will see<textarea id="f-desc" data-f="description" rows="6" maxlength="20000" placeholder="What the study is about and how answers will be used">${esc(d.description)}</textarea></label>
         </section>
         ${d.questions.map(qCard).join("")}
         <p class="hint">Questions next to each other with the same scale are shown to respondents as one grid, like a matrix table. Add a section heading to start a new block.</p>
@@ -2105,7 +2105,7 @@ ${richSummary(st, rows)}`;
           <button class="btn small danger" data-act="qdel" data-i="${i}" ${n === 1 ? "disabled" : ""}>Remove</button>
         </div>
       </div>
-      ${q.section ? `<div class="q-sec-edit"><label for="q-${q.id}-st">Section heading above this question<input id="q-${q.id}-st" data-q="${i}" data-k="secTitle" value="${esc(q.section.title || "")}" maxlength="160" placeholder="e.g. Section II: About your team"></label>${q.section.sub ? `<label for="q-${q.id}-ss">Sub-heading<input id="q-${q.id}-ss" data-q="${i}" data-k="secSub" value="${esc(q.section.sub)}" maxlength="160"></label>` : ""}<label for="q-${q.id}-sx">Instructions (optional)<textarea id="q-${q.id}-sx" data-q="${i}" data-k="secText" rows="2" maxlength="1000">${esc(q.section.text || "")}</textarea></label><button class="btn small ghost" data-act="qsecDel" data-i="${i}">Remove section heading</button></div>` : ""}
+      ${q.section ? `<div class="q-sec-edit"><label for="q-${q.id}-st">Section heading above this question<input id="q-${q.id}-st" data-q="${i}" data-k="secTitle" value="${esc(q.section.title || "")}" maxlength="160" placeholder="e.g. Section II: About your team"></label>${q.section.sub ? `<label for="q-${q.id}-ss">Sub-heading<input id="q-${q.id}-ss" data-q="${i}" data-k="secSub" value="${esc(q.section.sub)}" maxlength="160"></label>` : ""}<label for="q-${q.id}-sx">Instructions (optional)<textarea id="q-${q.id}-sx" data-q="${i}" data-k="secText" rows="3" maxlength="5000">${esc(q.section.text || "")}</textarea></label><button class="btn small ghost" data-act="qsecDel" data-i="${i}">Remove section heading</button></div>` : ""}
       <input id="q-${q.id}-text" data-q="${i}" data-k="text" value="${esc(q.text)}" placeholder="Type your question" aria-label="Question ${i + 1} text">
       ${q.type === "likert" ? `<label for="q-${q.id}-lp">Scale<select id="q-${q.id}-lp" data-q="${i}" data-k="likertPreset">${Object.entries(LIKERT).map(([k, [name]]) => `<option value="${k}"${k === lkKey ? " selected" : ""}>${name}</option>`).join("")}<option value=""${lkKey ? "" : " selected"}>Custom labels</option></select></label>` : ""}
       ${choice ? `<label for="q-${q.id}-opts">${q.type === "likert" ? "Scale labels, lowest to highest, one per line" : "Answer options, one per line"}<textarea id="q-${q.id}-opts" data-q="${i}" data-k="options" rows="${Math.max(3, q.options.length)}">${esc(q.options.join("\n"))}</textarea></label>` : ""}
@@ -2219,7 +2219,7 @@ ${richSummary(st, rows)}`;
     if (P.sent || P.done) return `<div class="take"><div class="card done"><span class="eyebrow">${esc(st.title)}</span><h1>Thank you</h1><p class="muted">${P.sent ? "Your answers were sent." : "You have already answered this survey from this device."} You can close this page.</p></div>${brand}</div>`;
     const qs = takeQuestions(st);
     return `<div class="take">
-      <header class="card"><span class="eyebrow">Survey</span><h1>${esc(st.title)}</h1>${st.description ? `<p class="muted">${esc(st.description)}</p>` : ""}<div class="meta-row"><span>About ${int(st.minutes)} min</span><span>${qs.length} question${qs.length === 1 ? "" : "s"}</span></div></header>
+      <header class="card"><span class="eyebrow">Survey</span><h1>${esc(st.title)}</h1>${st.description ? `<p class="muted" style="white-space:pre-line">${esc(st.description)}</p>` : ""}<div class="meta-row"><span>About ${int(st.minutes)} min</span><span>${qs.length} question${qs.length === 1 ? "" : "s"}</span></div></header>
       <form id="respondForm" class="stack" novalidate>
         ${qList(qs)}
         <fieldset class="card"><legend>Your consent</legend><label class="inline" for="respondConsent"><input type="checkbox" id="respondConsent" name="consent" required> I agree to take part. My answers will be shared with the person or organisation that created this survey.</label>
@@ -2314,7 +2314,7 @@ ${richSummary(st, rows)}`;
     const qs = takeQuestions(st);
     return `<div class="take">
       <div><button class="btn small ghost" data-act="leave">← Back to studies</button></div>
-      <header class="card"><span class="eyebrow">Study</span><h1>${esc(st.title)}</h1><p class="muted">${esc(st.description)}</p><div class="meta-row"><span>About ${st.minutes} min</span>${PAYMENTS ? `<span>${money(st.reward)} reward</span>` : ""}<span>${qs.length} questions</span></div></header>
+      <header class="card"><span class="eyebrow">Study</span><h1>${esc(st.title)}</h1><p class="muted" style="white-space:pre-line">${esc(st.description)}</p><div class="meta-row"><span>About ${st.minutes} min</span>${PAYMENTS ? `<span>${money(st.reward)} reward</span>` : ""}<span>${qs.length} questions</span></div></header>
       <form id="takeForm" class="stack" novalidate>
         ${qList(qs)}
         <div id="takeErr"></div>
@@ -5790,7 +5790,7 @@ ${richSummary(st, rows)}`;
     // 2. Walk the lines.
     const qs = [], pre = [];
     let cur = null, lastN = 0, section = null, scaleMode = false, labels = null, pending = "", contact = false, legendBuf = "", instrOpen = false;
-    const newQ = (q) => { if (section) { q.section = { title: section.title, text: section.text.join(" ").slice(0, 1000), ...(section.sub ? { sub: section.sub } : {}) }; section = null; } qs.push(q); cur = q; return q; };
+    const newQ = (q) => { if (section) { q.section = { title: section.title, text: section.text.join(" ").slice(0, 5000), ...(section.sub ? { sub: section.sub } : {}) }; section = null; } qs.push(q); cur = q; return q; };
     const startQ = (text, units) => {
       const m = String(text).match(/^\s*(?:Q(?:uestion)?\s*)?(\d{1,3})\s*[.)]\s+(.+)$/i); if (m) lastN = +m[1];
       let t = cleanQ(m ? m[2] : text), u = units || [];
@@ -5981,7 +5981,7 @@ ${richSummary(st, rows)}`;
       return out;
     });
     const t = pre.find((l) => l.length <= 120 && !RX_INSTRUCT.test(l)) || fallbackTitle;
-    const description = pre.filter((l) => l !== t).join(" ").replace(/\s+/g, " ").trim().slice(0, 3000);
+    const description = pre.filter((l) => l !== t).join(" ").replace(/\s+/g, " ").trim().slice(0, 20000);
     return { title: cleanQ(t).slice(0, 120), description, questions };
   }
   /*IMPORT-END*/
@@ -6167,7 +6167,7 @@ ${im.text.slice(0, 60000)}
     try {
       const r = await SAMPLE.json(prompt, { signal: aiCtl.signal, purpose: "draft" });
       const qs = normAIQs(r && r.questions);
-      S.imp = { ...prev, status: "ready", method: "ai", title: String(r.title || prev.title || "").slice(0, 120) || prev.title, description: String(r.description || "").slice(0, 3000), questions: qs };
+      S.imp = { ...prev, status: "ready", method: "ai", title: String(r.title || prev.title || "").slice(0, 120) || prev.title, description: String(r.description || "").slice(0, 20000), questions: qs };
     } catch (e) {
       const code = e && e.code;
       S.imp = { ...prev, status: "ready" };

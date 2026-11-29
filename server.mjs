@@ -766,8 +766,8 @@ async function handleApi(req, res, url) {
       // Someone else saved this survey since this copy was opened: refuse rather than overwrite their changes.
       if (cur && b._base !== undefined && b._base !== null && b._base !== cur.updatedAt) return fail(res, 409, "invalid_argument", "Someone else changed this survey after you opened it. Reload it to see their changes, then make yours again.", { conflict: true });
       // The same limits the builder applies, so a survey can't be saved broken by bypassing the page.
-      const tooLong = b.title.length > 200 ? "The title is too long (200 characters at most)." : String(b.description || "").length > 2000 ? "The description is too long (2,000 characters at most)."
-        : b.questions.some((q) => !isObj(q) || String(q.text || "").length > 1000 || (Array.isArray(q.options) && (q.options.length > 100 || q.options.some((o) => String(o).length > 300)))) ? "A question or answer option is too long." : "";
+      const tooLong = b.title.length > 200 ? "The title is too long (200 characters at most)." : String(b.description || "").length > 20000 ? "The description is too long (20,000 characters at most)."
+        : b.questions.some((q) => !isObj(q) || String(q.text || "").length > 1000 || (isObj(q.section) && String(q.section.text || "").length > 5000) || (Array.isArray(q.options) && (q.options.length > 100 || q.options.some((o) => String(o).length > 300)))) ? "A question or answer option is too long." : "";
       if (tooLong) return fail(res, 400, "invalid_argument", tooLong);
       if (b.status === "live" && (!b.title.trim() || !b.questions.length)) return fail(res, 400, "invalid_argument", "Give the survey a title and at least one question before launching it.");
       if (b.status === "live" && (!cur || cur.status !== "live") && needsVerify(me.user)) return fail(res, 403, "verify_required", `Confirm your email address before launching. We sent a link to ${me.user.email}.`);
@@ -1108,7 +1108,7 @@ export const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && /^\/s\/[A-Za-z0-9_-]{1,120}$/.test(url.pathname)) {
       const st = db.studies[url.pathname.slice(3)], open = linkOpen(st);
       res.writeHead(open ? 200 : 404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", "X-Robots-Tag": "noindex" });
-      return res.end(pageHtml(open ? { path: url.pathname, title: `${st.title} | Afrimetrica Surveys`, description: st.description || "Please take a few minutes to answer this survey." } : { path: url.pathname, title: "Survey | Afrimetrica Surveys" }, baseUrl(req), false));
+      return res.end(pageHtml(open ? { path: url.pathname, title: `${st.title} | Afrimetrica Surveys`, description: st.description && st.description.length > 300 ? st.description.slice(0, 297).replace(/\s+\S*$/, "") + "…" : st.description || "Please take a few minutes to answer this survey." } : { path: url.pathname, title: "Survey | Afrimetrica Surveys" }, baseUrl(req), false));
     }
     if (req.method === "GET" && PUBLIC_SECTIONS.test(url.pathname)) {
       // A public page: known ones are listed for search engines; others still open in the app but aren't indexed.
