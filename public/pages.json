@@ -472,7 +472,7 @@
  {
   "path": "/training/area/leadership",
   "title": "Leadership, Strategy and Governance | Afrimetrica",
-  "description": "Leadership, Strategy and Governance: Strategic Planning and Execution; Leadership and People Management; Corporate Governance, Compliance and Risk; Negotiation and Influencing Skills and more. In the classroom, live online or in-house, across Africa.",
+  "description": "Leadership, Strategy and Governance: Strategic Planning and Execution; Leadership and People Management; Leading Through Resilience and Agility; Corporate Governance, Compliance and Risk and more. In the classroom, live online or in-house, across Africa.",
   "h1": "Leadership, Strategy and Governance"
  },
  {
@@ -788,6 +788,18 @@
   "h1": "Personal Effectiveness and Productivity"
  },
  {
+  "path": "/training/course/ls-public-strategy",
+  "title": "Public Sector Strategic Management | Afrimetrica",
+  "description": "Transformative strategies for public sector resilience: analyse the environment, build capabilities, choose strategies and measure results.",
+  "h1": "Public Sector Strategic Management"
+ },
+ {
+  "path": "/training/course/ls-resilience",
+  "title": "Leading Through Resilience and Agility | Afrimetrica",
+  "description": "Navigate change and build organisational flexibility: lead with resilience, apply agile methods and manage change in uncertain times.",
+  "h1": "Leading Through Resilience and Agility"
+ },
+ {
   "path": "/training/course/ls-stakeholder",
   "title": "Stakeholder Engagement and Relations | Afrimetrica",
   "description": "Identify, prioritise and engage the people who can make or break your plans.",
@@ -864,6 +876,12 @@
   "title": "Root Cause Analysis and Problem Solving | Afrimetrica",
   "description": "Find the real causes of problems and fix them so they don't come back.",
   "h1": "Root Cause Analysis and Problem Solving"
+ },
+ {
+  "path": "/training/course/op-strategic-quality",
+  "title": "Strategic Quality Management | Afrimetrica",
+  "description": "Quality management for unleashing organisational potential: link quality to strategy, plan and run a quality system, and lead lasting improvement.",
+  "h1": "Strategic Quality Management"
  },
  {
   "path": "/training/course/pp-construction",
@@ -1120,7 +1138,7 @@
  {
   "path": "/training/finder",
   "title": "Find a course | Afrimetrica",
-  "description": "Search 99 courses by keyword, subject, venue, format and length.",
+  "description": "Search 102 courses by keyword, subject, venue, format and length.",
   "h1": "Find a course"
  },
  {
@@ -1381,9 +1399,8 @@
  {
   "path": "/training/subject/leadership",
   "title": "Management and Leadership training courses | Afrimetrica",
-  "description": "Management and Leadership training courses: Leadership and People Management. In the classroom, live online or in-house, across Africa.",
-  "h1": "Management and Leadership training courses",
-  "canonical": "/training/course/ls-leadership"
+  "description": "Management and Leadership training courses: Leadership and People Management; Leading Through Resilience and Agility. In the classroom, live online or in-house, across Africa.",
+  "h1": "Management and Leadership training courses"
  },
  {
   "path": "/training/subject/legal",
@@ -1526,9 +1543,8 @@
  {
   "path": "/training/subject/public",
   "title": "Public Sector and Public Affairs training courses | Afrimetrica",
-  "description": "Public Sector and Public Affairs training courses: Public Sector Management and Policy. In the classroom, live online or in-house, across Africa.",
-  "h1": "Public Sector and Public Affairs training courses",
-  "canonical": "/training/course/sx-public"
+  "description": "Public Sector and Public Affairs training courses: Public Sector Management and Policy; Public Sector Strategic Management. In the classroom, live online or in-house, across Africa.",
+  "h1": "Public Sector and Public Affairs training courses"
  },
  {
   "path": "/training/subject/qual",
@@ -1539,9 +1555,8 @@
  {
   "path": "/training/subject/quality",
   "title": "Quality and Audit training courses | Afrimetrica",
-  "description": "Quality and Audit training courses: Quality Management and Internal Auditing. In the classroom, live online or in-house, across Africa.",
-  "h1": "Quality and Audit training courses",
-  "canonical": "/training/course/op-quality"
+  "description": "Quality and Audit training courses: Quality Management and Internal Auditing; Strategic Quality Management. In the classroom, live online or in-house, across Africa.",
+  "h1": "Quality and Audit training courses"
  },
  {
   "path": "/training/subject/rca",
