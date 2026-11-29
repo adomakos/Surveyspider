@@ -546,6 +546,9 @@ footer { max-width: 1180px; margin: 0 auto; padding-block: 0 40px; color: var(--
 .img-note { font-size: .75rem; color: var(--muted); }
 .slide-note:empty { display: none; }
 /* survey sections and grids (matrix questions) */
+.team-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.team-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
+.team-row:first-child { border-top: 0; }
 details.faq { border-top: 1px solid var(--line); padding: 10px 0; }
 details.faq:first-of-type { border-top: 0; }
 details.faq summary { cursor: pointer; font-weight: 600; color: var(--ink); }
@@ -970,7 +973,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
   }
   const browserDL = { async save({ filename, data }) { const blob = data instanceof Blob ? data : new Blob([data]); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); return { status: "saved" }; } };
   function serverSample() {
-    const call = (mode, input, opts) => api("POST", "/api/ai", { mode, input, tier: (opts && opts.modelTier) || "default" }, opts && opts.signal);
+    const call = (mode, input, opts) => api("POST", "/api/ai", { mode, input, tier: (opts && opts.modelTier) || "default", purpose: (opts && opts.purpose) || "analyse" }, opts && opts.signal);
     const sample = async (input, opts = {}) => { const j = await call("text", input, opts); if (opts.onText) opts.onText({ text: j.text, delta: j.text }); return { text: j.text, truncated: !!j.truncated }; };
     sample.json = async (input, opts = {}) => (await call("json", input, opts)).value;
     return sample;
@@ -1006,8 +1009,16 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     S.profile = d.profile || null; S.stale = false;
     return true;
   }
-  function applyMe(me) { S.uid = me.uid; S.user = me.user || null; S.isOwner = !!me.isAdmin; S.authCfg = { google: !!me.google, reset: !!me.emailReset, verify: !!me.emailReset }; S.notifyOk = me.notify; if (me.ai && !SAMPLE) SAMPLE = serverSample(); if (!me.ai) SAMPLE = null; }
-  async function reloadMe() { applyMe(await api("GET", "/api/me")); await refreshServer(); }
+  function applyMe(me) { S.plan = me.plan || null; S.team = me.team || null; S.limitsOn = !!me.limitsOn; S.uid = me.uid; S.user = me.user || null; S.isOwner = !!me.isAdmin; S.authCfg = { google: !!me.google, reset: !!me.emailReset, verify: !!me.emailReset }; S.notifyOk = me.notify; if (me.ai && !SAMPLE) SAMPLE = serverSample(); if (!me.ai) SAMPLE = null; }
+  async function reloadMe() { applyMe(await api("GET", "/api/me")); await acceptPendingInvite(); await refreshServer(); }
+  // A team invitation link (?invite=…) is kept until the person is signed in, then accepted.
+  async function acceptPendingInvite() {
+    let tok = null; try { tok = sessionStorage.getItem("ss-invite"); } catch (_) {}
+    if (!tok || !S.user) return;
+    try { const j = await api("POST", "/api/teams/accept", { token: tok }); applyMe(await api("GET", "/api/me")); setTimeout(() => toast(`You've joined ${j.team}.`), 300); }
+    catch (e) { S.notice = (e && e.message) || "That invitation didn't work."; setTimeout(() => { S.notice = ""; renderTabs(); }, 15000); }
+    try { sessionStorage.removeItem("ss-invite"); } catch (_) {}
+  }
   async function startServer(me) {
     API = true; S.mode = "live"; DL = browserDL; applyMe(me);
     const qs = new URLSearchParams(location.search);
@@ -1016,6 +1027,13 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     if (vt && /^[0-9a-f]{64}$/.test(vt)) {
       try { await api("POST", "/api/auth/verify", { token: vt }); applyMe(await api("GET", "/api/me")); setTimeout(() => toast("Email confirmed. Thanks! You can now launch surveys, take part in studies and use AI."), 300); }
       catch (e) { S.notice = (e && e.message) || "That confirmation link didn't work."; setTimeout(() => { S.notice = ""; renderTabs(); }, 15000); }
+    }
+    if (S.user) await acceptPendingInvite(); // e.g. back from Google sign-in with an invitation waiting
+    const it = qs.get("invite");
+    if (it && /^[0-9a-f]{64}$/.test(it)) {
+      try { sessionStorage.setItem("ss-invite", it); } catch (_) {}
+      if (S.user) await acceptPendingInvite(); else { S.notice = "You've been invited to join a team. Sign in or create an account with the address the invitation was sent to, and you'll join it."; S.view = "signin"; }
+      history.replaceState(null, "", location.pathname + (S.user ? "#account" : "#signin"));
     }
     const rt = qs.get("reset");
     if (rt && /^[0-9a-f]{64}$/.test(rt)) { S.resetToken = rt; S.authMode = "reset"; S.authError = ""; }
@@ -1203,7 +1221,8 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
   const countOf = (id, k) => (S.counts ? (S.counts[id] || {})[k] || 0 : null);
   const usedSlots = (id) => countOf(id, "panel") ?? respFor(id).filter((r) => r.status !== "rejected" && r.source !== "link").length;
   const linkResponses = (id) => countOf(id, "link") ?? respFor(id).filter((r) => r.source === "link").length;
-  const myStudies = () => S.studies.filter((s) => s.ownerId === S.uid).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  const sharedWithMe = (s) => !!S.team && !!s.teamId && s.teamId === S.team.id && s.ownerId !== S.uid;
+  const myStudies = () => S.studies.filter((s) => s.ownerId === S.uid || sharedWithMe(s)).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   const myResponses = () => S.responses.filter((r) => r.participantId === S.uid);
   const hourly = (st) => (st.minutes > 0 ? st.reward / (st.minutes / 60) : 0);
   function eligible(st, p) {
@@ -1289,7 +1308,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     document.documentElement.style.setProperty("--header-h", `${($(".topbar") || {}).offsetHeight || 110}px`);
     // Contact details come from Admin → Settings, so the footer shows only what the owner has confirmed.
     const footContact = () => { const c = S.settings || {}, bits = [c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "", c.phone ? esc(c.phone) : ""].filter(Boolean); return bits.length ? `<span class="hint">Contact: ${bits.join(" · ")}</span><br>` : ""; };
-    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-full.webp" width="216" height="72" alt="Afrimetrica: Data, Research, Advisory, Executive Education"><br><b>Afrimetrica</b> · Data. Research. Advisory. Executive Education.<br><span class="hint">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.</span><br><span class="hint">${PRACTICES.map((x) => `<a href="#practices/${x.id}">${esc(x.name)}</a>`).join(" · ")}</span><br>${footContact()}<span class="hint"><a href="#about/team">Our people</a> · <a href="#resources">Insights</a> · <a href="#surveys/help">Survey help</a> · <a href="#contact">Contact</a> · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Afrimetrica Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "Survey answers are stored on Afrimetrica's server and shown only to the survey's owner." : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
+    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-full.webp" width="216" height="72" alt="Afrimetrica: Data, Research, Advisory, Executive Education"><br><b>Afrimetrica</b> · Data. Research. Advisory. Executive Education.<br><span class="hint">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.</span><br><span class="hint">${PRACTICES.map((x) => `<a href="#practices/${x.id}">${esc(x.name)}</a>`).join(" · ")}</span><br>${footContact()}<span class="hint"><a href="#about/team">Our people</a> · <a href="#resources">Insights</a> · <a href="#surveys/help">Survey help</a> · <a href="#contact">Contact</a> · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Afrimetrica Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "Survey answers are stored on Afrimetrica's server and shown only to the survey's owner and, if they share it, their team." : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
   }
   // Each page gets its own browser-tab title and description (used when people bookmark or share it).
   const SITE_TITLE = "Afrimetrica — Data, Research, Advisory and Executive Education";
@@ -1430,7 +1449,8 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
       ["Who sees my answers?", "Only the person or organisation that created the survey. They see your four profile answers next to your responses, never your name or email address."]]],
     ["Your account, privacy and cost", [
       ["What does it cost?", "Every survey feature is free while we launch. Paid plans will come later; you will be told before any charge applies and nothing is charged without your agreement."],
-      ["Who can see the answers to my survey?", "Only you. Afrimetrica's administrators see counts and dates, never the answers."],
+      ["Who can see the answers to my survey?", "Only you, and your team if you share the survey with them. Afrimetrica's administrators see counts and dates, never the answers."],
+      ["How do I work on surveys with colleagues?", "Open My Account, start a team and invite colleagues by email. In My Surveys, choose Share with team on any survey: everyone in the team can then edit it, see its answers and analyse the results. Team administrators can invite and remove people."],
       ["How do I download or delete my data?", "Open My Account and go to Your data. You can download everything tied to your account, or delete the account and all its surveys and answers. Deletion can't be undone."],
       ["Why can't I use the AI features?", "Sign in and confirm your email address first. Each person can make a limited number of AI requests per hour; if you reach the limit, try again later."]]],
   ];
@@ -1605,6 +1625,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     if (c === "verify_required") { toast(e.message); renderTabs(); return; }
     if (c === "not_granted" || c === "sampling_disabled") { SAMPLE = null; toast("AI is turned off for this page. Everything else still works."); }
     else if (c === "rate_limited") toast("You've used AI a lot recently. Try again later.");
+    else if (c === "invalid_argument" && e.message) toast(e.message);
     else toast(fallback);
   }
   function normAIQs(list) {
@@ -1639,7 +1660,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
   async function generateSurvey(goal, aud, n) {
     if (!SAMPLE) { toast(aiOff()); return; }
     if (goal.trim().length < 8) { toast("Describe what you want to find out in a sentence or two."); return; }
-    n = Math.max(3, Math.min(60, Math.round(+n) || 10));
+    n = Math.max(3, Math.min(S.plan ? S.plan.aiMaxQuestions || 60 : 60, Math.round(+n) || 10));
     S.gen = { status: "busy", goal, aud, n };
     setGenStatus(n > 20 ? `Planning a ${n}-question survey in sections… this can take one to two minutes.` : "Writing your survey… this usually takes 20–40 seconds.");
     aiCtl = new AbortController();
@@ -1656,7 +1677,7 @@ ${GEN_RULES(n)}
 - "description" is 1–2 sentences shown to participants: the purpose, and that answers are anonymous.
 - "minutes" is a realistic completion time.`;
     try {
-      const r = await SAMPLE.json(prompt, { signal: aiCtl.signal });
+      const r = await SAMPLE.json(prompt, { signal: aiCtl.signal, purpose: "draft" });
       finishGenerated(r, normAIQs(r && r.questions));
     } catch (e) {
       aiCtl = null; S.gen = { status: "idle", goal, aud, n };
@@ -1676,7 +1697,7 @@ Reply with only JSON in this shape:
 {"title": "string", "description": "string", "minutes": number, "sections": [{"title": "string", "intro": "one short sentence shown to participants", "focus": "what this section must measure", "questions": number}]}
 - The section "questions" numbers add up to ${n}.
 - "description" is 1–2 sentences shown to participants: the purpose, and that answers are anonymous.
-- "minutes" is a realistic completion time.`, { signal: aiCtl.signal });
+- "minutes" is a realistic completion time.`, { signal: aiCtl.signal, purpose: "draft" });
       const secs = (Array.isArray(plan && plan.sections) ? plan.sections : []).filter((s) => s && s.title).slice(0, 8);
       if (!secs.length) throw { code: "empty" };
       const total = secs.reduce((a, s) => a + (Math.max(1, Math.round(+s.questions) || 0)), 0) || 1;
@@ -1694,7 +1715,7 @@ Reply with only JSON in this shape:
 {"questions": [{"type": "likert", "text": "string", "options": ["string"], "required": true}]}
 ${AI_TYPES}
 Rules:
-${GEN_RULES(m)}`, { signal: aiCtl.signal }).then((r) => {
+${GEN_RULES(m)}`, { signal: aiCtl.signal, purpose: "draft" }).then((r) => {
           const qs = normAIQs(r && r.questions);
           if (qs.length) qs[0] = { ...qs[0], section: { title: String(s.title).slice(0, 160), text: String(s.intro || "").slice(0, 1000) } };
           return qs;
@@ -1739,7 +1760,7 @@ ${list}
 Report real problems only: leading or loaded wording, double-barrelled questions, vague terms or jargon, missing or overlapping answer options, unbalanced scales, or a question type that does not fit. At most 8 items. Do not mention questions that are fine.
 Reply with only a JSON array: [{"q": question number, "issue": "one short sentence", "rewrite": "improved question text, or empty"}]. Reply [] if there are no problems.`;
     try {
-      const r = await SAMPLE.json(prompt);
+      const r = await SAMPLE.json(prompt, { purpose: "check" });
       const items = (Array.isArray(r) ? r : []).filter((x) => x && +x.q >= 1 && +x.q <= d.questions.length).slice(0, 8)
         .map((x) => ({ q: +x.q, qid: d.questions[+x.q - 1].id, issue: String(x.issue || "").slice(0, 300), rewrite: String(x.rewrite || "").slice(0, 400) }));
       S.aiCheck = { items, draftId: d.id };
@@ -2007,7 +2028,7 @@ ${richSummary(st, rows)}`;
         <div><span class="eyebrow gold">Create with AI</span><h2>Describe what you want to learn</h2></div>
         <label for="genGoal">Your goal<textarea id="genGoal" rows="3" maxlength="800" placeholder="e.g. Measure how useful our 2-day negotiation course was and what people changed at work afterwards">${esc(g.goal || "")}</textarea></label>
         <div class="grid2"><label for="genAud">Who will answer? (optional)<input id="genAud" maxlength="160" value="${esc(g.aud || "")}" placeholder="e.g. Sales managers who attended the course"></label>
-        <label for="genN">Length<select id="genN">${GEN_LENGTHS.map(([v, l]) => `<option value="${v}"${(g.n || 10) == v ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>
+        <label for="genN">Length<select id="genN">${GEN_LENGTHS.filter(([v]) => !S.plan || v <= (S.plan.aiMaxQuestions || 60)).map(([v, l]) => `<option value="${v}"${(g.n || 10) == v ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>
         <div class="row wrap"><button class="btn gold" data-act="genAI" ${SAMPLE && !busy ? "" : "disabled"}>Create survey with AI</button><span class="hint" id="genStatus">${busy ? "Writing your survey…" : SAMPLE ? "You can edit every question afterwards." : aiOff()}</span></div>
       </section>
       <a class="drop" href="#import" style="text-decoration:none;padding:24px"><b>Already have your questions in a document?</b><span class="muted">Upload a Word, PDF or Excel file and skip the typing.</span><span class="btn primary">Upload a file</span></a>
@@ -2033,7 +2054,7 @@ ${richSummary(st, rows)}`;
         </section>
         ${d.questions.map(qCard).join("")}
         <p class="hint">Questions next to each other with the same scale are shown to respondents as one grid, like a matrix table. Add a section heading to start a new block.</p>
-        <div class="card add-q"><h3>Add a question</h3><div class="row wrap">${Object.entries(QTYPES).map(([k, v]) => `<button class="btn small" data-act="addq" data-type="${k}">+ ${v}</button>`).join("")}</div></div>
+        <div class="card add-q"><h3>Add a question</h3><div class="row wrap">${Object.entries(QTYPES).map(([k, v]) => S.plan && S.plan.types && !S.plan.types.includes(k) ? `<button class="btn small" disabled title="Not included in your ${esc(S.plan.name)} plan">+ ${v}</button>` : `<button class="btn small" data-act="addq" data-type="${k}">+ ${v}</button>`).join("")}${S.plan && S.plan.maxQuestions ? `<p class="hint" style="width:100%">Your ${esc(S.plan.name)} plan: up to ${S.plan.maxQuestions} questions per survey.</p>` : ""}</div></div>
       </div>
       <aside class="stack side">
         <section class="card">
@@ -2145,17 +2166,17 @@ ${richSummary(st, rows)}`;
     return head + `<div class="list">${mine.map((s) => {
       const used = usedSlots(s.id), cost = s.target * s.reward * (1 + FEE);
       const pill = s.status === "live" ? `<span class="pill live">Live</span>` : s.status === "closed" ? `<span class="pill">Closed</span>` : `<span class="pill flag">Draft</span>`;
-      const del = S.confirmDel === s.id ? `<button class="btn small danger" data-act="del" data-id="${s.id}">Confirm delete</button><button class="btn small ghost" data-act="canceldel">Keep</button>` : `<button class="btn small ghost danger" data-act="askdel" data-id="${s.id}">Delete</button>`;
+      const del = sharedWithMe(s) && !(S.team && S.team.role === "admin") ? "" : S.confirmDel === s.id ? `<button class="btn small danger" data-act="del" data-id="${s.id}">Confirm delete</button><button class="btn small ghost" data-act="canceldel">Keep</button>` : `<button class="btn small ghost danger" data-act="askdel" data-id="${s.id}">Delete</button>`;
       const actions = s.status === "draft"
         ? `<button class="btn small" data-act="edit" data-id="${s.id}">Edit</button><button class="btn small ghost" data-act="xlSurvey" data-id="${s.id}">Excel</button>${del}`
         : `<button class="btn small primary" data-act="results" data-id="${s.id}">Results</button>${s.status === "live" ? `<button class="btn small${S.shareOpen === s.id ? " primary" : ""}" data-act="share" data-id="${s.id}" aria-expanded="${S.shareOpen === s.id}">Share</button><button class="btn small" data-act="close" data-id="${s.id}">Close</button>` : `<button class="btn small" data-act="reopen" data-id="${s.id}">Reopen</button>`}<button class="btn small ghost" data-act="copy" data-id="${s.id}">Duplicate</button><button class="btn small ghost" data-act="xlSurvey" data-id="${s.id}">Excel</button>`;
       return `<article class="card study">
         <div class="study-info">
-          <div class="study-title"><h2>${esc(s.title || "Untitled study")}</h2>${pill}${s.library ? `<span class="pill live">In library</span>` : ""}</div>
+          <div class="study-title"><h2>${esc(s.title || "Untitled study")}</h2>${pill}${s.library ? `<span class="pill live">In library</span>` : ""}${s.teamId && S.team && s.teamId === S.team.id ? `<span class="pill">Shared with ${esc(S.team.name)}${sharedWithMe(s) ? ` · by ${esc(s.ownerName || "a colleague")}` : ""}</span>` : ""}</div>
           <div class="meta-row"><span>${int(used)} / ${int(s.target)} responses</span>${s.link && s.link.on || linkResponses(s.id) ? `<span>${int(linkResponses(s.id))} via link</span>` : ""}<span>${s.questions.length} questions</span><span>${s.minutes} min</span>${PAYMENTS ? `<span>${money(s.reward)} each</span><span>Budget ${money(cost)}</span>` : ""}</div>
           ${s.status !== "draft" ? `<div class="progress" aria-hidden="true"><i style="width:${Math.min(100, pct(used, s.target))}%"></i></div>` : ""}
         </div>
-        <div class="row wrap">${actions}</div>
+        <div class="row wrap">${actions}${S.team && (s.ownerId === S.uid || S.team.role === "admin") ? `<button class="btn small ghost" data-act="teamShare" data-id="${s.id}">${s.teamId ? "Stop sharing with team" : "Share with team"}</button>` : ""}</div>
         ${S.shareOpen === s.id && s.status === "live" ? sharePanel(s) : ""}
       </article>`;
     }).join("")}</div>`;
@@ -3404,14 +3425,15 @@ ${richSummary(st, rows)}`;
     const avgH = S.studies.filter((s) => s.status !== "draft");
     const meanH = avgH.length ? avgH.reduce((a, s) => a + hourly(s), 0) / avgH.length : 0;
     const kpi = (v, l) => `<div class="stat"><span class="v">${v}</span><span class="l">${l}</span></div>`;
-    const ADM = [["overview", "Survey business"], ["courses", "Courses"], ["enrol", `Registrations${S.enrollments.filter((e) => e.status === "registered" || e.status === "interest").length ? ` (${S.enrollments.filter((e) => e.status === "registered" || e.status === "interest").length})` : ""}`], ["enquiries", `Enquiries${S.enquiries.filter((e) => e.status === "new").length ? ` (${S.enquiries.filter((e) => e.status === "new").length})` : ""}`], ["fieldwork", "Paper surveys"], ["settings", "Contact details"]];
-    const head = `<div class="page-head"><div><span class="eyebrow gold">Administrators only</span><h1>Admin area</h1><p class="muted">Administrators see registrations, enquiries and survey totals. Survey answers stay visible only to each survey's owner.</p></div></div>
+    const ADM = [["overview", "Survey business"], ["courses", "Courses"], ["enrol", `Registrations${S.enrollments.filter((e) => e.status === "registered" || e.status === "interest").length ? ` (${S.enrollments.filter((e) => e.status === "registered" || e.status === "interest").length})` : ""}`], ["enquiries", `Enquiries${S.enquiries.filter((e) => e.status === "new").length ? ` (${S.enquiries.filter((e) => e.status === "new").length})` : ""}`], ["fieldwork", "Paper surveys"], ["plans", "Plans"], ["settings", "Contact details"]];
+    const head = `<div class="page-head"><div><span class="eyebrow gold">Administrators only</span><h1>Admin area</h1><p class="muted">Administrators see registrations, enquiries and survey totals. Survey answers stay visible only to each survey's owner and, for surveys they share, their team.</p></div></div>
       <div class="subtabs" role="tablist" aria-label="Admin sections">${ADM.map(([k, v]) => `<button role="tab" aria-selected="${S.admTab === k}" class="subtab" data-act="admTab" data-k="${k}">${v}</button>`).join("")}</div>`;
     if (S.admTab === "courses") return head + coursesAdmin();
     if (S.admTab === "enrol") return head + enrolAdmin();
     if (S.admTab === "enquiries") return head + enquiriesAdmin();
     if (S.admTab === "fieldwork") return head + fieldworkAdmin();
     if (S.admTab === "settings") return head + settingsAdmin();
+    if (S.admTab === "plans") return head + plansAdmin();
     return head + `
       <section class="kpis">${PAYMENTS ? kpi(money(gmv * FEE), "Fee revenue earned") + kpi(money(gmv), "Paid to participants") + kpi(money(booked), "Fees on live studies if they fill") : ""}${kpi(int(researchers), "Researchers")}${kpi(int(participants), "Participants")}</section>
       <section class="card"><div class="qmeta"><h2>All studies</h2><span class="hint">Average pay ${money(meanH)}/hour · test responses excluded</span></div>
@@ -4934,7 +4956,7 @@ ${richSummary(st, rows)}`;
         "To keep the website secure and prevent misuse.",
         "To meet our legal obligations.",
       ]) + `<p>We rely on your consent (for example, the box you tick on our forms), on the need to provide a service you asked for, and on our legitimate interest in running and protecting our services.</p>`],
-      ["Survey answers", `<p>Answers to a survey are visible only to the person who created it and to the participant who gave them. Our administrators see counts, not answers. Results are shown in summary; groups of fewer than 3 people are never shown on their own.</p><p>If a survey's owner uses our AI features (such as the AI analyst or AI report), a summary of that survey's results, which can include written answers, is sent to our AI provider to produce the result. Participants are never identified to it.</p>`],
+      ["Survey answers", `<p>Answers to a survey are visible only to the person who created it, to colleagues in their team if they choose to share that survey with the team, and to the participant who gave them. Our administrators see counts, not answers. Results are shown in summary; groups of fewer than 3 people are never shown on their own.</p><p>If a survey's owner uses our AI features (such as the AI analyst or AI report), a summary of that survey's results, which can include written answers, is sent to our AI provider to produce the result. Participants are never identified to it.</p>`],
       ["Who we share it with", `<p>We don't sell your personal data. We share it only with service providers who help us run the website, under their own data protection terms:</p>` + ul([
         "<b>Render</b>, which hosts the website and its data.",
         "<b>Resend</b>, which sends our emails.",
@@ -5022,12 +5044,13 @@ ${richSummary(st, rows)}`;
     const sec = { courses: `<section class="card"><div class="qmeta"><h2>My courses</h2><a class="btn small" href="#training">Browse courses</a></div>${myCourses()}`, surveys: `<section class="card"><div class="qmeta"><h2>My surveys</h2><a class="btn small" href="#studies">Open My surveys</a></div><p class="muted">${mine.length ? `${mine.length} survey${mine.length === 1 ? "" : "s"}: ${mine.filter((x) => x.status === "live").length} live, ${mine.filter((x) => x.status === "draft").length} draft.` : "You haven't created a survey yet."}</p><div class="row wrap"><a class="btn small primary" href="#create">Create a survey</a><a class="btn small" href="#panel">Take surveys</a></div></section>`, enquiries: `<section class="card"><h2>My enquiries</h2>${enq.length || fw.length ? `<div class="table-wrap" tabindex="0"><table><thead><tr><th>Date</th><th>About</th><th>Status</th></tr></thead><tbody>${enq.map((e) => `<tr><td class="n">${fmtDate(e.createdAt)}</td><td>${esc({ analytics: "Data analysis", consultancy: "Consultancy", contact: "General", training: "Training" }[e.type] || e.type)}${e.details && e.details.service ? ` · ${esc(e.details.service)}` : ""}</td><td><span class="pill">${st[e.status] || e.status}</span></td></tr>`).join("")}${fw.map((f) => `<tr><td class="n">${fmtDate(f.createdAt)}</td><td>Paper survey fieldwork · ${esc(f.ref || "")}</td><td><span class="pill">${esc({ new: "Received", contacted: "We've been in touch", quoted: "Final quote sent", won: "Agreed", lost: "Closed" }[f.status] || f.status)}</span></td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">No enquiries yet. Ask us about <a href="#consultancy">consultancy</a>, <a href="#practices/data-intelligence">analysis</a> or <a href="#training">training</a>.</p>`}</section>`, profile: `<section class="card"><h2>Profile</h2>${API ? `<dl class="kv"><dt>Name</dt><dd>${esc(u.name || "—")}</dd><dt>Email</dt><dd>${esc(u.email)}</dd><dt>Sign-in</dt><dd>${u.google ? "Google" : "Email and password"}</dd><dt>Email</dt><dd>${unverified() ? `<span class="warn">Not confirmed</span> <button class="linkbtn" data-act="resendVerifyAcct">Send link again</button>` : "Confirmed"}</dd></dl><div><button class="btn small ghost" data-act="signout">Sign out</button></div>` : `<p class="muted">On claude.ai, Afrimetrica uses your Claude account.</p>`}</section>`, participant: `<section class="card"><h2>Participant profile</h2><p class="muted">${S.profile ? `${esc(S.profile.age)} · ${esc(S.profile.gender)} · ${esc(S.profile.country)} · ${esc(S.profile.occupation)}` : "Set up a short profile to take part in surveys."}</p><a class="btn small" href="#panel" style="align-self:flex-start">${S.profile ? "Studies and earnings" : "Set up profile"}</a></section>` };
     // Your data: a copy of everything tied to the account, and permanent deletion (confirmed with the password,
     // or for Google-only accounts by typing the email address).
+    if (API) sec.team = myTeamCard() + planCard(); else sec.team = "";
     if (API) sec.data = `<section class="card" aria-labelledby="dataH"><h2 id="dataH">Your data</h2>
       <p class="muted">Download a copy of everything stored with your account: your profile, surveys, the answers to your surveys, your own answers, enquiries and course registrations.</p>
       <button class="btn small" data-act="exportMe" style="align-self:flex-start">Download my data</button>
       <details${S.delOpen ? " open" : ""}><summary>Delete my account</summary>
         <form id="deleteAccountForm" class="stack" style="gap:10px;margin-top:10px">
-          <p class="muted">This permanently deletes your account, your surveys and all their answers, your answers to other surveys, your enquiries and your course registrations. It can't be undone, so download your data first if you want to keep it.</p>
+          <p class="muted">This permanently deletes your account, your surveys and all their answers (including surveys you shared with your team), your answers to other surveys, your enquiries and your course registrations. It can't be undone, so download your data first if you want to keep it.</p>
           ${u.password ? `<label for="delPw">Your password<input id="delPw" type="password" autocomplete="current-password" required></label>` : `<label for="delEmail">Type your email address (${esc(u.email)}) to confirm<input id="delEmail" type="email" autocomplete="off" required></label>`}
           <div id="delErr"></div>
           <button class="btn danger" type="submit" style="align-self:flex-start">Delete my account permanently</button>
@@ -5038,6 +5061,7 @@ ${richSummary(st, rows)}`;
     if (part === "courses") return head + sec.courses;
     if (part === "surveys") return head + sec.surveys;
     if (part === "enquiries") return head + sec.enquiries;
+    if (part === "team") return head + `<div class="split">${sec.team}</div>`;
     if (part === "profile") return head + `<div class="split">${sec.profile}<div class="stack">${sec.participant}${sec.data}</div></div>`;
     return `${head}
       <div class="results-grid">
@@ -5048,11 +5072,53 @@ ${richSummary(st, rows)}`;
         </div>
         <aside class="stack">
           ${sec.profile}
+          ${sec.team}
           ${sec.participant}
           ${sec.data}
         </aside>
       </div>`;
   }
+  // ---------- plan and team (My Account) ----------
+  function planCard() {
+    const p = S.plan;
+    if (!S.limitsOn || !p) return `<section class="card"><h2>Your plan</h2><p class="muted">Every feature is free while we launch. <a href="#pricing">See the plans</a>.</p></section>`;
+    const allowance = p.perSurvey ? `${int(p.perSurvey)} responses per survey` : p.perMonth ? `${int(p.used)} of ${int(p.perMonth)} responses used this month` : p.perYear ? `${int(p.used)} of ${int(p.perYear)} responses used in the last 12 months${S.team ? " (shared by your team)" : ""}` : "Custom response limit";
+    return `<section class="card"><h2>Your plan</h2><p><b>${esc(p.name)}</b></p><ul class="ticks small"><li><div><span>${esc(allowance)}</span></div></li>${p.maxQuestions ? `<li><div><span>Up to ${p.maxQuestions} questions per survey</span></div></li>` : ""}</ul><a class="btn small" href="#pricing" style="align-self:flex-start">Compare plans</a></section>`;
+  }
+  function myTeamCard() {
+    const tm = S.team;
+    if (!tm) return `<section class="card" aria-labelledby="teamH"><h2 id="teamH">Your team</h2><p class="muted">Work on surveys and results with colleagues. Start a team and invite people by email; each survey you choose to share is visible to everyone in the team, answers included.</p>
+      <form id="teamCreateForm" class="row wrap" style="gap:8px;align-items:flex-end"><label for="teamName" style="flex:1 1 200px">Team name<input id="teamName" maxlength="80" required placeholder="e.g. Research Unit"></label><button class="btn primary" type="submit">Start a team</button></form></section>`;
+    const admin = tm.role === "admin";
+    const people = tm.members.map((x) => `<li class="team-row"><div><b>${esc(x.name || x.email)}</b>${x.id === S.uid ? " (you)" : ""}<br><span class="hint">${esc(x.email)} · ${x.role === "admin" ? "Administrator" : "Member"}</span></div>${admin && x.id !== S.uid ? `<div class="row wrap" style="gap:6px"><button class="btn small ghost" data-act="teamRole" data-id="${x.id}" data-v="${x.role === "admin" ? "member" : "admin"}">${x.role === "admin" ? "Make member" : "Make administrator"}</button><button class="btn small ghost danger" data-act="teamRemove" data-id="${x.id}">Remove</button></div>` : ""}</li>`).join("");
+    const invites = admin && tm.invites.length ? `<h3>Invitations waiting</h3><ul class="team-list">${tm.invites.map((v) => `<li class="team-row"><div>${esc(v.email)}<br><span class="hint">${v.role === "admin" ? "Administrator" : "Member"} · sent ${fmtDate(v.createdAt)}</span></div><button class="btn small ghost" data-act="teamCancelInvite" data-v="${esc(v.email)}">Cancel</button></li>`).join("")}</ul>` : "";
+    return `<section class="card" aria-labelledby="teamH"><h2 id="teamH">${esc(tm.name)}</h2><p class="muted">Surveys shared with the team, and their answers, are visible to everyone below. Use "Share with team" in My Surveys.</p>
+      <ul class="team-list">${people}</ul>${invites}
+      ${admin ? `<form id="teamInviteForm" class="stack" style="gap:8px"><h3>Invite a colleague</h3><div class="row wrap" style="gap:8px;align-items:flex-end"><label for="inviteEmail" style="flex:1 1 200px">Email address<input id="inviteEmail" type="email" required autocomplete="off"></label><label for="inviteRole">Role<select id="inviteRole"><option value="member">Member</option><option value="admin">Administrator</option></select></label><button class="btn primary" type="submit">Send invitation</button></div><div id="inviteOut"></div></form>` : ""}
+      <div><button class="btn small ghost danger" data-act="teamLeave">Leave the team</button></div></section>`;
+  }
+  async function teamCall(path, body, okMsg) {
+    try { const j = await api("POST", "/api/teams/" + path, body || {}); applyMe(await api("GET", "/api/me")); await refreshServer(); if (okMsg) toast(okMsg); render(); return j; }
+    catch (e) { toast((e && e.message) || "That didn't work. Try again."); return null; }
+  }
+  function plansAdmin() {
+    const P = S.plansAdm;
+    if (!P) { api("GET", "/api/plans").then((j) => { S.plansAdm = j; render(); }).catch(() => toast("Plans couldn't be loaded.")); return `<section class="card"><p class="muted">Loading plans…</p></section>`; }
+    const q = (S.plansQ || "").toLowerCase(), users = P.users.filter((u) => !q || (u.email + " " + u.name).toLowerCase().includes(q)).slice(0, 50);
+    const opt = (list, v) => list.map(([k, n]) => `<option value="${k}"${k === v ? " selected" : ""}>${n}</option>`).join("");
+    const IND = [["basic", "Basic"], ["standard", "Standard Monthly"], ["advantage", "Advantage Annual"], ["premier", "Premier Annual"]], TEAM = [["team", "Team Standard"], ["team-premier", "Team Premier"], ["enterprise", "Enterprise"]];
+    return `<section class="card"><h2>Plan limits</h2><p class="muted">${P.limitsOn ? "<b>On.</b> Each account is held to its plan: questions per survey, question types, responses and AI features." : "<b>Off.</b> Everyone can use every feature, as the plans page promises during the launch. Switch on when online payment opens."}</p>
+        <button class="btn${P.limitsOn ? "" : " primary"}" data-act="plansLimits" data-v="${P.limitsOn ? "off" : "on"}" style="align-self:flex-start">${P.limitsOn ? "Switch limits off" : "Switch limits on"}</button></section>
+      <section class="card"><h2>Accounts</h2><label for="plansQ">Find an account<input id="plansQ" type="search" value="${esc(S.plansQ || "")}" placeholder="Email or name"></label>
+        <div class="table-wrap" tabindex="0"><table><thead><tr><th>Account</th><th>Team</th><th>Plan</th></tr></thead><tbody>${users.map((u) => `<tr><td>${esc(u.name || "")}<br><span class="hint">${esc(u.email)}</span></td><td>${esc(u.team || "—")}</td><td><label class="sr-only" for="pu-${u.id}">Plan for ${esc(u.email)}</label><select id="pu-${u.id}" data-plan-user="${u.id}">${opt(IND, u.plan)}</select></td></tr>`).join("")}</tbody></table></div>
+        <p class="hint">Team members use their team's plan.</p></section>
+      <section class="card"><h2>Teams</h2>${P.teams.length ? `<div class="table-wrap" tabindex="0"><table><thead><tr><th>Team</th><th>People</th><th>Plan</th><th>Responses a year (Enterprise)</th></tr></thead><tbody>${P.teams.map((x) => `<tr><td>${esc(x.name)}</td><td class="n">${int(x.members)}</td><td><label class="sr-only" for="pt-${x.id}">Plan for ${esc(x.name)}</label><select id="pt-${x.id}" data-plan-team="${x.id}">${opt(TEAM, x.plan)}</select></td><td><label class="sr-only" for="pl-${x.id}">Response limit for ${esc(x.name)}</label><input id="pl-${x.id}" type="number" min="0" step="1000" value="${x.responseLimit || 0}" data-plan-limit="${x.id}" style="max-width:140px"></td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">No teams yet.</p>`}</section>`;
+  }
+  async function savePlan(body) {
+    try { await api("PUT", "/api/plans", body); S.plansAdm = await api("GET", "/api/plans"); applyMe(await api("GET", "/api/me")); toast("Saved."); render(); }
+    catch (e) { toast((e && e.message) || "Couldn't save."); }
+  }
+
   // ---------- admin: courses, registrations, enquiries, contact details ----------
   function blankCourse() { return { id: newId("c"), title: "", status: "draft", level: "Introductory", format: "In person", duration: "", summary: "", description: "", outcomesText: "", audience: "", certificate: true, sessions: [] }; }
   function coursesAdmin() {
@@ -5214,7 +5280,12 @@ ${richSummary(st, rows)}`;
   }
   const textLike = (t) => t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && /^(text|number|search|email|tel|url|)$/.test(t.type));
   const main = $("#main");
-  main.addEventListener("input", (e) => { if (e.target.id === "helpQ") { S.helpQ = e.target.value; $("#helpList").innerHTML = helpList(); return; } if (textLike(e.target)) onField(e.target); });
+  main.addEventListener("change", (e) => {
+    const t2 = e.target;
+    if (t2.dataset && t2.dataset.planUser) savePlan({ userId: t2.dataset.planUser, plan: t2.value });
+    else if (t2.dataset && (t2.dataset.planTeam || t2.dataset.planLimit)) { const tid = t2.dataset.planTeam || t2.dataset.planLimit; savePlan({ teamId: tid, plan: $(`#pt-${tid}`).value, responseLimit: +$(`#pl-${tid}`).value || 0 }); }
+  });
+  main.addEventListener("input", (e) => { if (e.target.id === "plansQ") { S.plansQ = e.target.value; const pos = e.target.selectionStart; render(); const el = $("#plansQ"); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} } return; } if (e.target.id === "helpQ") { S.helpQ = e.target.value; $("#helpList").innerHTML = helpList(); return; } if (textLike(e.target)) onField(e.target); });
   main.addEventListener("change", (e) => { if (!textLike(e.target)) onField(e.target); });
   main.addEventListener("focusout", () => { if (pending) setTimeout(() => { if (pending && !isTyping()) render(); }, 0); });
   main.addEventListener("submit", async (e) => {
@@ -5234,6 +5305,12 @@ ${richSummary(st, rows)}`;
     if (e.target.id === "authForm") { submitAuth(); return; }
     if (e.target.id === "forgotForm") { submitForgot(); return; }
     if (e.target.id === "resetForm") { submitReset(); return; }
+    if (e.target.id === "teamCreateForm") { await teamCall("create", { name: ($("#teamName").value || "").trim() }, "Your team is ready. Invite your colleagues."); return; }
+    if (e.target.id === "teamInviteForm") {
+      const email = ($("#inviteEmail").value || "").trim(), j = await teamCall("invite", { email, role: $("#inviteRole").value });
+      if (j) { const out = $("#inviteOut"); if (out) out.innerHTML = j.emailed ? `<p class="hint" role="status">Invitation emailed to ${esc(email)}.</p>` : `<p class="hint" role="status">Email isn't switched on, so send ${esc(email)} this link yourself: <input readonly value="${esc(j.link)}" aria-label="Invitation link"></p>`; }
+      return;
+    }
     if (e.target.id === "deleteAccountForm") {
       const pw = $("#delPw"), em = $("#delEmail"), err = $("#delErr"), btn = e.target.querySelector('button[type="submit"]');
       btn.disabled = true;
@@ -5315,6 +5392,12 @@ ${richSummary(st, rows)}`;
       case "goSignin": e.preventDefault(); { const h = routeKey(); if (h && h !== "signin") S.returnTo = h; } S.authMode = b.dataset.m || "signin"; S.authError = ""; go("signin"); break;
       case "authMode": { const em = $("#au-email") || $("#fp-email"); if (em && em.value) S.forgotEmail = em.value.trim(); } S.authMode = b.dataset.m; S.authError = ""; render(); break;
       case "signout": signOut(); break;
+      case "teamShare": { const s2 = clone(studyById(id)); if (!s2 || !S.team) break; if (s2.teamId) delete s2.teamId; else s2.teamId = S.team.id; delete s2.ownerName; await save(() => backend.putStudy(s2), s2.teamId ? `Shared with ${S.team.name}.` : "No longer shared with the team."); break; }
+      case "teamLeave": if (confirm("Leave the team? Surveys you shared with it will stop being shared.")) teamCall("leave", {}, "You've left the team."); break;
+      case "teamRole": teamCall("member", { userId: id, role: b.dataset.v }, "Role changed."); break;
+      case "teamRemove": if (confirm("Remove this person from the team? Their shared surveys stop being shared.")) teamCall("member", { userId: id, remove: true }, "Removed from the team."); break;
+      case "teamCancelInvite": teamCall("cancel-invite", { email: b.dataset.v }, "Invitation cancelled."); break;
+      case "plansLimits": savePlan({ limitsOn: b.dataset.v === "on" }); break;
       case "planTab": S.planTab = b.dataset.v === "team" ? "team" : "individual"; render(); break;
       case "exportMe": api("GET", "/api/account/export").then((d) => DL.save({ filename: `afrimetrica-my-data-${new Date().toISOString().slice(0, 10)}.json`, data: new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }) })).then(() => toast("Your data was downloaded.")).catch((x) => { if (!x || x.code !== "declined") toast((x && x.message) || "Your data couldn't be downloaded."); }); break;
       case "f2fRequest": S.f2f.requesting = true; render(); { const f = $("#f2fForm"); if (f) { f.scrollIntoView({ block: "start" }); $("#fw-name").focus(); } } break;
@@ -6059,7 +6142,7 @@ Document:
 ${im.text.slice(0, 60000)}
 """`;
     try {
-      const r = await SAMPLE.json(prompt, { signal: aiCtl.signal });
+      const r = await SAMPLE.json(prompt, { signal: aiCtl.signal, purpose: "draft" });
       const qs = normAIQs(r && r.questions);
       S.imp = { ...prev, status: "ready", method: "ai", title: String(r.title || prev.title || "").slice(0, 120) || prev.title, description: String(r.description || "").slice(0, 3000), questions: qs };
     } catch (e) {

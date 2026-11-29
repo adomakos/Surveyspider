@@ -9,7 +9,8 @@ Phase 1: a single Node.js service (`server.mjs`) plus a single-page front end (`
 - Keep the navy-and-gold design and the existing survey, analysis, auth and Paper Survey features working. Make incremental changes and add tests.
 - Never invent data or statistical results. AI output must be grounded in the user's data.
 - Administrators must not read other people's survey answers: `/api/data` returns `adminStub` (no answers, hashed participant id) to admins for surveys they don't own.
-- Published survey answers are only visible to the survey's owner and the participant who gave them.
+- Published survey answers are only visible to the survey's owner, the participant who gave them and, for surveys the owner shares with their team (`study.teamId`), that team's members. Access checks go through `canManage` in `server.mjs`.
+- Plans: `PLAN_DEFS` in `server.mjs`. Limits are enforced only when an administrator switches them on (Admin → Plans, `db.planLimits`); they stay off while the plans page says everything is free during the launch.
 - No secrets in the repo. API keys go in Render → Environment only.
 - Never claim courses are accredited: certificates are "certificates of completion".
 - Do not deploy with real respondent data until the privacy and security checks in `docs/security.md` are done.
@@ -29,7 +30,7 @@ Phase 1: a single Node.js service (`server.mjs`) plus a single-page front end (`
 - Word uploads: every version from Word 97 is read in the browser. `.docx/.docm/.dotx/.dotm` via mammoth (table rows stay one line, cells separated by `\t`); `.doc/.dot` (Word 97–2003 binary) and `.rtf` by `wordBinaryToLines`/`rtfToLines` between `/*DOC-START*/` and `/*DOC-END*/`; the file's bytes decide the reader. Tested in `tests/word.test.mjs` with files in `tests/fixtures/word/` (synthetic content).
 
 ## Commands
-- `npm test` — 20 statistics, 46 reader, 18 Word and 221 API checks. Must pass before pushing.
+- `npm test` — 20 statistics, 46 reader, 18 Word and 267 API checks. Must pass before pushing.
 - Payments are off (`PAYMENTS = false` in the page, env `PAYMENTS` unset on the server): no prices, rewards or earnings are shown or recorded. Turn both on together only once a payment provider is live.
 - `npm start` — runs on port 10000.
 - `npm run pages` (with `npm start` running) — re-lists the public pages in `public/pages.json` for the sitemap and each page's title, description and social preview. Run it after adding or renaming public pages (courses, services, articles).

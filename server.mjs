@@ -89,7 +89,7 @@ const PHOTOS = new Map(existsSync(PHOTO_DIR) ? readdirSync(PHOTO_DIR).filter((f)
 // ---------- storage ----------
 mkdirSync(DATA_DIR, { recursive: true });
 const FILE = path.join(DATA_DIR, "store.json");
-let db = { studies: {}, responses: {}, actions: {}, profiles: {}, fieldwork: {}, users: {}, sessions: {}, resets: {}, verifies: {}, courses: {}, enrollments: {}, enquiries: {}, settings: {} };
+let db = { studies: {}, responses: {}, actions: {}, profiles: {}, fieldwork: {}, users: {}, sessions: {}, resets: {}, verifies: {}, courses: {}, enrollments: {}, enquiries: {}, settings: {}, teams: {} };
 if (existsSync(FILE)) { try { db = { ...db, ...JSON.parse(readFileSync(FILE, "utf8")) }; } catch (e) { console.error("Could not read store.json; starting empty.", e); } }
 let saveTimer = null;
 function flush() { const tmp = FILE + ".tmp"; writeFileSync(tmp, JSON.stringify(db)); renameSync(tmp, FILE); }
@@ -169,6 +169,83 @@ function who(req) {
   }
   return { uid: user ? user.id : anon, user, anon, isAdmin: codeOk || (!!user && ADMIN_EMAILS.includes(user.email)) };
 }
+// ---------- plans and teams ----------
+// What each plan allows. Plan limits apply only once an administrator switches them on (db.planLimits), so that
+// everything stays free during the launch. Team members use their team's plan.
+const PLAN_DEFS = {
+  basic: { name: "Basic", maxQuestions: 10, types: ["single", "multi", "rating", "text"], perSurvey: 60, ai: ["draft"], aiMaxQuestions: 10 },
+  standard: { name: "Standard Monthly", perMonth: 1000, ai: ["draft"] },
+  advantage: { name: "Advantage Annual", perYear: 15000, ai: ["draft", "check", "analyse"] },
+  premier: { name: "Premier Annual", perYear: 40000, ai: ["draft", "check", "analyse"] },
+  team: { name: "Team Standard", perYear: 50000, ai: ["draft", "check"], team: true },
+  "team-premier": { name: "Team Premier", perYear: 100000, ai: ["draft", "check", "analyse"], team: true },
+  enterprise: { name: "Enterprise", perYear: 0, ai: ["draft", "check", "analyse"], team: true },
+};
+const INDIVIDUAL_PLANS = ["basic", "standard", "advantage", "premier"], TEAM_PLANS = ["team", "team-premier", "enterprise"];
+const TYPE_NAMES = { single: "single choice", multi: "multiple choice", rating: "rating", text: "open text" };
+const teamOf = (userId) => (userId ? Object.values(db.teams).find((tm) => tm.members.some((x) => x.userId === userId)) || null : null);
+const roleIn = (tm, userId) => (tm ? (tm.members.find((x) => x.userId === userId) || {}).role || null : null);
+// The plan that applies to an account (null while limits are off).
+function planFor(userId) {
+  if (!db.planLimits) return null;
+  const tm = teamOf(userId);
+  const key = tm ? (TEAM_PLANS.includes(tm.plan) ? tm.plan : "team") : ((db.users[userId] || {}).plan || "basic");
+  return { key, ...PLAN_DEFS[key], team: tm };
+}
+// Can this account see and change this survey? Its owner can, and so can the owner's team once it is shared.
+const canManage = (st, userId) => !!st && !!userId && (st.ownerId === userId || (!!st.teamId && (teamOf(userId) || {}).id === st.teamId));
+// Responses that count against an owner's plan allowance (test runs by the owner don't count).
+function usageFor(userId, since) {
+  const plan = planFor(userId), tm = plan && plan.team, owners = new Set(tm ? tm.members.map((x) => x.userId) : [userId]);
+  let n = 0;
+  for (const r of Object.values(db.responses)) if (owners.has(r.ownerId) && !r.test && (r.createdAt || 0) >= since) n++;
+  return n;
+}
+const monthStart = () => { const d = new Date(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); };
+// Whether a survey may take one more response under its owner's plan.
+function acceptsResponse(st) {
+  const plan = planFor(st.ownerId);
+  if (!plan) return true;
+  if (plan.perSurvey && Object.values(db.responses).filter((r) => r.studyId === st.id && !r.test).length >= plan.perSurvey) return false;
+  if (plan.perMonth && usageFor(st.ownerId, monthStart()) >= plan.perMonth) return false;
+  const yearly = plan.key === "enterprise" ? Number((plan.team || {}).responseLimit) || 0 : plan.perYear;
+  if (yearly && usageFor(st.ownerId, Date.now() - 365 * 864e5) >= yearly) return false;
+  return true;
+}
+// Checks a survey's questions against a plan. Returns a message, or "" when they fit.
+function questionsProblem(plan, questions) {
+  if (!plan) return "";
+  if (plan.maxQuestions && questions.length > plan.maxQuestions) return `Your ${plan.name} plan allows up to ${plan.maxQuestions} questions per survey. Remove ${questions.length - plan.maxQuestions} or upgrade your plan.`;
+  if (plan.types) {
+    const bad = [...new Set(questions.map((q) => (isObj(q) ? q.type : "")).filter((ty) => !plan.types.includes(ty)))];
+    if (bad.length) return `Your ${plan.name} plan includes ${plan.types.map((x) => TYPE_NAMES[x]).join(", ")} questions. Change or remove the ${bad.join(", ")} questions, or upgrade your plan.`;
+  }
+  return "";
+}
+// What the page needs to know about the account's plan and team.
+function planInfo(userId) {
+  const plan = planFor(userId), tm = teamOf(userId), role = roleIn(tm, userId);
+  const info = { limitsOn: !!db.planLimits, plan: null, team: null };
+  if (plan) {
+    const yearly = plan.key === "enterprise" ? Number((tm || {}).responseLimit) || 0 : plan.perYear || 0;
+    info.plan = { key: plan.key, name: plan.name, maxQuestions: plan.maxQuestions || 0, types: plan.types || null, perSurvey: plan.perSurvey || 0, perMonth: plan.perMonth || 0, perYear: yearly, ai: plan.ai, aiMaxQuestions: plan.aiMaxQuestions || 60,
+      used: plan.perMonth ? usageFor(userId, monthStart()) : yearly ? usageFor(userId, Date.now() - 365 * 864e5) : 0 };
+  }
+  if (tm) info.team = { id: tm.id, name: tm.name, role, plan: tm.plan || "team", createdAt: tm.createdAt,
+    members: tm.members.map((x) => { const u = db.users[x.userId] || {}; return { id: x.userId, name: u.name || "", email: u.email || "", role: x.role }; }),
+    invites: role === "admin" ? (tm.invites || []).filter((v) => v.expires > Date.now()).map((v) => ({ email: v.email, role: v.role, createdAt: v.createdAt })) : [] };
+  return info;
+}
+// Someone leaving a team (or deleting their account): their surveys stop being shared with it, the team keeps
+// an administrator, and an empty team is removed.
+function leaveTeam(tm, userId) {
+  tm.members = tm.members.filter((x) => x.userId !== userId);
+  for (const s of Object.values(db.studies)) if (s.ownerId === userId && s.teamId === tm.id) delete s.teamId;
+  if (!tm.members.length) { for (const s of Object.values(db.studies)) if (s.teamId === tm.id) delete s.teamId; delete db.teams[tm.id]; return; }
+  if (!tm.members.some((x) => x.role === "admin")) tm.members[0].role = "admin";
+}
+const MAX_TEAM = 50;
+
 // Deleting a survey also deletes its answers and its action items, so nothing is left behind.
 function deleteStudy(sid) {
   for (const [k, r] of Object.entries(db.responses)) if (r.studyId === sid) delete db.responses[k];
@@ -196,11 +273,14 @@ function accountExport(user) {
     enquiries: Object.values(db.enquiries).filter((x) => x.requesterId === uid),
     courseRegistrations: Object.values(db.enrollments).filter((x) => x.userId === uid),
     paperSurveyRequests: Object.values(db.fieldwork).filter((x) => x.requesterId === uid),
+    team: (() => { const tm = teamOf(uid); return tm ? { name: tm.name, role: roleIn(tm, uid) } : null; })(),
   };
 }
 // Erase an account and everything tied to it. Returns how many records went.
 function eraseAccount(user) {
   const uid = user.id; let n = 0;
+  const tm = teamOf(uid); if (tm) leaveTeam(tm, uid);
+  for (const x of Object.values(db.teams)) x.invites = (x.invites || []).filter((v) => v.email !== user.email);
   for (const s of Object.values(db.studies)) if (s.ownerId === uid) { deleteStudy(s.id); n++; }
   const drop = (coll, test) => { for (const [k, v] of Object.entries(db[coll])) if (test(v)) { delete db[coll][k]; n++; } };
   drop("responses", (r) => r.participantId === uid);
@@ -536,9 +616,12 @@ async function runClaude(params, signal) {
 async function handleAI(req, res, me) {
   if (!me.user) return fail(res, 401, "auth_required", "Sign in to use the AI features.");
   if (needsVerify(me.user)) return fail(res, 403, "verify_required", `Confirm your email address first. We sent a link to ${me.user.email}.`);
+  const body = await readBody(req, 600_000);
+  // The account's plan decides which AI features it may use: drafting, the question checker, or analysis.
+  const plan = planFor(me.user.id), purpose = isObj(body) && ["draft", "check", "analyse"].includes(body.purpose) ? body.purpose : "analyse";
+  if (plan && !plan.ai.includes(purpose)) return fail(res, 403, "invalid_argument", `This AI feature isn't included in your ${plan.name} plan. Upgrade to use it.`);
   if (!client) return fail(res, 503, "sampling_disabled", "AI is not configured on this server.");
   if (!allowAI(me.uid || req.socket.remoteAddress)) return fail(res, 429, "rate_limited", "Too many AI requests. Try again later.");
-  const body = await readBody(req, 600_000);
   const messages = toMessages(body && body.input);
   if (!messages) return fail(res, 400, "invalid_request", "Send a prompt string or a list of turns ending with a user turn.");
   const json = body.mode === "json";
@@ -578,7 +661,7 @@ async function handleApi(req, res, url) {
   const needUser = () => fail(res, 401, "auth_required", "Sign in or create a free account to continue.");
   const uid = me.uid;
 
-  if (kind === "me" && m === "GET") return send(res, 200, { uid, user: publicUser(me.user), isAdmin: me.isAdmin, ai: !!client, google: !!(GOOGLE_ID && GOOGLE_SECRET), emailReset: !!RESEND_KEY, notify: me.isAdmin ? !!(RESEND_KEY && ADMIN_EMAILS.length) : undefined });
+  if (kind === "me" && m === "GET") return send(res, 200, { uid, user: publicUser(me.user), isAdmin: me.isAdmin, ai: !!client, google: !!(GOOGLE_ID && GOOGLE_SECRET), emailReset: !!RESEND_KEY, ...(me.user ? planInfo(me.user.id) : {}), notify: me.isAdmin ? !!(RESEND_KEY && ADMIN_EMAILS.length) : undefined });
 
   if (kind === "data" && m === "GET") {
     // Pages poll this. If nothing has changed since this visitor's last copy, say so without rebuilding it.
@@ -587,9 +670,11 @@ async function handleApi(req, res, url) {
     if (String(req.headers["if-none-match"] || "").split(",").some((x) => x.trim().replace(/^W\//, "") === etag)) { res.writeHead(304, { ETag: etag, "Cache-Control": "no-store" }); return res.end(); }
     // Other people's surveys come without their owner's account id (administrators still see it) and, unless
     // published to the library, without their questions: the page loads those when someone opens the survey.
-    const studies = Object.values(db.studies).filter((s) => s.status !== "draft" || s.ownerId === uid || me.isAdmin)
-      .map((s) => (s.ownerId === uid || me.isAdmin ? s : publicStudy(s)));
-    const mine = new Set(Object.values(db.studies).filter((s) => s.ownerId === uid).map((s) => s.id));
+    // Surveys shared with the visitor's team come in full, with who created them.
+    const ownerName = (s) => (db.users[s.ownerId] || {}).name || (db.users[s.ownerId] || {}).email || "";
+    const studies = Object.values(db.studies).filter((s) => s.status !== "draft" || canManage(s, uid) || me.isAdmin)
+      .map((s) => (s.ownerId === uid || me.isAdmin ? s : canManage(s, uid) ? { ...s, ownerName: ownerName(s) } : publicStudy(s)));
+    const mine = new Set(Object.values(db.studies).filter((s) => canManage(s, uid)).map((s) => s.id));
     // Full answers only for the visitor's own surveys and their own responses; administrators also get the
     // answer-free business view of everything else. Everyone else gets counts.
     const responses = [];
@@ -599,7 +684,7 @@ async function handleApi(req, res, url) {
     }
     const { per, totals } = responseCounts(), counts = {};
     for (const s of studies) if (per[s.id]) counts[s.id] = per[s.id];
-    const actions = Object.values(db.actions).filter((a) => me.isAdmin || a.ownerId === uid);
+    const actions = Object.values(db.actions).filter((a) => me.isAdmin || a.ownerId === uid || mine.has(a.studyId));
     const fieldwork = Object.values(db.fieldwork).filter((f) => me.isAdmin || f.requesterId === uid);
     const live = Object.values(db.enrollments).filter((e) => e.status !== "cancelled");
     const courses = Object.values(db.courses).filter((c) => c.status === "published" || me.isAdmin)
@@ -622,7 +707,7 @@ async function handleApi(req, res, url) {
       if (!linkOpen(st)) return fail(res, 409, "invalid_argument", "This survey is no longer taking responses.");
       if (!isObj(b) || !isObj(b.answers) || b.consent !== true) return fail(res, 400, "invalid_argument", "That isn't a valid response.");
       if (uidDone()) return fail(res, 409, "invalid_argument", "You have already answered this survey. Thank you.");
-      if (linkCount(id) >= LINK_CAP) return fail(res, 409, "invalid_argument", "This survey has reached its response limit.");
+      if (linkCount(id) >= LINK_CAP || (st.ownerId !== uid && !acceptsResponse(st))) return fail(res, 409, "invalid_argument", "This survey has reached its response limit.");
       // Bot check: a hidden field people never see ("hp") must be empty, and the form must come from this page,
       // opened at least a few seconds earlier. Filled hidden fields get a normal reply so bots learn nothing.
       if (isObj(b) && typeof b.hp === "string" && b.hp.trim()) return send(res, 200, { ok: true });
@@ -653,16 +738,30 @@ async function handleApi(req, res, url) {
     const cur = db.studies[id];
     // One survey in full, for taking it. Drafts only for their owner.
     if (m === "GET") {
-      if (!cur || (cur.status === "draft" && cur.ownerId !== uid && !me.isAdmin)) return fail(res, 404, "not_found", "We couldn't find this survey.");
-      return send(res, 200, { study: cur.ownerId === uid || me.isAdmin ? cur : { ...cur, ownerId: "" } });
+      if (!cur || (cur.status === "draft" && !canManage(cur, uid) && !me.isAdmin)) return fail(res, 404, "not_found", "We couldn't find this survey.");
+      return send(res, 200, { study: canManage(cur, uid) || me.isAdmin ? cur : { ...cur, ownerId: "" } });
     }
-    if (cur && cur.ownerId !== uid && !me.isAdmin) return fail(res, 403, "invalid_argument", "Only the survey's owner can change it.");
-    if (m === "DELETE") { deleteStudy(id); persist(); return send(res, 204); }
+    if (cur && !canManage(cur, uid) && !me.isAdmin) return fail(res, 403, "invalid_argument", "Only the survey's owner or their team can change it.");
+    const myTeam = teamOf(uid), teamAdmin = !!cur && !!cur.teamId && (myTeam || {}).id === cur.teamId && roleIn(myTeam, uid) === "admin";
+    if (m === "DELETE") {
+      if (cur && cur.ownerId !== uid && !teamAdmin && !me.isAdmin) return fail(res, 403, "invalid_argument", "Only the survey's owner or a team administrator can delete it.");
+      deleteStudy(id); persist(); return send(res, 204);
+    }
     if (m === "PUT") {
       const b = await readBody(req, 400_000);
       if (!isObj(b) || !Array.isArray(b.questions) || b.questions.length > 300 || typeof b.title !== "string") return fail(res, 400, "invalid_argument", "That isn't a valid survey.");
       if (b.status === "live" && (!cur || cur.status !== "live") && needsVerify(me.user)) return fail(res, 403, "verify_required", `Confirm your email address before launching. We sent a link to ${me.user.email}.`);
-      db.studies[id] = { ...b, id, ownerId: cur ? cur.ownerId : uid, updatedAt: Date.now() };
+      // Plan limits on questions apply when the questions change.
+      const owner = cur ? cur.ownerId : uid;
+      if (!cur || JSON.stringify(cur.questions) !== JSON.stringify(b.questions)) {
+        const why = questionsProblem(planFor(owner), b.questions);
+        if (why) return fail(res, 403, "invalid_argument", why);
+      }
+      // Sharing with a team: only the owner or a team administrator can switch it, and only to the owner's own team.
+      let teamId = cur ? cur.teamId : undefined;
+      if (!cur || cur.ownerId === uid || teamAdmin) { const ot = teamOf(owner); teamId = b.teamId && ot && b.teamId === ot.id ? ot.id : undefined; }
+      const { teamId: _drop, ownerName: _n, ...rest } = b;
+      db.studies[id] = { ...rest, id, ownerId: owner, updatedAt: Date.now(), ...(teamId ? { teamId } : {}) };
       persist(); return send(res, 200, { ok: true });
     }
   }
@@ -677,6 +776,7 @@ async function handleApi(req, res, url) {
       if (cur || Object.values(db.responses).some((r) => r.studyId === st.id && r.participantId === uid)) return fail(res, 409, "invalid_argument", "You have already taken this survey.");
       if (st.status !== "live") return fail(res, 409, "invalid_argument", "This survey is closed.");
       if (usedSlots(st.id) >= st.target) return fail(res, 409, "invalid_argument", "This survey is full.");
+      if (st.ownerId !== uid && !acceptsResponse(st)) return fail(res, 409, "invalid_argument", "This survey isn't taking more responses right now.");
       const status = b.passedAttention !== false && !b.speeder ? "approved" : "flagged";
       db.responses[id] = { ...b, id, participantId: uid, ownerId: st.ownerId, reward: PAYMENTS ? st.reward : 0, status, test: st.ownerId === uid, createdAt: Date.now() };
       persist(); return send(res, 200, { ok: true });
@@ -685,7 +785,7 @@ async function handleApi(req, res, url) {
       const b = await readBody(req, 10_000);
       if (!cur) return fail(res, 404, "invalid_argument", "Response not found.");
       const st = db.studies[cur.studyId];
-      if (!me.isAdmin && (!st || st.ownerId !== uid)) return fail(res, 403, "invalid_argument", "Only the survey's owner can review responses.");
+      if (!me.isAdmin && !canManage(st, uid)) return fail(res, 403, "invalid_argument", "Only the survey's owner or their team can review responses.");
       if (!isObj(b) || !["approved", "rejected", "flagged"].includes(b.status)) return fail(res, 400, "invalid_argument", "Status must be approved, rejected or flagged.");
       cur.status = b.status; persist(); return send(res, 200, { ok: true });
     }
@@ -694,11 +794,11 @@ async function handleApi(req, res, url) {
   if (kind === "actions" && okId(id)) {
     if (!me.user && !me.isAdmin) return needUser();
     const cur = db.actions[id];
-    if (cur && cur.ownerId !== uid && !me.isAdmin) return fail(res, 403, "invalid_argument", "Only the action's owner can change it.");
+    if (cur && cur.ownerId !== uid && !canManage(db.studies[cur.studyId], uid) && !me.isAdmin) return fail(res, 403, "invalid_argument", "Only the survey's owner or their team can change its actions.");
     if (m === "DELETE") { delete db.actions[id]; persist(); return send(res, 204); }
     if (m === "PUT") {
       const b = await readBody(req, 50_000), st = isObj(b) ? db.studies[b.studyId] : null;
-      if (!st || (st.ownerId !== uid && !me.isAdmin) || typeof b.title !== "string") return fail(res, 400, "invalid_argument", "Actions can only be added to your own surveys.");
+      if (!st || (!canManage(st, uid) && !me.isAdmin) || typeof b.title !== "string") return fail(res, 400, "invalid_argument", "Actions can only be added to your own or your team's surveys.");
       db.actions[id] = { ...b, id, ownerId: cur ? cur.ownerId : uid, updatedAt: Date.now() };
       persist(); return send(res, 200, { ok: true });
     }
@@ -805,6 +905,87 @@ async function handleApi(req, res, url) {
     persist(); return send(res, 200, { ok: true });
   }
 
+  // ---- Teams: create, invite, accept, change roles, remove, leave ----
+  if (kind === "teams" && m === "POST") {
+    if (!me.user) return needUser();
+    const b = (await readBody(req, 5_000)) || {}, u = me.user, tm = teamOf(u.id), role = roleIn(tm, u.id);
+    const name = clip(String((isObj(b) && b.name) || "").trim(), 80);
+    if (id === "create") {
+      if (tm) return fail(res, 409, "invalid_argument", "You're already in a team. Leave it first to start a new one.");
+      if (name.length < 2) return fail(res, 400, "invalid_argument", "Give your team a name.");
+      const tid = "t_" + randomBytes(9).toString("hex");
+      db.teams[tid] = { id: tid, name, plan: "team", createdAt: Date.now(), members: [{ userId: u.id, role: "admin", addedAt: Date.now() }], invites: [] };
+      persist(); return send(res, 200, { ok: true, id: tid });
+    }
+    if (id === "accept") {
+      const tok = String((isObj(b) && b.token) || ""), key = /^[0-9a-f]{64}$/.test(tok) ? sha(tok) : null;
+      const target = key && Object.values(db.teams).find((x) => (x.invites || []).some((v) => v.key === key && v.expires > Date.now()));
+      if (!target) return fail(res, 404, "invalid_argument", "This invitation has expired or was cancelled. Ask your team administrator to invite you again.");
+      const inv = target.invites.find((v) => v.key === key);
+      if (inv.email !== u.email) return fail(res, 403, "invalid_argument", `This invitation was sent to ${inv.email}. Sign in with that address to accept it.`);
+      if (tm && tm.id !== target.id) return fail(res, 409, "invalid_argument", "You're already in another team. Leave it first to join this one.");
+      if (!tm) { if (target.members.length >= MAX_TEAM) return fail(res, 409, "invalid_argument", "This team is full."); target.members.push({ userId: u.id, role: inv.role, addedAt: Date.now() }); }
+      target.invites = target.invites.filter((v) => v.key !== key);
+      persist(); return send(res, 200, { ok: true, team: target.name });
+    }
+    if (!tm) return fail(res, 404, "invalid_argument", "You're not in a team.");
+    if (id === "leave") {
+      if (role === "admin" && tm.members.length > 1 && tm.members.filter((x) => x.role === "admin").length === 1) return fail(res, 409, "invalid_argument", "You're the team's only administrator. Make someone else an administrator first.");
+      leaveTeam(tm, u.id); persist(); return send(res, 200, { ok: true });
+    }
+    if (role !== "admin") return fail(res, 403, "invalid_argument", "Only team administrators can do this.");
+    if (id === "rename") { if (name.length < 2) return fail(res, 400, "invalid_argument", "Give your team a name."); tm.name = name; persist(); return send(res, 200, { ok: true }); }
+    if (id === "invite") {
+      const email = String((isObj(b) && b.email) || "").trim().toLowerCase(), r2 = b.role === "admin" ? "admin" : "member";
+      if (!EMAIL_RX.test(email)) return fail(res, 400, "invalid_argument", "Enter a valid email address.");
+      if (tm.members.some((x) => (db.users[x.userId] || {}).email === email)) return fail(res, 409, "invalid_argument", "That person is already in your team.");
+      if (tm.members.length + (tm.invites || []).length >= MAX_TEAM) return fail(res, 409, "invalid_argument", `A team can have up to ${MAX_TEAM} people.`);
+      if (tooMany("team-invite|" + tm.id, 30, 864e5)) return fail(res, 429, "rate_limited", "Too many invitations today. Try again tomorrow.");
+      const tok = randomBytes(32).toString("hex");
+      tm.invites = (tm.invites || []).filter((v) => v.email !== email);
+      tm.invites.push({ email, role: r2, key: sha(tok), createdAt: Date.now(), expires: Date.now() + 14 * 864e5, by: u.id });
+      persist();
+      const base = trustedBase(req), link = base ? `${base}/?invite=${tok}#account` : "";
+      let emailed = false;
+      if (RESEND_KEY && link) {
+        const mail = brandEmail({ name: "" }, { paragraphs: [`${u.name || u.email} has invited you to join the team "${tm.name}" on Afrimetrica Surveys, so you can work on surveys and results together.`, `Sign in or create a free account with ${email} to accept. The invitation works for 14 days.`], button: "Accept the invitation", link, footer: "If you weren't expecting this, you can ignore this email." });
+        sendEmail(email, `Join ${tm.name} on Afrimetrica Surveys`, mail.html, mail.text).catch((e) => console.error("Team invitation email failed:", e.message));
+        emailed = true;
+      }
+      return send(res, 200, { ok: true, emailed, link });
+    }
+    if (id === "cancel-invite") { const email = String((isObj(b) && b.email) || "").trim().toLowerCase(); tm.invites = (tm.invites || []).filter((v) => v.email !== email); persist(); return send(res, 200, { ok: true }); }
+    if (id === "member") {
+      const who = tm.members.find((x) => x.userId === (isObj(b) && b.userId));
+      if (!who) return fail(res, 404, "invalid_argument", "That person isn't in your team.");
+      const admins = tm.members.filter((x) => x.role === "admin").length;
+      if (b.remove) {
+        if (who.role === "admin" && admins === 1) return fail(res, 409, "invalid_argument", "A team needs at least one administrator.");
+        leaveTeam(tm, who.userId); persist(); return send(res, 200, { ok: true });
+      }
+      const r2 = b.role === "admin" ? "admin" : "member";
+      if (who.role === "admin" && r2 === "member" && admins === 1) return fail(res, 409, "invalid_argument", "A team needs at least one administrator.");
+      who.role = r2; persist(); return send(res, 200, { ok: true });
+    }
+    return fail(res, 404, "not_found", "Unknown team action.");
+  }
+
+  // ---- Plans (site administrators): switch limits on or off, and set an account's or a team's plan ----
+  if (kind === "plans") {
+    if (!me.isAdmin) return fail(res, 403, "invalid_argument", "Only site administrators can manage plans.");
+    if (m === "GET") return send(res, 200, { limitsOn: !!db.planLimits,
+      users: Object.values(db.users).map((u) => ({ id: u.id, email: u.email, name: u.name || "", plan: u.plan || "basic", team: (teamOf(u.id) || {}).name || "" })),
+      teams: Object.values(db.teams).map((x) => ({ id: x.id, name: x.name, plan: x.plan || "team", members: x.members.length, responseLimit: x.responseLimit || 0 })) });
+    if (m === "PUT") {
+      const b = await readBody(req, 5_000);
+      if (!isObj(b)) return fail(res, 400, "invalid_argument", "Invalid request.");
+      if (typeof b.limitsOn === "boolean") db.planLimits = b.limitsOn;
+      if (b.userId) { const u = db.users[b.userId]; if (!u || !INDIVIDUAL_PLANS.includes(b.plan)) return fail(res, 400, "invalid_argument", "Unknown account or plan."); u.plan = b.plan; }
+      if (b.teamId) { const x = db.teams[b.teamId]; if (!x || !TEAM_PLANS.includes(b.plan)) return fail(res, 400, "invalid_argument", "Unknown team or plan."); x.plan = b.plan; x.responseLimit = Math.max(0, Math.min(1e8, Math.floor(+b.responseLimit) || 0)); }
+      persist(); return send(res, 200, { ok: true });
+    }
+  }
+
   // ---- Your data: download it, or delete the account and everything tied to it ----
   if (kind === "account" && id === "export" && m === "GET") {
     if (!me.user) return needUser();
@@ -843,6 +1024,8 @@ const CSP = ["default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-s
   "img-src 'self' data: blob:", "connect-src 'self'", "worker-src 'self' blob:", "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'"].join("; ");
 const SECURITY = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "SAMEORIGIN",
   "Content-Security-Policy": CSP, "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()", "Cross-Origin-Opener-Policy": "same-origin" };
+// For tests: direct access to the store (never used by the running site).
+export const _store = () => db;
 export const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   try {

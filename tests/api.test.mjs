@@ -41,13 +41,13 @@ process.env.LINK_MIN_SECONDS = "1";
 process.env.LINK_RESPONSES_PER_IP_SURVEY_HOUR = "15";
 process.env.BING_SITE_VERIFICATION = "ABCDEF0123456789ABCDEF0123456789";
 process.env.GOOGLE_SITE_VERIFICATION = '<meta name="google-site-verification" content="abcDEF123_-xyz456" />';
-const { server } = await import("../server.mjs");
+const { server, _store } = await import("../server.mjs");
 await new Promise((r) => server.listen(0, r));
 const base = `http://127.0.0.1:${server.address().port}`;
 
 // Each "browser" has its own anonymous token and cookie jar.
 function browser(ch) {
-  const jar = {}, token = ch.repeat(48);
+  const jar = {}, token = ch.length === 48 ? ch : ch.repeat(48);
   const call = async (method, url, body, extra = {}) => {
     const cookie = Object.entries(jar).map(([k, v]) => `${k}=${v}`).join("; ");
     const r = await fetch(base + url, { method, redirect: "manual", headers: { "Content-Type": "application/json", "X-Client-Token": token, ...(cookie ? { Cookie: cookie } : {}), ...extra }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -486,5 +486,88 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
   const after = JSON.parse(readFileSync(path.join(dir, "store.json"), "utf8"));
   check("answers to deleted surveys are cleaned up at start-up, others kept", !!after.responses["k1-a"] && !after.responses["gone-a"] && /Removed 1 answers/.test(out));
 }
+// --- team accounts: colleagues share surveys and results ---
+{
+  const user = async (tok, email, name) => { const u = browser(tok.repeat(24)); await u.call("POST", "/api/auth/signup", { email, password: "team password 1", name }); await confirmLatest(email); return u; };
+  const T1 = await user("71", "t1@example.com", "Tia"), T2 = await user("72", "t2@example.com", "Tom"), T3 = await user("73", "t3@example.com", "Teo");
+  const t1 = (await T1.call("GET", "/api/me")).json.uid, t2 = (await T2.call("GET", "/api/me")).json.uid;
+  check("anyone signed in can start a team and becomes its administrator", (await T1.call("POST", "/api/teams/create", { name: "Research Unit" })).status === 200 && (await T1.call("GET", "/api/me")).json.team.role === "admin");
+  check("you can only be in one team", (await T1.call("POST", "/api/teams/create", { name: "Second" })).status === 409);
+  check("signed-out visitors can't start a team", (await browser("74".repeat(24)).call("POST", "/api/teams/create", { name: "X" })).status === 401);
+  const inv = await T1.call("POST", "/api/teams/invite", { email: "T2@example.com" });
+  await wait(150);
+  const mail = lastMail("t2@example.com", /Join Research Unit/), tok = tokenIn(mail, "invite");
+  check("an administrator invites a colleague by email", inv.status === 200 && inv.json.emailed && !!tok && /Tia has invited you/.test(mail.text));
+  check("people outside a team can't invite anyone", (await T3.call("POST", "/api/teams/invite", { email: "x@example.com" })).status === 404);
+  check("an invitation only works for the address it was sent to", (await T3.call("POST", "/api/teams/accept", { token: tok })).status === 403);
+  check("the invited colleague accepts and joins as a member", (await T2.call("POST", "/api/teams/accept", { token: tok })).status === 200 && (await T2.call("GET", "/api/me")).json.team.members.length === 2 && (await T2.call("GET", "/api/me")).json.team.role === "member");
+  check("an invitation can't be used twice", (await T2.call("POST", "/api/teams/accept", { token: tok })).status === 404);
+  check("members can't invite people or change roles", (await T2.call("POST", "/api/teams/invite", { email: "x@example.com" })).status === 403 && (await T2.call("POST", "/api/teams/member", { userId: t2, role: "admin" })).status === 403);
+  check("members don't see the pending invitations list", (await T2.call("GET", "/api/me")).json.team.invites.length === 0);
+
+  const ts = { ...study, id: "ts1", title: "Team survey", target: 10, teamId: (await T1.call("GET", "/api/me")).json.team.id };
+  await T1.call("PUT", "/api/studies/ts1", ts);
+  const d2 = (await T2.call("GET", "/api/data")).json, s2 = d2.studies.find((s) => s.id === "ts1");
+  check("a survey shared with the team reaches every member in full, with who created it", !!s2 && s2.questions.length === 1 && s2.ownerId === t1 && s2.ownerName === "Tia" && s2.teamId === ts.teamId);
+  const s3 = (await T3.call("GET", "/api/data")).json.studies.find((s) => s.id === "ts1");
+  check("people outside the team still get the public view only", !!s3 && s3.questions === undefined && s3.ownerId === "");
+  await B.call("PUT", `/api/responses/ts1-${meB.uid}`, { studyId: "ts1", answers: { q1: "B" } });
+  check("team members see the answers to shared surveys", (await T2.call("GET", "/api/data")).json.responses.some((r) => r.studyId === "ts1" && r.answers.q1 === "B"));
+  check("people outside the team don't", !(await T3.call("GET", "/api/data")).json.responses.some((r) => r.studyId === "ts1"));
+  check("members can edit a shared survey; it keeps its owner", (await T2.call("PUT", "/api/studies/ts1", { ...ts, title: "Edited by Tom" })).status === 200 && _store().studies.ts1.ownerId === t1 && _store().studies.ts1.title === "Edited by Tom");
+  await T2.call("PUT", "/api/studies/ts1", { ...ts, teamId: null });
+  check("only the owner or a team administrator can stop sharing", _store().studies.ts1.teamId === ts.teamId);
+  check("members can review responses on shared surveys", (await T2.call("PATCH", `/api/responses/ts1-${meB.uid}`, { status: "approved" })).status === 200);
+  check("members can't delete someone else's survey", (await T2.call("DELETE", "/api/studies/ts1")).status === 403);
+  check("people outside the team can't edit or review it", (await T3.call("PUT", "/api/studies/ts1", ts)).status === 403 && (await T3.call("PATCH", `/api/responses/ts1-${meB.uid}`, { status: "rejected" })).status === 403);
+  await T3.call("PUT", "/api/studies/tx", { ...study, id: "tx", teamId: ts.teamId });
+  check("nobody can share a survey into a team they're not in", !_store().studies.tx.teamId);
+  check("members can add action items to shared surveys", (await T2.call("PUT", "/api/actions/ta1", { studyId: "ts1", title: "Follow up" })).status === 200 && (await T1.call("GET", "/api/data")).json.actions.some((a) => a.id === "ta1"));
+  check("the only administrator can't leave a team that still has members", (await T1.call("POST", "/api/teams/leave")).status === 409);
+  check("administrators can't remove the last administrator", (await T1.call("POST", "/api/teams/member", { userId: t1, role: "member" })).status === 409);
+  check("administrators can make a member an administrator", (await T1.call("POST", "/api/teams/member", { userId: t2, role: "admin" })).status === 200);
+  check("then they can leave", (await T1.call("POST", "/api/teams/leave")).status === 200 && (await T1.call("GET", "/api/me")).json.team === null);
+  check("when the owner leaves, their surveys stop being shared with the team", !_store().studies.ts1.teamId && !(await T2.call("GET", "/api/data")).json.responses.some((r) => r.studyId === "ts1"));
+  check("the export includes the team you're in", (await T2.call("GET", "/api/account/export")).json.team.name === "Research Unit");
+  await T2.call("POST", "/api/account/delete", { password: "team password 1" });
+  check("a team whose last member deletes their account is removed", !Object.values(_store().teams).some((x) => x.name === "Research Unit"));
+  await T1.call("DELETE", "/api/studies/ts1"); await T3.call("DELETE", "/api/studies/tx");
+}
+
+// --- plan limits: off during the launch; enforced on the server once switched on ---
+{
+  const P = browser("75".repeat(24)); await P.call("POST", "/api/auth/signup", { email: "plan@example.com", password: "plan password 1", name: "Pat" }); await confirmLatest("plan@example.com");
+  const pUid = (await P.call("GET", "/api/me")).json.uid;
+  const qs = (n, type = "single") => Array.from({ length: n }, (_, i) => ({ id: "q" + i, type, text: "Question " + i, options: type === "single" || type === "likert" ? ["A", "B"] : [], required: true }));
+  check("plan limits are off at launch, so anything can be saved", !(await Boss.call("GET", "/api/plans")).json.limitsOn && (await P.call("PUT", "/api/studies/pl0", { ...study, id: "pl0", questions: qs(12, "likert") })).status === 200 && (await P.call("GET", "/api/me")).json.plan === null);
+  check("only site administrators manage plans", (await P.call("GET", "/api/plans")).status === 403 && (await P.call("PUT", "/api/plans", { limitsOn: false })).status === 403);
+  check("administrators switch plan limits on", (await Boss.call("PUT", "/api/plans", { limitsOn: true })).status === 200 && (await P.call("GET", "/api/me")).json.plan.key === "basic");
+  const big = await P.call("PUT", "/api/studies/pl1", { ...study, id: "pl1", questions: qs(11) });
+  check("Basic: more than 10 questions is refused, with the reason", big.status === 403 && /up to 10 questions per survey/.test(big.json.message));
+  const lik = await P.call("PUT", "/api/studies/pl1", { ...study, id: "pl1", questions: qs(3, "likert") });
+  check("Basic: question types outside the plan are refused", lik.status === 403 && /likert/.test(lik.json.message));
+  check("Basic: a survey within the plan saves", (await P.call("PUT", "/api/studies/pl1", { ...study, id: "pl1", target: 500, questions: qs(10) })).status === 200);
+  check("a survey saved before limits were on can still be shared and closed without changing its questions", (await P.call("PUT", "/api/studies/pl0", { ...study, id: "pl0", status: "closed", questions: qs(12, "likert") })).status === 200);
+  const aiNo = await P.call("POST", "/api/ai", { mode: "text", input: "hi", purpose: "analyse" });
+  check("Basic: AI analysis isn't included", aiNo.status === 403 && /isn't included in your Basic plan/.test(aiNo.json.message));
+  check("Basic: AI drafting is", (await P.call("POST", "/api/ai", { mode: "text", input: "hi", purpose: "draft" })).status === 503);
+  // 60 responses per survey on Basic
+  for (let i = 0; i < 60; i++) _store().responses["pl1-x" + i] = { id: "pl1-x" + i, studyId: "pl1", ownerId: pUid, participantId: "x" + i, status: "approved", createdAt: Date.now(), answers: {} };
+  check("Basic: the 61st response to a survey is refused", (await B.call("PUT", `/api/responses/pl1-${meB.uid}`, { studyId: "pl1", answers: { q0: "A" } })).status === 409);
+  check("the plan shows how many responses are used", (await P.call("GET", "/api/me")).json.plan.perSurvey === 60);
+  check("administrators set an account's plan", (await Boss.call("PUT", "/api/plans", { userId: pUid, plan: "standard" })).status === 200 && (await P.call("GET", "/api/me")).json.plan.key === "standard");
+  check("Standard: longer surveys and every question type", (await P.call("PUT", "/api/studies/pl1", { ...study, id: "pl1", target: 500, questions: qs(12, "likert") })).status === 200);
+  check("Standard: no per-survey cap, so the next response is accepted", (await B.call("PUT", `/api/responses/pl1-${meB.uid}`, { studyId: "pl1", answers: { q0: "A" } })).status === 200);
+  for (let i = 0; i < 940; i++) _store().responses["pl1-y" + i] = { id: "pl1-y" + i, studyId: "pl1", ownerId: pUid, participantId: "y" + i, status: "approved", createdAt: Date.now(), answers: {} };
+  const used = (await P.call("GET", "/api/me")).json.plan.used;
+  check("Standard: 1,000 responses a month, counted across all the owner's surveys", used === 1001 && (await A.call("PUT", `/api/responses/pl1-${meA.uid}`, { studyId: "pl1", answers: { q0: "A" } })).status === 409);
+  check("unknown plans are refused", (await Boss.call("PUT", "/api/plans", { userId: pUid, plan: "platinum" })).status === 400);
+  check("Advantage includes AI analysis", (await Boss.call("PUT", "/api/plans", { userId: pUid, plan: "advantage" })).status === 200 && (await P.call("POST", "/api/ai", { mode: "text", input: "hi", purpose: "analyse" })).status === 503);
+  for (const k of Object.keys(_store().responses)) if (k.startsWith("pl1-")) delete _store().responses[k];
+  await P.call("DELETE", "/api/studies/pl1"); await P.call("DELETE", "/api/studies/pl0");
+  await Boss.call("PUT", "/api/plans", { limitsOn: false });
+  check("switching limits off again lifts them", (await P.call("GET", "/api/me")).json.plan === null);
+}
+
 console.log(`\n${pass} passed, ${failN} failed`);
 server.close(); fakeGoogle.close(); fakeResend.close(); process.exit(failN ? 1 : 0);
