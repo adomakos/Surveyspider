@@ -25,7 +25,7 @@ Recommended titles follow the report: external specialists are Affiliated Expert
 | Managing Partner | Leadership & Partners | Title approved 28 Nov; no name confirmed; shown as a role card |
 | Partner, Data & Intelligence | Leadership & Partners | As above |
 | Partner, Research & Evaluation | Leadership & Partners | As above |
-| Partner, Strategy & Advisory | Leadership & Partners | As above |
+| Partner, Strategy & Advisory | Leadership & Partners | Nana Yaw Kesse, MBA, FCIM (owner's decision, 30 November 2026): 13+ years' marketing communications in Ghanaian banking (GCB Bank, Capital Bank Ghana, First Capital Plus); studying cybersecurity (Trebas Institute, Toronto) |
 | Director, Executive Education | Practice Directors | As above |
 | Director, Digital Solutions | Practice Directors | As above |
 
