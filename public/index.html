@@ -1530,15 +1530,15 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
       <div class="row wrap" style="justify-content:flex-end"><a class="btn gold" href="#paper-survey">Get an instant quote</a></div>
     </section>
     <section class="cta-strip">
-      ${PAYMENTS ? `<div><h2>Free Basic plan; paid plans from $27 a month</h2><p class="muted">Individual and team plans with unlimited surveys, AI drafting and built-in statistics.</p></div>
-      <a class="btn primary" href="#pricing">Compare plans</a>` : `<div><h2>Free while we launch</h2><p class="muted">Every survey feature is free while online payment is being set up. Paid plans will start from $27 a month for individuals and $21 per user a month for teams; nothing is ever charged without your agreement.</p></div>
+      ${PAYMENTS ? `<div><h2>Free Basic plan; paid plans from $23 a month</h2><p class="muted">Individual and team plans with unlimited surveys, AI drafting and built-in statistics.</p></div>
+      <a class="btn primary" href="#pricing">Compare plans</a>` : `<div><h2>Free while we launch</h2><p class="muted">Every survey feature is free while online payment is being set up. Paid plans will start from $23 a month for individuals and $18 per user a month for teams; nothing is ever charged without your agreement.</p></div>
       <a class="btn primary" href="#pricing">See the plans</a>`}
       <a class="btn" href="#surveys/help">Help and answers</a>
     </section>`;
   }
 
   // ---------- PRICING ----------
-  // Plans priced 30% below SurveyMonkey's US list prices, from third-party pricing guides (November 2026):
+  // Plans priced 40% below SurveyMonkey's US list prices, from third-party pricing guides (November 2026):
   // individual Standard Monthly $149, Advantage Annual $39/month, Premier Annual $139/month; team Advantage $30 and
   // Premier $92 per user per month (billed annually, 3-user minimum). Only features the platform has today are
   // listed. Until PAYMENTS is on, every plan is free and the buttons start a free survey.
@@ -1550,23 +1550,23 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
   };
   const INDIVIDUAL = [
     { id: "basic", name: "Basic", blurb: "For simple surveys and quick polls.", free: true, note: "Free for ever",
-      limits: [["users", "1 user"], ["surveys", "Unlimited surveys"], ["questions", "10 questions per survey"], ["responses", "100 responses per survey"]],
+      limits: [["users", "1 user"], ["surveys", "Unlimited surveys"], ["questions", "10 questions per survey"], ["responses", "60 responses per survey"]],
       headTick: "Included in Basic", feats: ["Choice, rating and open-text questions", "Build with AI, up to 10 questions", "Share by web link", "Share to WhatsApp, email and social media", "Charts for every question"] },
-    { id: "standard", name: "Standard Monthly", blurb: "More question types and flexibility, paid monthly.", price: 104, unit: "/ month", note: "Billed monthly",
+    { id: "standard", name: "Standard Monthly", blurb: "More question types and flexibility, paid monthly.", price: 89, unit: "/ month", note: "Billed monthly",
       limits: [["users", "1 user"], ["surveys", "Unlimited surveys"], ["questions", "Unlimited questions"], ["responses", "1,000 responses per month"]],
       head: "Everything in Basic", feats: ["Likert, NPS, dropdown, number and grid questions", "Sections for longer surveys", "AI survey drafting, up to 60 questions", "Word, PDF and Excel questionnaire upload", "Excel and CSV export", "Attention checks and quality review"] },
-    { id: "advantage", name: "Advantage Annual", blurb: "Actionable insight with built-in statistics.", price: 27, unit: "/ month", note: "$324 billed annually", badge: "Recommended",
+    { id: "advantage", name: "Advantage Annual", blurb: "Actionable insight with built-in statistics.", price: 23, unit: "/ month", note: "$276 billed annually", badge: "Recommended",
       limits: [["users", "1 user"], ["surveys", "Unlimited surveys"], ["questions", "Unlimited questions"], ["responses", "15,000 responses per year"]],
       head: "Everything in Standard", feats: ["AI question checker", "Cross-tabs with chi-square tests", "Group comparisons with t-tests and ANOVA", "Correlation matrix", "Key driver analysis", "AI insight reports", "Ask your data in plain English"] },
-    { id: "premier", name: "Premier Annual", blurb: "For researchers who run larger studies.", price: 97, unit: "/ month", note: "$1,164 billed annually",
+    { id: "premier", name: "Premier Annual", blurb: "For researchers who run larger studies.", price: 83, unit: "/ month", note: "$996 billed annually",
       limits: [["users", "1 user"], ["surveys", "Unlimited surveys"], ["questions", "Unlimited questions"], ["responses", "40,000 responses per year"]],
       head: "Everything in Advantage", feats: ["Publish findings to the insights library", "Priority email support"] },
   ];
   const TIERS = [
-    { id: "team", name: "Team Standard", blurb: "Reliable surveys and clear results for your team.", price: 21, unit: "/ user / month", note: "Starting at 3 users, billed annually",
+    { id: "team", name: "Team Standard", blurb: "Reliable surveys and clear results for your team.", price: 18, unit: "/ user / month", note: "Starting at 3 users, billed annually",
       limits: [["users", "3+ users"], ["surveys", "Unlimited surveys"], ["questions", "Unlimited questions"], ["responses", "50,000 responses per year"]],
       head: "", feats: ["AI survey drafting, up to 60 questions", "AI question checker", "Word, PDF and Excel questionnaire upload", "Likert, rating, NPS and grid questions with sections", "Share links for WhatsApp, email and social media", "Attention checks and quality review", "Charts for every question", "Excel and CSV export"] },
-    { id: "premier", name: "Team Premier", blurb: "Deeper statistical analysis and AI insight.", price: 64, unit: "/ user / month", note: "Starting at 3 users, billed annually",
+    { id: "premier", name: "Team Premier", blurb: "Deeper statistical analysis and AI insight.", price: 55, unit: "/ user / month", note: "Starting at 3 users, billed annually",
       limits: [["users", "3+ users"], ["surveys", "Unlimited surveys"], ["questions", "Unlimited questions"], ["responses", "100,000 responses per year"]],
       head: "Everything in Team Standard", feats: ["Cross-tabs with chi-square tests", "Group comparisons with t-tests and ANOVA", "Correlation matrix", "Key driver analysis", "AI insight reports", "Ask your data in plain English", "Publish findings to the insights library", "Priority email support"] },
     { id: "enterprise", name: "Enterprise", blurb: "For organisations, universities and agencies with larger programmes.", price: null, note: "Custom pricing for your organisation",
