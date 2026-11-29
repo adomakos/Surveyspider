@@ -440,6 +440,11 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
   check("payments are switched off on the page until a provider is connected", /const PAYMENTS = false;/.test(page));
   check("no 'prototype' wording reaches visitors", !/in this prototype/i.test(page));
   check("the admin sign-in doesn't name the host or its settings", !/Render dashboard|Environment → ADMIN_CODE/.test(page));
+  const help = await fetch(base + "/surveys/help");
+  check("the survey help page opens and is listed for search engines", help.status === 200 && (await help.text()).includes("<title>Help and answers | Afrimetrica Surveys</title>"));
+  const srv = readFileSync(new URL("../server.mjs", import.meta.url), "utf8");
+  check("the help page's figures match the code (5,000 link responses, groups under 3 hidden, up to 60 AI questions)",
+    /const LINK_CAP = 5000;/.test(srv) && page.includes("up to 5,000 responses per survey") && /const MIN_GROUP = 3;/.test(page) && page.includes("fewer than 3 people") && page.includes('[60, "About 60 questions"]'));
   check("no leftover 'paid surveys' wording", !/Take paid surveys|take paid studies|take paid surveys/.test(page));
 }
 

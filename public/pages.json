@@ -434,6 +434,12 @@
   "h1": "Survey tools for reliable evidence."
  },
  {
+  "path": "/surveys/help",
+  "title": "Help and answers | Afrimetrica Surveys",
+  "description": "How to create, share and analyse surveys with Afrimetrica Surveys, take part in studies, and download or delete your data.",
+  "h1": "Help and answers"
+ },
+ {
   "path": "/terms",
   "title": "Terms of use | Afrimetrica",
   "description": "These terms apply when you use the Afrimetrica website and its services. Afrimetrica is operated by Regelco International Ltd, a company registered in Ghana. By using the website or creating an account, you agree to them.",

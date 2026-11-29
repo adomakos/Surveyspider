@@ -520,6 +520,10 @@ footer { max-width: 1180px; margin: 0 auto; padding-block: 0 40px; color: var(--
 .img-note { font-size: .75rem; color: var(--muted); }
 .slide-note:empty { display: none; }
 /* survey sections and grids (matrix questions) */
+details.faq { border-top: 1px solid var(--line); padding: 10px 0; }
+details.faq:first-of-type { border-top: 0; }
+details.faq summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+details.faq p { margin: 8px 0 0; color: var(--muted); max-width: 75ch; }
 .q-section { padding: 18px 4px 2px; display: grid; gap: 6px; }
 .q-section h2 { font-size: 1.15rem; margin: 0; }
 .q-section h3 { font-size: 1rem; margin: 0; }
@@ -1259,7 +1263,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     document.documentElement.style.setProperty("--header-h", `${($(".topbar") || {}).offsetHeight || 110}px`);
     // Contact details come from Admin → Settings, so the footer shows only what the owner has confirmed.
     const footContact = () => { const c = S.settings || {}, bits = [c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "", c.phone ? esc(c.phone) : ""].filter(Boolean); return bits.length ? `<span class="hint">Contact: ${bits.join(" · ")}</span><br>` : ""; };
-    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-full.webp" width="216" height="72" alt="Afrimetrica: Data, Research, Advisory, Executive Education"><br><b>Afrimetrica</b> · Data. Research. Advisory. Executive Education.<br><span class="hint">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.</span><br><span class="hint">${PRACTICES.map((x) => `<a href="#practices/${x.id}">${esc(x.name)}</a>`).join(" · ")}</span><br>${footContact()}<span class="hint"><a href="#about/team">Our people</a> · <a href="#resources">Insights</a> · <a href="#contact">Contact</a> · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Afrimetrica Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "Survey answers are stored on Afrimetrica's server and shown only to the survey's owner." : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
+    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-full.webp" width="216" height="72" alt="Afrimetrica: Data, Research, Advisory, Executive Education"><br><b>Afrimetrica</b> · Data. Research. Advisory. Executive Education.<br><span class="hint">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.</span><br><span class="hint">${PRACTICES.map((x) => `<a href="#practices/${x.id}">${esc(x.name)}</a>`).join(" · ")}</span><br>${footContact()}<span class="hint"><a href="#about/team">Our people</a> · <a href="#resources">Insights</a> · <a href="#surveys/help">Survey help</a> · <a href="#contact">Contact</a> · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Afrimetrica Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "Survey answers are stored on Afrimetrica's server and shown only to the survey's owner." : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
   }
   // Each page gets its own browser-tab title and description (used when people bookmark or share it).
   const SITE_TITLE = "Afrimetrica — Data, Research, Advisory and Executive Education";
@@ -1347,6 +1351,9 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     const abPart = h.startsWith("about/") ? h.slice(6) : "";
     if (abPart) h = "about";
     S.ab = h === "about" ? abPart : "";
+    const svPart = h.startsWith("surveys/") ? h.slice(8) : "";
+    if (svPart) h = "surveys";
+    S.sv = h === "surveys" ? svPart : "";
     const accPart = h.startsWith("account/") ? h.slice(8) : "";
     if (accPart) h = "account";
     S.acc = h === "account" ? accPart : "";
@@ -1371,7 +1378,49 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
   const loading = () => (S.mode === "loading" ? `<div class="empty"><p class="muted">Loading studies…</p></div>` : "");
 
   // ---------- SURVEYS OVERVIEW (Afrimetrica Surveys home) ----------
+  // Help for Afrimetrica Surveys. Every answer describes what the platform does today; keep it in step with the code.
+  const HELP = [
+    ["Creating a survey", [
+      ["What are the ways to start a survey?", "Describe what you want to learn and let the AI draft it, upload a questionnaire you already have, start from a ready-made template, or build it question by question. You can edit every question afterwards."],
+      ["How long can an AI-drafted survey be?", "Choose from about 6 up to about 60 questions. Surveys over 20 questions are planned in sections and each section is drafted separately, which can take one to two minutes. Always read every question before you launch."],
+      ["Which files can I upload?", "Word (.docx, .doc from Word 97 onwards, .docm, .dotx, .dot), RTF, PDF, Excel (.xlsx), CSV and plain text. Scanned PDFs are pictures with no text in them, so they can't be read: upload the original Word file instead."],
+      ["What kinds of questions can I ask?", "Single choice, multiple choice, dropdown, rating scales (0 or 1 up to 10, including Net Promoter), labelled Likert scales, number and open text. Questions next to each other with the same scale are shown as one grid. Add section headings to split a long survey into parts."],
+      ["How do I check my questions are well written?", "Use the AI question checker in the builder. It flags leading, double-barrelled, vague or loaded questions, missing answer options and unbalanced scales, and suggests better wording."],
+      ["Can I protect against careless answers?", "Yes. Tick \"Add an attention check question\". Answers that fail it, or that are completed far faster than the survey should take, are held for your review."]]],
+    ["Sharing and collecting answers", [
+      ["How do I send my survey to people?", "Launch it, then open My Surveys and choose Share. Turn the link on and copy it, or send it straight from the page by WhatsApp, email, LinkedIn, Facebook or X."],
+      ["Do people need an account to answer?", "No. Anyone with the link can answer without signing in. They are asked to agree before their answers are sent, and each device can answer once."],
+      ["Is there a limit on responses?", "A shared link accepts up to 5,000 responses per survey. Many people can answer from the same office, campus or mobile network."],
+      ["How do I stop collecting answers?", "Choose Close the link in the Share panel, or close the survey in My Surveys. You can reopen it later."],
+      ["Can you collect answers face to face?", "Yes. Our field teams run questionnaires, interviews and focus groups in person. Upload your questionnaire under Create Paper Surveys for an instant quote in US dollars. Quotes are valid for 30 days and exclude local taxes; the final price is confirmed after a short call."]]],
+    ["Analysing results", [
+      ["Where do I see my results?", "Open Analyse. It shows charts for every question, group comparisons and key drivers, with plain-English summaries."],
+      ["Why are some groups not shown?", "Groups with fewer than 3 people are never shown on their own, so no one can be identified from their answers."],
+      ["Can I download the data?", "Yes. Download responses as CSV, or the survey and its full analysis as a formatted Excel workbook."],
+      ["What does the AI do with my results?", "On request it writes an insight report or answers questions about your data, using only your survey's answers. Check its figures against the charts before you rely on them."]]],
+    ["Taking surveys", [
+      ["How do I find surveys to take?", "Sign in, open Take Surveys and fill in a short profile (age, gender, country, occupation). You'll see the studies you qualify for. You must be 18 or over."],
+      ["Am I paid for taking part?", "Not at the moment. Taking part is voluntary and unpaid."],
+      ["Who sees my answers?", "Only the person or organisation that created the survey. They see your four profile answers next to your responses, never your name or email address."]]],
+    ["Your account, privacy and cost", [
+      ["What does it cost?", "Every survey feature is free while we launch. Paid plans will come later; you will be told before any charge applies and nothing is charged without your agreement."],
+      ["Who can see the answers to my survey?", "Only you. Afrimetrica's administrators see counts and dates, never the answers."],
+      ["How do I download or delete my data?", "Open My Account and go to Your data. You can download everything tied to your account, or delete the account and all its surveys and answers. Deletion can't be undone."],
+      ["Why can't I use the AI features?", "Sign in and confirm your email address first. Each person can make a limited number of AI requests per hour; if you reach the limit, try again later."]]],
+  ];
+  function helpList() {
+    const q = (S.helpQ || "").trim().toLowerCase();
+    const groups = HELP.map(([g, items]) => [g, items.filter(([a, b]) => !q || (a + " " + b).toLowerCase().includes(q))]).filter(([, items]) => items.length);
+    return groups.length ? groups.map(([g, items]) => `<section class="card"><h2>${esc(g)}</h2>${items.map(([a, b]) => `<details class="faq"${q ? " open" : ""}><summary>${esc(a)}</summary><p>${esc(b)}</p></details>`).join("")}</section>`).join("") : `<div class="empty"><h2>Nothing matches "${esc(S.helpQ)}"</h2><p class="muted">Try a shorter word, or ask us directly.</p></div>`;
+  }
+  function viewHelp() {
+    return `<div class="page-head"><div><span class="eyebrow gold">Afrimetrica Surveys · Help</span><h1>Help and answers</h1><p class="muted" style="max-width:62ch">How to create, share and analyse surveys, take part in studies, and look after your data.</p></div></div>
+      <label for="helpQ" class="stack" style="gap:6px;max-width:420px">Search the help<input id="helpQ" type="search" value="${esc(S.helpQ || "")}" placeholder="e.g. upload, share, delete" autocomplete="off"></label>
+      <div id="helpList" class="stack" aria-live="polite">${helpList()}</div>
+      <section class="card"><h2>Still need help?</h2><p class="muted">Send us a message and we'll reply within two working days.</p><a class="btn primary" href="#contact" style="align-self:flex-start">Contact us</a></section>`;
+  }
   function viewSurveys() {
+    if (S.sv === "help") return viewHelp();
     const live = S.studies.filter((s) => s.status === "live").length;
     const people = S.totals ? S.totals.participants : new Set(S.responses.map((r) => r.participantId)).size;
     const paid = S.totals ? S.totals.paid : S.responses.filter((r) => r.status === "approved" && !r.test).reduce((a, r) => a + r.reward, 0);
@@ -1458,6 +1507,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
       ${PAYMENTS ? `<div><h2>Paid plans from $15 a month</h2><p class="muted">Up to 75% less than comparable SurveyMonkey plans. Start free with 300 responses a month.</p></div>
       <a class="btn primary" href="#pricing">Compare plans</a>` : `<div><h2>Free while we launch</h2><p class="muted">Every survey feature is free while online payment is being set up. Nothing is ever charged without your agreement.</p></div>
       <a class="btn primary" href="#pricing">See what's included</a>`}
+      <a class="btn" href="#surveys/help">Help and answers</a>
     </section>`;
   }
 
@@ -1547,13 +1597,23 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
   const AI_TYPES = `- "type" is one of: "single" (choose one), "multi" (choose all that apply), "rating" (numbered scale), "likert" (labelled scale such as Strongly disagree … Strongly agree), "number", "text" (open answer).
 - Put answer choices in "options" (for "likert", the labels from lowest to highest). Use [] for rating, number and text.
 - For "rating" add "scale": {"min": 0 or 1, "max": 2 to 10, "minLabel": "...", "maxLabel": "..."}.`;
+  // Survey lengths the AI can draft. Up to 20 questions are written in one request; longer surveys are planned as
+  // sections first and each section is written separately (at the same time), so no single request runs long.
+  const GEN_LENGTHS = [[6, "Short · about 6 questions"], [10, "Standard · about 10 questions"], [15, "Detailed · about 15 questions"], [20, "About 20 questions"], [30, "About 30 questions"], [40, "About 40 questions"], [50, "About 50 questions"], [60, "About 60 questions"]];
+  const GEN_RULES = (n) => `- Neutral, unbiased wording. One idea per question. Plain English.
+- Start with easy questions; put sensitive ones later.
+- Do not ask for age, gender, country or occupation: the platform already collects them. Never ask for a name, email or phone number.
+- Use "likert" for agreement, satisfaction, frequency or importance; a 0–10 "rating" labelled "Not at all likely" / "Extremely likely" for likelihood to recommend.
+- At most ${Math.max(2, Math.round(n / 10))} "text" questions.`;
   function setGenStatus(m) { ["#genStatus", "#heroStatus"].forEach((s) => { const el = $(s); if (el) el.textContent = m; }); document.querySelectorAll('[data-act="genAI"], #heroForm button').forEach((b) => (b.disabled = true)); }
   async function generateSurvey(goal, aud, n) {
     if (!SAMPLE) { toast(aiOff()); return; }
     if (goal.trim().length < 8) { toast("Describe what you want to find out in a sentence or two."); return; }
+    n = Math.max(3, Math.min(60, Math.round(+n) || 10));
     S.gen = { status: "busy", goal, aud, n };
-    setGenStatus("Writing your survey… this usually takes 20–40 seconds.");
+    setGenStatus(n > 20 ? `Planning a ${n}-question survey in sections… this can take one to two minutes.` : "Writing your survey… this usually takes 20–40 seconds.");
     aiCtl = new AbortController();
+    if (n > 20) return generateLongSurvey(goal, aud, n);
     const prompt = `You are an expert survey designer for Afrimetrica Surveys, part of Afrimetrica, a research methods and analytics organisation.
 Write an online survey for this goal: ${goal}
 Who will answer: ${aud || "a general adult audience"}
@@ -1562,31 +1622,73 @@ Reply with only JSON in this shape:
 {"title": "string", "description": "string", "minutes": number, "questions": [{"type": "likert", "text": "string", "options": ["string"], "required": true}]}
 ${AI_TYPES}
 Rules:
-- Neutral, unbiased wording. One idea per question. Plain English.
-- Start with easy questions; put sensitive ones later.
-- Do not ask for age, gender, country or occupation: the platform already collects them. Never ask for a name, email or phone number.
-- Use "likert" for agreement, satisfaction, frequency or importance; a 0–10 "rating" labelled "Not at all likely" / "Extremely likely" for likelihood to recommend.
-- At most two "text" questions.
+${GEN_RULES(n)}
 - "description" is 1–2 sentences shown to participants: the purpose, and that answers are anonymous.
 - "minutes" is a realistic completion time.`;
     try {
       const r = await SAMPLE.json(prompt, { signal: aiCtl.signal });
-      const qs = normAIQs(r && r.questions);
+      finishGenerated(r, normAIQs(r && r.questions));
+    } catch (e) {
+      aiCtl = null; S.gen = { status: "idle", goal, aud, n };
+      aiError(e, "Claude couldn't draft the survey this time. Try again or rephrase your goal.");
+      render();
+    }
+  }
+  // Long surveys: 1) plan sections, 2) write each section's questions in parallel, 3) put them together.
+  async function generateLongSurvey(goal, aud, n) {
+    try {
+      const k = Math.max(3, Math.min(6, Math.round(n / 10)));
+      const plan = await SAMPLE.json(`You are an expert survey designer for Afrimetrica Surveys, part of Afrimetrica, a research methods and analytics organisation.
+Plan an online survey of about ${n} questions for this goal: ${goal}
+Who will answer: ${aud || "a general adult audience"}
+Split it into ${k} sections that follow a sensible order (easy, general topics first; sensitive ones later). Do not plan a demographics section: the platform already collects age, gender, country and occupation.
+Reply with only JSON in this shape:
+{"title": "string", "description": "string", "minutes": number, "sections": [{"title": "string", "intro": "one short sentence shown to participants", "focus": "what this section must measure", "questions": number}]}
+- The section "questions" numbers add up to ${n}.
+- "description" is 1–2 sentences shown to participants: the purpose, and that answers are anonymous.
+- "minutes" is a realistic completion time.`, { signal: aiCtl.signal });
+      const secs = (Array.isArray(plan && plan.sections) ? plan.sections : []).filter((s) => s && s.title).slice(0, 8);
+      if (!secs.length) throw { code: "empty" };
+      const total = secs.reduce((a, s) => a + (Math.max(1, Math.round(+s.questions) || 0)), 0) || 1;
+      setGenStatus(`Writing ${secs.length} sections of your ${n}-question survey…`);
+      const outline = secs.map((s, i) => `${i + 1}. ${s.title}: ${s.focus || ""}`).join("\n");
+      const parts = await Promise.all(secs.map((s, i) => {
+        const m = Math.max(2, Math.round(((Math.max(1, Math.round(+s.questions) || 0)) / total) * n));
+        return SAMPLE.json(`You are an expert survey designer for Afrimetrica Surveys. You are writing one section of a longer online survey.
+Survey goal: ${goal}
+Who will answer: ${aud || "a general adult audience"}
+All sections, in order (write only section ${i + 1}; don't repeat what other sections cover):
+${outline}
+Write about ${m} questions for section ${i + 1}, "${s.title}", which must measure: ${s.focus || s.title}.
+Reply with only JSON in this shape:
+{"questions": [{"type": "likert", "text": "string", "options": ["string"], "required": true}]}
+${AI_TYPES}
+Rules:
+${GEN_RULES(m)}`, { signal: aiCtl.signal }).then((r) => {
+          const qs = normAIQs(r && r.questions);
+          if (qs.length) qs[0] = { ...qs[0], section: { title: String(s.title).slice(0, 160), text: String(s.intro || "").slice(0, 1000) } };
+          return qs;
+        });
+      }));
+      finishGenerated(plan, parts.flat());
+    } catch (e) {
+      aiCtl = null; S.gen = { status: "idle", goal, aud, n };
+      aiError(e, "Claude couldn't draft the survey this time. Try again, choose fewer questions or rephrase your goal.");
+      render();
+    }
+  }
+  function finishGenerated(r, qs) {
+      r = r || {};
       if (!qs.length) throw { code: "empty" };
       const d = draftFromTemplate(null);
       d.title = String(r.title || "").slice(0, 120); d.description = String(r.description || "").slice(0, 800);
-      d.questions = qs.map((q) => ({ ...mkQ(q.type, q.text, q.options, q.scale), required: q.required !== false }));
+      d.questions = qs.map((q) => ({ ...mkQ(q.type, q.text, q.options, q.scale), required: q.required !== false, ...(q.section ? { section: q.section } : {}) }));
       d.minutes = Math.min(60, Math.max(2, Math.round(+r.minutes) || Math.round(qs.length * 0.6)));
       d.reward = Math.ceil(((MIN_HOURLY * 1.25 * d.minutes) / 60) * 20) / 20;
       S.draft = d; S.aiCheck = null; saveDraftLocal();
       S.importNote = `Drafted by AI from your description: ${qs.length} questions. Read every question before launching, and use the AI question checker for a second opinion.`;
       S.gen = { status: "idle" }; aiCtl = null;
       go("create");
-    } catch (e) {
-      aiCtl = null; S.gen = { status: "idle", goal, aud, n };
-      aiError(e, "Claude couldn't draft the survey this time. Try again or rephrase your goal.");
-      render();
-    }
   }
   function aiCheckCard() {
     const c = S.aiCheck && S.aiCheck.draftId === S.draft.id ? S.aiCheck : null;
@@ -1875,7 +1977,7 @@ ${richSummary(st, rows)}`;
         <div><span class="eyebrow gold">Create with AI</span><h2>Describe what you want to learn</h2></div>
         <label for="genGoal">Your goal<textarea id="genGoal" rows="3" maxlength="800" placeholder="e.g. Measure how useful our 2-day negotiation course was and what people changed at work afterwards">${esc(g.goal || "")}</textarea></label>
         <div class="grid2"><label for="genAud">Who will answer? (optional)<input id="genAud" maxlength="160" value="${esc(g.aud || "")}" placeholder="e.g. Sales managers who attended the course"></label>
-        <label for="genN">Length<select id="genN">${[[6, "Short · about 6 questions"], [10, "Standard · about 10 questions"], [15, "Detailed · about 15 questions"]].map(([v, l]) => `<option value="${v}"${(g.n || 10) == v ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>
+        <label for="genN">Length<select id="genN">${GEN_LENGTHS.map(([v, l]) => `<option value="${v}"${(g.n || 10) == v ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>
         <div class="row wrap"><button class="btn gold" data-act="genAI" ${SAMPLE && !busy ? "" : "disabled"}>Create survey with AI</button><span class="hint" id="genStatus">${busy ? "Writing your survey…" : SAMPLE ? "You can edit every question afterwards." : aiOff()}</span></div>
       </section>
       <a class="drop" href="#import" style="text-decoration:none;padding:24px"><b>Already have your questions in a document?</b><span class="muted">Upload a Word, PDF or Excel file and skip the typing.</span><span class="btn primary">Upload a file</span></a>
@@ -5082,7 +5184,7 @@ ${richSummary(st, rows)}`;
   }
   const textLike = (t) => t.tagName === "TEXTAREA" || (t.tagName === "INPUT" && /^(text|number|search|email|tel|url|)$/.test(t.type));
   const main = $("#main");
-  main.addEventListener("input", (e) => { if (textLike(e.target)) onField(e.target); });
+  main.addEventListener("input", (e) => { if (e.target.id === "helpQ") { S.helpQ = e.target.value; $("#helpList").innerHTML = helpList(); return; } if (textLike(e.target)) onField(e.target); });
   main.addEventListener("change", (e) => { if (!textLike(e.target)) onField(e.target); });
   main.addEventListener("focusout", () => { if (pending) setTimeout(() => { if (pending && !isTyping()) render(); }, 0); });
   main.addEventListener("submit", async (e) => {
