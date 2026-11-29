@@ -446,7 +446,9 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
   check("the help page's figures match the code (5,000 link responses, groups under 3 hidden, up to 60 AI questions)",
     /const LINK_CAP = 5000;/.test(srv) && page.includes("up to 5,000 responses per survey") && /const MIN_GROUP = 3;/.test(page) && page.includes("fewer than 3 people") && page.includes('[60, "About 60 questions"]'));
   check("team plans are $21 and $64 per user a month (30% below SurveyMonkey's $30 and $92), Enterprise is custom", /name: "Team Standard"[^\n]*price: 21,/.test(page) && /name: "Team Premier"[^\n]*price: 64,/.test(page) && /name: "Enterprise"[^\n]*price: null/.test(page));
-  check("while payments are off the plans start free and nothing offers to take payment", /\$\{PAYMENTS \? "Sign up" : "Start free"\}/.test(page) && !/"Choose " \+ p\.name/.test(page));
+  check("individual plans: Basic free, Standard $104 monthly, Advantage $27 ($324 a year), Premier $97 ($1,164 a year), 30% below SurveyMonkey's $149, $39 and $139",
+    /name: "Basic"[^\n]*free: true/.test(page) && /name: "Standard Monthly"[^\n]*price: 104,[^\n]*"Billed monthly"/.test(page) && /name: "Advantage Annual"[^\n]*price: 27,[^\n]*"\$324 billed annually"/.test(page) && /name: "Premier Annual"[^\n]*price: 97,[^\n]*"\$1,164 billed annually"/.test(page) && 27 * 12 === 324 && 97 * 12 === 1164);
+  check("while payments are off the plans start free and nothing offers to take payment", /\$\{PAYMENTS && !p\.free \? "Sign up" : "Start free"\}/.test(page) && !/"Choose " \+ p\.name/.test(page));
   check("no leftover 'paid surveys' wording", !/Take paid surveys|take paid studies|take paid surveys/.test(page));
 }
 
