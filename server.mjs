@@ -76,7 +76,7 @@ function pageHtml(info, base, known) {
   const org = { "@type": "Organization", name: "Afrimetrica", url: base + "/", logo: base + "/photos/logo-full.webp", description: DEFAULT_DESC };
   const ld = info.path === "/" ? { "@context": "https://schema.org", "@graph": [org, { "@type": "WebSite", name: "Afrimetrica", url: base + "/" }] }
     : info.path.startsWith("/training/course/") ? { "@context": "https://schema.org", "@type": "Course", name: info.h1 || title, description: desc, url, provider: org } : null;
-  const head = (staging() ? `<meta name="robots" content="noindex, nofollow">` : "") + (known ? `<link rel="canonical" href="${attr(info.canonical ? base + info.canonical : url)}">` : `<meta name="robots" content="noindex">`) +
+  const head = (staging() ? `<meta name="robots" content="noindex, nofollow">` : "") + (known ? `<link rel="canonical" href="${attr(info.canonical ? base + info.canonical : url)}">` : `<meta name="robots" content="noindex"><meta name="afrimetrica-status" content="not-found">`) +
     `<meta property="og:type" content="website"><meta property="og:site_name" content="Afrimetrica"><meta property="og:title" content="${attr(title)}"><meta property="og:description" content="${attr(desc)}"><meta property="og:url" content="${attr(url)}">` +
     (SOCIAL ? `<meta property="og:image" content="${attr(base)}/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : "") +
     (ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : "");
@@ -546,8 +546,8 @@ function responseCounts() {
 const publicStudy = (s) => { if (s.library) return { ...s, ownerId: "" }; const { questions, ...rest } = s; return { ...rest, ownerId: "", qn: Array.isArray(questions) ? questions.length : 0 }; };
 const adminStub = (r) => ({ ...stub(r), reward: r.reward, test: !!r.test, createdAt: r.createdAt, participantId: "p_" + sha(String(r.participantId)).slice(0, 12) });
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
-const ENQUIRY_TYPES = ["analytics", "consultancy", "contact", "training"];
-const ENQUIRY_STATUS = ["new", "contacted", "in_progress", "won", "closed"];
+const ENQUIRY_TYPES = ["analytics", "consultancy", "contact", "training", "mailing"];
+const ENQUIRY_STATUS = ["new", "contacted", "in_progress", "won", "closed", "subscribed", "unsubscribed"];
 const ENROL_STATUS = ["registered", "interest", "confirmed", "attended", "completed", "cancelled"];
 // Email the site owners (ADMIN_EMAILS) about new enquiries and registrations, when Resend is configured.
 function notifyAdmins(req, subject, paragraphs) {
@@ -558,9 +558,16 @@ function notifyAdmins(req, subject, paragraphs) {
 }
 // Tell the person who sent an enquiry or request that it arrived. Nothing they typed is repeated in the email, so the
 // form can't be used to send someone else a message, and each address gets at most 3 of these a day.
-function ackSender(req, email, what, ref) {
+const unsubSig = (id) => createHmac("sha256", db.linkKey).update("unsub|" + id).digest("hex").slice(0, 24);
+function ackSender(req, email, what, ref, subId) {
   const base = trustedBase(req);
   if (!RESEND_KEY || !base || tooMany("ack|" + email, 3, 864e5)) return;
+  if (subId) {
+    const link = `${base}/unsubscribe?id=${encodeURIComponent(subId)}&t=${unsubSig(subId)}`;
+    const m = brandEmail({ name: "" }, { paragraphs: ["Thank you for joining the Afrimetrica mailing list. We'll email you about new courses and dates, guides and events, and nothing else.", "You can leave the list at any time with the link below."], button: "Leave the mailing list", link, footer: "If you didn't sign up, use the link above and we won't email you again." });
+    sendEmail(email, "You're on the Afrimetrica mailing list", m.html, m.text).catch((e) => console.error("Mailing-list confirmation failed:", e.message));
+    return;
+  }
   const m = brandEmail({ name: "" }, { paragraphs: [`Thank you for contacting Afrimetrica. We have received your ${what} and will reply within two working days.`, `Your reference is ${ref}. Please quote it if you write to us about this.`],
     button: "Visit Afrimetrica", link: `${base}/`, footer: "If you didn't send this, you can ignore this email. We won't contact you again about it." });
   sendEmail(email, "We received your message - Afrimetrica", m.html, m.text).catch((e) => console.error("Acknowledgement email failed:", e.message));
@@ -750,6 +757,13 @@ async function handleApi(req, res, url) {
     if (m === "PUT") {
       const b = await readBody(req, 400_000);
       if (!isObj(b) || !Array.isArray(b.questions) || b.questions.length > 300 || typeof b.title !== "string") return fail(res, 400, "invalid_argument", "That isn't a valid survey.");
+      // Someone else saved this survey since this copy was opened: refuse rather than overwrite their changes.
+      if (cur && b._base !== undefined && b._base !== null && b._base !== cur.updatedAt) return fail(res, 409, "invalid_argument", "Someone else changed this survey after you opened it. Reload it to see their changes, then make yours again.", { conflict: true });
+      // The same limits the builder applies, so a survey can't be saved broken by bypassing the page.
+      const tooLong = b.title.length > 200 ? "The title is too long (200 characters at most)." : String(b.description || "").length > 2000 ? "The description is too long (2,000 characters at most)."
+        : b.questions.some((q) => !isObj(q) || String(q.text || "").length > 1000 || (Array.isArray(q.options) && (q.options.length > 100 || q.options.some((o) => String(o).length > 300)))) ? "A question or answer option is too long." : "";
+      if (tooLong) return fail(res, 400, "invalid_argument", tooLong);
+      if (b.status === "live" && (!b.title.trim() || !b.questions.length)) return fail(res, 400, "invalid_argument", "Give the survey a title and at least one question before launching it.");
       if (b.status === "live" && (!cur || cur.status !== "live") && needsVerify(me.user)) return fail(res, 403, "verify_required", `Confirm your email address before launching. We sent a link to ${me.user.email}.`);
       // Plan limits on questions apply when the questions change.
       const owner = cur ? cur.ownerId : uid;
@@ -760,9 +774,10 @@ async function handleApi(req, res, url) {
       // Sharing with a team: only the owner or a team administrator can switch it, and only to the owner's own team.
       let teamId = cur ? cur.teamId : undefined;
       if (!cur || cur.ownerId === uid || teamAdmin) { const ot = teamOf(owner); teamId = b.teamId && ot && b.teamId === ot.id ? ot.id : undefined; }
-      const { teamId: _drop, ownerName: _n, ...rest } = b;
-      db.studies[id] = { ...rest, id, ownerId: owner, updatedAt: Date.now(), ...(teamId ? { teamId } : {}) };
-      persist(); return send(res, 200, { ok: true });
+      const { teamId: _drop, ownerName: _n, _base: _b, ...rest } = b;
+      const now = Math.max(Date.now(), cur && cur.updatedAt ? cur.updatedAt + 1 : 0);
+      db.studies[id] = { ...rest, id, ownerId: owner, updatedAt: now, ...(teamId ? { teamId } : {}) };
+      persist(); return send(res, 200, { ok: true, updatedAt: now });
     }
   }
 
@@ -855,6 +870,12 @@ async function handleApi(req, res, url) {
       db.enrollments[id] = { id, userId: uid, courseId: course.id, sessionId: session ? session.id : "", status: session ? "registered" : "interest",
         name: clip(b.name || me.user.name, 80), email: me.user.email, phone: clip(b.phone, 40), organisation: clip(b.organisation, 120), notes: clip(b.notes, 1000), createdAt: Date.now() };
       persist();
+      { const base = trustedBase(req), en = db.enrollments[id];
+        if (RESEND_KEY && base) {
+          const when = session ? `${session.start}${session.end && session.end !== session.start ? " to " + session.end : ""}${session.location ? ", " + session.location : ""}` : "";
+          const m = brandEmail(me.user, { paragraphs: session ? [`You're registered for ${course.title} (${when}).`, "We'll email you the payment details to confirm your place. You can see or cancel your registration in My Account."] : [`Thank you for your interest in ${course.title}.`, "We'll let you know when new dates are set. You can see your registrations in My Account."], button: "Open My Account", link: `${base}/#account`, footer: `Reference R-${id.slice(-8).toUpperCase()}. If you didn't register, reply to this email.` });
+          sendEmail(en.email, session ? `Registration received: ${course.title}` : `Interest registered: ${course.title}`, m.html, m.text).catch((e) => console.error("Registration confirmation failed:", e.message));
+        } }
       notifyAdmins(req, `New ${session ? "course registration" : "course interest"}: ${course.title}`, [`${db.enrollments[id].name || me.user.email} (${me.user.email}) ${session ? `registered for ${course.title}, session starting ${session.start || "date to be confirmed"}` : `registered interest in ${course.title}`}.`]);
       return send(res, 200, { ok: true });
     }
@@ -882,7 +903,8 @@ async function handleApi(req, res, url) {
         subject: clip(b.subject, 160), message: clip(b.message, 4000), details: { service: clip(d.service, 120), timeline: clip(d.timeline, 80), budget: clip(d.budget, 80) } };
       persist();
       const q = db.enquiries[id];
-      ackSender(req, q.contact.email, "enquiry", "E-" + id.slice(-8).toUpperCase());
+      if (q.type === "mailing") { q.status = "subscribed"; q.consentAt = Date.now(); persist(); }
+      ackSender(req, q.contact.email, "enquiry", "E-" + id.slice(-8).toUpperCase(), q.type === "mailing" ? id : null);
       notifyAdmins(req, `New ${q.type} enquiry from ${q.contact.name}`, [`${q.contact.name} (${q.contact.email}${q.contact.organisation ? ", " + q.contact.organisation : ""}) sent a ${q.type} enquiry${q.details.service ? " about " + q.details.service : ""}.`, q.message.slice(0, 600)]);
       return send(res, 200, { ok: true });
     }
@@ -1054,9 +1076,21 @@ export const server = http.createServer(async (req, res) => {
     if (url.pathname === "/social.jpg" && SOCIAL) { res.writeHead(200, { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400" }); return res.end(SOCIAL); }
     if (url.pathname.startsWith("/fonts/") && FONTS.has(url.pathname.slice(7))) { res.writeHead(200, { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=31536000, immutable" }); return res.end(FONTS.get(url.pathname.slice(7))); }
     if (url.pathname.startsWith("/vendor/") && VENDOR.has(url.pathname.slice(8))) { res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "public, max-age=86400" }); return res.end(VENDOR.get(url.pathname.slice(8))); }
+    if (url.pathname === "/favicon.ico") { res.writeHead(301, { Location: "/icon.svg", "Cache-Control": "public, max-age=86400" }); return res.end(); }
+    if (req.method === "GET" && url.pathname === "/unsubscribe") {
+      const sid = url.searchParams.get("id") || "", x = db.enquiries[sid], ok = !!x && x.type === "mailing" && (url.searchParams.get("t") || "") === unsubSig(sid);
+      if (ok) { x.status = "unsubscribed"; x.unsubscribedAt = Date.now(); persist(); }
+      res.writeHead(ok ? 200 : 400, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
+      return res.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mailing list | Afrimetrica</title></head><body style="font-family:Arial,sans-serif;max-width:560px;margin:60px auto;padding:0 16px;color:#0e1d3a"><h1 style="font-size:1.5rem">${ok ? "You've left the mailing list" : "That link didn't work"}</h1><p>${ok ? "We won't email you about courses, guides or events again." : "The link may be incomplete. Copy the whole link from the email, or reply to the email and we'll remove you."}</p><p><a href="/">Go to afrimetrica.com</a></p></body></html>`);
+    }
     if (url.pathname === "/icon.svg") { res.writeHead(200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" }); return res.end(ICON); }
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(pageHtml(PAGES.get("/") || { path: "/" }, baseUrl(req), true)); }
     // Pages merged into others: permanent redirects, keeping any query string.
+    // Old app addresses and capitalised paths go to the page people meant.
+    { const ALIASES = { "/library": "/resources", "/paper-to-pen": "/paper-survey" };
+      const low = url.pathname.toLowerCase().replace(/\/+$/, "") || "/";
+      if ((req.method === "GET" || req.method === "HEAD") && ALIASES[low]) { res.writeHead(301, { Location: ALIASES[low] + url.search }); return res.end(); }
+      if ((req.method === "GET" || req.method === "HEAD") && low !== url.pathname && (PAGES.has(low) || MERGED_PAGES[low])) { res.writeHead(301, { Location: (MERGED_PAGES[low] || low) + url.search }); return res.end(); } }
     if ((req.method === "GET" || req.method === "HEAD") && MERGED_PAGES[url.pathname.replace(/\/+$/, "")]) { res.writeHead(301, { Location: MERGED_PAGES[url.pathname.replace(/\/+$/, "")] + url.search }); return res.end(); }
     if (req.method === "GET" && url.pathname.length > 1 && url.pathname.endsWith("/") && PAGES.has(url.pathname.replace(/\/+$/, ""))) { res.writeHead(301, { Location: url.pathname.replace(/\/+$/, "") + url.search }); return res.end(); }
     if (req.method === "GET" && /^\/s\/[A-Za-z0-9_-]{1,120}$/.test(url.pathname)) {
@@ -1066,10 +1100,15 @@ export const server = http.createServer(async (req, res) => {
     }
     if (req.method === "GET" && PUBLIC_SECTIONS.test(url.pathname)) {
       // A public page: known ones are listed for search engines; others still open in the app but aren't indexed.
+      // A course added in the admin area has its own address once it's published.
+      const bk = url.pathname.match(/^\/training\/booking\/([a-z0-9_-]+)$/), bc = bk && db.courses[bk[1]] && db.courses[bk[1]].status === "published" ? db.courses[bk[1]] : null;
+      if (bc) { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(pageHtml({ path: url.pathname, title: `${bc.title} | Afrimetrica Executive Education`, description: bc.summary || DEFAULT_DESC, h1: bc.title }, baseUrl(req), true)); }
       const known = PAGES.has(url.pathname);
       res.writeHead(known ? 200 : 404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
       return res.end(pageHtml(known ? PAGES.get(url.pathname) : { path: url.pathname }, baseUrl(req), known));
     }
+    // Anything else a browser asks for gets the site with a "page not found" message (still a 404).
+    if (req.method === "GET" && !/\.[a-z0-9]{2,5}$/i.test(url.pathname) && !url.pathname.startsWith("/api/")) { res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(pageHtml({ path: url.pathname }, baseUrl(req), false)); }
     res.writeHead(404, { "Content-Type": "text/plain" }); res.end("Not found");
   } catch (e) {
     if (e && e.status) return fail(res, e.status, e.status === 413 ? "quota_exceeded" : "invalid_argument", e.message);

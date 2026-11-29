@@ -43,7 +43,7 @@ process.env.BING_SITE_VERIFICATION = "ABCDEF0123456789ABCDEF0123456789";
 process.env.GOOGLE_SITE_VERIFICATION = '<meta name="google-site-verification" content="abcDEF123_-xyz456" />';
 const { server, _store } = await import("../server.mjs");
 await new Promise((r) => server.listen(0, r));
-const base = `http://127.0.0.1:${server.address().port}`;
+const base = `http://127.0.0.1:${server.address().port}`, base0 = base;
 
 // Each "browser" has its own anonymous token and cookie jar.
 function browser(ch) {
@@ -567,6 +567,60 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
   await P.call("DELETE", "/api/studies/pl1"); await P.call("DELETE", "/api/studies/pl0");
   await Boss.call("PUT", "/api/plans", { limitsOn: false });
   check("switching limits off again lifts them", (await P.call("GET", "/api/me")).json.plan === null);
+}
+
+// --- functional QA fixes (FQA-01..14) ---
+{
+  const page = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  const Q1 = browser("76".repeat(24)); await Q1.call("POST", "/api/auth/signup", { email: "qa1@example.com", password: "qa one pass 1", name: "Quinn" }); await confirmLatest("qa1@example.com");
+  // FQA-03: a save based on an older copy is refused
+  const base = { ...study, id: "qv1", status: "draft" };
+  await Q1.call("PUT", "/api/studies/qv1", base);
+  const v1 = _store().studies.qv1.updatedAt;
+  const s1 = await Q1.call("PUT", "/api/studies/qv1", { ...base, title: "Second", _base: v1 });
+  const stale = await Q1.call("PUT", "/api/studies/qv1", { ...base, title: "From an old copy", _base: v1 });
+  check("FQA-03: a save from an out-of-date copy is refused, not silently applied", s1.status === 200 && s1.json.updatedAt > v1 && stale.status === 409 && stale.json.conflict && _store().studies.qv1.title === "Second");
+  check("FQA-03: the server doesn't store the version marker", !("_base" in _store().studies.qv1));
+  // FQA-11: server-side limits
+  check("FQA-11: an over-long title is refused", (await Q1.call("PUT", "/api/studies/qv2", { ...base, id: "qv2", title: "T".repeat(201) })).status === 400);
+  check("FQA-11: a survey can't go live without a title or questions", (await Q1.call("PUT", "/api/studies/qv3", { ...base, id: "qv3", status: "live", title: " " })).status === 400 && (await Q1.call("PUT", "/api/studies/qv4", { ...base, id: "qv4", status: "live", questions: [] })).status === 400);
+  check("FQA-11: an empty draft can still be saved", (await Q1.call("PUT", "/api/studies/qv5", { ...base, id: "qv5", title: "", questions: [] })).status === 200);
+  // FQA-04: learner confirmation
+  await Boss.call("PUT", "/api/courses/cq1", { title: "QA Course", status: "published", sessions: [{ id: "cqs1", start: "2099-03-01", end: "2099-03-02", location: "Accra", seats: 5, fee: 100, currency: "USD" }] });
+  const reg = await Q1.call("PUT", "/api/enrollments/eq1", { courseId: "cq1", sessionId: "cqs1", phone: "+233 20 000 0000" });
+  await wait(200);
+  const lm = lastMail("qa1@example.com", /Registration received: QA Course/);
+  check("FQA-04: the learner gets a confirmation of their course registration", reg.status === 200 && !!lm && /2099-03-01 to 2099-03-02, Accra/.test(lm.text));
+  // FQA-09: admin courses have their own address
+  const bk = await fetch(base0 + "/training/booking/cq1");
+  check("FQA-09: a published course added in the admin area has its own address", bk.status === 200 && (await bk.text()).includes("<title>QA Course | Afrimetrica Executive Education</title>"));
+  check("FQA-09: an unknown or unpublished course address is not found", (await fetch(base0 + "/training/booking/nope")).status === 404);
+  // FQA-05: mailing list
+  const MA = browser("77".repeat(24));
+  const ms = await MA.call("PUT", "/api/enquiries/mq1", { type: "mailing", contact: { name: "Mia", email: "mia@example.com" }, message: "Please add me to the Afrimetrica mailing list." });
+  await wait(200);
+  const mm = lastMail("mia@example.com", /mailing list/);
+  const ulink = mm && mm.text.match(/https?:\/\/\S*unsubscribe\S*/);
+  check("FQA-05: mailing-list sign-ups are stored as subscriptions with consent time", ms.status === 200 && _store().enquiries.mq1.type === "mailing" && _store().enquiries.mq1.status === "subscribed" && !!_store().enquiries.mq1.consentAt);
+  check("FQA-05: the confirmation says you've joined and how to leave", !!mm && /joining the Afrimetrica mailing list/.test(mm.text) && !!ulink && !/two working days/.test(mm.text));
+  const u = new URL(ulink[0]);
+  check("FQA-05: a tampered unsubscribe link does nothing", (await fetch(base0 + "/unsubscribe?id=mq1&t=000000000000000000000000")).status === 400 && _store().enquiries.mq1.status === "subscribed");
+  check("FQA-05: the unsubscribe link takes you off the list", (await fetch(base0 + u.pathname + u.search)).status === 200 && _store().enquiries.mq1.status === "unsubscribed");
+  // FQA-08 / FQA-07 / FQA-13
+  const nf = await fetch(base0 + "/nonexistent-page"), nfText = await nf.text();
+  check("FQA-08: unknown addresses get the site with a 'not found' marker, still a 404", nf.status === 404 && /text\/html/.test(nf.headers.get("content-type")) && nfText.includes('content="not-found"'));
+  check("FQA-08: old addresses and capitals go to the right page", (await fetch(base0 + "/library", { redirect: "manual" })).headers.get("location") === "/resources" && (await fetch(base0 + "/paper-to-pen", { redirect: "manual" })).headers.get("location") === "/paper-survey" && (await fetch(base0 + "/ABOUT", { redirect: "manual" })).headers.get("location") === "/about");
+  check("FQA-08: files and API addresses still get a plain 404", (await fetch(base0 + "/photos/none.webp")).status === 404 && !/text\/html/.test((await fetch(base0 + "/nothing.js")).headers.get("content-type") || ""));
+  check("FQA-07: unknown sub-pages are marked so the page says 'not found'", (await (await fetch(base0 + "/about/nonexistent")).text()).includes('content="not-found"') && page.includes("We couldn't find that page"));
+  check("FQA-13: /favicon.ico points to the icon", (await fetch(base0 + "/favicon.ico", { redirect: "manual" })).headers.get("location") === "/icon.svg");
+  // page-side fixes (checked in the page code; exercised in the browser run)
+  check("FQA-01: launched and closed surveys get a Delete button", /data-act="copy" data-id="\$\{s\.id\}">Duplicate<\/button><button class="btn small ghost" data-act="xlSurvey" data-id="\$\{s\.id\}">Excel<\/button>\$\{del\}/.test(page));
+  check("FQA-02: each contact form keeps its own 'sent' state", ["contact-hotel", "contact-media", "contact-feedback", "contact-network", "contact-contact"].every((k) => page.includes(`key: "${k}"`)) && page.includes("S.enqSent[key] = true"));
+  check("FQA-06: CSV export uses the same filtered rows as Excel", /async function exportCsv\(\) \{\s+const st = studyById\(S\.resultsId\); if \(!st\) return;\s+const rows = currentRows\(st\);/.test(page));
+  check("FQA-10: share-link answers are kept on the device until sent", page.includes('ls.set("ss-answers-" + P.survey.id') && page.includes('ls.del("ss-answers-" + st.id)'));
+  check("FQA-12: the paste boxes have labels", (page.match(/<label for="impText" class="sr-only">Paste your questions as text<\/label><textarea id="impText"/g) || []).length === 2);
+  check("FQA-14: 'Published findings' is hidden until something is published", page.includes('"Open data and academic papers"'));
+  await Boss.call("DELETE", "/api/courses/cq1");
 }
 
 console.log(`\n${pass} passed, ${failN} failed`);

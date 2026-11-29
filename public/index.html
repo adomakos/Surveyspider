@@ -549,6 +549,7 @@ footer { max-width: 1180px; margin: 0 auto; padding-block: 0 40px; color: var(--
 .team-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .team-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
 .team-row:first-child { border-top: 0; }
+.notfound { border-left: 4px solid var(--gold); }
 details.faq { border-top: 1px solid var(--line); padding: 10px 0; }
 details.faq:first-of-type { border-top: 0; }
 details.faq summary { cursor: pointer; font-weight: 600; color: var(--ink); }
@@ -1061,7 +1062,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
   const sync = (p) => p.then(refreshServer);
   const PRIV_KEY = { enquiries: "requesterId", enrollments: "userId" };
   const backend = {
-    async putStudy(st) { if (API) return sync(api("PUT", "/api/studies/" + encodeURIComponent(st.id), st)); if (DB) return DB.collection("studies").doc(st.id).set(st); demo.studies[st.id] = st; persistDemo(); },
+    async putStudy(st) { if (API) { const known = studyById(st.id); return sync(api("PUT", "/api/studies/" + encodeURIComponent(st.id), { ...st, _base: st._base !== undefined ? st._base : known ? known.updatedAt : undefined })); } if (DB) return DB.collection("studies").doc(st.id).set(st); demo.studies[st.id] = st; persistDemo(); },
     async delStudy(id) { if (API) return sync(api("DELETE", "/api/studies/" + encodeURIComponent(id))); if (DB) return DB.collection("studies").doc(id).delete(); delete demo.studies[id]; persistDemo(); },
     async putResponse(r) { if (API) return sync(api("PUT", "/api/responses/" + encodeURIComponent(r.id), r)); if (DB) return DB.collection("responses").doc(r.id).set(r); demo.responses[r.id] = r; persistDemo(); },
     async patchResponse(id, p) { if (API) return sync(api("PATCH", "/api/responses/" + encodeURIComponent(id), p)); if (DB) return DB.collection("responses").doc(id).update(p); Object.assign(demo.responses[id], p); persistDemo(); },
@@ -1339,7 +1340,9 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     pending = false;
     renderTabs();
     const v = { privacy: viewPrivacy, terms: viewTerms, signin: viewSignin, home: viewHome, about: viewAbout, training: viewTraining, surveys: viewSurveys, practices: viewPractices, analytics: viewAnalyticsSvc, consultancy: viewConsult, resources: viewResources, contact: viewContact, account: viewAccount, pricing: viewPricing, import: viewImport, "paper-survey": viewF2F, create: viewCreate, studies: viewStudies, panel: viewPanel, respond: viewRespond, results: viewResults, business: viewBusiness }[S.view] || viewHome;
-    $("#main").innerHTML = v();
+    const body = v();
+    $("#main").innerHTML = notFoundPanel() + body;
+    if (S.view === "respond") restoreAnswers();
     if (S.view === "create" && S.draft) updateCost();
     setPageMeta();
   }
@@ -1360,7 +1363,10 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     const all = root.matches && root.matches('a[href^="#"]') ? [root, ...root.querySelectorAll('a[href^="#"]')] : root.querySelectorAll('a[href^="#"]');
     for (const a of all) { const c = cleanPath(a.getAttribute("href").slice(1)); if (c) a.setAttribute("href", c); }
   }
-  function onNavigate() { closeNavDrop(true); if (typeof setMenu === "function") setMenu(false); route(); render(); window.scrollTo(0, 0); if (API) refreshServer().then(softRender).catch(() => {}); }
+  // The server marks addresses it doesn't know; say so instead of silently showing the section's main page.
+  let notFound = !!document.querySelector('meta[name="afrimetrica-status"][content="not-found"]') && !/^\/s\//.test(location.pathname);
+  const notFoundPanel = () => (notFound ? `<section class="card notfound" role="alert"><h2>We couldn't find that page</h2><p class="muted">The address ${esc(location.pathname)} doesn't exist on this site. It may have been mistyped or moved. Here is the closest section instead.</p><div class="row wrap"><a class="btn small primary" href="#home">Home</a><a class="btn small" href="#training/finder">Find a course</a><a class="btn small" href="#contact">Contact us</a></div></section>` : "");
+  function onNavigate() { notFound = false; closeNavDrop(true); if (typeof setMenu === "function") setMenu(false); route(); render(); window.scrollTo(0, 0); if (API) refreshServer().then(softRender).catch(() => {}); }
   // Pages merged into others (the server also answers these addresses with a permanent redirect).
   const MERGED = { analytics: "practices/data-intelligence", "resources/articles": "resources" };
   function route() {
@@ -2166,10 +2172,11 @@ ${richSummary(st, rows)}`;
     return head + `<div class="list">${mine.map((s) => {
       const used = usedSlots(s.id), cost = s.target * s.reward * (1 + FEE);
       const pill = s.status === "live" ? `<span class="pill live">Live</span>` : s.status === "closed" ? `<span class="pill">Closed</span>` : `<span class="pill flag">Draft</span>`;
-      const del = sharedWithMe(s) && !(S.team && S.team.role === "admin") ? "" : S.confirmDel === s.id ? `<button class="btn small danger" data-act="del" data-id="${s.id}">Confirm delete</button><button class="btn small ghost" data-act="canceldel">Keep</button>` : `<button class="btn small ghost danger" data-act="askdel" data-id="${s.id}">Delete</button>`;
+      const nResp = usedSlots(s.id) + linkResponses(s.id);
+    const del = sharedWithMe(s) && !(S.team && S.team.role === "admin") ? "" : S.confirmDel === s.id ? `<button class="btn small danger" data-act="del" data-id="${s.id}">${nResp ? `Delete survey and its ${int(nResp)} response${nResp === 1 ? "" : "s"}` : "Confirm delete"}</button><button class="btn small ghost" data-act="canceldel">Keep</button>` : `<button class="btn small ghost danger" data-act="askdel" data-id="${s.id}">Delete</button>`;
       const actions = s.status === "draft"
         ? `<button class="btn small" data-act="edit" data-id="${s.id}">Edit</button><button class="btn small ghost" data-act="xlSurvey" data-id="${s.id}">Excel</button>${del}`
-        : `<button class="btn small primary" data-act="results" data-id="${s.id}">Results</button>${s.status === "live" ? `<button class="btn small${S.shareOpen === s.id ? " primary" : ""}" data-act="share" data-id="${s.id}" aria-expanded="${S.shareOpen === s.id}">Share</button><button class="btn small" data-act="close" data-id="${s.id}">Close</button>` : `<button class="btn small" data-act="reopen" data-id="${s.id}">Reopen</button>`}<button class="btn small ghost" data-act="copy" data-id="${s.id}">Duplicate</button><button class="btn small ghost" data-act="xlSurvey" data-id="${s.id}">Excel</button>`;
+        : `<button class="btn small primary" data-act="results" data-id="${s.id}">Results</button>${s.status === "live" ? `<button class="btn small${S.shareOpen === s.id ? " primary" : ""}" data-act="share" data-id="${s.id}" aria-expanded="${S.shareOpen === s.id}">Share</button><button class="btn small" data-act="close" data-id="${s.id}">Close</button>` : `<button class="btn small" data-act="reopen" data-id="${s.id}">Reopen</button>`}<button class="btn small ghost" data-act="copy" data-id="${s.id}">Duplicate</button><button class="btn small ghost" data-act="xlSurvey" data-id="${s.id}">Excel</button>${del}`;
       return `<article class="card study">
         <div class="study-info">
           <div class="study-title"><h2>${esc(s.title || "Untitled study")}</h2>${pill}${s.library ? `<span class="pill live">In library</span>` : ""}${s.teamId && S.team && s.teamId === S.team.id ? `<span class="pill">Shared with ${esc(S.team.name)}${sharedWithMe(s) ? ` · by ${esc(s.ownerName || "a colleague")}` : ""}</span>` : ""}</div>
@@ -2219,6 +2226,10 @@ ${richSummary(st, rows)}`;
         <button class="btn primary big" type="submit">Submit answers</button>
       </form>${brand}</div>`;
   }
+  // Unsent answers on a share-link survey are kept on this device, so a reload doesn't lose them.
+  function keepAnswers(form) { const P = S.pub; if (!P || !P.survey) return; const out = []; for (const el of form.querySelectorAll("input[name^='a_'], textarea[name^='a_'], select[name^='a_']")) { if ((el.type === "radio" || el.type === "checkbox") && !el.checked) continue; if (el.value) out.push([el.name, el.value]); } ls.set("ss-answers-" + P.survey.id, out); }
+  function restoreAnswers() { const P = S.pub, form = $("#respondForm"); if (!P || !P.survey || !form || form.dataset.restored) return; form.dataset.restored = "1"; const saved = ls.get("ss-answers-" + P.survey.id); if (!Array.isArray(saved)) return;
+    for (const [name, value] of saved) for (const el of form.querySelectorAll(`[name="${CSS.escape(name)}"]`)) { if (el.type === "radio" || el.type === "checkbox") { if (el.value === value) el.checked = true; } else el.value = value; } }
   // Reads a survey form's answers (used by panel studies and share links). Returns { ans, missing }.
   function readAnswers(form, qs) {
     const fd = new FormData(form), ans = {}, missing = [];
@@ -2241,7 +2252,7 @@ ${richSummary(st, rows)}`;
     if (!form.querySelector("#respondConsent").checked) { err.innerHTML = `<div class="errs" role="alert">Please tick the consent box to send your answers.</div>`; return; }
     const attention = ans.attn; delete ans.attn;
     const btn = form.querySelector('button[type="submit"]'); btn.disabled = true;
-    try { await api("POST", "/api/public/" + encodeURIComponent(st.id), { answers: ans, attention, consent: true, durationSec: Math.round((Date.now() - P.start) / 1000), t: P.t, hp: (form.querySelector("#respondWebsite") || {}).value || "" }); P.sent = true; render(); window.scrollTo(0, 0); }
+    try { await api("POST", "/api/public/" + encodeURIComponent(st.id), { answers: ans, attention, consent: true, durationSec: Math.round((Date.now() - P.start) / 1000), t: P.t, hp: (form.querySelector("#respondWebsite") || {}).value || "" }); P.sent = true; ls.del("ss-answers-" + st.id); render(); window.scrollTo(0, 0); }
     catch (e) { btn.disabled = false; err.innerHTML = `<div class="errs" role="alert">${esc(e.message || "Your answers couldn't be sent. Please try again.")}</div>`; }
   }
 
@@ -2508,7 +2519,8 @@ ${richSummary(st, rows)}`;
   }
   async function exportCsv() {
     const st = studyById(S.resultsId); if (!st) return;
-    const rows = respFor(st.id);
+    const rows = currentRows(st);
+    if (!rows.length) { toast("There are no responses to export with the current filter."); return; }
     const q = (v) => { const s = Array.isArray(v) ? v.join("; ") : v == null ? "" : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
     const header = ["response_id", "status", "submitted", "duration_sec", "passed_attention", "age", "gender", "country", "occupation", ...st.questions.map((x, i) => `Q${i + 1} ${x.text}`)];
     const lines = [header.map(q).join(",")].concat(rows.map((r) => { const d = r.demographics || {}; return [r.id, r.status, new Date(r.createdAt).toISOString(), r.durationSec, r.passedAttention, d.age, d.gender, d.country, d.occupation, ...st.questions.map((x) => r.answers[x.id])].map(q).join(","); }));
@@ -2520,11 +2532,12 @@ ${richSummary(st, rows)}`;
 
   // ---------- LIBRARY ----------
   function libraryBody() {
+    const any = S.studies.some((s) => s.library);
     return `<div class="lib-grid">
-        <div class="stack">
+        ${any ? "" : "<!--"}<div class="stack">
           <label for="libSearch">Search findings published with Afrimetrica Surveys<input id="libSearch" type="search" value="${esc(S.libQuery)}" placeholder="e.g. shopping, students, pricing"></label>
           <div id="libList" class="stack">${libList()}</div>
-        </div>
+        </div>${any ? "" : "-->"}
         <aside class="stack">
           <section class="card"><h2>Search academic papers</h2><label for="libScholar">Topic<input id="libScholar" type="search" placeholder="e.g. online shopping satisfaction"></label><a class="btn" id="scholarLink" href="https://scholar.google.com/" target="_blank" rel="noopener">Search Google Scholar →</a></section>
           <section class="card"><h2>Free public data</h2><ul class="links">
@@ -3325,7 +3338,7 @@ ${richSummary(st, rows)}`;
         <p class="muted">${sv.questions.length} questions · about ${f2fMinutes({ ...F, minutes: "" }, sv)} minutes per ${F.method === "fgd" ? "group" : "interview"} face to face</p>
         <details><summary>See the questions</summary><ol class="steps">${sv.questions.map((q) => `<li>${esc(q.text)} <span class="hint">(${esc(typeLabel(q))})</span></li>`).join("")}</ol></details></section>`
       : `<label class="drop" for="impFile"><b>Upload your questionnaire or interview guide</b><span class="muted">Word, PDF, Excel or text. It's read in your browser and priced instantly.</span><span class="types"><span class="pill">Word 97 to 365 (.doc, .docx)</span><span class="pill">Rich Text .rtf</span><span class="pill">PDF</span><span class="pill">Excel .xlsx</span><span class="pill">Text</span></span><input class="sr-only" type="file" id="impFile" accept=".docx,.doc,.docm,.dotx,.dotm,.dot,.rtf,.pdf,.xlsx,.csv,.txt,.md,application/pdf,application/msword,application/rtf,text/rtf,application/vnd.ms-word.document.macroEnabled.12,application/vnd.openxmlformats-officedocument.wordprocessingml.template,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></label>${status}
-        <details><summary>Or paste the questions as text</summary><div class="stack" style="margin-top:10px"><textarea id="impText" rows="6" placeholder="1. How often do you visit the clinic?&#10;a) Weekly&#10;b) Monthly&#10;c) Rarely"></textarea><div><button class="btn" data-act="impPaste">Read pasted text</button></div></div></details>
+        <details><summary>Or paste the questions as text</summary><div class="stack" style="margin-top:10px"><label for="impText" class="sr-only">Paste your questions as text</label><textarea id="impText" rows="6" placeholder="1. How often do you visit the clinic?&#10;a) Weekly&#10;b) Monthly&#10;c) Rarely"></textarea><div><button class="btn" data-act="impPaste">Read pasted text</button></div></div></details>
         ${mine.length ? `<label for="f2fPick">Or use one of your surveys<select id="f2fPick"><option value="">Choose a survey…</option>${mine.map((s) => `<option value="${esc(s.id)}">${esc(s.title || "Untitled")}</option>`).join("")}</select></label>` : ""}`;
     const sizeFields = F.method === "fgd" ? `<div class="grid2">${num("groups", "Number of groups", 'min="1" max="60" step="1"')}${num("perGroup", "People per group", 'min="4" max="12" step="1"')}</div>` : num("n", F.method === "idi" ? "Number of interviews" : "Completed interviews needed", 'min="1" step="1"');
     return `<div class="page-head"><div><span class="eyebrow gold">Paper survey</span><h1>Face-to-face surveys and interviews, priced instantly</h1><p class="muted" style="max-width:66ch">Our field teams interview people in person, on paper or tablet, for questionnaires, one-to-one interviews and focus groups. Upload your questionnaire and see the full price in US dollars straight away.</p></div></div>
@@ -3612,10 +3625,11 @@ ${richSummary(st, rows)}`;
 
   // ---------- shared enquiry form ----------
   function enquiryForm(type, o = {}) {
-    if (S.enqSent[type]) return `<section class="card enq-done"><span class="eyebrow gold">Message sent</span><h2>Thank you. We'll be in touch.</h2><p class="muted">We aim to reply within two working days${S.settings.email ? `. You can also email us at ${esc(S.settings.email)}` : ""}.</p><div><button class="btn" data-act="enqAgain" data-t="${type}">Send another message</button></div></section>`;
+    const key = o.key || type;
+    if (S.enqSent[key]) return `<section class="card enq-done"><span class="eyebrow gold">Message sent</span><h2>Thank you. We'll be in touch.</h2><p class="muted">We aim to reply within two working days${S.settings.email ? `. You can also email us at ${esc(S.settings.email)}` : ""}.</p><div><button class="btn" data-act="enqAgain" data-t="${key}">${type === "mailing" ? "Sign up another address" : "Send another message"}</button></div></section>`;
     const u = S.user || {}, f = (k) => `eq-${type}-${k}`;
     const sel = (k, label, list) => `<label for="${f(k)}">${label}<select id="${f(k)}"><option value="">Choose…</option>${list.map((x) => `<option>${esc(x)}</option>`).join("")}</select></label>`;
-    return `<form class="card enq" data-enq="${type}" novalidate><div><h2>${esc(o.title || "Send an enquiry")}</h2>${o.intro ? `<p class="muted" style="margin-top:6px">${esc(o.intro)}</p>` : ""}</div>
+    return `<form class="card enq" data-enq="${type}" data-key="${esc(key)}" novalidate><div><h2>${esc(o.title || "Send an enquiry")}</h2>${o.intro ? `<p class="muted" style="margin-top:6px">${esc(o.intro)}</p>` : ""}</div>
       <div class="grid2">
         <label for="${f("name")}">Your name<input id="${f("name")}" maxlength="80" autocomplete="name" value="${esc(u.name || "")}"></label>
         <label for="${f("email")}">Email<input id="${f("email")}" type="email" maxlength="160" autocomplete="email" value="${esc(u.email || "")}"></label>
@@ -3630,10 +3644,10 @@ ${richSummary(st, rows)}`;
       <p class="hint">How we use your details: see our <a href="#privacy">privacy notice</a>.</p>
       <div id="${f("err")}"></div><div><button class="btn primary" type="submit">Send enquiry</button></div></form>`;
   }
-  async function submitEnquiry(type) {
+  async function submitEnquiry(type, key = type) {
     const v = (k) => { const el = $(`#eq-${type}-${k}`); return el ? (el.value || "").trim() : ""; };
     const checks = [["name", !v("name"), "Enter your name."], ["email", !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("email")), "Enter a valid email address."],
-      ["msg", v("msg").length < 5, "Tell us a little about what you need."], ["ok", !$(`#eq-${type}-ok`).checked, "Tick the box so we can contact you."]];
+      ["msg", v("msg").length < 5 || (type !== "mailing" && $(`#eq-${type}-msg`).defaultValue.trim() && v("msg") === $(`#eq-${type}-msg`).defaultValue.trim()), "Tell us a little about what you need (fill in the details below the headings)."], ["ok", !$(`#eq-${type}-ok`).checked, "Tick the box so we can contact you."]];
     const errId = `eq-${type}-err`, errs = checks.filter(([, bad]) => bad);
     // Mark each field: invalid ones point to the error summary; fixed ones are cleared.
     for (const [k, bad] of checks) { const el = $(`#eq-${type}-${k}`); if (!el) continue; if (bad) { el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", errId); } else { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); } }
@@ -3642,8 +3656,8 @@ ${richSummary(st, rows)}`;
     const item = { id: newId("eq"), type, requesterId: S.uid, status: "new", createdAt: Date.now(),
       contact: { name: v("name"), email: v("email").toLowerCase(), phone: v("phone"), organisation: v("org") },
       subject: v("subject"), message: v("msg"), details: { service: v("service"), timeline: v("timeline"), budget: v("budget") } };
-    const ok = await save(() => backend.putPriv("enquiries", item), "Thank you. Your enquiry has been sent.");
-    if (ok) { S.enqSent[type] = true; render(); }
+    const ok = await save(() => backend.putPriv("enquiries", item), type === "mailing" ? "You're on the mailing list. Check your email for a confirmation." : "Thank you. Your enquiry has been sent.");
+    if (ok) { S.enqSent[key] = true; render(); }
   }
 
   // ---------- pages ----------
@@ -4438,6 +4452,7 @@ ${richSummary(st, rows)}`;
   function viewTraining() {
     if (S.courseOpen) { const c = courseById(S.courseOpen); if (c) return courseDetail(c); S.courseOpen = null; }
     const [part, arg] = (S.tr || "").split("/");
+    if (part === "booking") { const c = courseById(arg); if (c) return courseDetail(c); if (!S.courses.length && S.mode !== "live") return loading(); notFound = true; }
     if (part === "finder") return trFinder();
     if (part === "new") return trNew();
     if (part === "certificates") return trCertificates();
@@ -4728,7 +4743,7 @@ ${richSummary(st, rows)}`;
   }
   function coWorkWithUs() {
     return `${coCrumbs(["", "Work with us"])}<div class="page-head"><div><span class="eyebrow gold">Work with us</span><h1>Join our expert network</h1><p class="muted" style="max-width:70ch">We work with independent consultants, researchers, trainers, data analysts, enumerators and field supervisors across Africa. Tell us about your skills and where you work.</p></div></div>
-      <div class="split">${enquiryForm("contact", { title: "Tell us about yourself", intro: "Share your expertise, languages and locations. We'll keep your details on file and contact you when a suitable assignment comes up.", messageLabel: "Your skills, experience and locations", placeholder: "e.g. M&E consultant, 8 years' experience, based in Kampala; English and Luganda; available for evaluations in East Africa.", message: "I'd like to join the expert network.\nRole (consultant, trainer, analyst, enumerator, supervisor): \nExperience: \nLocation and languages: " })}
+      <div class="split">${enquiryForm("contact", { key: "contact-network", title: "Tell us about yourself", intro: "Share your expertise, languages and locations. We'll keep your details on file and contact you when a suitable assignment comes up.", messageLabel: "Your skills, experience and locations", placeholder: "e.g. M&E consultant, 8 years' experience, based in Kampala; English and Luganda; available for evaluations in East Africa.", message: "I'd like to join the expert network.\nRole (consultant, trainer, analyst, enumerator, supervisor): \nExperience: \nLocation and languages: " })}
         <section class="card"><h2>Who we look for</h2><ul class="ticks small"><li><div><span>Researchers and evaluators</span></div></li><li><div><span>Trainers for Afrimetrica Executive Education courses</span></div></li><li><div><span>Data analysts and statisticians</span></div></li><li><div><span>Enumerators, supervisors and field coordinators</span></div></li><li><div><span>Sector specialists, such as health, education, agriculture and finance</span></div></li></ul><p class="hint">Please don't send CVs or ID documents yet. We'll ask for them when there's a suitable assignment.</p></section>
       </div>`;
   }
@@ -4888,12 +4903,12 @@ ${richSummary(st, rows)}`;
   function resTestimonials() {
     return `${resCrumbs("Testimonials")}${pageHead("Testimonials", "What participants and clients say", "")}
       <div class="split"><section class="card"><h2>Genuine feedback only</h2><p class="muted">We publish only real comments from course participants and clients, with their permission. Testimonials will appear here as courses and projects are completed.</p><p class="muted">Attended a course or worked with us? We'd value your feedback, whether or not you'd like it published.</p></section>
-        ${enquiryForm("contact", { title: "Share your feedback", messageLabel: "Your feedback", message: "Course or project: \nYour feedback: \nMay we publish this with your name and organisation? (yes / no / first name only): " })}</div>`;
+        ${enquiryForm("contact", { key: "contact-feedback", title: "Share your feedback", messageLabel: "Your feedback", message: "Course or project: \nYour feedback: \nMay we publish this with your name and organisation? (yes / no / first name only): " })}</div>`;
   }
   function resPress() {
     return `${resCrumbs("Press releases")}${pageHead("Press releases", "Press releases and news", "Announcements about Afrimetrica, new programmes and published research.")}
       <div class="split"><section class="card"><h2>No press releases yet</h2><p class="muted">Our announcements will be published here.</p></section>
-        ${enquiryForm("contact", { title: "Media enquiries", subject: true, messageLabel: "Your enquiry", message: "Media enquiry\nPublication or outlet: \nDeadline: \nQuestion: " })}</div>`;
+        ${enquiryForm("contact", { key: "contact-media", title: "Media enquiries", subject: true, messageLabel: "Your enquiry", message: "Media enquiry\nPublication or outlet: \nDeadline: \nQuestion: " })}</div>`;
   }
   function resVideos() {
     return `${resCrumbs("Videos")}${pageHead("Videos", "Videos", "Short tutorials on research methods and data analysis, and previews of our courses.")}
@@ -4919,7 +4934,7 @@ ${richSummary(st, rows)}`;
   }
   function ctHotel() {
     return `${ctCrumbs("Hotel reservation")}${pageHead("Hotel reservation", "Accommodation for your course", "Travelling for a classroom course? Tell us your venue, dates and budget, and we'll reply with accommodation options near the venue and help you book.")}
-      <div class="split">${enquiryForm("contact", { title: "Request accommodation help", messageLabel: "Your stay", message: "Hotel reservation request\nCourse: \nVenue city: \nCheck-in and check-out dates: \nNumber of rooms and guests: \nBudget per night: " })}
+      <div class="split">${enquiryForm("contact", { key: "contact-hotel", title: "Request accommodation help", messageLabel: "Your stay", message: "Hotel reservation request\nCourse: \nVenue city: \nCheck-in and check-out dates: \nNumber of rooms and guests: \nBudget per night: " })}
         <section class="card"><h2>Good to know</h2><ul class="ticks small"><li><div><span>Ask as early as you can: hotels near popular venues fill up.</span></div></li><li><div><span>Tell us about any accessibility or dietary needs.</span></div></li><li><div><span>For in-house courses, the training takes place at your premises.</span></div></li></ul><a class="btn" href="#training/venues" style="align-self:flex-start">See training venues</a></section></div>`;
   }
   function ctCareers() {
@@ -4929,7 +4944,7 @@ ${richSummary(st, rows)}`;
   }
   function ctMailing() {
     return `${ctCrumbs("Mailing list")}${pageHead("Mailing list", "Join our mailing list", "Hear about new courses, course dates, free guides and events. We'll only email you about Afrimetrica, and you can ask to be removed at any time.")}
-      <div class="split">${enquiryForm("contact", { title: "Sign up", messageLabel: "Your interests", message: "Please add me to the Afrimetrica mailing list.\nInterests (training, analytics, consultancy, research guides): \nCountry: " })}
+      <div class="split">${enquiryForm("mailing", { title: "Sign up", messageLabel: "Your interests", message: "Please add me to the Afrimetrica mailing list.\nInterests (training, analytics, consultancy, research guides): \nCountry: " })}
         <section class="card"><h2>What you'll receive</h2><ul class="ticks small"><li><div><span>New courses and dates in your region</span></div></li><li><div><span>New guides and resources</span></div></li><li><div><span>Occasional news about our work</span></div></li></ul></section></div>`;
   }
   // ---- Privacy notice and terms of use (#privacy, #terms). Drafted for legal review: keep them accurate
@@ -4992,7 +5007,7 @@ ${richSummary(st, rows)}`;
     if (part === "videos") return resVideos();
     if (part === "catalogues") return arg === "training" ? resTrainingCatalogue() : arg === "services" ? resServicesBrochure() : resCatalogues();
     const tpl = Object.entries(TEMPLATES);
-    return `${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">Afrimetrica Insights</span><h1>Insights for better research</h1><p class="muted" style="max-width:66ch">Free guides, a sample size calculator, ready-made survey templates, published findings and links to open data.</p></div></div><div class="stack" style="gap:8px"><h2 class="h-small">On this page</h2><div class="row wrap">${[["Sample size calculator", "sampleCalc"], ["Survey templates", "resTemplates"], ["Published findings and open data", "resLibrary"]].map(([l, id], n) => `<button class="btn${n ? "" : " primary"}" data-act="scrollToId" data-t="${id}">${l}</button>`).join("")}</div></div>
+    return `${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">Afrimetrica Insights</span><h1>Insights for better research</h1><p class="muted" style="max-width:66ch">Free guides, a sample size calculator, ready-made survey templates, published findings and links to open data.</p></div></div><div class="stack" style="gap:8px"><h2 class="h-small">On this page</h2><div class="row wrap">${[["Sample size calculator", "sampleCalc"], ["Survey templates", "resTemplates"], [S.studies.some((s) => s.library) ? "Published findings and open data" : "Open data and academic papers", "resLibrary"]].map(([l, id], n) => `<button class="btn${n ? "" : " primary"}" data-act="scrollToId" data-t="${id}">${l}</button>`).join("")}</div></div>
       <section class="stack" id="resGuides" style="gap:10px"><h2 class="h-small">Guides</h2>${GUIDES.map((g) => `<a class="card guide-link" href="#resources/articles/${g.id}"><b>${esc(g.title)}</b><span class="hint">${esc(g.summary)} · ${g.minutes} min read</span></a>`).join("")}</section></div>`, "insights")}
       <section class="card" id="sampleCalc"><div><h2>Sample size calculator</h2><p class="muted">How many completed responses you need for a given margin of error.</p></div>
         <div class="grid4"><label for="sc-conf">Confidence<select id="sc-conf"><option value="1.645">90%</option><option value="1.96" selected>95%</option><option value="2.576">99%</option></select></label>
@@ -5002,7 +5017,7 @@ ${richSummary(st, rows)}`;
         <div class="calc-out" id="sc-out" aria-live="polite">${calcSample()}</div></section>
       <section class="stack" id="resTemplates"><h2>Survey templates</h2><p class="muted">Download as Excel to adapt offline, or open directly in Afrimetrica Surveys.</p>
         <div class="course-grid">${tpl.map(([k, t]) => `<article class="card"><h3>${esc(t.name)}</h3><p class="muted">${esc(t.blurb)}</p><span class="hint">${t.questions.length} questions</span><div class="row wrap"><button class="btn small" data-act="tplXl" data-key="${k}">Download Excel</button><button class="btn small ghost" data-act="tpl" data-key="${k}">Use in Afrimetrica Surveys</button></div></article>`).join("")}</div></section>
-      <section class="stack" id="resLibrary"><h2>Published findings and open data</h2>${libraryBody()}</section>`;
+      <section class="stack" id="resLibrary"><h2>${S.studies.some((s) => s.library) ? "Published findings and open data" : "Open data and academic papers"}</h2>${libraryBody()}</section>`;
   }
   function calcSample() {
     const g = (id, d) => { const el = $(id); return el ? el.value : d; };
@@ -5027,7 +5042,7 @@ ${richSummary(st, rows)}`;
     const details = [st.email ? item("Email", `<span class="row wrap" style="gap:8px"><b class="sel">${esc(st.email)}</b><button class="btn small ghost" data-act="copyText" data-v="${esc(st.email)}">Copy</button></span>`) : "", st.phone ? item("Phone", `<b class="sel">${esc(st.phone)}</b>`) : "", wa ? item("WhatsApp", `<a href="https://wa.me/${wa}" target="_blank" rel="noopener">Message us on WhatsApp</a>`) : "", st.address ? item("Office", `<span class="sel" style="white-space:pre-line">${esc(st.address)}</span>`) : "", st.hours ? item("Hours", esc(st.hours)) : "", st.linkedin ? item("LinkedIn", `<a href="${esc(st.linkedin)}" target="_blank" rel="noopener">Follow Afrimetrica</a>`) : ""].join("");
     return `${introMedia(`<div class="page-head"><div><span class="eyebrow gold">Contact</span><h1>Contact us</h1><p class="muted" style="max-width:66ch">Tell us about your question, project or programme. We reply to every enquiry within two working days and, where it helps, arrange a call to agree the scope.</p></div></div>`, "contact")}
       <div class="split">
-        ${enquiryForm("contact", { title: "Send us a message", subject: true, messageLabel: "Your message" })}
+        ${enquiryForm("contact", { key: "contact-contact", title: "Send us a message", subject: true, messageLabel: "Your message" })}
         <section class="card"><h2>Contact details</h2>${details || `<p class="muted">Use the form and we'll reply by email.</p>`}
           <h3>Looking for something specific?</h3><ul class="links"><li><a href="#practices/data-intelligence">Data &amp; Intelligence: data analysis requests</a></li><li><a href="#practices/research-evaluation">Research &amp; Evaluation: studies and evaluations</a></li><li><a href="#practices/strategy-advisory">Strategy &amp; Advisory: policy, strategy and feasibility</a></li><li><a href="#training">Executive Education: courses and in-house training</a></li><li><a href="#paper-survey">Face-to-face fieldwork quotes</a></li></ul></section>
       </div>`;
@@ -5285,8 +5300,8 @@ ${richSummary(st, rows)}`;
     if (t2.dataset && t2.dataset.planUser) savePlan({ userId: t2.dataset.planUser, plan: t2.value });
     else if (t2.dataset && (t2.dataset.planTeam || t2.dataset.planLimit)) { const tid = t2.dataset.planTeam || t2.dataset.planLimit; savePlan({ teamId: tid, plan: $(`#pt-${tid}`).value, responseLimit: +$(`#pl-${tid}`).value || 0 }); }
   });
-  main.addEventListener("input", (e) => { if (e.target.id === "plansQ") { S.plansQ = e.target.value; const pos = e.target.selectionStart; render(); const el = $("#plansQ"); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} } return; } if (e.target.id === "helpQ") { S.helpQ = e.target.value; $("#helpList").innerHTML = helpList(); return; } if (textLike(e.target)) onField(e.target); });
-  main.addEventListener("change", (e) => { if (!textLike(e.target)) onField(e.target); });
+  main.addEventListener("input", (e) => { if (e.target.id === "plansQ") { S.plansQ = e.target.value; const pos = e.target.selectionStart; render(); const el = $("#plansQ"); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} } return; } if (e.target.closest && e.target.closest("#respondForm")) keepAnswers(e.target.closest("#respondForm")); if (e.target.id === "helpQ") { S.helpQ = e.target.value; $("#helpList").innerHTML = helpList(); return; } if (textLike(e.target)) onField(e.target); });
+  main.addEventListener("change", (e) => { const rf = e.target.closest && e.target.closest("#respondForm"); if (rf) keepAnswers(rf); if (!textLike(e.target)) onField(e.target); });
   main.addEventListener("focusout", () => { if (pending) setTimeout(() => { if (pending && !isTyping()) render(); }, 0); });
   main.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -5297,7 +5312,7 @@ ${richSummary(st, rows)}`;
     if (e.target.id === "chatForm") { const q = ($("#chatQ").value || "").trim(); if (q) runChat(q); return; }
     if (e.target.id === "actionForm") { saveAction(); return; }
     if (e.target.id === "f2fForm") { sendF2FRequest(); return; }
-    if (e.target.dataset && e.target.dataset.enq) { submitEnquiry(e.target.dataset.enq); return; }
+    if (e.target.dataset && e.target.dataset.enq) { submitEnquiry(e.target.dataset.enq, e.target.dataset.key); return; }
     if (e.target.dataset && e.target.dataset.actForm === "catQuick") { S.catFilter = { q: ($("#catQuickQ").value || "").trim(), group: "", sub: "", venue: "", format: "", days: "" }; S.catPage = 1; location.hash = "training/finder"; return; }
     if (e.target.id === "regForm") { submitRegistration(); return; }
     if (e.target.id === "courseForm") { saveCourse(); return; }
@@ -5370,7 +5385,7 @@ ${richSummary(st, rows)}`;
       case "qmove": { const i = +b.dataset.i, j = i + +b.dataset.d, qs = S.draft.questions; [qs[i], qs[j]] = [qs[j], qs[i]]; saveDraftLocal(); render(); break; }
       case "savedraft": saveStudy("draft"); break;
       case "launch": saveStudy("live"); break;
-      case "edit": S.draft = clone(st); saveDraftLocal(); go("create"); break;
+      case "edit": S.draft = clone(st); S.draft._base = st.updatedAt; saveDraftLocal(); go("create"); break;
       case "copy": { const c = clone(st); Object.assign(c, { id: newId("s"), title: st.title + " (copy)", status: "draft" }); ["library", "launchedAt", "createdAt", "ownerId", "link"].forEach((k) => delete c[k]); c.questions.forEach((q) => (q.id = newId("q"))); S.draft = c; saveDraftLocal(); go("create"); break; }
       case "askdel": S.confirmDel = id; render(); break;
       case "canceldel": S.confirmDel = null; render(); break;
@@ -5420,8 +5435,8 @@ ${richSummary(st, rows)}`;
       case "scrollToId": { const t = $("#" + b.dataset.t); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); } break;
       case "legalJump": e.preventDefault(); { const t = $("#legal-" + b.dataset.i); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); } break;
       case "closeGuide": S.guideOpen = null; render(); window.scrollTo(0, 0); break;
-      case "openCourse": S.courseOpen = id; S.regFor = null; if (S.view !== "training") go("training"); else { render(); window.scrollTo(0, 0); } break;
-      case "closeCourse": S.courseOpen = null; S.regFor = null; render(); window.scrollTo(0, 0); break;
+      case "openCourse": S.courseOpen = null; S.regFor = null; go("training/booking/" + id); break;
+      case "closeCourse": S.courseOpen = null; S.regFor = null; go("training"); break;
       case "peopleFilter": S.peopleFilter = b.dataset.v; render(); break;
       case "catVenue": S.catFilter.venue = b.dataset.v; S.catPage = 1; location.hash = "training/finder"; break;
       case "catPage": S.catPage = Math.max(1, +b.dataset.p || 1); $("#catList").innerHTML = finderResults(); $("#catList").scrollIntoView({ block: "start" }); break;
@@ -5551,7 +5566,7 @@ ${richSummary(st, rows)}`;
         <input class="sr-only" type="file" id="impFile" accept=".docx,.doc,.docm,.dotx,.dotm,.dot,.rtf,.pdf,.xlsx,.csv,.txt,.md,application/pdf,application/msword,application/rtf,text/rtf,application/vnd.ms-word.document.macroEnabled.12,application/vnd.openxmlformats-officedocument.wordprocessingml.template,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
       </label>
       <details><summary>Or paste the questions as text</summary>
-        <div class="stack" style="margin-top:10px"><textarea id="impText" rows="8" placeholder="1. How often do you shop online?&#10;a) Daily&#10;b) Weekly&#10;c) Monthly&#10;&#10;2. What would make you shop online more?"></textarea><div><button class="btn" data-act="impPaste">Read pasted text</button></div></div>
+        <div class="stack" style="margin-top:10px"><label for="impText" class="sr-only">Paste your questions as text</label><textarea id="impText" rows="8" placeholder="1. How often do you shop online?&#10;a) Daily&#10;b) Weekly&#10;c) Monthly&#10;&#10;2. What would make you shop online more?"></textarea><div><button class="btn" data-act="impPaste">Read pasted text</button></div></div>
       </details>`;
     return `<div class="page-head"><div><span class="eyebrow">Upload survey</span><h1>Turn a Word, PDF or Excel file into a live survey</h1><p class="muted" style="max-width:62ch">No retyping. Upload the questionnaire you already have and Afrimetrica Surveys builds the survey for you. Your file is read in your browser and is not stored.</p></div></div>
       <div class="import-grid"><div class="stack">${im.status === "ready" ? body : upload + body}</div><aside class="stack">${tips}</aside></div>`;
