@@ -537,7 +537,8 @@ async function handleApi(req, res, url) {
   if (kind === "data" && m === "GET") {
     // Pages poll this. If nothing has changed since this visitor's last copy, say so without rebuilding it.
     const etag = `"d${dataVersion}-${sha(uid + "|" + (me.isAdmin ? 1 : 0) + "|" + (me.user ? me.user.id + (me.user.emailVerified === false ? "u" : "v") : "")).slice(0, 16)}"`;
-    if (req.headers["if-none-match"] === etag) { res.writeHead(304, { ETag: etag, "Cache-Control": "no-store" }); return res.end(); }
+    // Cloudflare may hand the tag back in its "weak" form (W/"…"), and a request may list several.
+    if (String(req.headers["if-none-match"] || "").split(",").some((x) => x.trim().replace(/^W\//, "") === etag)) { res.writeHead(304, { ETag: etag, "Cache-Control": "no-store" }); return res.end(); }
     // Other people's surveys come without their owner's account id (administrators still see it) and, unless
     // published to the library, without their questions: the page loads those when someone opens the survey.
     const studies = Object.values(db.studies).filter((s) => s.status !== "draft" || s.ownerId === uid || me.isAdmin)

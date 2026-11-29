@@ -222,6 +222,7 @@ const anonView = (await C.call("GET", "/api/data")).json.responses;
   check("signed-out visitors only see anonymous counts", anonView.length === 0 && cd.counts.s1.panel === 1 && cd.totals.responses === 1 && !JSON.stringify(cd).includes(meB.uid));
   const r1 = await fetch(base + "/api/data", { headers: { "X-Client-Token": "c".repeat(48) } }), tag = r1.headers.get("etag");
   const r2 = await fetch(base + "/api/data", { headers: { "X-Client-Token": "c".repeat(48), "If-None-Match": tag } });
+  check("the tag also works in the weak form a proxy may send back", (await fetch(base + "/api/data", { headers: { "X-Client-Token": "c".repeat(48), "If-None-Match": "W/" + tag } })).status === 304);
   check("unchanged data isn't downloaded again (304)", r1.status === 200 && !!tag && r2.status === 304 && (await r2.text()) === "");
   await A.call("PUT", "/api/studies/s1", { ...study, description: "changed" });
   const r3 = await fetch(base + "/api/data", { headers: { "X-Client-Token": "c".repeat(48), "If-None-Match": tag } });
