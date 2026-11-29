@@ -200,16 +200,36 @@ const meB = (await B.call("GET", "/api/me")).json;
 check("owner can create a survey", (await A.call("PUT", "/api/studies/s1", study)).status === 200);
 check("another user cannot edit it", (await B.call("PUT", "/api/studies/s1", { ...study, title: "hacked" })).status === 403);
 check("another user cannot delete it", (await B.call("DELETE", "/api/studies/s1")).status === 403);
-check("survey keeps its real owner", (await B.call("GET", "/api/data")).json.studies[0].ownerId === meA.uid);
+check("survey keeps its real owner", (await A.call("GET", "/api/data")).json.studies.find((s) => s.id === "s1").ownerId === meA.uid);
+{
+  const bs = (await B.call("GET", "/api/data")).json.studies.find((s) => s.id === "s1");
+  check("other people's surveys come without questions, just how many", bs.questions === undefined && bs.qn === study.questions.length);
+  const one = await B.call("GET", "/api/studies/s1");
+  check("a live survey's questions load when someone opens it, still without the owner's id", one.status === 200 && one.json.study.questions.length === study.questions.length && one.json.study.ownerId === "");
+}
+check("other people don't see the owner's account id", (await B.call("GET", "/api/data")).json.studies.find((s) => s.id === "s1").ownerId === "");
 await A.call("PUT", "/api/studies/d1", { ...study, id: "d1", status: "draft", title: "Secret draft" });
 check("drafts are hidden from other users", !(await B.call("GET", "/api/data")).json.studies.some((s) => s.id === "d1"));
+check("other people can't open a draft by its id", (await B.call("GET", "/api/studies/d1")).status === 404 && (await A.call("GET", "/api/studies/d1")).status === 200);
 check("user cannot answer as someone else", (await B.call("PUT", `/api/responses/s1-${meA.uid}`, { studyId: "s1", answers: { q1: "A" } })).status === 400);
 check("user can submit their own answer", (await B.call("PUT", `/api/responses/s1-${meB.uid}`, { studyId: "s1", answers: { q1: "A" }, passedAttention: true, reward: 999 })).status === 200);
 check("answering twice is blocked", (await B.call("PUT", `/api/responses/s1-${meB.uid}`, { studyId: "s1", answers: { q1: "B" } })).status === 409);
 const own = (await A.call("GET", "/api/data")).json.responses.find((r) => r.participantId === meB.uid);
 check("while payments are off no reward is recorded, whatever the participant sends", own && own.reward === 0);
 const anonView = (await C.call("GET", "/api/data")).json.responses;
-check("signed-out visitors only see anonymous counts", anonView.length === 1 && !anonView[0].answers && !anonView[0].participantId);
+{
+  const cd = (await C.call("GET", "/api/data")).json;
+  check("signed-out visitors only see anonymous counts", anonView.length === 0 && cd.counts.s1.panel === 1 && cd.totals.responses === 1 && !JSON.stringify(cd).includes(meB.uid));
+  const r1 = await fetch(base + "/api/data", { headers: { "X-Client-Token": "c".repeat(48) } }), tag = r1.headers.get("etag");
+  const r2 = await fetch(base + "/api/data", { headers: { "X-Client-Token": "c".repeat(48), "If-None-Match": tag } });
+  check("unchanged data isn't downloaded again (304)", r1.status === 200 && !!tag && r2.status === 304 && (await r2.text()) === "");
+  await A.call("PUT", "/api/studies/s1", { ...study, description: "changed" });
+  const r3 = await fetch(base + "/api/data", { headers: { "X-Client-Token": "c".repeat(48), "If-None-Match": tag } });
+  check("any change sends fresh data", r3.status === 200 && r3.headers.get("etag") !== tag);
+  const r4 = await fetch(base + "/api/data", { headers: { "X-Client-Token": "d".repeat(48), "If-None-Match": r3.headers.get("etag") } });
+  check("one visitor's copy tag doesn't work for another visitor", r4.status === 200);
+  await A.call("PUT", "/api/studies/s1", study);
+}
 check("only the owner can approve or reject", (await B.call("PATCH", `/api/responses/s1-${meB.uid}`, { status: "rejected" })).status === 403 && (await A.call("PATCH", `/api/responses/s1-${meB.uid}`, { status: "rejected" })).status === 200);
 check("actions only on your own surveys", (await B.call("PUT", "/api/actions/a1", { studyId: "s1", title: "x" })).status === 400 && (await A.call("PUT", "/api/actions/a1", { studyId: "s1", title: "Fix it" })).status === 200);
 check("actions are private to their owner", (await B.call("GET", "/api/data")).json.actions.length === 0 && (await A.call("GET", "/api/data")).json.actions.length === 1);
@@ -331,7 +351,7 @@ check("contact details are public and unsafe links are dropped", st1.email === "
   await anon(2, "POST", "/api/public/s9", { answers: { q1: "B" }, consent: true, durationSec: 120, t: T[2] });
   const mine = (await A.call("GET", "/api/data")).json.responses.filter((r) => r.studyId === "s9");
   check("the owner sees link responses, marked as unpaid link responses with consent recorded", mine.length === 2 && mine.every((r) => r.source === "link" && r.reward === 0 && r.consentAt) && mine.some((r) => r.answers.q2 === "Because") && mine.every((r) => !("junk" in r.answers)));
-  check("other people don't see link answers", (await C.call("GET", "/api/data")).json.responses.filter((r) => r.studyId === "s9").every((r) => r.answers === undefined && r.source === "link"));
+  { const cd = (await C.call("GET", "/api/data")).json; check("other people don't see link answers, only how many there are", !cd.responses.some((r) => r.studyId === "s9") && cd.counts.s9.link === 2); }
   check("link responses don't use up the paid panel's places", (await B.call("PUT", `/api/responses/s9-${meB.uid}`, { studyId: "s9", answers: { q1: "A" } })).status === 200);
   await A.call("PUT", "/api/studies/s9", { ...ls, link: { on: false } });
   check("closing the link stops new responses", (await anon(3, "POST", "/api/public/s9", { answers: { q1: "A" }, consent: true })).status === 409 && (await anon(3, "GET", "/api/public/s9")).status === 410);

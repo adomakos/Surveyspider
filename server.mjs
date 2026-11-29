@@ -93,7 +93,8 @@ let db = { studies: {}, responses: {}, actions: {}, profiles: {}, fieldwork: {},
 if (existsSync(FILE)) { try { db = { ...db, ...JSON.parse(readFileSync(FILE, "utf8")) }; } catch (e) { console.error("Could not read store.json; starting empty.", e); } }
 let saveTimer = null;
 function flush() { const tmp = FILE + ".tmp"; writeFileSync(tmp, JSON.stringify(db)); renameSync(tmp, FILE); }
-function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { flush(); snapshot(); }, 250); }
+let dataVersion = Date.now(); // starts fresh on each restart; goes up on every change, so /api/data can answer "nothing new" (304) cheaply
+function persist() { dataVersion++; clearTimeout(saveTimer); saveTimer = setTimeout(() => { flush(); snapshot(); }, 250); }
 // Daily copies of the store in DATA_DIR/backups (kept BACKUP_KEEP_DAYS days). They guard against a bad write or a
 // mistaken deletion; they live on the same disk, so an off-site copy is still needed (see docs/backups.md).
 const BACKUP_DIR = path.join(DATA_DIR, "backups");
@@ -399,6 +400,24 @@ const linkCount = (sid) => Object.values(db.responses).filter((r) => r.studyId =
 const stub = (r) => ({ id: "h" + sha(r.id).slice(0, 16), studyId: r.studyId, status: r.status, ...(r.source === "link" ? { source: "link" } : {}) });
 // What a site administrator sees of other people's responses: counts, rewards and dates for the business view,
 // never the answers, demographics or the participant's account id.
+// Response counts per survey, worked out once per change rather than on every request. Visitors who don't own a
+// survey get these numbers instead of one entry per response: the page needs them for places left, link totals,
+// the library and the home page figures, and nothing more.
+let countsCache = { v: 0 };
+function responseCounts() {
+  if (countsCache.v === dataVersion) return countsCache;
+  const per = {}, people = new Set(); let total = 0, paid = 0;
+  for (const r of Object.values(db.responses)) {
+    const c = per[r.studyId] || (per[r.studyId] = { panel: 0, link: 0, approved: 0 });
+    if (r.source === "link") c.link++; else if (r.status !== "rejected") c.panel++;
+    if (r.status === "approved") c.approved++;
+    total++; people.add(r.participantId);
+    if (r.status === "approved" && !r.test) paid += Number(r.reward) || 0;
+  }
+  countsCache = { v: dataVersion, per, totals: { responses: total, participants: people.size, paid: PAYMENTS ? Math.round(paid * 100) / 100 : 0 } };
+  return countsCache;
+}
+const publicStudy = (s) => { if (s.library) return { ...s, ownerId: "" }; const { questions, ...rest } = s; return { ...rest, ownerId: "", qn: Array.isArray(questions) ? questions.length : 0 }; };
 const adminStub = (r) => ({ ...stub(r), reward: r.reward, test: !!r.test, createdAt: r.createdAt, participantId: "p_" + sha(String(r.participantId)).slice(0, 12) });
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
 const ENQUIRY_TYPES = ["analytics", "consultancy", "contact", "training"];
@@ -516,9 +535,23 @@ async function handleApi(req, res, url) {
   if (kind === "me" && m === "GET") return send(res, 200, { uid, user: publicUser(me.user), isAdmin: me.isAdmin, ai: !!client, google: !!(GOOGLE_ID && GOOGLE_SECRET), emailReset: !!RESEND_KEY, notify: me.isAdmin ? !!(RESEND_KEY && ADMIN_EMAILS.length) : undefined });
 
   if (kind === "data" && m === "GET") {
-    const studies = Object.values(db.studies).filter((s) => s.status !== "draft" || s.ownerId === uid || me.isAdmin);
+    // Pages poll this. If nothing has changed since this visitor's last copy, say so without rebuilding it.
+    const etag = `"d${dataVersion}-${sha(uid + "|" + (me.isAdmin ? 1 : 0) + "|" + (me.user ? me.user.id + (me.user.emailVerified === false ? "u" : "v") : "")).slice(0, 16)}"`;
+    if (req.headers["if-none-match"] === etag) { res.writeHead(304, { ETag: etag, "Cache-Control": "no-store" }); return res.end(); }
+    // Other people's surveys come without their owner's account id (administrators still see it) and, unless
+    // published to the library, without their questions: the page loads those when someone opens the survey.
+    const studies = Object.values(db.studies).filter((s) => s.status !== "draft" || s.ownerId === uid || me.isAdmin)
+      .map((s) => (s.ownerId === uid || me.isAdmin ? s : publicStudy(s)));
     const mine = new Set(Object.values(db.studies).filter((s) => s.ownerId === uid).map((s) => s.id));
-    const responses = Object.values(db.responses).map((r) => (mine.has(r.studyId) || r.participantId === uid ? r : me.isAdmin ? adminStub(r) : stub(r)));
+    // Full answers only for the visitor's own surveys and their own responses; administrators also get the
+    // answer-free business view of everything else. Everyone else gets counts.
+    const responses = [];
+    for (const r of Object.values(db.responses)) {
+      if (mine.has(r.studyId) || r.participantId === uid) responses.push(r);
+      else if (me.isAdmin) responses.push(adminStub(r));
+    }
+    const { per, totals } = responseCounts(), counts = {};
+    for (const s of studies) if (per[s.id]) counts[s.id] = per[s.id];
     const actions = Object.values(db.actions).filter((a) => me.isAdmin || a.ownerId === uid);
     const fieldwork = Object.values(db.fieldwork).filter((f) => me.isAdmin || f.requesterId === uid);
     const live = Object.values(db.enrollments).filter((e) => e.status !== "cancelled");
@@ -526,7 +559,7 @@ async function handleApi(req, res, url) {
       .map((c) => ({ ...c, sessions: (c.sessions || []).map((s) => ({ ...s, taken: live.filter((e) => e.courseId === c.id && e.sessionId === s.id).length })) }));
     const enrollments = Object.values(db.enrollments).filter((x) => me.isAdmin || x.userId === uid);
     const enquiries = Object.values(db.enquiries).filter((x) => me.isAdmin || x.requesterId === uid);
-    return send(res, 200, { studies, responses, actions, fieldwork, courses, enrollments, enquiries, settings: db.settings || {}, profile: db.profiles[uid] || null, ai: !!client });
+    return send(res, 200, { studies, responses, counts, totals, actions, fieldwork, courses, enrollments, enquiries, settings: db.settings || {}, profile: db.profiles[uid] || null, ai: !!client }, { ETag: etag });
   }
 
   if (kind === "public" && okId(id)) {
@@ -571,6 +604,11 @@ async function handleApi(req, res, url) {
   if (kind === "studies" && okId(id)) {
     if (!me.user && !me.isAdmin) return needUser();
     const cur = db.studies[id];
+    // One survey in full, for taking it. Drafts only for their owner.
+    if (m === "GET") {
+      if (!cur || (cur.status === "draft" && cur.ownerId !== uid && !me.isAdmin)) return fail(res, 404, "not_found", "We couldn't find this survey.");
+      return send(res, 200, { study: cur.ownerId === uid || me.isAdmin ? cur : { ...cur, ownerId: "" } });
+    }
     if (cur && cur.ownerId !== uid && !me.isAdmin) return fail(res, 403, "invalid_argument", "Only the survey's owner can change it.");
     if (m === "DELETE") { delete db.studies[id]; persist(); return send(res, 204); }
     if (m === "PUT") {

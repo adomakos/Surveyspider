@@ -945,12 +945,36 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     sample.json = async (input, opts = {}) => (await call("json", input, opts)).value;
     return sample;
   }
+  // The server tags each copy of the data; when nothing has changed it answers 304 and nothing is downloaded.
+  // Returns true when new data arrived.
+  let dataTag = "";
+  const qCache = {};
+  // Loads a survey's questions when someone opens it. Returns the survey when ready, or null while loading.
+  function withQuestions(st) {
+    if (st.questions || !API) return st;
+    if (!st.qLoading) {
+      st.qLoading = true;
+      api("GET", "/api/studies/" + encodeURIComponent(st.id)).then((j) => { qCache[st.id] = { updatedAt: j.study.updatedAt, questions: j.study.questions || [] }; const cur = studyById(st.id); if (cur) cur.questions = qCache[st.id].questions; })
+        .catch((e) => { toast((e && e.message) || "This study couldn't be opened."); S.taking = null; }).then(render);
+    }
+    return null;
+  }
   async function refreshServer() {
-    const d = await api("GET", "/api/data");
+    let r;
+    try { r = await fetch("/api/data", { headers: { ...apiHeaders(), ...(dataTag ? { "If-None-Match": dataTag } : {}) } }); }
+    catch (e) { throw { code: "unavailable", message: String(e) }; }
+    if (r.status === 304) { S.stale = false; return false; }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw { code: (d && d.code) || "unavailable", message: (d && d.message) || r.statusText };
+    dataTag = r.headers.get("ETag") || "";
+    S.counts = d.counts || null; S.totals = d.totals || null;
+    // Other people's surveys arrive without questions; put back any we have already loaded (if still current).
+    for (const s of d.studies || []) { const c = qCache[s.id]; if (!s.questions && c && c.updatedAt === s.updatedAt) s.questions = c.questions; }
     S.studies = d.studies || []; S.responses = d.responses || []; S.actions = d.actions || []; S.fieldwork = d.fieldwork || [];
     S.courses = d.courses || []; S.enrollments = d.enrollments || []; S.enquiries = d.enquiries || []; S.settings = d.settings || {};
     if (typeof d.ai === "boolean" && d.ai !== !!SAMPLE) { SAMPLE = d.ai ? serverSample() : null; if (!isTyping()) setTimeout(render, 0); } // AI switched on or off while the page was open
     S.profile = d.profile || null; S.stale = false;
+    return true;
   }
   function applyMe(me) { S.uid = me.uid; S.user = me.user || null; S.isOwner = !!me.isAdmin; S.authCfg = { google: !!me.google, reset: !!me.emailReset, verify: !!me.emailReset }; S.notifyOk = me.notify; if (me.ai && !SAMPLE) SAMPLE = serverSample(); if (!me.ai) SAMPLE = null; }
   async function reloadMe() { applyMe(await api("GET", "/api/me")); await refreshServer(); }
@@ -971,7 +995,8 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     if (rt) { S.view = "signin"; }
     try { await refreshServer(); } catch (e) { S.stale = true; }
     render();
-    setInterval(() => { refreshServer().then(softRender).catch(() => { S.stale = true; softRender(); }); }, 15000);
+    // Check for new data once a minute while the page is on screen (and straight away when it comes back into view).
+    setInterval(() => { if (document.visibilityState !== "visible") return; refreshServer().then((changed) => { if (changed) softRender(); }).catch(() => { S.stale = true; softRender(); }); }, 60000);
   }
 
   // ---------- storage backends ----------
@@ -1143,8 +1168,11 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
   // ---------- derived data ----------
   const studyById = (id) => S.studies.find((s) => s.id === id);
   const respFor = (id) => S.responses.filter((r) => r.studyId === id);
-  const usedSlots = (id) => respFor(id).filter((r) => r.status !== "rejected" && r.source !== "link").length;
-  const linkResponses = (id) => respFor(id).filter((r) => r.source === "link").length;
+  // On our own server, counts for every survey come from the server (visitors only receive answers for their own
+  // surveys); in demo and claude.ai modes they are counted from the responses in the page.
+  const countOf = (id, k) => (S.counts ? (S.counts[id] || {})[k] || 0 : null);
+  const usedSlots = (id) => countOf(id, "panel") ?? respFor(id).filter((r) => r.status !== "rejected" && r.source !== "link").length;
+  const linkResponses = (id) => countOf(id, "link") ?? respFor(id).filter((r) => r.source === "link").length;
   const myStudies = () => S.studies.filter((s) => s.ownerId === S.uid).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   const myResponses = () => S.responses.filter((r) => r.participantId === S.uid);
   const hourly = (st) => (st.minutes > 0 ? st.reward / (st.minutes / 60) : 0);
@@ -1345,8 +1373,8 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
   // ---------- SURVEYS OVERVIEW (Afrimetrica Surveys home) ----------
   function viewSurveys() {
     const live = S.studies.filter((s) => s.status === "live").length;
-    const people = new Set(S.responses.map((r) => r.participantId)).size;
-    const paid = S.responses.filter((r) => r.status === "approved" && !r.test).reduce((a, r) => a + r.reward, 0);
+    const people = S.totals ? S.totals.participants : new Set(S.responses.map((r) => r.participantId)).size;
+    const paid = S.totals ? S.totals.paid : S.responses.filter((r) => r.status === "approved" && !r.test).reduce((a, r) => a + r.reward, 0);
     const train = Object.entries(TEMPLATES).filter(([, t]) => t.group === "train");
     const busy = S.gen.status === "busy";
     return `
@@ -1375,7 +1403,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     ${slideshow("surveysShots", "wide-shot", false)}
     <section class="stats" aria-label="Platform activity">
       <div class="stat"><span class="v">${int(live)}</span><span class="l">Surveys open now</span></div>
-      <div class="stat"><span class="v">${int(S.responses.length)}</span><span class="l">Responses collected</span></div>
+      <div class="stat"><span class="v">${int(S.totals ? S.totals.responses : S.responses.length)}</span><span class="l">Responses collected</span></div>
       <div class="stat"><span class="v">${int(people)}</span><span class="l">Participants</span></div>
       ${PAYMENTS ? `<div class="stat"><span class="v">${money(paid)}</span><span class="l">Paid to participants</span></div>` : ""}
     </section>
@@ -2066,7 +2094,7 @@ ${richSummary(st, rows)}`;
 
   // ---------- PANEL ----------
   function viewPanel() {
-    if (S.taking) { const st = studyById(S.taking); if (st) return viewTake(st); S.taking = null; }
+    if (S.taking) { const st = studyById(S.taking); if (st) { const full = withQuestions(st); return full ? viewTake(full) : `<div class="empty" role="status"><p class="muted">Opening the study…</p></div>`; } S.taking = null; }
     if (S.mode === "loading") return loading();
     if (API && !S.user) return `<div class="page-head"><div><span class="eyebrow">Participant</span><h1>Studies you can take</h1></div></div>` + signInPrompt(PAYMENTS ? "Sign in to take surveys and get paid" : "Sign in to take part in studies", "Create a free participant account, fill in a short profile, and we'll show you the studies you qualify for.");
     const p = S.profile;
@@ -2364,7 +2392,7 @@ ${richSummary(st, rows)}`;
       const rows = respFor(s.id).filter((r) => r.status === "approved");
       const open = S.libOpen === s.id;
       const charts = open ? s.questions.filter((x) => x.type !== "text").map((x, i) => `<div class="stack" style="gap:8px"><h3>${esc(x.text)}</h3>${summarise(x, rows)}</div>`).join("") : "";
-      return `<article class="card"><span class="eyebrow">${fmtDate(s.library.publishedAt)} · ${int(rows.length)} responses</span><p class="headline">${esc(s.library.headline)}</p><p class="muted">${esc(s.title)}</p>${charts}<div><button class="btn small" data-act="libtoggle" data-id="${s.id}">${open ? "Hide charts" : "Show charts"}</button></div></article>`;
+      return `<article class="card"><span class="eyebrow">${fmtDate(s.library.publishedAt)} · ${int(countOf(s.id, "approved") ?? rows.length)} responses</span><p class="headline">${esc(s.library.headline)}</p><p class="muted">${esc(s.title)}</p>${charts}<div><button class="btn small" data-act="libtoggle" data-id="${s.id}">${open ? "Hide charts" : "Show charts"}</button></div></article>`;
     }).join("");
   }
 
