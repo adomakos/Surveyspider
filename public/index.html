@@ -3671,12 +3671,12 @@ ${richSummary(st, rows)}`;
       <div>
         <h1>Data. Research. Advisory. <span class="gold-text">Executive Education.</span></h1>
         <p class="lede">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education, supported by digital solutions. We help governments, businesses, development institutions and civil society organisations generate credible evidence and make better decisions across Africa.</p>
-        <div class="hero-ctas"><a class="btn gold big" href="#practices">Explore our practices</a><a class="btn primary big" href="#training">Executive Education</a><a class="btn big" href="#contact">Discuss a project</a></div>
+        <div class="hero-ctas"><a class="btn gold big" href="#practices">Explore our business units</a><a class="btn primary big" href="#training">Executive Education</a><a class="btn big" href="#contact">Discuss a project</a></div>
       </div>
       ${slideshow("hero", "hero-photo")}
     </section>
     <section class="stack">
-      <div class="section-head"><span class="eyebrow gold">What We Do</span><h2 class="h2xl">Five practices, one firm</h2></div>
+      <div class="section-head"><span class="eyebrow gold">What We Do</span><h2 class="h2xl">Five business units, one firm</h2></div>
       ${practiceCards()}
     </section>
     <section class="stack" aria-labelledby="audH">
@@ -3714,10 +3714,10 @@ ${richSummary(st, rows)}`;
   const abValues = () => `<ul class="ticks small">${AB_VALUES.map(([t, d]) => `<li><div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join("")}</ul>`;
   function abOverview() {
     return `<div class="intro-media"><div class="stack"><div class="page-head"><div><span class="eyebrow gold">About Afrimetrica</span><h1>An independent, Africa-focused professional services firm</h1><p class="muted" style="max-width:70ch">Afrimetrica is an independent, multidisciplinary professional services firm specialising in data intelligence, research, strategic advisory and executive education, supported by digital solutions.</p></div></div>
-      <section class="prose stack" style="gap:12px"><p>We work with governments, businesses, development institutions and civil society organisations to generate credible evidence, solve complex problems, strengthen institutional capabilities and enable better decisions across Africa.</p><p>Through our five practices and our network of researchers, analysts, advisers and executive faculty, we combine analytical rigour, practical tools and knowledge of the contexts our clients work in.</p></section></div>${slideshow("about", "intro-photo")}</div>
+      <section class="prose stack" style="gap:12px"><p>We work with governments, businesses, development institutions and civil society organisations to generate credible evidence, solve complex problems, strengthen institutional capabilities and enable better decisions across Africa.</p><p>Through our five business units and our network of researchers, analysts, advisers and executive faculty, we combine analytical rigour, practical tools and knowledge of the contexts our clients work in.</p></section></div>${slideshow("about", "intro-photo")}</div>
       
       <section class="stack" aria-labelledby="abPrH"><h2 id="abPrH">What We Do</h2>${practiceCards()}</section>
-      <div class="area-grid">${ABOUT_MENU.slice(1).map(([k, label]) => `<a class="card area-card" href="#about/${k}"><b>${esc(label)}</b><span class="hint">${esc({ team: "The specialists behind Afrimetrica", approach: "How we run assignments, check quality and protect data", organisation: "Our five practices and how they fit together", mission: "Why we exist and what we stand for", vision: "The future we are working towards", certificates: "What our certificates of completion mean" }[k])}</span></a>`).join("")}</div>`;
+      <div class="area-grid">${ABOUT_MENU.slice(1).map(([k, label]) => `<a class="card area-card" href="#about/${k}"><b>${esc(label)}</b><span class="hint">${esc({ team: "The specialists behind Afrimetrica", approach: "How we run assignments, check quality and protect data", organisation: "Our five business units and how they fit together", mission: "Why we exist and what we stand for", vision: "The future we are working towards", certificates: "What our certificates of completion mean" }[k])}</span></a>`).join("")}</div>`;
   }
   function abMission() {
     return `${abCrumbs("Our mission")}${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">Our mission</span><h1>Why we exist</h1></div></div>
@@ -3727,7 +3727,7 @@ ${richSummary(st, rows)}`;
   function abVision() {
     return `${abCrumbs("Our vision")}${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">Our vision</span><h1>The future we are working towards</h1></div></div>
       <section class="card statement"><p>${esc(AB_VISION)}</p></section>
-      <section class="card"><h2>How we get there</h2><ul class="ticks small"><li><div><b>Data</b><span>Reliable analysis and intelligence through our Data &amp; Intelligence practice.</span></div></li><li><div><b>Evidence</b><span>Credible research, surveys and evaluations through our Research &amp; Evaluation practice.</span></div></li><li><div><b>Advice</b><span>Evidence-based policy, strategy and investment advice through our Strategy &amp; Advisory practice.</span></div></li><li><div><b>Skills</b><span>Practical programmes for leaders and teams through our Executive Education practice.</span></div></li><li><div><b>Tools</b><span>Survey and data tools through our Digital Solutions practice.</span></div></li><li><div><b>Knowledge</b><span>Free guides and resources for everyone through Afrimetrica Insights.</span></div></li></ul></section></div>`, "vision")}`;
+      <section class="card"><h2>How we get there</h2><ul class="ticks small"><li><div><b>Data</b><span>Reliable analysis and intelligence through our Data &amp; Intelligence business unit.</span></div></li><li><div><b>Evidence</b><span>Credible research, surveys and evaluations through our Research &amp; Evaluation business unit.</span></div></li><li><div><b>Advice</b><span>Evidence-based policy, strategy and investment advice through our Strategy &amp; Advisory business unit.</span></div></li><li><div><b>Skills</b><span>Practical programmes for leaders and teams through our Executive Education business unit.</span></div></li><li><div><b>Tools</b><span>Survey and data tools through our Digital Solutions business unit.</span></div></li><li><div><b>Knowledge</b><span>Free guides and resources for everyone through Afrimetrica Insights.</span></div></li></ul></section></div>`, "vision")}`;
   }
   // ================= OUR PEOPLE: profile data (the site's content model for people) =================
   // Wording and photos are supplied and approved by Afrimetrica; photos are shown in black and white.
@@ -3772,8 +3772,8 @@ ${richSummary(st, rows)}`;
     { role: "Director, Digital Solutions", abbr: "DS", group: "directors", name: "", photo: "", bio: "", practices: ["digital-solutions"] },
   ];
   const PEOPLE_GROUPS = [
-    ["leadership", "Leadership & Partners", "Afrimetrica is led by partners who combine senior commercial, analytical and advisory experience across African markets. Each partner heads one of our practices, setting its direction and quality standards and staying closely involved in client work. Together they ensure every engagement is independent, rigorous and focused on decisions that matter."],
-    ["directors", "Practice Directors", "The directors who lead Executive Education and Digital Solutions."],
+    ["leadership", "Leadership & Partners", "Afrimetrica is led by partners who combine senior commercial, analytical and advisory experience across African markets. Each partner heads one of our business units, setting its direction and quality standards and staying closely involved in client work. Together they ensure every engagement is independent, rigorous and focused on decisions that matter."],
+    ["directors", "Business Unit Directors", "The directors who lead Executive Education and Digital Solutions."],
     ["professional", "Professional Team", "Researchers, economists, data scientists, consultants and analysts employed by Afrimetrica."],
     ["fellows", "Fellows & Faculty", "Research fellows and visiting faculty who contribute to our research and programmes."],
     ["network", "Expert Network", "Specialists and academics who work with Afrimetrica on a project basis."],
@@ -3792,7 +3792,7 @@ ${richSummary(st, rows)}`;
     if (g === "leadership") {
       const top = byRole("Managing Partner"), row = ORG_ROW.map(byRole).filter(Boolean), rest = list.filter((t) => t !== top && !row.includes(t));
       const dirs = shown.filter((t) => t.group === "directors");
-      return `<div class="org">${top ? `<div class="org-top">${personOrRole(top)}</div>` : ""}<div class="org-row three${top ? " linked" : ""}">${row.map(personOrRole).join("")}</div>${rest.length ? `<div class="team-grid">${rest.map(personOrRole).join("")}</div>` : ""}${dirs.length ? `<h3 class="sr-only">Practice Directors</h3><div class="org-row two linked down">${dirs.map(personOrRole).join("")}</div>` : ""}</div>`;
+      return `<div class="org">${top ? `<div class="org-top">${personOrRole(top)}</div>` : ""}<div class="org-row three${top ? " linked" : ""}">${row.map(personOrRole).join("")}</div>${rest.length ? `<div class="team-grid">${rest.map(personOrRole).join("")}</div>` : ""}${dirs.length ? `<h3 class="sr-only">Business Unit Directors</h3><div class="org-row two linked down">${dirs.map(personOrRole).join("")}</div>` : ""}</div>`;
     }
     if (g === "directors") return `<div class="org"><div class="org-row two">${list.map(personOrRole).join("")}</div></div>`;
     return `<div class="${list.some((t) => t.name) ? "team-grid" : "leader-grid"}">${list.map(personOrRole).join("")}</div>`;
@@ -3804,14 +3804,14 @@ ${richSummary(st, rows)}`;
     const named = all.filter((t) => t.name), used = PRACTICES.filter((x) => named.some((t) => (t.practices || []).includes(x.id)));
     const f = used.some((x) => x.id === S.peopleFilter) ? S.peopleFilter : "";
     const shown = f ? all.filter((t) => (t.practices || []).includes(f)) : all;
-    const filter = used.length >= 2 ? `<div class="row wrap people-filter" role="group" aria-label="Filter by practice"><button type="button" class="btn small${f ? "" : " primary"}" data-act="peopleFilter" data-v="" aria-pressed="${!f}">Everyone</button>${used.map((x) => `<button type="button" class="btn small${f === x.id ? " primary" : ""}" data-act="peopleFilter" data-v="${x.id}" aria-pressed="${f === x.id}">${esc(x.name)}</button>`).join("")}</div>` : "";
+    const filter = used.length >= 2 ? `<div class="row wrap people-filter" role="group" aria-label="Filter by business unit"><button type="button" class="btn small${f ? "" : " primary"}" data-act="peopleFilter" data-v="" aria-pressed="${!f}">Everyone</button>${used.map((x) => `<button type="button" class="btn small${f === x.id ? " primary" : ""}" data-act="peopleFilter" data-v="${x.id}" aria-pressed="${f === x.id}">${esc(x.name)}</button>`).join("")}</div>` : "";
     return `${abCrumbs("Our people")}<div class="page-head"><div><span class="eyebrow gold">Our people</span><h1>Our people</h1><p class="muted" style="max-width:70ch">The specialists who deliver Afrimetrica's research, analysis, advice and teaching, supported by an expert network of specialists and field staff across Africa.</p></div></div>
       ${filter}
       ${PEOPLE_GROUPS.map(([g, title, intro]) => { const list = shown.filter((t) => (t.group || "network") === g); if (g === "directors" && !f) return ""; return list.length ? `<section class="stack" aria-labelledby="pg-${g}"><div class="section-head"><h2 id="pg-${g}">${esc(title)}</h2><p class="muted">${esc(intro)}</p></div>${f ? `<div class="${list.some((t) => t.name) ? "team-grid" : "leader-grid"}">${list.map(personOrRole).join("")}</div>` : orgLayout(g, list, shown)}</section>` : ""; }).join("")}
       <section class="card"><h2>Join us</h2><p class="muted">We work with independent researchers, analysts, advisers, trainers, enumerators and field supervisors.</p><div class="row wrap"><a class="btn primary" href="#consultancy/work-with-us">Join our expert network</a><a class="btn" href="#contact/careers">Careers</a></div></section>`;
   }
   function abOrganisation() {
-    return `${abCrumbs("How we're organised")}${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">How we're organised</span><h1>One firm, five practices</h1><p class="muted" style="max-width:70ch">Afrimetrica operates as a single firm organised into five practices. Each practice focuses on one way of helping clients make better decisions, and the practices work together on larger assignments.</p></div></div>
+    return `${abCrumbs("How we're organised")}${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">How we're organised</span><h1>One firm, five business units</h1><p class="muted" style="max-width:70ch">Afrimetrica operates as a single firm organised into five business units. Each business unit focuses on one way of helping clients make better decisions, and the business units work together on larger assignments.</p></div></div>
       <section class="card"><div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Area</th><th scope="col">What it covers</th></tr></thead><tbody>${PRACTICES.map((x) => `<tr><th scope="row" style="text-transform:none;letter-spacing:0;font-family:var(--font-body);font-size:.95rem;font-weight:600"><a href="#practices/${x.id}">${esc(x.name)}</a></th><td>${esc(x.short)}</td></tr>`).join("")}<tr><th scope="row" style="text-transform:none;letter-spacing:0;font-family:var(--font-body);font-size:.95rem;font-weight:600"><a href="#resources">Insights</a></th><td>Free guides, tools and resources for better research.</td></tr></tbody></table></div></section></div>`, "organisation")}`;
   }
   function abApproach() {
@@ -4604,7 +4604,7 @@ ${richSummary(st, rows)}`;
   }
   function anServicePage(x) {
     const courses = x.courses.map(catCourse).filter(Boolean);
-    return `${anCrumbs(["", x.name])}<div class="page-head"><div><span class="eyebrow gold">Data &amp; Intelligence</span><h1>${esc(x.name)}</h1><p class="muted" style="max-width:70ch">${esc(x.summary)}</p><p class="hint">Part of our <a href="#practices/data-intelligence">Data &amp; Intelligence</a> practice.</p></div></div>
+    return `${anCrumbs(["", x.name])}<div class="page-head"><div><span class="eyebrow gold">Data &amp; Intelligence</span><h1>${esc(x.name)}</h1><p class="muted" style="max-width:70ch">${esc(x.summary)}</p><p class="hint">Part of our <a href="#practices/data-intelligence">Data &amp; Intelligence</a> business unit.</p></div></div>
       <div class="split">
         <section class="card"><h2>Questions we help you answer</h2><ul class="ticks small">${x.questions.map((q) => `<li><div><span>${esc(q)}</span></div></li>`).join("")}</ul><h3>Methods</h3><p class="muted">${esc(x.methods)}</p></section>
         <section class="card"><h2>What you receive</h2><ul class="ticks small">${x.deliverables.map((q) => `<li><div><span>${esc(q)}</span></div></li>`).join("")}</ul><h3>How it works</h3>${anSteps}</section>
@@ -4718,7 +4718,7 @@ ${richSummary(st, rows)}`;
   }
   function coServicePage(x) {
     const courses = x.courses.map(catCourse).filter(Boolean), an = x.analytics.map(anService).filter(Boolean);
-    return `${coCrumbs(["", x.name])}<div class="page-head"><div><span class="eyebrow gold">${esc(coPractice(x.id).name)}</span><h1>${esc(x.name)}</h1><p class="muted" style="max-width:70ch">${esc(x.summary)}</p><p class="hint">Part of our <a href="#practices/${coPractice(x.id).id}">${esc(coPractice(x.id).name)}</a> practice.</p></div></div>
+    return `${coCrumbs(["", x.name])}<div class="page-head"><div><span class="eyebrow gold">${esc(coPractice(x.id).name)}</span><h1>${esc(x.name)}</h1><p class="muted" style="max-width:70ch">${esc(x.summary)}</p><p class="hint">Part of our <a href="#practices/${coPractice(x.id).id}">${esc(coPractice(x.id).name)}</a> business unit.</p></div></div>
       <div class="split">
         <section class="card"><h2>When this helps</h2><ul class="ticks small">${x.when.map((q) => `<li><div><span>${esc(q)}</span></div></li>`).join("")}</ul></section>
         <section class="card"><h2>What you receive</h2><ul class="ticks small">${x.deliverables.map((q) => `<li><div><span>${esc(q)}</span></div></li>`).join("")}</ul></section>
@@ -4841,9 +4841,9 @@ ${richSummary(st, rows)}`;
   const practiceCards = () => `<div class="practice-grid">${PRACTICES.map((x, i) => `<a class="card practice-card" href="#practices/${x.id}"><span class="practice-num" aria-hidden="true">0${i + 1}</span><b>${esc(x.name)}</b><span class="hint">${esc(x.short)}</span></a>`).join("")}</div>`;
   const tickList = (items) => `<ul class="ticks small">${items.map((q) => `<li><div><span>${esc(q)}</span></div></li>`).join("")}</ul>`;
   function prOverview() {
-    return `<div class="page-head"><div><span class="eyebrow gold">What We Do</span><h1>Five practices, one firm</h1><p class="muted" style="max-width:70ch">Afrimetrica brings data, research, advice and learning together. Each practice has its own specialists and methods, and they work together on larger assignments, from collecting the evidence to acting on it.</p></div></div>
+    return `<div class="page-head"><div><span class="eyebrow gold">What We Do</span><h1>Five business units, one firm</h1><p class="muted" style="max-width:70ch">Afrimetrica brings data, research, advice and learning together. Each business unit has its own specialists and methods, and they work together on larger assignments, from collecting the evidence to acting on it.</p></div></div>
       ${practiceCards()}
-      <section class="stack" aria-labelledby="flowH"><div class="section-head"><span class="eyebrow gold">How the practices work together</span><h2 id="flowH" class="h2xl">From evidence to decisions</h2></div>
+      <section class="stack" aria-labelledby="flowH"><div class="section-head"><span class="eyebrow gold">How the business units work together</span><h2 id="flowH" class="h2xl">From evidence to decisions</h2></div>
         <ol class="flow">${[["Collect", "Research & Evaluation designs studies and gathers data; Digital Solutions provides the survey platform.", ["research-evaluation", "digital-solutions"]], ["Analyse", "Data & Intelligence turns data into reliable, clearly explained evidence.", ["data-intelligence"]], ["Advise", "Strategy & Advisory helps leaders decide and act on the evidence.", ["strategy-advisory"]], ["Build capability", "Executive Education develops the skills to sustain the work.", ["executive-education"]]].map(([t, d, ids]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span><span class="flow-links">${ids.map((id) => `<a href="#practices/${id}">${esc(practice(id).name)}</a>`).join(" · ")}</span></li>`).join("")}</ol>
       </section>
       <section class="band"><div class="stack" style="gap:10px"><span class="eyebrow">Not sure where to start?</span><h2>Tell us what you need to decide</h2><p>Describe the question or the problem. We'll suggest the right mix of research, analysis, advice and training.</p></div>
@@ -4853,7 +4853,7 @@ ${richSummary(st, rows)}`;
     const svc = [...x.an.map(anService).map((s) => [`#analytics/service/${s.id}`, s]), ...x.co.map(coService).map((s) => [`#consultancy/service/${s.id}`, s])];
     const deliver = [...new Set(svc.flatMap(([, s]) => s.deliverables))].slice(0, 6);
     const sectors = x.sectors === "an" ? AN_SECTORS.map((s) => [`#analytics/sector/${s.id}`, s.name]) : CO_SECTORS.map((s) => [`#consultancy/sector/${s.id}`, s.name]);
-    const form = x.sectors === "an" ? anForm(`Discuss a ${x.name} project`, `Practice: ${x.name}\n`) : coForm(`Discuss a ${x.name} project`, `Practice: ${x.name}\nOur organisation and project: \nTimeline and location: `);
+    const form = x.sectors === "an" ? anForm(`Discuss a ${x.name} project`, `Business unit: ${x.name}\n`) : coForm(`Discuss a ${x.name} project`, `Business unit: ${x.name}\nOur organisation and project: \nTimeline and location: `);
     return `${prCrumbs(x.name)}${introMedia(practiceIntro(x), PRACTICE_PHOTO[x.id])}
       <section class="stack" aria-labelledby="prSvcH"><div class="section-head"><span class="eyebrow gold">What We Do</span><h2 id="prSvcH" class="h2xl">Services</h2></div><div class="area-grid">${svc.map(([href, s]) => `<a class="card area-card" href="${href}"><b>${esc(s.name)}</b><span class="hint">${esc(s.summary)}</span></a>`).join("")}</div></section>
       <div class="split">

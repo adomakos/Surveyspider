@@ -32,9 +32,9 @@
  },
  {
   "path": "/about/organisation",
-  "title": "One firm, five practices | Afrimetrica",
-  "description": "Afrimetrica operates as a single firm organised into five practices. Each practice focuses on one way of helping clients make better decisions, and the practices work together on larger assignments.",
-  "h1": "One firm, five practices"
+  "title": "One firm, five business units | Afrimetrica",
+  "description": "Afrimetrica operates as a single firm organised into five business units. Each business unit focuses on one way of helping clients make better decisions, and the business units work together on larger assignments.",
+  "h1": "One firm, five business units"
  },
  {
   "path": "/about/team",
@@ -321,9 +321,9 @@
  },
  {
   "path": "/practices",
-  "title": "Five practices, one firm | Afrimetrica",
-  "description": "Afrimetrica brings data, research, advice and learning together. Each practice has its own specialists and methods, and they work together on larger assignments, from collecting the evidence to acting on it.",
-  "h1": "Five practices, one firm"
+  "title": "Five business units, one firm | Afrimetrica",
+  "description": "Afrimetrica brings data, research, advice and learning together. Each business unit has its own specialists and methods, and they work together on larger assignments, from collecting the evidence to acting on it.",
+  "h1": "Five business units, one firm"
  },
  {
   "path": "/practices/data-intelligence",
