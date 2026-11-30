@@ -55,7 +55,7 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
-body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
 h1, h2, h3 { font-family: var(--font-display); margin: 0; line-height: 1.15; text-wrap: balance; }
 h1 { font-size: clamp(1.6rem, 3.6vw, 2.3rem); font-weight: 800; letter-spacing: -0.02em; }
@@ -64,10 +64,10 @@ h3 { font-size: 0.95rem; font-weight: 700; }
 p { margin: 0; }
 a { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.eyebrow { font-family: var(--font-display); font-weight: 600; font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
+.eyebrow { font-family: var(--font-display); font-weight: 600; font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); }
 .eyebrow.gold { color: var(--gold-ink); }
 .muted { color: var(--muted); }
-.hint { font-size: 0.85rem; color: var(--muted); }
+.hint { font-size: 0.9rem; color: var(--muted); }
 .gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .gold-text { background: linear-gradient(100deg, var(--gold) 0%, var(--gold-hi) 45%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
@@ -503,7 +503,7 @@ footer { max-width: 1180px; margin: 0 auto; padding-block: 0 40px; color: var(--
 .unit h3 { font-size: 1.08rem; }
 .unit p { font-size: 0.9rem; }
 .ticks.small { gap: 8px; }
-.ticks.small span { font-size: 0.86rem; }
+.ticks.small span { font-size: 0.93rem; }
 .course-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .course { gap: 10px; }
 .course h3 { font-size: 1.08rem; }
@@ -720,6 +720,17 @@ a.venue:hover, .venue-btn:hover { box-shadow: inset 0 0 0 1px var(--gold); }
 .tabs a[aria-current="page"] { color: #fff; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 -2px 0 var(--gold-hi); }
 .tabs a:focus-visible, .acct a:focus-visible, .acct summary:focus-visible, .brand:focus-visible { outline: 3px solid var(--gold-hi); outline-offset: 2px; }
 .acct .btn.primary { background: linear-gradient(100deg, #b88a2c, #e9c46a 55%, #c4952f); border-color: transparent; color: #0e1d3a; }
+.acct { display: flex; gap: 8px; align-items: center; }
+.acct .btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+.acct .btn.ghost:hover { border-color: #fff; }
+.tabs a.nav-cta-m { display: none; }
+@media (max-width: 860px) { .acct .nav-cta { display: none; } .tabs a.nav-cta-m { display: block; color: var(--gold-hi, var(--gold)); font-weight: 600; } }
+.hero-who { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; }
+.hero-who li { font-size: 0.85rem; font-weight: 600; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+.hero-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.m-cta { display: none; }
+@media (max-width: 900px) { .m-cta { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; gap: 12px; align-items: center; justify-content: space-between; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(14, 29, 58, 0.12); padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  .m-cta .btn { flex: 1; justify-content: center; } .m-cta span { font-size: 0.85rem; color: var(--muted); white-space: nowrap; } main:has(.m-cta) + #foot { padding-bottom: 84px; } }
 .acct-menu summary { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.28); color: #fff; }
 .acct-pop { color: var(--ink); }
 @media (max-width: 560px) { .brand img.logo-header { height: 40px; } }
@@ -1013,7 +1024,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     S.profile = d.profile || null; S.stale = false;
     return true;
   }
-  function applyMe(me) { S.plan = me.plan || null; S.team = me.team || null; S.limitsOn = !!me.limitsOn; S.uid = me.uid; S.user = me.user || null; S.isOwner = !!me.isAdmin; S.authCfg = { google: !!me.google, reset: !!me.emailReset, verify: !!me.emailReset }; S.notifyOk = me.notify; if (me.ai && !SAMPLE) SAMPLE = serverSample(); if (!me.ai) SAMPLE = null; }
+  function applyMe(me) { S.plan = me.plan || null; S.team = me.team || null; S.limitsOn = !!me.limitsOn; S.uid = me.uid; S.user = me.user || null; S.isOwner = !!me.isAdmin; S.authCfg = { google: !!me.google, reset: !!me.emailReset, verify: !!me.emailReset }; S.notifyOk = me.notify; S.aiKeyBad = !!me.aiKeyRejected; if (me.ai && !SAMPLE) SAMPLE = serverSample(); if (!me.ai) SAMPLE = null; }
   async function reloadMe() { applyMe(await api("GET", "/api/me")); await acceptPendingInvite(); await refreshServer(); }
   // A team invitation link (?invite=…) is kept until the person is signed in, then accepted.
   async function acceptPendingInvite() {
@@ -1135,7 +1146,8 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
   function renderAcct() {
     const el = $("#acct"); if (!el) return;
     if (!API) { el.innerHTML = ""; return; }
-    if (!S.user) { el.innerHTML = S.view === "signin" ? "" : `<a class="btn small primary" href="#signin" data-act="goSignin" data-m="signin">Sign in</a>`; return; }
+    const cta = `<a class="btn small primary nav-cta" href="#contact">Discuss a project</a>`;
+    if (!S.user) { el.innerHTML = cta + (S.view === "signin" ? "" : `<a class="btn small ghost" href="#signin" data-act="goSignin" data-m="signin">Sign in</a>`); return; }
     const u = S.user, ini = ((u.name || u.email).trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2) || "?").toUpperCase();
     el.innerHTML = `<details class="acct-menu"><summary><span class="avatar" aria-hidden="true">${esc(ini)}</span><span class="acct-name">${esc(firstName(u))}</span><span class="sr-only">: account menu</span></summary>
       <div class="acct-pop"><b>${esc(u.name || "Your account")}</b><span class="hint">${esc(u.email)}</span><span class="hint">${u.google ? "Signed in with Google" : "Email and password"}${S.isOwner ? " · site owner" : ""}</span>${unverified() ? `<span class="hint warn">Email not confirmed yet</span>` : ""}<a class="btn small ghost" href="#account">My Account</a>${S.isOwner ? `<a class="btn small ghost" href="#business">Admin area</a>` : ""}<button class="btn small" data-act="signout">Sign out</button></div></details>`;
@@ -1298,7 +1310,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     const inSurveys = SURVEY_NAV.some(([k]) => k === S.view) || !!SURVEY_EXTRA[S.view], navOn = SURVEY_EXTRA[S.view] || S.view;
     const top = inSurveys ? "surveys" : S.view === "business" || S.view === "signin" ? "account" : S.view === "analytics" || S.view === "consultancy" ? "practices" : S.view;
     $("#tabs").innerHTML = TOPNAV.map(([k, v]) => `<a href="#${k}"${top === k ? ' aria-current="page"' : ""}${navDropGroups(k) ? ` data-drop="${k}"` : ""}>${v}</a>`).join("")
-      + (() => { const em = (S.settings && S.settings.email) || "info@afrimetrica.com"; return `<a class="nav-mail" href="mailto:${esc(em)}" aria-label="Email us at ${esc(em)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(em)}</a>`; })();
+      + (() => { const em = (S.settings && S.settings.email) || "info@afrimetrica.com"; return `<a class="nav-mail" href="mailto:${esc(em)}" aria-label="Email us at ${esc(em)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(em)}</a><a class="nav-cta-m" href="#contact">Discuss a project</a>`; })();
     const sub = $("#subnav");
     const sectionNav = { account: accNav, about: abNav, practices: prNav, training: trNav, analytics: anNav, consultancy: coNav, resources: resNav, contact: ctNav }[S.view];
     if (sectionNav) { sub.hidden = false; sub.innerHTML = sectionNav(); sub.setAttribute("aria-label", `${(sub.querySelector(".subnav-label") || {}).textContent || "Section"} pages`); }
@@ -1488,12 +1500,13 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
         <span class="eyebrow gold">Digital Solutions · Afrimetrica Surveys</span>
         <h1>Survey tools for <span class="gold-text">reliable evidence.</span></h1>
         <p class="lede">Afrimetrica Surveys is our platform for designing questionnaires, collecting responses online or face to face, and analysing results with built-in statistics. AI assistance helps draft and check questions and summarise findings from your own data.</p>
-        <form class="ai-box" id="heroForm">
+        ${SAMPLE ? `        <form class="ai-box" id="heroForm">
           <label for="heroGoal">What do you want to find out?</label>
           <textarea id="heroGoal" rows="2" maxlength="800" placeholder="e.g. Why are managers not finishing our leadership course, and what would help them?">${esc(S.gen.goal || "")}</textarea>
-          <div class="row wrap"><button class="btn gold" type="submit" ${busy ? "disabled" : ""}>${SAMPLE ? "Create my survey with AI" : "Start my survey"}</button><span class="hint" id="heroStatus">${busy ? "Writing your survey…" : SAMPLE ? "Takes about 20–40 seconds. You can edit everything afterwards." : aiOff()}</span></div>
+          <div class="row wrap"><button class="btn primary" type="submit" ${busy ? "disabled" : ""}>${SAMPLE ? "Create my survey with AI" : "Start my survey"}</button><span class="hint" id="heroStatus">${busy ? "Writing your survey…" : SAMPLE ? "Takes about 20–40 seconds. You can edit everything afterwards." : aiOff()}</span></div>
         </form>
-        <p class="hint hero-alt">Or <a href="#import">upload a Word, PDF or Excel questionnaire</a> · <a href="#create">pick a template</a> · <a href="#pricing">see pricing</a></p>
+        <p class="hint hero-alt">Or <a href="#import">upload a Word, PDF or Excel questionnaire</a> · <a href="#create">pick a template</a> · <a href="#pricing">see pricing</a></p>` : `<div class="hero-ctas"><a class="btn primary big" href="#import">Upload a questionnaire</a><a class="btn big" href="#create">Start from a template</a></div>
+        <p class="hint hero-alt">Word, PDF and Excel questionnaires become editable surveys. ${S.isOwner && S.aiKeyBad ? esc(aiOff()) : ""} <a href="#pricing">See pricing</a></p>`}
       </div>
       <div class="report-mock" aria-label="Example insight report with sample data">
         <div class="rm-head"><span class="eyebrow">Example insight report</span><span class="pill">Sample data</span></div>
@@ -1506,12 +1519,12 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
       </div>
     </section>
     ${slideshow("surveysShots", "wide-shot", false)}
-    <section class="stats" aria-label="Platform activity">
+    ${(S.totals ? S.totals.responses : S.responses.length) >= 1000 ? `<section class="stats" aria-label="Platform activity">
       <div class="stat"><span class="v">${int(live)}</span><span class="l">Surveys open now</span></div>
       <div class="stat"><span class="v">${int(S.totals ? S.totals.responses : S.responses.length)}</span><span class="l">Responses collected</span></div>
       <div class="stat"><span class="v">${int(people)}</span><span class="l">Participants</span></div>
       ${PAYMENTS ? `<div class="stat"><span class="v">${money(paid)}</span><span class="l">Paid to participants</span></div>` : ""}
-    </section>
+    </section>` : ""}
     <section class="stack">
       <div class="section-head"><span class="eyebrow gold">Three ways to start</span><h2 class="h2xl">From idea to live survey in minutes</h2></div>
       <div class="ways">
@@ -1524,7 +1537,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
       <div class="stack">
         <div class="section-head"><span class="eyebrow gold">Analytics</span><h2 class="h2xl">From answers to decisions</h2></div>
         <p class="muted">Most survey tools stop at charts. Afrimetrica Surveys tells you what the numbers mean and what to do next.</p>
-        <a class="btn primary" href="#results" style="align-self:flex-start">Open Analyze</a>
+        <a class="btn primary" href="#results" style="align-self:flex-start">Open Analyse</a>
       </div>
       <ul class="ticks">
         <li><div><b>Insight cards</b><span>Your strongest and weakest areas, Net Promoter Score and the biggest gaps between groups, written in plain English.</span></div></li>
@@ -1557,7 +1570,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     </section>
     <section class="split card" style="align-items:center">
       <div class="stack" style="gap:8px"><span class="eyebrow gold">Paper survey</span><h2 class="h2xl">Need people interviewed face to face?</h2><p class="muted">Our field teams run questionnaires, one-to-one interviews and focus groups in person, on paper or tablet. Upload your questionnaire and get a full quote in US dollars instantly.</p></div>
-      <div class="row wrap" style="justify-content:flex-end"><a class="btn gold" href="#paper-survey">Get an instant quote</a></div>
+      <div class="row wrap" style="justify-content:flex-end"><a class="btn primary" href="#paper-survey">Get an instant quote</a></div>
     </section>
     <section class="cta-strip">
       ${PAYMENTS ? `<div><h2>Free Basic plan; paid plans from $23 a month</h2><p class="muted">Individual and team plans with unlimited surveys, AI drafting and built-in statistics.</p></div>
@@ -1582,13 +1595,13 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     { id: "basic", name: "Basic", blurb: "For simple surveys and quick polls.", free: true, note: "Free for ever",
       limits: [["users", "1 user"], ["surveys", "Unlimited surveys"], ["questions", "10 questions per survey"], ["responses", "60 responses per survey"]],
       headTick: "Included in Basic", feats: ["Choice, rating and open-text questions", "Build with AI, up to 10 questions", "Share by web link", "Share to WhatsApp, email and social media", "Charts for every question"] },
-    { id: "standard", name: "Standard Monthly", blurb: "More question types and flexibility, paid monthly.", price: 89, unit: "/ month", note: "Billed monthly",
+    { id: "standard", name: "Standard", blurb: "More question types and flexibility, paid monthly.", price: 89, unit: "/ month", note: "Billed monthly",
       limits: [["users", "1 user"], ["surveys", "Unlimited surveys"], ["questions", "Unlimited questions"], ["responses", "1,000 responses per month"]],
       head: "Everything in Basic", feats: ["Likert, NPS, dropdown, number and grid questions", "Sections for longer surveys", "AI survey drafting, up to 60 questions", "Word, PDF and Excel questionnaire upload", "Excel and CSV export", "Attention checks and quality review"] },
-    { id: "advantage", name: "Advantage Annual", blurb: "Actionable insight with built-in statistics.", price: 23, unit: "/ month", note: "$276 billed annually", badge: "Recommended",
+    { id: "advantage", name: "Advantage", blurb: "Actionable insight with built-in statistics.", price: 276, unit: "/ year", note: "Billed annually, about $23 a month", badge: "Recommended",
       limits: [["users", "1 user"], ["surveys", "Unlimited surveys"], ["questions", "Unlimited questions"], ["responses", "15,000 responses per year"]],
       head: "Everything in Standard", feats: ["AI question checker", "Cross-tabs with chi-square tests", "Group comparisons with t-tests and ANOVA", "Correlation matrix", "Key driver analysis", "AI insight reports", "Ask your data in plain English"] },
-    { id: "premier", name: "Premier Annual", blurb: "For researchers who run larger studies.", price: 83, unit: "/ month", note: "$996 billed annually",
+    { id: "premier", name: "Premier", blurb: "For researchers who run larger studies.", price: 996, unit: "/ year", note: "Billed annually, about $83 a month",
       limits: [["users", "1 user"], ["surveys", "Unlimited surveys"], ["questions", "Unlimited questions"], ["responses", "40,000 responses per year"]],
       head: "Everything in Advantage", feats: ["Publish findings to the insights library", "Priority email support"] },
   ];
@@ -1978,7 +1991,7 @@ ${dataSummary(st, rows)}`;
   function viewReport(st, rows) {
     const rep = S.reports[st.id] || st.aiReport;
     if (S.aiBusy === st.id) return `<div class="status"><span class="spin" aria-hidden="true"></span><span>Claude is reading ${rows.length} responses and writing your report. This can take up to a minute.</span><button class="btn small" data-act="impStop">Stop</button></div>`;
-    const btn = `<button class="btn ${rep ? "" : "gold"}" data-act="aiReport" ${SAMPLE && rows.length ? "" : "disabled"}>${rep ? "Write a new report" : "Write my insight report"}</button>`;
+    const btn = `<button class="btn ${rep ? "" : "primary"}" data-act="aiReport" ${SAMPLE && rows.length ? "" : "disabled"}>${rep ? "Write a new report" : "Write my insight report"}</button>`;
     if (!rep) return `<section class="card"><span class="eyebrow gold">AI insight report</span><h2>Turn ${rows.length} responses into a report you can share</h2><p class="muted">Claude reads your charts, scores and open-text answers and writes an executive summary, key findings, themes and prioritised recommendations.</p><div class="row wrap">${btn}</div>${SAMPLE ? `<p class="hint">Your results, including open-text answers, are sent to Claude. Individual participants are never identified.</p>` : `<p class="hint">${aiOff()}</p>`}</section>`;
     const newer = rows.length - (rep.n || 0);
     const pri = (p) => (p === "high" ? "warn" : p === "low" ? "good" : "info");
@@ -2039,7 +2052,7 @@ ${richSummary(st, rows)}`;
         <label for="genGoal">Your goal<textarea id="genGoal" rows="3" maxlength="800" placeholder="e.g. Measure how useful our 2-day negotiation course was and what people changed at work afterwards">${esc(g.goal || "")}</textarea></label>
         <div class="grid2"><label for="genAud">Who will answer? (optional)<input id="genAud" maxlength="160" value="${esc(g.aud || "")}" placeholder="e.g. Sales managers who attended the course"></label>
         <label for="genN">Length<select id="genN">${GEN_LENGTHS.filter(([v]) => !S.plan || v <= (S.plan.aiMaxQuestions || 60)).map(([v, l]) => `<option value="${v}"${(g.n || 10) == v ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>
-        <div class="row wrap"><button class="btn gold" data-act="genAI" ${SAMPLE && !busy ? "" : "disabled"}>Create survey with AI</button><span class="hint" id="genStatus">${busy ? "Writing your survey…" : SAMPLE ? "You can edit every question afterwards." : aiOff()}</span></div>
+        <div class="row wrap"><button class="btn primary" data-act="genAI" ${SAMPLE && !busy ? "" : "disabled"}>Create survey with AI</button><span class="hint" id="genStatus">${busy ? "Writing your survey…" : SAMPLE ? "You can edit every question afterwards." : aiOff()}</span></div>
       </section>
       <a class="drop" href="#import" style="text-decoration:none;padding:24px"><b>Already have your questions in a document?</b><span class="muted">Upload a Word, PDF or Excel file and skip the typing.</span><span class="btn primary">Upload a file</span></a>
       <div class="tpl-group"><h2>Training and development</h2><div class="templates">${Object.entries(TEMPLATES).filter(([, t]) => t.group === "train").map(tplCard).join("")}</div></div>
@@ -2205,7 +2218,7 @@ ${richSummary(st, rows)}`;
     return `<div class="share-panel stack"><h3>Share a link to this survey</h3>
       <div class="share-link"><label for="shareUrl-${s.id}" class="sr-only">Survey link</label><input id="shareUrl-${s.id}" value="${esc(url)}" readonly><button class="btn primary" data-act="copyText" data-v="${esc(url)}">Copy link</button></div>
       <div class="row wrap share-to"><span class="hint">Share by</span>${out(`https://wa.me/?text=${enc(msg + " " + url)}`, "WhatsApp")}${out(`mailto:?subject=${enc(s.title)}&body=${enc(msg + "\n\n" + url)}`, "Email")}${out(`https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`, "LinkedIn")}${out(`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`, "Facebook")}${out(`https://twitter.com/intent/tweet?text=${enc(msg)}&url=${enc(url)}`, "X")}${navigator.share ? `<button class="btn small" data-act="shareNative" data-id="${s.id}">More…</button>` : ""}</div>
-      <p class="hint">${int(linkResponses(s.id))} response${linkResponses(s.id) === 1 ? "" : "s"} through this link so far. Answers appear in Analyze with your other responses, and only you can see them.</p>
+      <p class="hint">${int(linkResponses(s.id))} response${linkResponses(s.id) === 1 ? "" : "s"} through this link so far. Answers appear in Analyse with your other responses, and only you can see them.</p>
       <div class="row wrap"><a class="btn small ghost" href="${esc(url)}" target="_blank" rel="noopener">Open the survey</a><button class="btn small ghost danger" data-act="linkOff" data-id="${s.id}">Close the link</button></div></div>`;
   }
   // The page people reach from a share link: the survey's questions, a consent line and a thank-you.
@@ -2461,9 +2474,9 @@ ${richSummary(st, rows)}`;
   function ageBand(a) { a = +a; if (!a) return "Unknown"; if (a < 25) return "18–24"; if (a < 35) return "25–34"; if (a < 45) return "35–44"; if (a < 55) return "45–54"; if (a < 65) return "55–64"; return "65+"; }
   function viewResults() {
     if (S.mode === "loading") return loading();
-    if (API && !S.user) return `<div class="page-head"><div><span class="eyebrow gold">Analyze</span><h1>Results and insights</h1></div></div>` + signInPrompt("Sign in to analyse your results");
+    if (API && !S.user) return `<div class="page-head"><div><span class="eyebrow gold">Analyse</span><h1>Results and insights</h1></div></div>` + signInPrompt("Sign in to analyse your results");
     const mine = myStudies().filter((s) => s.status !== "draft");
-    const head = (extra) => `<div class="page-head"><div><span class="eyebrow gold">Analyze</span><h1>Results and insights</h1></div>${extra || ""}</div>`;
+    const head = (extra) => `<div class="page-head"><div><span class="eyebrow gold">Analyse</span><h1>Results and insights</h1></div>${extra || ""}</div>`;
     if (!mine.length) return head() + `<div class="empty"><h2>No launched surveys yet</h2><p class="muted">Results appear here once you launch a survey and people start answering.</p><a class="btn primary" href="#create">Create a survey</a></div>`;
     if (!mine.some((s) => s.id === S.resultsId)) S.resultsId = mine[0].id;
     const st = studyById(S.resultsId);
@@ -2473,7 +2486,7 @@ ${richSummary(st, rows)}`;
     const base = S.excludeFlagged ? approved : all.filter((r) => r.status !== "rejected");
     const rows = applyFilter(st, base);
     const spent = approved.reduce((a, r) => a + r.reward, 0) * (1 + FEE);
-    const picker = `<div class="row wrap"><label for="resultsPick" class="inline" style="gap:8px">Survey<select id="resultsPick" style="width:auto;max-width:280px">${mine.map((s) => `<option value="${s.id}"${s.id === st.id ? " selected" : ""}>${esc(s.title)}</option>`).join("")}</select></label><button class="btn" data-act="csv">Export CSV</button><button class="btn gold" data-act="xlAnalysis">Excel report</button></div>`;
+    const picker = `<div class="row wrap"><label for="resultsPick" class="inline" style="gap:8px">Survey<select id="resultsPick" style="width:auto;max-width:280px">${mine.map((s) => `<option value="${s.id}"${s.id === st.id ? " selected" : ""}>${esc(s.title)}</option>`).join("")}</select></label><button class="btn" data-act="csv">Export CSV</button><button class="btn primary" data-act="xlAnalysis">Excel report</button></div>`;
     const kpi = (v, l) => `<div class="stat"><span class="v">${v}</span><span class="l">${l}</span></div>`;
     const tabs = [["summary", "Dashboard"], ["quality", "Data quality"], ["insights", "Insights"], ["patterns", "Hidden patterns"], ["compare", "Compare groups"], ["drivers", "Key drivers"], ["stats", "Statistics studio"], ["analyst", "AI analyst"], ["report", "AI report"], ["actions", "Actions"]];
     if (!tabs.some(([k]) => k === S.anTab)) S.anTab = "summary";
@@ -3329,7 +3342,7 @@ ${richSummary(st, rows)}`;
         <li>${esc(F.country)} fieldwork at ${q.tier === "A" ? "high-cost" : q.tier === "B" ? "middle" : "standard"} market rates, ${esc(SETTING[F.setting][0].toLowerCase())}.</li>
         <li>Audience: ${esc(AUDIENCE[F.audience][0].toLowerCase())}. Harder-to-reach people take longer to find.</li>
         <li>Prices exclude local taxes. The final price is confirmed after a short call about sampling and locations.</li></ul></details>
-      <div class="row wrap"><button class="btn gold" data-act="f2fRequest">Request this fieldwork</button><button class="btn" data-act="f2fXl">Download quote (Excel)</button></div>`;
+      <div class="row wrap"><button class="btn primary" data-act="f2fRequest">Request this fieldwork</button><button class="btn" data-act="f2fXl">Download quote (Excel)</button></div>`;
   }
   function updateQuote() { const b = $("#quoteBox"); if (b) b.innerHTML = quoteHtml(); }
   function viewF2F() {
@@ -3463,11 +3476,12 @@ ${richSummary(st, rows)}`;
   // ================= AFRIMETRICA: institution pages, Academy, enquiries, account, admin =================
   // Main menu. Analytics and Consultancy pages keep their addresses and sit under Practices (Data & Intelligence,
   // Research & Evaluation, Strategy & Advisory); Training is the Executive Education practice; Resources is Insights.
-  const TOPNAV = [["home", "Home"], ["about", "About Us"], ["practices", "What We Do"], ["training", "Executive Education"], ["surveys", "Surveys"], ["resources", "Insights"], ["contact", "Contact"], ["account", "My Account"]];
+  const TOPNAV = [["about", "About Us"], ["practices", "What We Do"], ["training", "Executive Education"], ["surveys", "Surveys"], ["resources", "Insights"], ["contact", "Contact"]];
   // The Surveys menu (owner's wording). Upload (#import) is reached from Create Online Surveys and counts as part of it.
-  const SURVEY_NAV = [["surveys", "Overview"], ["create", "Create Online Surveys"], ["paper-survey", "Create Paper Surveys"], ["studies", "My Surveys"], ["results", "Analyse"], ["panel", "Take Surveys"], ["pricing", "Online Survey Plans"]];
+  const SURVEY_NAV = [["surveys", "Overview"], ["create", "Create Online Surveys"], ["paper-survey", "Create Paper Surveys"], ["studies", "My Surveys"], ["results", "Analyse"], ["pricing", "Online Survey Plans"]];
+  // Taking surveys (respondents) sits in the account area, not in the buyers' Surveys menu.
   const SURVEY_EXTRA = { import: "create" };
-  const ROUTES = new Set([...TOPNAV.map(([k]) => k), ...SURVEY_NAV.map(([k]) => k), ...Object.keys(SURVEY_EXTRA), "analytics", "consultancy", "signin", "business", "privacy", "terms", "respond"]);
+  const ROUTES = new Set([...TOPNAV.map(([k]) => k), "home", "account", "panel", ...SURVEY_NAV.map(([k]) => k), ...Object.keys(SURVEY_EXTRA), "analytics", "consultancy", "signin", "business", "privacy", "terms", "respond"]);
   const CUR = { USD: "US$", GHS: "GH₵", GBP: "£", EUR: "€" };
   const fee = (x, c) => (+x > 0 ? (CUR[c] || "") + (+x).toLocaleString("en-US", { maximumFractionDigits: 2 }) : "Free");
   const fmtDay = (d) => (d ? new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Date to be confirmed");
@@ -3538,10 +3552,10 @@ ${richSummary(st, rows)}`;
   const SIDE_SET = { trainingExec: "trainingSide", venuesCity: "venues", analyticsTeam: "dataIntelSide", coWorkshop: "consultancySide", research: "fieldwork" };
   // AI illustrations carry no caption (owner's decision); screenshots say they show sample data.
   const slideNote = (k) => (PHOTO[k][3].startsWith("Screenshot") ? "Afrimetrica Surveys, shown with sample data" : "");
-  // Each slideshow keeps its own position and its own Pause button. They start paused for people who ask their
-  // device to reduce motion.
+  // Each slideshow keeps its own position and its own Play button. They start paused for everyone, so nothing moves
+  // while people read (reduceMotion is kept for other animations).
   const reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const slideState = {}, slideSt = (name) => slideState[name] || (slideState[name] = { i: 0, paused: reduceMotion });
+  const slideState = {}, slideSt = (name) => slideState[name] || (slideState[name] = { i: 0, paused: true }); // no automatic rotation: visitors press Play
   let slideView = "";
   const slideshow = (name, cls = "intro-photo", first = true) => {
     const order = SLIDE_SETS[name], st = slideSt(name);
@@ -3557,6 +3571,8 @@ ${richSummary(st, rows)}`;
       <div class="slide-ctl"><button class="slide-play" data-act="slidePause" data-show="${name}" aria-pressed="${st.paused}">${st.paused ? "Play" : "Pause"}</button>${order.map((_, i) => `<button class="slide-dot" data-act="slideGo" data-show="${name}" data-i="${i}" aria-label="Show photo ${i + 1}"${i === st.i ? ' aria-current="true"' : ""}></button>`).join("")}</div></div>
       <figcaption class="img-note slide-note">${slideNote(order[st.i])}</figcaption></figure>`;
   };
+  const stillPhoto = (name, cls) => { const [f, alt, pos, , small] = PHOTO[SLIDE_SETS[name][0]], src = `/photos/${f}`;
+    return `<figure class="${cls}"><img src="${src}"${small ? ` srcset="${src.replace(".webp", "-640.webp")} 640w, ${src} 1200w" sizes="(max-width: 860px) calc(100vw - 32px), 600px"` : ""} alt="${esc(alt)}" decoding="async" fetchpriority="high" style="object-position:${pos || "center"}"></figure>`; };
   const sidePhoto = (k, cls = "side-photo") => slideshow(SIDE_SET[k], cls, false);
   const slideBox = (name) => document.querySelector(`.slideshow[data-show="${name}"]`);
   // Only the photo on show is downloaded with the page; the next one is fetched shortly before its turn.
@@ -3670,11 +3686,12 @@ ${richSummary(st, rows)}`;
     return `
     <section class="hero2 afri-hero hero-media">
       <div>
-        <h1>Data. Research. Advisory. <span class="gold-text">Executive Education.</span></h1>
-        <p class="lede">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education, supported by digital solutions. We help governments, businesses, development institutions and civil society organisations generate credible evidence and make better decisions across Africa.</p>
-        <div class="hero-ctas"><a class="btn gold big" href="#practices">Explore our business units</a><a class="btn primary big" href="#training">Executive Education</a><a class="btn big" href="#contact">Discuss a project</a></div>
+        <h1>Evidence, analysis and skills for <span class="gold-text">better decisions in Africa.</span></h1>
+        <p class="lede">Research and evaluation, data analysis, strategy advice and executive education for governments, development partners, universities, NGOs and companies.</p>
+        <ul class="hero-who" aria-label="Who we work with"><li>Governments</li><li>Development partners</li><li>Universities</li><li>NGOs</li><li>Companies</li></ul>
+        <div class="hero-ctas"><a class="btn primary big" href="#contact">Discuss a project</a><a class="btn big" href="#training/finder">Browse ${CATALOGUE.length} courses</a></div>
       </div>
-      ${slideshow("hero", "hero-photo")}
+      ${stillPhoto("hero", "hero-photo")}
     </section>
     <section class="stack">
       <div class="section-head"><span class="eyebrow gold">What We Do</span><h2 class="h2xl">Five business units, one firm</h2></div>
@@ -3704,9 +3721,9 @@ ${richSummary(st, rows)}`;
     </section>`;
   }
   // ---- About section: its own menu and pages (#about/<part>) ----
-  const ABOUT_MENU = [["", "Overview"], ["team", "Our people"], ["approach", "Our approach"], ["organisation", "How we're organised"], ["mission", "Our mission"], ["vision", "Our vision"], ["certificates", "About our certificates"]];
+  const ABOUT_MENU = [["", "Overview"], ["team", "Our people"], ["approach", "Our approach"], ["certificates", "About our certificates"]];
   const ACCOUNT_MENU = [["", "Overview"], ["courses", "My courses"], ["surveys", "My surveys"], ["enquiries", "My enquiries"], ["profile", "My profile"]];
-  const accNav = () => `<div class="subnav-inner"><span class="subnav-label">My Account</span><div class="subnav-links">${subLinks("account", ACCOUNT_MENU, S.acc || "")}${S.isOwner ? `<a href="#business">Admin area</a>` : ""}</div></div>`;
+  const accNav = () => `<div class="subnav-inner"><span class="subnav-label">My Account</span><div class="subnav-links">${subLinks("account", ACCOUNT_MENU, S.acc || "")}<a href="#panel"${S.view === "panel" ? ' aria-current="page"' : ""}>Take surveys</a>${S.isOwner ? `<a href="#business">Admin area</a>` : ""}</div></div>`;
   const abNav = () => `<div class="subnav-inner"><span class="subnav-label">About Afrimetrica</span><div class="subnav-links">${subLinks("about", ABOUT_MENU, S.ab || "")}</div></div>`;
   const abCrumbs = (label) => `<nav class="crumbs" aria-label="Breadcrumb"><a href="#about">About Us</a> › <span>${esc(label)}</span></nav>`;
   const AB_MISSION = "To help governments, businesses, development institutions and civil society organisations make better decisions and deliver results, by providing reliable data, credible research and practical advice, and by building their people's skills.";
@@ -3718,6 +3735,8 @@ ${richSummary(st, rows)}`;
       <section class="prose stack" style="gap:12px"><p>We work with governments, businesses, development institutions and civil society organisations to generate credible evidence, solve complex problems, strengthen institutional capabilities and enable better decisions across Africa.</p><p>Through our five business units and our network of researchers, analysts, advisers and executive faculty, we combine analytical rigour, practical tools and knowledge of the contexts our clients work in.</p></section></div>${slideshow("about", "intro-photo")}</div>
       
       <section class="stack" aria-labelledby="abPrH"><h2 id="abPrH">What We Do</h2>${practiceCards()}</section>
+      <div class="split"><section class="card statement" aria-labelledby="abMiH"><span class="eyebrow gold" id="abMiH">Our mission</span><p>${esc(AB_MISSION)}</p></section><section class="card statement" aria-labelledby="abViH"><span class="eyebrow gold" id="abViH">Our vision</span><p>${esc(AB_VISION)}</p></section></div>
+      <section class="card"><h2>What we stand for</h2>${abValues()}</section>
       <div class="area-grid">${ABOUT_MENU.slice(1).map(([k, label]) => `<a class="card area-card" href="#about/${k}"><b>${esc(label)}</b><span class="hint">${esc({ team: "The specialists behind Afrimetrica", approach: "How we run assignments, check quality and protect data", organisation: "Our five business units and how they fit together", mission: "Why we exist and what we stand for", vision: "The future we are working towards", certificates: "What our certificates of completion mean" }[k])}</span></a>`).join("")}</div>`;
   }
   function abMission() {
@@ -3828,10 +3847,7 @@ ${richSummary(st, rows)}`;
   }
   function viewAbout() {
     const part = (S.ab || "").split("/")[0];
-    if (part === "mission") return abMission();
-    if (part === "vision") return abVision();
     if (part === "team") return abTeam();
-    if (part === "organisation") return abOrganisation();
     if (part === "approach") return abApproach();
     if (part === "certificates") return abCertificates();
     return abOverview();
@@ -4474,6 +4490,7 @@ ${richSummary(st, rows)}`;
             <button class="btn" data-act="catInhouse" data-id="${c.id}">Run it in-house</button></section>
         </aside>
       </div>
+      <div class="m-cta"><button type="button" class="btn primary" data-act="toEnquiry">Request dates and fees</button><span>${esc(daysLabel(c))} · ${esc(c.level)}</span></div>
       <div id="catEnquiry">${enquiryForm("training", { title: "Ask about this course", intro: "We'll reply with dates, fees and options for the venue you choose.", services: TRAINING_SERVICES, serviceLabel: "What are you interested in?", messageLabel: "Course, venue and group size", message: S.catEnquiry || `Course: ${c.title} (${daysLabel(c)})\nPreferred venue: ${f.venue || "Live online"}\nNumber of delegates: ` })}</div>`;
   }
   function viewTraining() {
@@ -4732,7 +4749,7 @@ ${richSummary(st, rows)}`;
       <section class="stack" aria-labelledby="coSvcH"><div class="section-head"><span class="eyebrow gold">Services</span><h2 id="coSvcH" class="h2xl">How we can help</h2></div>${coServiceCards()}</section>
       <div class="feature">${sidePhoto("coWorkshop")}<section class="stack" aria-labelledby="coSecH"><div class="section-head"><span class="eyebrow gold">Sectors</span><h2 id="coSecH" class="h2xl">Who we work with</h2></div><nav class="sub-jump" aria-label="Sectors">${CO_SECTORS.map((x) => `<a href="#consultancy/sector/${x.id}">${esc(x.name)}</a>`).join("")}</nav></section></div>
       <div class="split">${coForm("Discuss a project", "")}
-        <section class="card"><h2>Need face-to-face interviews?</h2><p class="muted">Upload your questionnaire and get an itemised fieldwork quote in US dollars straight away.</p><a class="btn gold" href="#paper-survey" style="align-self:flex-start">Get a fieldwork quote</a>
+        <section class="card"><h2>Need face-to-face interviews?</h2><p class="muted">Upload your questionnaire and get an itemised fieldwork quote in US dollars straight away.</p><a class="btn primary" href="#paper-survey" style="align-self:flex-start">Get a fieldwork quote</a>
           <h3>How we work</h3>${coPhases}<p><a href="#consultancy/approach">More about our approach</a></p></section>
       </div>`;
   }
@@ -4744,7 +4761,7 @@ ${richSummary(st, rows)}`;
         <section class="card"><h2>What you receive</h2><ul class="ticks small">${x.deliverables.map((q) => `<li><div><span>${esc(q)}</span></div></li>`).join("")}</ul></section>
       </div>
       <section class="card"><h2>How we work</h2>${coPhases}</section>
-      ${x.id === "fieldwork" ? `<section class="feature">${sidePhoto("research")}<div class="stack"><h2>Price face-to-face fieldwork now</h2><p class="muted">Trained enumerators and supervisors, digital questionnaires and daily quality checks, in towns and villages alike. Upload your questionnaire and get an itemised quote straight away.</p><a class="btn gold" href="#paper-survey" style="align-self:flex-start">Get a fieldwork quote</a></div></section>` : ""}
+      ${x.id === "fieldwork" ? `<section class="feature">${sidePhoto("research")}<div class="stack"><h2>Price face-to-face fieldwork now</h2><p class="muted">Trained enumerators and supervisors, digital questionnaires and daily quality checks, in towns and villages alike. Upload your questionnaire and get an itemised quote straight away.</p><a class="btn primary" href="#paper-survey" style="align-self:flex-start">Get a fieldwork quote</a></div></section>` : ""}
       <div class="split">
         ${an.length ? `<section class="card"><h2>Related analytics</h2><ul class="ticks small">${an.map((s) => `<li><div><a href="#analytics/service/${s.id}">${esc(s.name)}</a></div></li>`).join("")}</ul></section>` : ""}
         ${courses.length ? `<section class="card"><h2>Build these skills in your team</h2>${courseLines(courses)}</section>` : ""}
@@ -4891,7 +4908,7 @@ ${richSummary(st, rows)}`;
         <section class="card"><h2>What we offer</h2>${tickList([`${CATALOGUE.length} courses in ${GROUPS.length} subject areas, from research methods and data to leadership, strategy, finance and governance`, `Classroom courses in ${VENUES.filter((v) => !v[2]).length} African countries, with further venues in Europe, North America and Asia`, "Live online courses taught in short daily sessions", "In-house programmes tailored to your organisation, sector and data", "Certificates of completion for delegates who attend and complete a course"])}<p class="hint">Certificates of completion are not accredited qualifications.</p></section>
         <section class="card"><h2>Subject areas</h2><nav class="sub-jump" aria-label="Subject areas">${GROUPS.map(([g, name]) => `<a href="#training/area/${g}">${esc(name)}</a>`).join("")}</nav></section>
       </div>
-      <div class="row wrap"><a class="btn gold" href="#training">Go to Executive Education</a><a class="btn primary" href="#training/finder">Find a course</a><a class="btn" href="#training/venues">Training venues</a><a class="btn" href="#training/certificates">Certificates</a></div>`;
+      <div class="row wrap"><a class="btn primary" href="#training">Go to Executive Education</a><a class="btn primary" href="#training/finder">Find a course</a><a class="btn" href="#training/venues">Training venues</a><a class="btn" href="#training/certificates">Certificates</a></div>`;
   }
   function prDigital() {
     const x = practice("digital-solutions");
@@ -4900,7 +4917,7 @@ ${richSummary(st, rows)}`;
         <section class="card"><h2>Available now</h2>${tickList(["Build questionnaires online, or upload them from Word, PDF or Excel", "Collect responses online, through our participant panel, or face to face with our field teams", "Built-in analysis: charts, group comparisons, statistical tests and Excel exports", "AI-assisted question checks and insight reports, grounded in your own responses", "Clear plans and prices, with answers visible only to the survey's owner"])}</section>
         <section class="card"><h2>Start here</h2><ul class="ticks small"><li><div><a href="#surveys">Afrimetrica Surveys overview</a></div></li><li><div><a href="#create">Create a survey</a></div></li><li><div><a href="#import">Upload a questionnaire</a></div></li><li><div><a href="#paper-survey">Price face-to-face fieldwork</a></div></li><li><div><a href="#pricing">Plans and prices</a></div></li></ul></section>
       </div>
-      <div class="row wrap"><a class="btn gold" href="#surveys">Go to Afrimetrica Surveys</a><a class="btn" href="#contact">Ask about a digital project</a></div>`;
+      <div class="row wrap"><a class="btn primary" href="#surveys">Go to Afrimetrica Surveys</a><a class="btn" href="#contact">Ask about a digital project</a></div>`;
   }
   function viewPractices() {
     const x = practice((S.pr || "").split("/")[0]);
@@ -4912,7 +4929,7 @@ ${richSummary(st, rows)}`;
   // ---- Resources (#resources/<part>) and Contact (#contact/<part>) sections, with their own menus ----
   const subLinks = (base, items, cur) => items.map(([k, label]) => `<a href="#${base}${k ? "/" + k : ""}"${cur === k || (k && cur.startsWith(k + "/")) ? ' aria-current="page"' : ""}>${label}</a>`).join("");
   // Case studies and Videos are left out of the menu (and the sitemap) until they have real content; their pages still open.
-  const RES_MENU = [["", "Overview"], ["testimonials", "Testimonials"], ["press", "Press releases"], ["catalogues", "Catalogues and brochures"]];
+  const RES_MENU = [["", "Overview"], ["press", "Press releases"], ["catalogues", "Catalogues and brochures"]];
   const CONTACT_MENU = [["", "Contact us"], ["hotel", "Hotel reservation"], ["careers", "Careers"], ["mailing-list", "Mailing list"]];
   const resNav = () => `<div class="subnav-inner"><span class="subnav-label">Insights</span><div class="subnav-links">${subLinks("resources", RES_MENU, S.res || "")}</div></div>`;
   const ctNav = () => `<div class="subnav-inner"><span class="subnav-label">Contact</span><div class="subnav-links">${subLinks("contact", CONTACT_MENU, S.ct || "")}<a href="#training/finder">Find training</a></div></div>`;
@@ -5100,7 +5117,7 @@ ${richSummary(st, rows)}`;
         </form></details></section>`;
     else sec.data = "";
     const part = (S.acc || "").split("/")[0];
-    const head = `<div class="page-head"><div><span class="eyebrow gold">My Account</span><h1>${API ? `Hello${firstName(u) ? ", " + esc(firstName(u)) : ""}` : "Your account"}</h1></div>${S.isOwner ? `<a class="btn gold" href="#business">Open admin area</a>` : ""}</div>`;
+    const head = `<div class="page-head"><div><span class="eyebrow gold">My Account</span><h1>${API ? `Hello${firstName(u) ? ", " + esc(firstName(u)) : ""}` : "Your account"}</h1></div>${S.isOwner ? `<a class="btn primary" href="#business">Open admin area</a>` : ""}</div>`;
     if (part === "courses") return head + sec.courses;
     if (part === "surveys") return head + sec.surveys;
     if (part === "enquiries") return head + sec.enquiries;
@@ -5391,6 +5408,7 @@ ${richSummary(st, rows)}`;
       case "anTab": S.anTab = b.dataset.k; render(); break;
       case "askChip": runAsk(b.dataset.q); break;
       case "aiReport": runReport(); break;
+      case "toEnquiry": { const box = $("#catEnquiry"); if (box) { box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); const f = box.querySelector("input"); if (f) setTimeout(() => f.focus({ preventScroll: true }), 400); } break; }
       case "fClear": S.filter = { key: "", val: "", days: 0 }; render(); break;
       case "chatAsk": runChat(b.dataset.q); break;
       case "chatClear": if (S.resultsId) S.chat[S.resultsId] = { msgs: [] }; render(); break;

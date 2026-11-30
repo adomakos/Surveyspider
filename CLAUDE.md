@@ -30,7 +30,7 @@ Phase 1: a single Node.js service (`server.mjs`) plus a single-page front end (`
 - Word uploads: every version from Word 97 is read in the browser. `.docx/.docm/.dotx/.dotm` via mammoth (table rows stay one line, cells separated by `\t`); `.doc/.dot` (Word 97–2003 binary) and `.rtf` by `wordBinaryToLines`/`rtfToLines` between `/*DOC-START*/` and `/*DOC-END*/`; the file's bytes decide the reader. Tested in `tests/word.test.mjs` with files in `tests/fixtures/word/` (synthetic content).
 
 ## Commands
-- `npm test` — 20 statistics, 46 reader, 18 Word and 303 API checks. Must pass before pushing.
+- `npm test` — 20 statistics, 46 reader, 18 Word and 307 API checks. Must pass before pushing.
 - Payments are off (`PAYMENTS = false` in the page, env `PAYMENTS` unset on the server): no prices, rewards or earnings are shown or recorded. Turn both on together only once a payment provider is live.
 - `npm start` — runs on port 10000.
 - `npm run pages` (with `npm start` running) — re-lists the public pages in `public/pages.json` for the sitemap and each page's title, description and social preview. It also writes `public/snapshots.json` (each page's rendered content, sent in the HTML for search engines). Run it after any change to `public/index.html`: snapshots made from an older page are ignored, and `npm test` fails until they are rebuilt.

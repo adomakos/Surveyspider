@@ -16,6 +16,15 @@ const ADMIN_CODE = process.env.ADMIN_CODE || "";
 const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
 const AI_LIMIT = Number(process.env.AI_REQUESTS_PER_HOUR) || 40; // per visitor
 const client = process.env.ANTHROPIC_API_KEY ? new Anthropic() : null;
+// When Anthropic rejects the key, AI is switched off on the pages (me.ai = false) until a check succeeds.
+// The check lists models, which costs nothing; it runs at start and every hour.
+let aiKeyBadAt = 0;
+const aiReady = () => !!client && !aiKeyBadAt;
+async function checkAIKey() {
+  if (!client) return;
+  try { await client.models.list({ limit: 1 }); aiKeyBadAt = 0; }
+  catch (e) { if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) { if (!aiKeyBadAt) console.error("Anthropic API key rejected: AI features are hidden until it is replaced."); aiKeyBadAt = Date.now(); } }
+}
 const scrypt = promisify(scryptCb);
 // Sign-in. Google is optional: set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to turn it on.
 const GOOGLE_ID = process.env.GOOGLE_CLIENT_ID || "", GOOGLE_SECRET = process.env.GOOGLE_CLIENT_SECRET || "";
@@ -78,7 +87,9 @@ const PUBLIC_SECTIONS = /^\/(about|practices|training|surveys|analytics|consulta
 // NOINDEX=1 marks a staging copy: robots.txt blocks everything and every page says noindex. Read per request.
 const staging = () => process.env.NOINDEX === "1";
 // Merged pages (see docs/navigation-audit.md): old address → the page that replaced it.
-const MERGED_PAGES = { "/analytics": "/practices/data-intelligence", "/resources/articles": "/resources", "/resources/case-studies": "/resources", "/resources/videos": "/resources" };
+const MERGED_PAGES = { "/analytics": "/practices/data-intelligence", "/resources/articles": "/resources", "/resources/case-studies": "/resources", "/resources/videos": "/resources",
+  // Folded into the About overview; testimonials return to the menu once there are real ones.
+  "/about/mission": "/about", "/about/vision": "/about", "/about/organisation": "/about", "/resources/testimonials": "/resources" };
 const SOCIAL = existsSync(path.join(here, "public", "social.jpg")) ? readFileSync(path.join(here, "public", "social.jpg")) : null;
 const DEFAULT_TITLE = "Afrimetrica — Data, Research, Advisory and Executive Education";
 const DEFAULT_DESC = "An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.";
@@ -190,9 +201,9 @@ function who(req) {
 // everything stays free during the launch. Team members use their team's plan.
 const PLAN_DEFS = {
   basic: { name: "Basic", maxQuestions: 10, types: ["single", "multi", "rating", "text"], perSurvey: 60, ai: ["draft"], aiMaxQuestions: 10 },
-  standard: { name: "Standard Monthly", perMonth: 1000, ai: ["draft"] },
-  advantage: { name: "Advantage Annual", perYear: 15000, ai: ["draft", "check", "analyse"] },
-  premier: { name: "Premier Annual", perYear: 40000, ai: ["draft", "check", "analyse"] },
+  standard: { name: "Standard", perMonth: 1000, ai: ["draft"] },
+  advantage: { name: "Advantage", perYear: 15000, ai: ["draft", "check", "analyse"] },
+  premier: { name: "Premier", perYear: 40000, ai: ["draft", "check", "analyse"] },
   team: { name: "Team Standard", perYear: 50000, ai: ["draft", "check"], team: true },
   "team-premier": { name: "Team Premier", perYear: 100000, ai: ["draft", "check", "analyse"], team: true },
   enterprise: { name: "Enterprise", perYear: 0, ai: ["draft", "check", "analyse"], team: true },
@@ -647,6 +658,7 @@ async function handleAI(req, res, me) {
   const plan = planFor(me.user.id), purpose = isObj(body) && ["draft", "check", "analyse"].includes(body.purpose) ? body.purpose : "analyse";
   if (plan && !plan.ai.includes(purpose)) return fail(res, 403, "invalid_argument", `This AI feature isn't included in your ${plan.name} plan. Upgrade to use it.`);
   if (!client) return fail(res, 503, "sampling_disabled", "AI is not configured on this server.");
+  if (aiKeyBadAt) return fail(res, 503, "sampling_disabled", "The server's Anthropic API key was rejected.");
   if (!allowAI(me.uid || req.socket.remoteAddress)) return fail(res, 429, "rate_limited", "Too many AI requests. Try again later.");
   const messages = toMessages(body && body.input);
   if (!messages) return fail(res, 400, "invalid_request", "Send a prompt string or a list of turns ending with a user turn.");
@@ -670,7 +682,7 @@ async function handleAI(req, res, me) {
   } catch (e) {
     if (ctl.signal.aborted) return;
     if (e instanceof Anthropic.RateLimitError) return fail(res, 429, "rate_limited", "The AI service is busy. Try again shortly.");
-    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) return fail(res, 503, "sampling_disabled", "The server's Anthropic API key was rejected.");
+    if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) { aiKeyBadAt = Date.now(); return fail(res, 503, "sampling_disabled", "The server's Anthropic API key was rejected."); }
     if (e instanceof Anthropic.BadRequestError) return fail(res, 400, "invalid_request", "The AI request was not accepted.");
     console.error("AI error", e);
     return fail(res, 502, "upstream_error", "The AI service could not be reached.");
@@ -687,7 +699,7 @@ async function handleApi(req, res, url) {
   const needUser = () => fail(res, 401, "auth_required", "Sign in or create a free account to continue.");
   const uid = me.uid;
 
-  if (kind === "me" && m === "GET") return send(res, 200, { uid, user: publicUser(me.user), isAdmin: me.isAdmin, ai: !!client, google: !!(GOOGLE_ID && GOOGLE_SECRET), emailReset: !!RESEND_KEY, ...(me.user ? planInfo(me.user.id) : {}), notify: me.isAdmin ? !!(RESEND_KEY && ADMIN_EMAILS.length) : undefined });
+  if (kind === "me" && m === "GET") return send(res, 200, { uid, user: publicUser(me.user), isAdmin: me.isAdmin, ai: aiReady(), aiKeyRejected: !!(me.isAdmin && aiKeyBadAt), google: !!(GOOGLE_ID && GOOGLE_SECRET), emailReset: !!RESEND_KEY, ...(me.user ? planInfo(me.user.id) : {}), notify: me.isAdmin ? !!(RESEND_KEY && ADMIN_EMAILS.length) : undefined });
 
   if (kind === "data" && m === "GET") {
     // Pages poll this. If nothing has changed since this visitor's last copy, say so without rebuilding it.
@@ -717,7 +729,7 @@ async function handleApi(req, res, url) {
       .map((c) => ({ ...c, sessions: (c.sessions || []).map((s) => ({ ...s, taken: live.filter((e) => e.courseId === c.id && e.sessionId === s.id).length })) }));
     const enrollments = Object.values(db.enrollments).filter((x) => me.isAdmin || x.userId === uid);
     const enquiries = Object.values(db.enquiries).filter((x) => me.isAdmin || x.requesterId === uid);
-    return send(res, 200, { studies, responses, counts, totals, actions, fieldwork, courses, enrollments, enquiries, settings: publicSettings(), profile: db.profiles[uid] || null, ai: !!client }, { ETag: etag });
+    return send(res, 200, { studies, responses, counts, totals, actions, fieldwork, courses, enrollments, enquiries, settings: publicSettings(), profile: db.profiles[uid] || null, ai: aiReady() }, { ETag: etag });
   }
 
   if (kind === "public" && okId(id)) {
@@ -1141,5 +1153,6 @@ export const server = http.createServer(async (req, res) => {
   }
 });
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  checkAIKey(); setInterval(checkAIKey, 3600e3).unref();
   server.listen(PORT, () => console.log(`Afrimetrica running on port ${PORT}. AI ${client ? "on (" + MODEL + ")" : "off: set ANTHROPIC_API_KEY"}. Google sign-in ${GOOGLE_ID && GOOGLE_SECRET ? "on" : "off"}. Reset emails ${RESEND_KEY ? "on (from " + EMAIL_FROM + ")" : "off: set RESEND_API_KEY"}. Data in ${DATA_DIR}.`));
 }

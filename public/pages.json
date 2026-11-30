@@ -2,8 +2,8 @@
  {
   "path": "/",
   "title": "Afrimetrica — Data, Research, Advisory and Executive Education",
-  "description": "An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education, supported by digital solutions. We help governments, businesses, development institutions and civil society organisations generate credible evidence and ",
-  "h1": "Data. Research. Advisory. Executive Education."
+  "description": "Research and evaluation, data analysis, strategy advice and executive education for governments, development partners, universities, NGOs and companies.",
+  "h1": "Evidence, analysis and skills for better decisions in Africa."
  },
  {
   "path": "/about",
@@ -25,28 +25,10 @@
   "canonical": "/training/certificates"
  },
  {
-  "path": "/about/mission",
-  "title": "Why we exist | Afrimetrica",
-  "description": "Why we exist: To help governments, businesses, development institutions and civil society organisations make better decisions and deliver results, by providing reliable data, credible research and practical advice, and by building their people's skills.",
-  "h1": "Why we exist"
- },
- {
-  "path": "/about/organisation",
-  "title": "One firm, five business units | Afrimetrica",
-  "description": "Afrimetrica operates as a single firm organised into five business units. Each business unit focuses on one way of helping clients make better decisions, and the business units work together on larger assignments.",
-  "h1": "One firm, five business units"
- },
- {
   "path": "/about/team",
   "title": "Our people | Afrimetrica",
   "description": "The specialists who deliver Afrimetrica's research, analysis, advice and teaching, supported by an expert network of specialists and field staff across Africa.",
   "h1": "Our people"
- },
- {
-  "path": "/about/vision",
-  "title": "The future we are working towards | Afrimetrica",
-  "description": "The future we are working towards: An Africa where every organisation, government and NGO has the data, evidence and skilled people it needs to make good decisions and deliver results.",
-  "h1": "The future we are working towards"
  },
  {
   "path": "/analytics/data-security",
@@ -420,12 +402,6 @@
   "title": "Press releases and news | Afrimetrica",
   "description": "Announcements about Afrimetrica, new programmes and published research.",
   "h1": "Press releases and news"
- },
- {
-  "path": "/resources/testimonials",
-  "title": "What delegates and clients say | Afrimetrica",
-  "description": "What delegates and clients say: We publish only real comments from course delegates and clients, with their permission. Testimonials will appear here as courses and projects are completed.",
-  "h1": "What delegates and clients say"
  },
  {
   "path": "/surveys",
