@@ -60,9 +60,22 @@ const GOOGLE_VERIFY = (process.env.GOOGLE_SITE_VERIFICATION || "").trim().replac
 // Bing Webmaster Tools works the same way (BING_SITE_VERIFICATION); Bing also feeds DuckDuckGo and Yahoo.
 const BING_VERIFY = (process.env.BING_SITE_VERIFICATION || "").trim().replace(/^.*content="([^"]+)".*$/s, "$1");
 const SITE_VERIFY = (/^[A-Za-z0-9_-]{10,100}$/.test(GOOGLE_VERIFY) ? `<meta name="google-site-verification" content="${GOOGLE_VERIFY}">` : "") + (/^[A-Za-z0-9]{10,100}$/.test(BING_VERIFY) ? `<meta name="msvalidate.01" content="${BING_VERIFY}">` : "");
-const SHELL_HEAD = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education."><link rel="icon" type="image/svg+xml" href="/icon.svg">${SITE_VERIFY}<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>`;
+const SHELL_HEAD = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="afrimetrica-server" content="1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education."><link rel="icon" type="image/svg+xml" href="/icon.svg">${SITE_VERIFY}<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>`;
 const INDEX_HTML = readFileSync(path.join(here, "public", "index.html"), "utf8");
-const PAGE = SHELL_HEAD + INDEX_HTML + "</body></html>";
+// The page's one script and one stylesheet are sent as separate files named by their content (app.<hash>.js/.css) and
+// cached for a year, so after the first visit a page load is only its HTML (about 20 KB instead of 786 KB).
+const ASSETS = new Map();
+const assetName = (body, ext) => `app.${createHash("sha256").update(body).digest("hex").slice(0, 16)}.${ext}`;
+const SHELL_BODY = INDEX_HTML
+  .replace(/<style>([\s\S]*?)<\/style>/, (_, css) => { const n = assetName(css, "css"); ASSETS.set(n, { type: "text/css; charset=utf-8", body: Buffer.from(css) }); return `<link rel="stylesheet" href="/${n}">`; })
+  .replace(/<script>([\s\S]*?)<\/script>/, (_, js) => { const n = assetName(js, "js"); ASSETS.set(n, { type: "text/javascript; charset=utf-8", body: Buffer.from(js) }); return `<script src="/${n}" defer></script>`; });
+const PAGE = SHELL_HEAD + SHELL_BODY + "</body></html>";
+// Pages carry an ETag, so a browser that already has an unchanged page gets a short "not modified" answer.
+function sendPage(req, res, status, html) {
+  const tag = `W/"${createHash("sha1").update(html).digest("base64url").slice(0, 22)}"`;
+  if (status === 200 && req.headers["if-none-match"] === tag) { res.writeHead(304, { ETag: tag, "Cache-Control": "no-cache" }); return res.end(); }
+  res.writeHead(status, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache", ETag: tag }); return res.end(html);
+}
 const ICON = readFileSync(path.join(here, "public", "icon.svg"));
 // Browser libraries served from this site rather than a CDN (see public/vendor/README.md). Only these exact names.
 // Brand fonts (public/fonts): only these exact file names are served.
@@ -1123,8 +1136,9 @@ export const server = http.createServer(async (req, res) => {
       res.writeHead(ok ? 200 : 400, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
       return res.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mailing list | Afrimetrica</title></head><body style="font-family:Arial,sans-serif;max-width:560px;margin:60px auto;padding:0 16px;color:#0e1d3a"><h1 style="font-size:1.5rem">${ok ? "You've left the mailing list" : "That link didn't work"}</h1><p>${ok ? "We won't email you about courses, guides or events again." : "The link may be incomplete. Copy the whole link from the email, or reply to the email and we'll remove you."}</p><p><a href="/">Go to afrimetrica.com</a></p></body></html>`);
     }
+    if (/^\/app\.[0-9a-f]{16}\.(js|css)$/.test(url.pathname) && ASSETS.has(url.pathname.slice(1))) { const a = ASSETS.get(url.pathname.slice(1)); res.writeHead(200, { "Content-Type": a.type, "Cache-Control": "public, max-age=31536000, immutable" }); return res.end(a.body); }
     if (url.pathname === "/icon.svg") { res.writeHead(200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" }); return res.end(ICON); }
-    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(pageHtml(PAGES.get("/") || { path: "/" }, baseUrl(req), true)); }
+    if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) return sendPage(req, res, 200, pageHtml(PAGES.get("/") || { path: "/" }, baseUrl(req), true));
     // Pages merged into others: permanent redirects, keeping any query string.
     // Old app addresses and capitalised paths go to the page people meant.
     { const ALIASES = { "/library": "/resources", "/paper-to-pen": "/paper-survey" };
@@ -1142,10 +1156,9 @@ export const server = http.createServer(async (req, res) => {
       // A public page: known ones are listed for search engines; others still open in the app but aren't indexed.
       // A course added in the admin area has its own address once it's published.
       const bk = url.pathname.match(/^\/training\/booking\/([a-z0-9_-]+)$/), bc = bk && db.courses[bk[1]] && db.courses[bk[1]].status === "published" ? db.courses[bk[1]] : null;
-      if (bc) { res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(pageHtml({ path: url.pathname, title: `${bc.title} | Afrimetrica Executive Education`, description: bc.summary || DEFAULT_DESC, h1: bc.title }, baseUrl(req), true)); }
+      if (bc) return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: `${bc.title} | Afrimetrica Executive Education`, description: bc.summary || DEFAULT_DESC, h1: bc.title }, baseUrl(req), true));
       const known = PAGES.has(url.pathname);
-      res.writeHead(known ? 200 : 404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
-      return res.end(pageHtml(known ? PAGES.get(url.pathname) : { path: url.pathname }, baseUrl(req), known));
+      return sendPage(req, res, known ? 200 : 404, pageHtml(known ? PAGES.get(url.pathname) : { path: url.pathname }, baseUrl(req), known));
     }
     // Anything else a browser asks for gets the site with a "page not found" message (still a 404).
     if (req.method === "GET" && !/\.[a-z0-9]{2,5}$/i.test(url.pathname) && !url.pathname.startsWith("/api/")) { res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(pageHtml({ path: url.pathname }, baseUrl(req), false)); }

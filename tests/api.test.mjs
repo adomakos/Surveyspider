@@ -85,6 +85,16 @@ const oneCourse = JSON.parse(readFileSync(new URL("../public/pages.json", import
 const subjHtml = await (await fetch(base + oneCourse.path)).text();
 check("a one-course subject page points search engines to its course and isn't in the sitemap", subjHtml.includes(`<link rel="canonical" href="https://surveyspider.test${oneCourse.canonical}">`) && !smText.includes(`<loc>https://surveyspider.test${oneCourse.path}</loc>`) && smText.includes(`<loc>https://surveyspider.test${oneCourse.canonical}</loc>`));
 check("pages without real content yet are left out of the sitemap", !/case-studies|\/videos</.test(smText));
+{
+  // Slow connections: the page's script and styles are separate files cached for a year; pages answer 304 when unchanged.
+  const r1 = await fetch(base + "/about"), h1 = await r1.text(), js = h1.match(/<script src="(\/app\.[0-9a-f]{16}\.js)" defer><\/script>/), css = h1.match(/<link rel="stylesheet" href="(\/app\.[0-9a-f]{16}\.css)">/);
+  const jr = js && await fetch(base + js[1]), cr = css && await fetch(base + css[1]);
+  check("pages load their script and styles as long-cached files, not inline", !!js && !!css && jr.status === 200 && /immutable/.test(jr.headers.get("cache-control")) && /javascript/.test(jr.headers.get("content-type")) && cr.status === 200 && /text\/css/.test(cr.headers.get("content-type")) && h1.length < 60000 && !/<script>/.test(h1));
+  check("an unchanged page answers 304 to a browser that has it", (await fetch(base + "/about", { headers: { "If-None-Match": r1.headers.get("etag") } })).status === 304 && !!r1.headers.get("etag"));
+  check("unknown asset names are not served", (await fetch(base + "/app.0000000000000000.js")).status === 404);
+  check("pages say they come from Afrimetrica's own server (no demo mode on a bad connection)", h1.includes('<meta name="afrimetrica-server" content="1">'));
+  check("menu and footer links are in the HTML for browsers without JavaScript", /<nav class="tabs" id="tabs" aria-label="Main"><a href="\/about">About Us<\/a>/.test(h1) && /<footer class="gutter" id="foot"><div class="foot-inner">/.test(h1));
+}
 check("descriptions are kept to search-result length", [homeHtml, aboutHtml, courseHtml].every((h) => (h.match(/<meta name="description" content="([^"]*)"/) || [, "x".repeat(999)])[1].length <= 170));
 const unknown = await fetch(base + "/training/course/not-a-course");
 check("unknown public addresses still open the app but aren't indexed", unknown.status === 404 && (await unknown.text()).includes('<meta name="robots" content="noindex">'));
@@ -147,7 +157,8 @@ const pic = await fetch(base + "/photos/p01-homepage-collaboration.webp");
 check("website photos are served", pic.status === 200 && pic.headers.get("content-type") === "image/webp" && (await pic.arrayBuffer()).byteLength > 1000);
 {
   // Every image the pages use is served, with its phone-sized copy where one is declared; reference-only images are never published.
-  const page = await (await fetch(base + "/")).text();
+  const html = await (await fetch(base + "/")).text();
+  const page = html + await (await fetch(base + html.match(/<script src="(\/app\.[0-9a-f]{16}\.js)"/)[1])).text();
   const used = [...page.matchAll(/\["([a-z0-9-]+\.webp)", "[^"]*", "[^"]*", "([^"]*)"(, true)?\]/g)];
   const missing = [];
   for (const [, f, , small] of used) { if ((await fetch(base + "/photos/" + f)).status !== 200) missing.push(f); if (small && (await fetch(base + "/photos/" + f.replace(".webp", "-640.webp"))).status !== 200) missing.push(f + " (640)"); }

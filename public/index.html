@@ -206,7 +206,7 @@ details summary { cursor: pointer; font-size: 0.88rem; font-weight: 500; }
 .take:has(.mx) { max-width: 960px; } /* surveys with grids get room for the statements */
 .opts { display: flex; flex-direction: column; gap: 6px; }
 .opt { flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font-weight: 400; font-size: 0.95rem; cursor: pointer; }
-.opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.opt:has(input:checked), .opt.is-checked { border-color: var(--accent); background: var(--accent-soft); }
 .scale { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 6px; }
 .scale .opt { justify-content: center; flex-direction: column; gap: 4px; font-family: var(--font-mono); padding: 10px 2px; }
 .likert .opt { font-family: var(--font-body); font-size: 0.84rem; text-align: center; line-height: 1.3; padding: 10px 6px; }
@@ -286,7 +286,7 @@ td.n { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-
 .rm-rec { font-size: 0.88rem; border-top: 1px solid rgba(255, 255, 255, 0.15); padding-top: 10px; }
 .rm-rec b { color: var(--gold-hi); display: block; font-family: var(--font-display); font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 2px; }
 .tag { font-family: var(--font-display); font-weight: 700; font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
-.tag.good { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+.tag.good { background: rgba(31, 122, 77, 0.14); background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
 .tag.warn { background: var(--signal-soft); color: var(--signal); }
 .tag.info { background: var(--gold-soft); color: var(--gold); }
 .report-mock .tag.good { color: #84e2b3; }
@@ -730,7 +730,7 @@ a.venue:hover, .venue-btn:hover { box-shadow: inset 0 0 0 1px var(--gold); }
 .hero-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 .m-cta { display: none; }
 @media (max-width: 900px) { .m-cta { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; gap: 12px; align-items: center; justify-content: space-between; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(14, 29, 58, 0.12); padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
-  .m-cta .btn { flex: 1; justify-content: center; } .m-cta span { font-size: 0.85rem; color: var(--muted); white-space: nowrap; } main:has(.m-cta) + #foot { padding-bottom: 84px; } }
+  .m-cta .btn { flex: 1; justify-content: center; } .m-cta span { font-size: 0.85rem; color: var(--muted); white-space: nowrap; } main:has(.m-cta) + #foot, body.has-mcta #foot { padding-bottom: 84px; } }
 .acct-menu summary { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.28); color: #fff; }
 .acct-pop { color: var(--ink); }
 @media (max-width: 560px) { .brand img.logo-header { height: 40px; } }
@@ -808,7 +808,7 @@ footer .foot-inner { border-top: 0; padding-top: 0; }
 .audience { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
 .audience b { display: block; margin-bottom: 4px; }
 .person-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
-.person-meta .pill { font-size: 0.72rem; }
+.person-meta .pill { font-size: max(12px, 0.75rem); }
 .people-filter { gap: 8px; }
 
 /* accessibility: skip link, focus ring and focus never hidden under the sticky header (WCAG 2.2: 2.4.1, 2.4.7, 2.4.11, 1.4.11) */
@@ -849,6 +849,32 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
 .flow span { color: var(--muted); font-size: 0.92rem; }
 .flow .flow-links { font-size: var(--step--1); }
 @media (max-width: 860px) { .flow { grid-template-columns: 1fr; gap: var(--space-5); } .flow li:not(:last-child)::after { top: auto; bottom: calc(-1 * var(--space-5)); left: 30px; right: auto; width: 0; height: var(--space-5); border-top: 0; border-left: 2px solid var(--gold); } }
+
+/* ---- Small screens, touch and older browsers (device test, 30 November 2026) ---- */
+/* D3: the results survey picker shrinks to the screen */
+label.inline { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+#resultsPick { min-width: 0; max-width: 100%; }
+@media (max-width: 480px) { #resultsPick { width: 100%; } }
+/* D5: one header row on small phones; D4: the account menu opens on screen */
+@media (max-width: 389px) {
+  .brand img.logo-header { height: 32px; }
+  .menu-btn { font-size: 0; gap: 0; padding: 12px; }
+  .acct { margin-left: 6px; }
+  .acct .btn.small { padding-inline: 10px; }
+  .topbar-inner { gap: 8px; }
+}
+@media (max-width: 400px) { .acct-pop { position: fixed; left: 16px; right: 16px; top: 64px; min-width: 0; } }
+/* D8: the phone course bar keeps only its button on the narrowest screens */
+@media (max-width: 359px) { .m-cta span { display: none; } }
+/* D9: nothing below 12px */
+.pill, .tag, .subnav-label, .tier-badge, .new-badge, .avatar, th, .rm-rec b { font-size: max(12px, 0.75rem); }
+/* D10: easier tapping on breadcrumbs, footer and small controls */
+.crumbs a, #foot a, .tabs a.nav-mail { display: inline-block; padding-block: 6px; }
+#foot .hint { line-height: 2; }
+.slide-play { min-height: 32px; padding-inline: 12px; }
+.linkbtn { min-height: 32px; }
+/* D11: Safari ignores scrollbar-width; hide the bars on the sideways menus there too */
+.tabs::-webkit-scrollbar, .subnav-links::-webkit-scrollbar, .subtabs::-webkit-scrollbar { display: none; }
 </style>
 
 <a class="skip" href="#main">Skip to main content</a>
@@ -858,7 +884,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
       <img class="logo-header" src="/photos/logo-header.webp" width="211" height="52" alt="Afrimetrica: Data, Research, Advisory, Executive Education">
     </a>
     <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="tabs"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
-    <nav class="tabs" id="tabs" aria-label="Main"></nav>
+    <nav class="tabs" id="tabs" aria-label="Main"><a href="/about">About Us</a><a href="/practices">What We Do</a><a href="/training">Executive Education</a><a href="/surveys">Surveys</a><a href="/resources">Insights</a><a href="/contact">Contact</a></nav>
     <div class="acct" id="acct"></div>
   </div>
   <div id="navDrop" class="nav-drop" hidden></div>
@@ -866,7 +892,8 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
 <nav class="subnav gutter" id="subnav" aria-label="Afrimetrica Surveys" hidden></nav>
 <div class="gutter"><div class="banner" id="banner" hidden></div></div>
 <main class="gutter" id="main"></main>
-<footer class="gutter" id="foot"></footer>
+<footer class="gutter" id="foot"><div class="foot-inner"><div><b>Afrimetrica</b> · Data. Research. Advisory. Executive Education.<br><span class="hint"><a href="/about">About Us</a> · <a href="/practices">What We Do</a> · <a href="/training">Executive Education</a> · <a href="/surveys">Surveys</a> · <a href="/resources">Insights</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Terms of use</a></span><br>Contact: info@afrimetrica.com</div></div></footer>
+<noscript><style>@media (max-width: 720px) { .tabs { display: flex !important; flex-wrap: wrap; order: 3; flex: 1 0 100%; } .tabs a { padding: 10px 12px; min-height: 44px; } .menu-btn { display: none !important; } }</style><div class="gutter"><p class="hint" style="margin:8px auto;max-width:1180px">Forms and survey tools need JavaScript. You can email us at info@afrimetrica.com.</p></div></noscript>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -1063,6 +1090,19 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
   }
 
   // ---------- storage backends ----------
+  // Own server unreachable: keep the live site (saves go to the server and fail with a clear message), tell the visitor,
+  // and keep trying in the background.
+  // Chosen answers get a class as well as the :has() rule, for browsers without :has() (Firefox before 121, older Android).
+  document.addEventListener("change", (e) => { const o = e.target.closest && e.target.closest(".opt"); if (!o) return; const grp = o.closest(".opts, .scale, .likert, fieldset") || o.parentElement; grp.querySelectorAll(".opt").forEach((x) => x.classList.toggle("is-checked", !!x.querySelector("input:checked"))); });
+  new MutationObserver(() => document.body.classList.toggle("has-mcta", !!document.querySelector("#main .m-cta"))).observe(document.getElementById("main"), { childList: true });
+  function startOffline() {
+    API = true; S.mode = "live"; DL = browserDL; S.offline = true;
+    S.notice = "We can't reach Afrimetrica right now. Check your connection; we'll keep trying, and you can keep reading.";
+    render();
+    const t = setInterval(async () => {
+      try { const me = await api("GET", "/api/me"); if (me && me.uid) { clearInterval(t); S.offline = false; S.notice = ""; await startServer(me); toast("Connected again."); } } catch (e) {}
+    }, 15000);
+  }
   function startDemo(msg) {
     S.mode = "demo"; S.uid = "demo-you"; S.isOwner = true;
     demo = ls.get("cohortly-demo") || { studies: {}, responses: {}, profile: null };
@@ -3676,8 +3716,12 @@ ${richSummary(st, rows)}`;
     const item = { id: newId("eq"), type, requesterId: S.uid, status: "new", createdAt: Date.now(),
       contact: { name: v("name"), email: v("email").toLowerCase(), phone: v("phone"), organisation: v("org") },
       subject: v("subject"), message: v("msg"), details: { service: v("service"), timeline: v("timeline"), budget: v("budget") } };
+    // If sending fails (often a dropped mobile connection), put back everything the visitor typed.
+    const form = $(`#eq-${type}-name`) && $(`#eq-${type}-name`).form;
+    const kept = form ? [...form.elements].filter((el) => el.id).map((el) => [el.id, el.type === "checkbox" || el.type === "radio" ? el.checked : el.value]) : [];
     const ok = await save(() => backend.putPriv("enquiries", item), type === "mailing" ? "You're on the mailing list. Check your email for a confirmation." : "Thank you. Your enquiry has been sent.");
-    if (ok) { S.enqSent[key] = true; render(); }
+    if (ok) { S.enqSent[key] = true; render(); return; }
+    for (const [id, v] of kept) { const el = document.getElementById(id); if (!el) continue; if (el.type === "checkbox" || el.type === "radio") el.checked = v; else el.value = v; }
   }
 
   // ---------- pages ----------
@@ -6231,7 +6275,16 @@ ${im.text.slice(0, 60000)}
     route(); render();
     const c = window.claude;
     if (!c || typeof c.use !== "function") {
-      if (/^https?:$/.test(location.protocol)) { try { const me = await api("GET", "/api/me"); if (me && me.uid) { await startServer(me); return; } } catch (e) {} }
+      if (/^https?:$/.test(location.protocol)) {
+        // Pages from Afrimetrica's own server carry a marker: there, a failed first request means a bad connection, so
+        // we retry and then say so, instead of switching to the in-browser demo.
+        const own = !!document.querySelector('meta[name="afrimetrica-server"]');
+        for (const wait of own ? [0, 1500, 4000] : [0]) {
+          if (wait) await new Promise((r) => setTimeout(r, wait));
+          try { const me = await api("GET", "/api/me"); if (me && me.uid) { await startServer(me); return; } } catch (e) {}
+        }
+        if (own) { startOffline(); return; }
+      }
       DL = browserDL; startDemo(); return;
     }
     let db = null, user = null;
