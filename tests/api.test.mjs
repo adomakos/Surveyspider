@@ -100,7 +100,7 @@ for (const id of ["data-intelligence", "research-evaluation", "strategy-advisory
 }
 check("the home page uses the new positioning", /<title>Afrimetrica — Data, Research, Advisory and Executive Education<\/title>/.test(homeHtml) && homeHtml.includes('<meta name="description" content="Research and evaluation, data analysis, strategy advice and executive education for governments, development partners, universities, NGOs and companies.'));
 const pageSrc = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
-check("the main menu has What We Do, Executive Education and Insights", pageSrc.includes('["practices", "What We Do"], ["training", "Executive Education"]') && pageSrc.includes('["resources", "Insights"]'));
+check("the main menu has Services, Executive Education and Insights", pageSrc.includes('["practices", "Services"], ["training", "Executive Education"]') && pageSrc.includes('["resources", "Insights"]'));
 check("old unit names are gone from the pages", !/Afrimetrica (Consulting|Analytics|Academy)|Knowledge Hub/.test(pageSrc));
 check("the approach page under Research & Advisory points to About", (await (await fetch(base + "/consultancy/approach")).text()).includes('<link rel="canonical" href="https://surveyspider.test/about/approach">'));
 check("the certificates page under About points search engines to the Executive Education one", (await (await fetch(base + "/about/certificates")).text()).includes('<link rel="canonical" href="https://surveyspider.test/training/certificates">') && !smText.includes("<loc>https://surveyspider.test/about/certificates</loc>"));
