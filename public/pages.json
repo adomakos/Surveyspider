@@ -20,7 +20,7 @@
  {
   "path": "/about/certificates",
   "title": "Certificates of completion | Afrimetrica",
-  "description": "Certificates of completion: Afrimetrica Executive Education issues certificates of completion. They confirm that a participant attended and completed a course, and show the course title, its length, the dates and the venue (or \"live online\").",
+  "description": "Certificates of completion: Afrimetrica Executive Education issues certificates of completion. They confirm that a delegate attended and completed a course, and show the course title, its length, the dates and the venue (or \"live online\").",
   "h1": "Certificates of completion",
   "canonical": "/training/certificates"
  },
@@ -412,7 +412,7 @@
  {
   "path": "/resources/catalogues/training",
   "title": "Training course catalogue | Afrimetrica",
-  "description": "Training course catalogue: Executive education and professional training. Every course runs in the classroom in our venues across Africa and in selected cities in Europe, North America and Asia, live online or in-house. Ask us for dates and fees. Participants receive a certificate of completion (not",
+  "description": "Training course catalogue: Executive education and professional training. Every course runs in the classroom in our venues across Africa and in selected cities in Europe, North America and Asia, live online or in-house. Ask us for dates and fees. Delegates receive a certificate of completion (not an",
   "h1": "Training course catalogue"
  },
  {
@@ -423,9 +423,9 @@
  },
  {
   "path": "/resources/testimonials",
-  "title": "What participants and clients say | Afrimetrica",
-  "description": "What participants and clients say: We publish only real comments from course participants and clients, with their permission. Testimonials will appear here as courses and projects are completed.",
-  "h1": "What participants and clients say"
+  "title": "What delegates and clients say | Afrimetrica",
+  "description": "What delegates and clients say: We publish only real comments from course delegates and clients, with their permission. Testimonials will appear here as courses and projects are completed.",
+  "h1": "What delegates and clients say"
  },
  {
   "path": "/surveys",
@@ -520,7 +520,7 @@
  {
   "path": "/training/certificates",
   "title": "Certificates of completion | Afrimetrica",
-  "description": "Every participant who attends and completes an Afrimetrica Executive Education course receives a certificate of completion.",
+  "description": "Every delegate who attends and completes an Afrimetrica Executive Education course receives a certificate of completion.",
   "h1": "Certificates of completion"
  },
  {
