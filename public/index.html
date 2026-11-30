@@ -4328,6 +4328,13 @@ ${richSummary(st, rows)}`;
   ].map(([id, cat, title, days, level, summary, objectives, audience, outline]) => ({ id, cat, title, days, level, summary, objectives, audience, outline }));
   const catName = (k) => SUBJECTS[k] || k;
   // "Half day", "1 day", "5 days"
+  // How every course is taught: shown on catalogue course pages and on courses added in the admin area.
+  const teachingMethods = () => `<p class="muted">This is learning by doing, not a series of lectures. Delegates spend most of their time making decisions, debating them with peers and seeing what works, so the skills stay with them long after the course ends.</p>
+            <ul class="ticks small"><li><div><b>The Harvard case teaching method</b><span>Delegates step into the shoes of the people who had to decide, weigh the evidence and argue their case, guided by a facilitator rather than told the answer.</span></div></li>
+              <li><div><b>Real case studies</b><span>Cases are drawn from real organisations and real decisions, including African and international examples, so delegates can compare their judgement with what actually happened.</span></div></li>
+              <li><div><b>Simulations</b><span>Realistic exercises put delegates under the time pressure and uncertainty of real work, and show the consequences of each choice.</span></div></li>
+              <li><div><b>Role play</b><span>Delegates rehearse the conversations that matter, from the boardroom to the front line, in a safe setting before doing it for real.</span></div></li>
+              <li><div><b>Your own challenges</b><span>Short, focused input opens each session, with time to apply the ideas to delegates' own organisations, questions and data. Each delegate leaves with a personal action plan.</span></div></li></ul>`;
   const daysLabel = (c) => (c.days < 1 ? "Half day" : c.days === 1 ? "1 day" : `${c.days} days`);
   const groupName = (g) => (GROUPS.find(([x]) => x === g) || [g, g])[1];
   const catCourse = (id) => CATALOGUE.find((c) => c.id === id);
@@ -4456,12 +4463,7 @@ ${richSummary(st, rows)}`;
           <section class="card"><h2>What you will be able to do</h2><ul class="ticks small">${c.objectives.map((o) => `<li><div><span>${esc(o)}</span></div></li>`).join("")}</ul></section>
           <section class="card"><h2>Who should attend</h2><p>${esc(c.audience)}</p></section>
           <section class="card"><h2>Course outline</h2><ol class="outline">${c.outline.map(([t, topics], i) => `<li><span class="eyebrow gold">${c.days < 1 ? "Session" : "Day"} ${i + 1}</span><b>${esc(t)}</b><span class="muted">${esc(topics)}</span></li>`).join("")}</ol></section>
-          <section class="card"><h2>How the course is taught</h2><p class="muted">This is learning by doing, not a series of lectures. Delegates spend most of their time making decisions, debating them with peers and seeing what works, so the skills stay with them long after the course ends.</p>
-            <ul class="ticks small"><li><div><b>The Harvard case teaching method</b><span>Delegates step into the shoes of the people who had to decide, weigh the evidence and argue their case, guided by a facilitator rather than told the answer.</span></div></li>
-              <li><div><b>Real case studies</b><span>Cases are drawn from real organisations and real decisions, including African and international examples, so delegates can compare their judgement with what actually happened.</span></div></li>
-              <li><div><b>Simulations</b><span>Realistic exercises put delegates under the time pressure and uncertainty of real work, and show the consequences of each choice.</span></div></li>
-              <li><div><b>Role play</b><span>Delegates rehearse the conversations that matter, from the boardroom to the front line, in a safe setting before doing it for real.</span></div></li>
-              <li><div><b>Your own challenges</b><span>Short, focused input opens each session, with time to apply the ideas to delegates' own organisations, questions and data. Each delegate leaves with a personal action plan.</span></div></li></ul>
+          <section class="card"><h2>How the course is taught</h2>${teachingMethods()}
             <p class="muted">Software courses are taught hands-on: bring a laptop, or ask us about equipment. Materials, templates and exercise files are yours to keep.</p>
             <h3>Certificate</h3><p class="muted">Delegates who attend and complete the course receive an Afrimetrica Executive Education certificate of completion. It is not an accredited academic qualification.</p></section>
         </div>
@@ -4503,6 +4505,7 @@ ${richSummary(st, rows)}`;
           <section class="card prose"><p class="lede-sm">${esc(c.summary)}</p>${sentenceBlocks(c.description)}</section>
           ${c.outcomes && c.outcomes.length ? `<section class="card"><h2>You will be able to</h2><ul class="ticks small">${c.outcomes.map((o) => `<li><div><span>${esc(o)}</span></div></li>`).join("")}</ul></section>` : ""}
           ${c.audience ? `<section class="card"><h2>Who it's for</h2><p class="muted">${esc(c.audience)}</p></section>` : ""}
+          <section class="card"><h2>How the course is taught</h2>${teachingMethods()}</section>
         </div>
         <aside class="stack">
           <section class="card"><h2>Dates and registration</h2>
