@@ -957,7 +957,8 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     actions: [], filter: { key: "", val: "", days: 0 }, studio: { test: "desc", q: null, g: "country", a: "country", b: null, items: null }, chat: {}, actionDraft: null, confirmActDel: null
   };
   let DB = null, DL = null, SAMPLE = null, demo = null, pending = false, API = false;
-  const aiOff = () => (API ? "AI isn't switched on for this site yet. The site owner adds an Anthropic API key in Render to turn it on." : "AI works when this page is open on claude.ai.");
+  // When the server says its key was rejected, say so (with the fix for the site owner) instead of "not switched on".
+  const aiOff = () => (S.aiKeyBad ? (S.isOwner ? "The site's Anthropic API key was rejected. Create a new key at console.anthropic.com and replace ANTHROPIC_API_KEY in Render → Environment." : "AI analysis isn't available right now. Everything else still works.") : API ? "AI isn't switched on for this site yet. The site owner adds an Anthropic API key in Render to turn it on." : "AI works when this page is open on claude.ai.");
 
   // ---------- own-server mode (e.g. hosted on Render): REST API + server-side AI ----------
   function clientToken() {
@@ -1632,7 +1633,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
     if (c === "cancelled") return;
     if (c === "auth_required") { requireSignIn("Sign in to use the AI features. It's free to create an account."); return; }
     if (c === "verify_required") { toast(e.message); renderTabs(); return; }
-    if (c === "not_granted" || c === "sampling_disabled") { SAMPLE = null; toast("AI is turned off for this page. Everything else still works."); }
+    if (c === "not_granted" || c === "sampling_disabled") { SAMPLE = null; S.aiKeyBad = /rejected/i.test((e && e.message) || ""); toast(S.aiKeyBad ? aiOff() : "AI is turned off for this page. Everything else still works."); }
     else if (c === "rate_limited") toast("You've used AI a lot recently. Try again later.");
     else if (c === "invalid_argument" && e.message) toast(e.message);
     else toast(fallback);
