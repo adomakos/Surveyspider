@@ -357,9 +357,9 @@
  },
  {
   "path": "/pricing",
-  "title": "Simple plans. Lower prices. | Afrimetrica",
-  "description": "All prices in US dollars. Every plan includes the survey builder, Word and PDF upload, rating and Likert scales, and charts.",
-  "h1": "Simple plans. Lower prices."
+  "title": "Plans for individuals | Afrimetrica",
+  "description": "Prices in US dollars. Free while we launch: every feature is unlocked at no cost until online payment opens. You will be told before any charge applies, and nothing is charged without your agreement.",
+  "h1": "Plans for individuals"
  },
  {
   "path": "/privacy",
@@ -435,8 +435,8 @@
  },
  {
   "path": "/surveys/help",
-  "title": "Help and answers | Afrimetrica Surveys",
-  "description": "How to create, share and analyse surveys with Afrimetrica Surveys, take part in studies, and download or delete your data.",
+  "title": "Help and answers | Afrimetrica",
+  "description": "How to create, share and analyse surveys, take part in studies, and look after your data.",
   "h1": "Help and answers"
  },
  {

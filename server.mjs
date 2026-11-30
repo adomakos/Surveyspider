@@ -52,7 +52,8 @@ const GOOGLE_VERIFY = (process.env.GOOGLE_SITE_VERIFICATION || "").trim().replac
 const BING_VERIFY = (process.env.BING_SITE_VERIFICATION || "").trim().replace(/^.*content="([^"]+)".*$/s, "$1");
 const SITE_VERIFY = (/^[A-Za-z0-9_-]{10,100}$/.test(GOOGLE_VERIFY) ? `<meta name="google-site-verification" content="${GOOGLE_VERIFY}">` : "") + (/^[A-Za-z0-9]{10,100}$/.test(BING_VERIFY) ? `<meta name="msvalidate.01" content="${BING_VERIFY}">` : "");
 const SHELL_HEAD = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education."><link rel="icon" type="image/svg+xml" href="/icon.svg">${SITE_VERIFY}<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>`;
-const PAGE = SHELL_HEAD + readFileSync(path.join(here, "public", "index.html"), "utf8") + "</body></html>";
+const INDEX_HTML = readFileSync(path.join(here, "public", "index.html"), "utf8");
+const PAGE = SHELL_HEAD + INDEX_HTML + "</body></html>";
 const ICON = readFileSync(path.join(here, "public", "icon.svg"));
 // Browser libraries served from this site rather than a CDN (see public/vendor/README.md). Only these exact names.
 // Brand fonts (public/fonts): only these exact file names are served.
@@ -62,11 +63,22 @@ const VENDOR_DIR = path.join(here, "public", "vendor");
 const VENDOR = new Map(existsSync(VENDOR_DIR) ? readdirSync(VENDOR_DIR).filter((f) => /^[a-z0-9.-]+\.js$/.test(f)).map((f) => [f, readFileSync(path.join(VENDOR_DIR, f))]) : []);
 // Public pages with real addresses, for search engines (written by scripts/build-pages.mjs; see that file).
 const PAGES = new Map((existsSync(path.join(here, "public", "pages.json")) ? JSON.parse(readFileSync(path.join(here, "public", "pages.json"), "utf8")) : [{ path: "/" }]).map((p) => [p.path, p]));
+// Each public page's main content as the browser renders it (written with pages.json by scripts/build-pages.mjs), sent in
+// the HTML so search engines and slow phones see the page before the script runs; the script then draws it as usual.
+// Used only while they were made from this exact index.html, so an out-of-date snapshot is never shown.
+const SNAPSHOTS = (() => {
+  try {
+    const s = JSON.parse(readFileSync(path.join(here, "public", "snapshots.json"), "utf8"));
+    if (s.hash === createHash("sha256").update(INDEX_HTML).digest("hex")) return new Map(Object.entries(s.pages || {}));
+    console.warn("public/snapshots.json is out of date: run scripts/build-pages.mjs. Pages are sent without it.");
+  } catch {}
+  return new Map();
+})();
 const PUBLIC_SECTIONS = /^\/(about|practices|training|surveys|analytics|consultancy|resources|contact|privacy|terms|pricing|paper-survey)(\/[a-z0-9-]+)*$/;
 // NOINDEX=1 marks a staging copy: robots.txt blocks everything and every page says noindex. Read per request.
 const staging = () => process.env.NOINDEX === "1";
 // Merged pages (see docs/navigation-audit.md): old address → the page that replaced it.
-const MERGED_PAGES = { "/analytics": "/practices/data-intelligence", "/resources/articles": "/resources" };
+const MERGED_PAGES = { "/analytics": "/practices/data-intelligence", "/resources/articles": "/resources", "/resources/case-studies": "/resources", "/resources/videos": "/resources" };
 const SOCIAL = existsSync(path.join(here, "public", "social.jpg")) ? readFileSync(path.join(here, "public", "social.jpg")) : null;
 const DEFAULT_TITLE = "Afrimetrica — Data, Research, Advisory and Executive Education";
 const DEFAULT_DESC = "An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.";
@@ -83,7 +95,8 @@ function pageHtml(info, base, known) {
     `<meta property="og:type" content="website"><meta property="og:site_name" content="Afrimetrica"><meta property="og:title" content="${attr(title)}"><meta property="og:description" content="${attr(desc)}"><meta property="og:url" content="${attr(url)}">` +
     (SOCIAL ? `<meta property="og:image" content="${attr(base)}/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : "") +
     (ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : "");
-  return PAGE.replace(`<meta name="description" content="${DEFAULT_DESC}">`, `<meta name="description" content="${attr(desc)}">${head}`).replace(`<title>${DEFAULT_TITLE}</title>`, `<title>${attr(title)}</title>`);
+  return PAGE.replace(`<meta name="description" content="${DEFAULT_DESC}">`, `<meta name="description" content="${attr(desc)}">${head}`).replace(`<title>${DEFAULT_TITLE}</title>`, `<title>${attr(title)}</title>`)
+    .replace(`<main class="gutter" id="main"></main>`, () => `<main class="gutter" id="main">${(known && !info.canonical && SNAPSHOTS.get(info.path)) || ""}</main>`);
 }
 // Photos for the public pages: every .webp in public/photos, read once at start. Only these exact names are served.
 const PHOTO_DIR = path.join(here, "public", "photos");

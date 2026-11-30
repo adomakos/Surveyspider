@@ -1,5 +1,6 @@
 // Tests the server's sign-in, API and permission rules.
 // Run: node tests/api.test.mjs   (no Anthropic key or real Google account needed)
+import { createHash } from "node:crypto";
 import http from "node:http";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -103,9 +104,18 @@ check("the main menu has What We Do, Executive Education and Insights", pageSrc.
 check("old unit names are gone from the pages", !/Afrimetrica (Consulting|Analytics|Academy)|Knowledge Hub/.test(pageSrc));
 check("the approach page under Research & Advisory points to About", (await (await fetch(base + "/consultancy/approach")).text()).includes('<link rel="canonical" href="https://surveyspider.test/about/approach">'));
 check("the certificates page under About points search engines to the Executive Education one", (await (await fetch(base + "/about/certificates")).text()).includes('<link rel="canonical" href="https://surveyspider.test/training/certificates">') && !smText.includes("<loc>https://surveyspider.test/about/certificates</loc>"));
-for (const [from, to] of [["/analytics", "/practices/data-intelligence"], ["/analytics/", "/practices/data-intelligence"], ["/resources/articles", "/resources"]]) {
+for (const [from, to] of [["/analytics", "/practices/data-intelligence"], ["/analytics/", "/practices/data-intelligence"], ["/resources/articles", "/resources"], ["/resources/case-studies", "/resources"], ["/resources/videos", "/resources"]]) {
   const r = await fetch(base + from + "?utm=x", { redirect: "manual" });
   check(`merged page ${from} permanently redirects to ${to}`, r.status === 301 && r.headers.get("location") === to + "?utm=x");
+}
+{
+  // Page content in the HTML: search engines see each page's text without running the script.
+  const snap = JSON.parse(readFileSync(new URL("../public/snapshots.json", import.meta.url), "utf8"));
+  check("page snapshots were made from the current page (run scripts/build-pages.mjs after changing public/index.html)", snap.hash === createHash("sha256").update(pageSrc).digest("hex"));
+  const main = (h) => (h.match(/<main class="gutter" id="main">([\s\S]*?)<\/main>/) || [, ""])[1];
+  check("course pages carry their outline in the HTML", /Who should attend/.test(main(courseHtml)) && /Course outline/.test(main(courseHtml)));
+  check("the home page carries its content in the HTML", main(homeHtml).length > 500);
+  check("unknown pages are sent without a snapshot", main(await (await fetch(base + "/training/course/not-a-course")).text()) === "");
 }
 check("merged pages are not in the sitemap, their replacements are", !smText.includes("<loc>https://surveyspider.test/analytics</loc>") && !smText.includes("<loc>https://surveyspider.test/resources/articles</loc>") && smText.includes("<loc>https://surveyspider.test/resources</loc>") && (await fetch(base + "/resources/articles/sample")).status === 200);
 {
@@ -454,7 +464,7 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
   check("no 'prototype' wording reaches visitors", !/in this prototype/i.test(page));
   check("the admin sign-in doesn't name the host or its settings", !/Render dashboard|Environment → ADMIN_CODE/.test(page));
   const help = await fetch(base + "/surveys/help");
-  check("the survey help page opens and is listed for search engines", help.status === 200 && (await help.text()).includes("<title>Help and answers | Afrimetrica Surveys</title>"));
+  check("the survey help page opens and is listed for search engines", help.status === 200 && (await help.text()).includes("<title>Help and answers | Afrimetrica</title>"));
   const srv = readFileSync(new URL("../server.mjs", import.meta.url), "utf8");
   check("the help page's figures match the code (5,000 link responses, groups under 3 hidden, up to 60 AI questions)",
     /const LINK_CAP = 5000;/.test(srv) && page.includes("up to 5,000 responses per survey") && /const MIN_GROUP = 3;/.test(page) && page.includes("fewer than 3 people") && page.includes('[60, "About 60 questions"]'));
