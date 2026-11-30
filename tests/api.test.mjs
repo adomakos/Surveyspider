@@ -94,7 +94,7 @@ check("app pages don't get public addresses", (await fetch(base + "/studies")).s
 const social = await fetch(base + "/social.jpg");
 check("the social preview image is served", social.status === 200 && social.headers.get("content-type") === "image/jpeg");
 // Repositioning: five practices, positioning copy, and a staging switch that keeps copies out of search engines.
-for (const id of ["data-intelligence", "research-evaluation", "strategy-advisory", "executive-education", "digital-solutions"]) {
+for (const id of ["data-intelligence", "research-evaluation", "strategy-advisory"]) {
   const r = await fetch(base + "/practices/" + id), h = await r.text();
   check(`practice page /practices/${id} is served, listed and canonical`, r.status === 200 && h.includes(`<link rel="canonical" href="https://surveyspider.test/practices/${id}">`) && smText.includes(`<loc>https://surveyspider.test/practices/${id}</loc>`));
 }
@@ -104,7 +104,7 @@ check("the main menu has What We Do, Executive Education and Insights", pageSrc.
 check("old unit names are gone from the pages", !/Afrimetrica (Consulting|Analytics|Academy)|Knowledge Hub/.test(pageSrc));
 check("the approach page under Research & Advisory points to About", (await (await fetch(base + "/consultancy/approach")).text()).includes('<link rel="canonical" href="https://surveyspider.test/about/approach">'));
 check("the certificates page under About points search engines to the Executive Education one", (await (await fetch(base + "/about/certificates")).text()).includes('<link rel="canonical" href="https://surveyspider.test/training/certificates">') && !smText.includes("<loc>https://surveyspider.test/about/certificates</loc>"));
-for (const [from, to] of [["/analytics", "/practices/data-intelligence"], ["/analytics/", "/practices/data-intelligence"], ["/resources/articles", "/resources"], ["/resources/case-studies", "/resources"], ["/resources/videos", "/resources"], ["/about/mission", "/about"], ["/about/vision", "/about"], ["/about/organisation", "/about"], ["/resources/testimonials", "/resources"]]) {
+for (const [from, to] of [["/analytics", "/practices/data-intelligence"], ["/analytics/", "/practices/data-intelligence"], ["/resources/articles", "/resources"], ["/resources/case-studies", "/resources"], ["/resources/videos", "/resources"], ["/about/mission", "/about"], ["/about/vision", "/about"], ["/about/organisation", "/about"], ["/resources/testimonials", "/resources"], ["/analytics/service/mel", "/consultancy/service/mel"], ["/consultancy/service/evaluations", "/consultancy/service/mel"], ["/practices/executive-education", "/training"], ["/practices/digital-solutions", "/surveys"]]) {
   const r = await fetch(base + from + "?utm=x", { redirect: "manual" });
   check(`merged page ${from} permanently redirects to ${to}`, r.status === 301 && r.headers.get("location") === to + "?utm=x");
 }

@@ -115,12 +115,6 @@
   "h1": "Market and customer analytics"
  },
  {
-  "path": "/analytics/service/mel",
-  "title": "Monitoring, evaluation and impact analysis | Afrimetrica",
-  "description": "Measure what programmes achieve: indicator tracking, evaluation analysis and estimates of impact.",
-  "h1": "Monitoring, evaluation and impact analysis"
- },
- {
   "path": "/analytics/service/predictive",
   "title": "Predictive analytics, machine learning and AI | Afrimetrica",
   "description": "Use your data to forecast, classify and spot risk early, with models you can understand and check.",
@@ -224,12 +218,6 @@
   "h1": "Research design and methodology"
  },
  {
-  "path": "/consultancy/service/evaluations",
-  "title": "Baseline, mid-term and final evaluations | Afrimetrica",
-  "description": "Independent evaluations that show what a programme achieved, why, and what to do next.",
-  "h1": "Baseline, mid-term and final evaluations"
- },
- {
   "path": "/consultancy/service/feasibility",
   "title": "Feasibility, market and baseline studies | Afrimetrica",
   "description": "Evidence to decide whether, where and how to invest or intervene.",
@@ -243,9 +231,9 @@
  },
  {
   "path": "/consultancy/service/mel",
-  "title": "Monitoring, evaluation and learning systems | Afrimetrica",
-  "description": "Theories of change, results frameworks, indicators and the systems to track them.",
-  "h1": "Monitoring, evaluation and learning systems"
+  "title": "Monitoring and evaluation | Afrimetrica",
+  "description": "M&E frameworks, independent evaluations and impact analysis: what a programme is achieving, for whom, and why.",
+  "h1": "Monitoring and evaluation"
  },
  {
   "path": "/consultancy/service/policy",
@@ -312,18 +300,6 @@
   "title": "Data & Intelligence | Afrimetrica",
   "description": "Most organisations hold more data than they can use. Records sit in different systems, survey results go unanalysed, and figures arrive too late or too unclear to act on.",
   "h1": "Data & Intelligence"
- },
- {
-  "path": "/practices/digital-solutions",
-  "title": "Digital Solutions | Afrimetrica",
-  "description": "Collecting and analysing data should not require several tools, specialist software or weeks of manual work.",
-  "h1": "Digital Solutions"
- },
- {
-  "path": "/practices/executive-education",
-  "title": "Executive Education | Afrimetrica",
-  "description": "Teams need practical skills in data, research, leadership and management that they can apply at work straight away.",
-  "h1": "Executive Education"
  },
  {
   "path": "/practices/research-evaluation",
