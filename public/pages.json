@@ -478,7 +478,7 @@
  {
   "path": "/training/area/operations",
   "title": "Operations, Quality and Auditing | Afrimetrica",
-  "description": "Operations, Quality and Auditing: Creativity, Innovation and Design Thinking; Operational Excellence and Lean; Business Process Management; Quality Management and Internal Auditing and more. In the classroom, live online or in-house, across Africa.",
+  "description": "Operations, Quality and Auditing: Creativity, Innovation and Design Thinking; Managing Innovation; Operational Excellence and Lean; Technology and Operations and more. In the classroom, live online or in-house, across Africa.",
   "h1": "Operations, Quality and Auditing"
  },
  {
@@ -674,6 +674,12 @@
   "h1": "Financial Management and Budgeting"
  },
  {
+  "path": "/training/course/fi-credit",
+  "title": "Credit Analysis Techniques for the Banking Industry | Afrimetrica",
+  "description": "Assess borrowers with confidence: business and financial risk, cash flow and debt capacity, loan structuring, collateral and problem loans.",
+  "h1": "Credit Analysis Techniques for the Banking Industry"
+ },
+ {
   "path": "/training/course/fi-fraud",
   "title": "Fraud Prevention, Detection and Investigation | Afrimetrica",
   "description": "Prevent, detect and investigate fraud using controls, data analysis and sound procedure.",
@@ -768,6 +774,18 @@
   "title": "Corporate Governance, Compliance and Risk | Afrimetrica",
   "description": "Strengthen boards, controls and compliance, and manage risk across the organisation.",
   "h1": "Corporate Governance, Compliance and Risk"
+ },
+ {
+  "path": "/training/course/ls-governance-csr",
+  "title": "Corporate Governance and Corporate Social Responsibility | Afrimetrica",
+  "description": "Strengthen governance and CSR: directors' duties, shareholder rights, CSR strategy and metrics, disclosure, internal audit, risk and crisis.",
+  "h1": "Corporate Governance and Corporate Social Responsibility"
+ },
+ {
+  "path": "/training/course/ls-innovation",
+  "title": "Managing Innovation | Afrimetrica",
+  "description": "A half-day workshop on leading innovation: what it is, its models and types, the barriers to it, and the tools and measures that help it grow.",
+  "h1": "Managing Innovation"
  },
  {
   "path": "/training/course/ls-leadership",
@@ -882,6 +900,12 @@
   "title": "Strategic Quality Management | Afrimetrica",
   "description": "Quality management for unleashing organisational potential: link quality to strategy, plan and run a quality system, and lead lasting improvement.",
   "h1": "Strategic Quality Management"
+ },
+ {
+  "path": "/training/course/op-tech-ops",
+  "title": "Technology and Operations | Afrimetrica",
+  "description": "A half-day workshop on running operations for growth: process analysis, integration across functions and firms, product development and alignment with strategy.",
+  "h1": "Technology and Operations"
  },
  {
   "path": "/training/course/pp-construction",
@@ -1040,6 +1064,12 @@
   "h1": "Agribusiness Development"
  },
  {
+  "path": "/training/course/sx-ai-nursing",
+  "title": "AI for Nursing | Afrimetrica",
+  "description": "Seven half-day sessions on using AI well in nursing: practical uses, case studies, ethics, strategy, leading change and executive readiness.",
+  "h1": "AI for Nursing"
+ },
+ {
   "path": "/training/course/sx-defence",
   "title": "Strategic Analysis and Risk for National Security | Afrimetrica",
   "description": "Apply structured analysis to security risks, policy options and resource planning.",
@@ -1138,7 +1168,7 @@
  {
   "path": "/training/finder",
   "title": "Find a course | Afrimetrica",
-  "description": "Search 102 courses by keyword, subject, venue, format and length.",
+  "description": "Search 107 courses by keyword, subject, venue, format and length.",
   "h1": "Find a course"
  },
  {
@@ -1177,9 +1207,8 @@
  {
   "path": "/training/subject/banking",
   "title": "Banking and Financial Regulation training courses | Afrimetrica",
-  "description": "Banking and Financial Regulation training courses: Banking Regulation and Risk. In the classroom, live online or in-house, across Africa.",
-  "h1": "Banking and Financial Regulation training courses",
-  "canonical": "/training/course/fi-banking"
+  "description": "Banking and Financial Regulation training courses: Banking Regulation and Risk; Credit Analysis Techniques for the Banking Industry. In the classroom, live online or in-house, across Africa.",
+  "h1": "Banking and Financial Regulation training courses"
  },
  {
   "path": "/training/subject/behavioural",
@@ -1233,9 +1262,8 @@
  {
   "path": "/training/subject/creativity",
   "title": "Creativity and Innovation training courses | Afrimetrica",
-  "description": "Creativity and Innovation training courses: Creativity, Innovation and Design Thinking. In the classroom, live online or in-house, across Africa.",
-  "h1": "Creativity and Innovation training courses",
-  "canonical": "/training/course/ls-creativity"
+  "description": "Creativity and Innovation training courses: Creativity, Innovation and Design Thinking; Managing Innovation. In the classroom, live online or in-house, across Africa.",
+  "h1": "Creativity and Innovation training courses"
  },
  {
   "path": "/training/subject/customer",
@@ -1343,16 +1371,14 @@
  {
   "path": "/training/subject/governance",
   "title": "Governance, Compliance and Risk training courses | Afrimetrica",
-  "description": "Governance, Compliance and Risk training courses: Corporate Governance, Compliance and Risk. In the classroom, live online or in-house, across Africa.",
-  "h1": "Governance, Compliance and Risk training courses",
-  "canonical": "/training/course/ls-governance"
+  "description": "Governance, Compliance and Risk training courses: Corporate Governance, Compliance and Risk; Corporate Governance and Corporate Social Responsibility. In the classroom, live online or in-house, across Africa.",
+  "h1": "Governance, Compliance and Risk training courses"
  },
  {
   "path": "/training/subject/health",
   "title": "Healthcare Management training courses | Afrimetrica",
-  "description": "Healthcare Management training courses: Healthcare Management. In the classroom, live online or in-house, across Africa.",
-  "h1": "Healthcare Management training courses",
-  "canonical": "/training/course/sx-health"
+  "description": "Healthcare Management training courses: Healthcare Management; AI for Nursing. In the classroom, live online or in-house, across Africa.",
+  "h1": "Healthcare Management training courses"
  },
  {
   "path": "/training/subject/hospitality",
@@ -1473,9 +1499,8 @@
  {
   "path": "/training/subject/opex",
   "title": "Operational Excellence training courses | Afrimetrica",
-  "description": "Operational Excellence training courses: Operational Excellence and Lean. In the classroom, live online or in-house, across Africa.",
-  "h1": "Operational Excellence training courses",
-  "canonical": "/training/course/op-excellence"
+  "description": "Operational Excellence training courses: Operational Excellence and Lean; Technology and Operations. In the classroom, live online or in-house, across Africa.",
+  "h1": "Operational Excellence training courses"
  },
  {
   "path": "/training/subject/pensions",
