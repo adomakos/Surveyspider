@@ -640,6 +640,9 @@ const ENQUIRY_STATUS = ["new", "contacted", "in_progress", "won", "closed", "sub
 // never invented. Past and cancelled dates are not shown to visitors.
 const SCHEDULE_STATUS = ["open", "guaranteed", "full", "cancelled"];
 const SCHEDULE_FORMATS = ["classroom", "online"];
+// Live online dates name the time zone their times are in; classroom dates use the venue's own time zone.
+export const ONLINE_TZ = ["Africa/Accra", "Africa/Lagos", "Africa/Johannesburg", "Africa/Nairobi", "Europe/London", "UTC"];
+const hhmm = (v) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v || "")) ? String(v) : "");
 const isoDay = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) && !isNaN(Date.parse(v)) ? String(v) : "");
 const todayIso = () => new Date().toISOString().slice(0, 10);
 function cleanSchedule(b, id) {
@@ -653,8 +656,12 @@ function cleanSchedule(b, id) {
   const fee = b.fee === null || b.fee === "" || b.fee === undefined ? null : Number(b.fee);
   if (fee !== null && !(Number.isFinite(fee) && fee >= 0 && fee <= 1e6)) return { error: "Enter the fee as a number of US dollars, or leave it blank." };
   const seats = Math.max(0, Math.min(500, Math.round(Number(b.seats) || 0)));
+  const startTime = hhmm(b.startTime), endTime = startTime ? hhmm(b.endTime) : "";
+  if ((b.startTime && !startTime) || (b.endTime && startTime && !endTime)) return { error: "Enter times as hours and minutes, for example 09:00." };
+  if (endTime && endTime <= startTime) return { error: "The finishing time is before the starting time." };
+  const tz = format === "online" && startTime ? (ONLINE_TZ.includes(b.tz) ? b.tz : "Africa/Accra") : "";
   return { value: { id, courseId: String(b.courseId), start, end, format, city: format === "online" ? "" : city, country: format === "online" ? "" : String(b.country || "").trim().slice(0, 60),
-    fee, currency: "USD", seats, status: SCHEDULE_STATUS.includes(b.status) ? b.status : "open", notes: String(b.notes || "").trim().slice(0, 300), updatedAt: Date.now() } };
+    fee, currency: "USD", seats, startTime, endTime, tz, status: SCHEDULE_STATUS.includes(b.status) ? b.status : "open", notes: String(b.notes || "").trim().slice(0, 300), updatedAt: Date.now() } };
 }
 const ENROL_STATUS = ["registered", "interest", "confirmed", "attended", "completed", "cancelled"];
 // Email the site owners (ADMIN_EMAILS) about new enquiries and registrations, when Resend is configured.
@@ -1052,7 +1059,10 @@ async function handleApi(req, res, url) {
   if (kind === "pagetext" && m === "PUT") {
     if (!me.isAdmin) return fail(res, 403, "invalid_argument", "Only site administrators can change page intros.");
     const b = await readBody(req, 10_000), key = isObj(b) ? String(b.key || "") : "";
-    if (!/^(area|subject)\/[a-z0-9-]{1,60}$/.test(key) || !PAGES.has("/training/" + key)) return fail(res, 400, "invalid_argument", "That page doesn't exist.");
+    // area/<slug>, subject/<slug>, venues/<city> (why train here) and venues/<city>/travel, online and online/<section>
+    const km = key.match(/^(?:(area|subject|venues)\/([a-z0-9-]{1,60})(\/travel)?|online(\/(?:platform|timetable|materials|attendance))?)$/);
+    const pagePath = km ? (km[1] ? `/training/${km[1]}/${km[2]}` : "/training/online") : "";
+    if (!km || (km[3] && km[1] !== "venues") || !PAGES.has(pagePath)) return fail(res, 400, "invalid_argument", "That page doesn't exist.");
     const intro = String(b.intro || "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim();
     if (intro.length > 700) return fail(res, 400, "invalid_argument", "Keep the intro under 700 characters (two or three sentences).");
     db.pagetext = db.pagetext || {};

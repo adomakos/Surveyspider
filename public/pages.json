@@ -1289,6 +1289,12 @@
   "h1": "New courses"
  },
  {
+  "path": "/training/online",
+  "title": "Live online courses | Afrimetrica",
+  "description": "Any of our courses can be taken live online: the same course and the same trainers, in short live sessions you join from your office or home, wherever you are.",
+  "h1": "Live online courses"
+ },
+ {
   "path": "/training/subject/admin",
   "title": "Office Administration training courses | Afrimetrica",
   "description": "1 practical course in Office Administration, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
@@ -1819,151 +1825,151 @@
  {
   "path": "/training/venue/botswana",
   "title": "Training courses in Botswana | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Gaborone, or in-house at your organisation in Botswana. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Gaborone, or in-house at your organisation in Botswana. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Botswana"
  },
  {
   "path": "/training/venue/eswatini",
   "title": "Training courses in Eswatini | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Mbabane, or in-house at your organisation in Eswatini. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Mbabane, or in-house at your organisation in Eswatini. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Eswatini"
  },
  {
   "path": "/training/venue/france",
   "title": "Training courses in France | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Paris, or in-house at your organisation in France. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Paris, or in-house at your organisation in France. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in France"
  },
  {
   "path": "/training/venue/ghana",
   "title": "Training courses in Ghana | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Accra, Kumasi, Tamale, Takoradi and Sunyani, or in-house at your organisation in Ghana. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Accra, Kumasi, Tamale, Takoradi and Sunyani, or in-house at your organisation in Ghana. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Ghana"
  },
  {
   "path": "/training/venue/kenya",
   "title": "Training courses in Kenya | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Nairobi and Mombasa, or in-house at your organisation in Kenya. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Nairobi and Mombasa, or in-house at your organisation in Kenya. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Kenya"
  },
  {
   "path": "/training/venue/lesotho",
   "title": "Training courses in Lesotho | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Maseru, or in-house at your organisation in Lesotho. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Maseru, or in-house at your organisation in Lesotho. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Lesotho"
  },
  {
   "path": "/training/venue/liberia",
   "title": "Training courses in Liberia | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Monrovia, or in-house at your organisation in Liberia. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Monrovia, or in-house at your organisation in Liberia. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Liberia"
  },
  {
   "path": "/training/venue/malawi",
   "title": "Training courses in Malawi | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Lilongwe, or in-house at your organisation in Malawi. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Lilongwe, or in-house at your organisation in Malawi. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Malawi"
  },
  {
   "path": "/training/venue/mauritius",
   "title": "Training courses in Mauritius | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Port Louis, or in-house at your organisation in Mauritius. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Port Louis, or in-house at your organisation in Mauritius. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Mauritius"
  },
  {
   "path": "/training/venue/namibia",
   "title": "Training courses in Namibia | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Windhoek, or in-house at your organisation in Namibia. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Windhoek, or in-house at your organisation in Namibia. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Namibia"
  },
  {
   "path": "/training/venue/netherlands",
   "title": "Training courses in the Netherlands | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Amsterdam, or in-house at your organisation in the Netherlands. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Amsterdam, or in-house at your organisation in the Netherlands. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in the Netherlands"
  },
  {
   "path": "/training/venue/nigeria",
   "title": "Training courses in Nigeria | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Lagos and Abuja, or in-house at your organisation in Nigeria. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Lagos and Abuja, or in-house at your organisation in Nigeria. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Nigeria"
  },
  {
   "path": "/training/venue/republic-of-ireland",
   "title": "Training courses in the Republic of Ireland | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Dublin, or in-house at your organisation in the Republic of Ireland. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Dublin, or in-house at your organisation in the Republic of Ireland. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in the Republic of Ireland"
  },
  {
   "path": "/training/venue/rwanda",
   "title": "Training courses in Rwanda | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Kigali, or in-house at your organisation in Rwanda. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Kigali, or in-house at your organisation in Rwanda. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Rwanda"
  },
  {
   "path": "/training/venue/sierra-leone",
   "title": "Training courses in Sierra Leone | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Freetown, or in-house at your organisation in Sierra Leone. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Freetown, or in-house at your organisation in Sierra Leone. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Sierra Leone"
  },
  {
   "path": "/training/venue/singapore",
   "title": "Training courses in Singapore | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Singapore, or in-house at your organisation in Singapore. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Singapore, or in-house at your organisation in Singapore. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Singapore"
  },
  {
   "path": "/training/venue/south-africa",
   "title": "Training courses in South Africa | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Johannesburg and Cape Town, or in-house at your organisation in South Africa. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Johannesburg and Cape Town, or in-house at your organisation in South Africa. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in South Africa"
  },
  {
   "path": "/training/venue/south-sudan",
   "title": "Training courses in South Sudan | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Juba, or in-house at your organisation in South Sudan. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Juba, or in-house at your organisation in South Sudan. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in South Sudan"
  },
  {
   "path": "/training/venue/tanzania",
   "title": "Training courses in Tanzania | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Dar es Salaam and Arusha, or in-house at your organisation in Tanzania. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Dar es Salaam and Arusha, or in-house at your organisation in Tanzania. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Tanzania"
  },
  {
   "path": "/training/venue/the-gambia",
   "title": "Training courses in The Gambia | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Banjul, or in-house at your organisation in The Gambia. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Banjul, or in-house at your organisation in The Gambia. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in The Gambia"
  },
  {
   "path": "/training/venue/uganda",
   "title": "Training courses in Uganda | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Kampala, or in-house at your organisation in Uganda. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Kampala, or in-house at your organisation in Uganda. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Uganda"
  },
  {
   "path": "/training/venue/united-kingdom",
   "title": "Training courses in the United Kingdom | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in London, Birmingham, Leeds and Belfast, or in-house at your organisation in the United Kingdom. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in London, Birmingham, Leeds and Belfast, or in-house at your organisation in the United Kingdom. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in the United Kingdom"
  },
  {
   "path": "/training/venue/united-states",
   "title": "Training courses in the United States | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in San Diego and California, or in-house at your organisation in the United States. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in San Diego and California, or in-house at your organisation in the United States. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in the United States"
  },
  {
   "path": "/training/venue/zambia",
   "title": "Training courses in Zambia | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Lusaka, or in-house at your organisation in Zambia. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Lusaka, or in-house at your organisation in Zambia. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Zambia"
  },
  {
   "path": "/training/venue/zimbabwe",
   "title": "Training courses in Zimbabwe | Afrimetrica",
-  "description": "Every course in our catalogue can run as a classroom course in Harare, or in-house at your organisation in Zimbabwe. Choose a city to find courses, then ask us for dates and fees.",
+  "description": "Every course in our catalogue can run as a classroom course in Harare, or in-house at your organisation in Zimbabwe. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Zimbabwe"
  },
  {
@@ -1971,5 +1977,221 @@
   "title": "Where we train | Afrimetrica",
   "description": "Classroom courses run in cities across Africa, with further venues in Europe, North America and Asia. Dates are set for each venue: ask for the dates and fees for the course and city you want, learn live online, or bring any course to your own premises.",
   "h1": "Where we train"
+ },
+ {
+  "path": "/training/venues/abuja",
+  "title": "Training courses in Abuja | Afrimetrica",
+  "description": "Training courses in Abuja: Dates on request · Local time: Lagos time (GMT+1)",
+  "h1": "Training courses in Abuja"
+ },
+ {
+  "path": "/training/venues/accra",
+  "title": "Training courses in Accra | Afrimetrica",
+  "description": "Training courses in Accra: Dates on request · Local time: Accra time (GMT)",
+  "h1": "Training courses in Accra"
+ },
+ {
+  "path": "/training/venues/amsterdam",
+  "title": "Training courses in Amsterdam | Afrimetrica",
+  "description": "Training courses in Amsterdam: Dates on request · Local time: Amsterdam time (GMT+1)",
+  "h1": "Training courses in Amsterdam"
+ },
+ {
+  "path": "/training/venues/arusha",
+  "title": "Training courses in Arusha | Afrimetrica",
+  "description": "Training courses in Arusha: Dates on request · Local time: Dar es Salaam time (GMT+3)",
+  "h1": "Training courses in Arusha"
+ },
+ {
+  "path": "/training/venues/banjul",
+  "title": "Training courses in Banjul | Afrimetrica",
+  "description": "Training courses in Banjul: Dates on request · Local time: Banjul time (GMT)",
+  "h1": "Training courses in Banjul"
+ },
+ {
+  "path": "/training/venues/belfast",
+  "title": "Training courses in Belfast | Afrimetrica",
+  "description": "Training courses in Belfast: Dates on request · Local time: London time (GMT)",
+  "h1": "Training courses in Belfast"
+ },
+ {
+  "path": "/training/venues/birmingham",
+  "title": "Training courses in Birmingham | Afrimetrica",
+  "description": "Training courses in Birmingham: Dates on request · Local time: London time (GMT)",
+  "h1": "Training courses in Birmingham"
+ },
+ {
+  "path": "/training/venues/cape-town",
+  "title": "Training courses in Cape Town | Afrimetrica",
+  "description": "Training courses in Cape Town: Dates on request · Local time: Johannesburg time (GMT+2)",
+  "h1": "Training courses in Cape Town"
+ },
+ {
+  "path": "/training/venues/dar-es-salaam",
+  "title": "Training courses in Dar es Salaam | Afrimetrica",
+  "description": "Training courses in Dar es Salaam: Dates on request · Local time: Dar es Salaam time (GMT+3)",
+  "h1": "Training courses in Dar es Salaam"
+ },
+ {
+  "path": "/training/venues/dublin",
+  "title": "Training courses in Dublin | Afrimetrica",
+  "description": "Training courses in Dublin: Dates on request · Local time: Dublin time (GMT)",
+  "h1": "Training courses in Dublin"
+ },
+ {
+  "path": "/training/venues/freetown",
+  "title": "Training courses in Freetown | Afrimetrica",
+  "description": "Training courses in Freetown: Dates on request · Local time: Freetown time (GMT)",
+  "h1": "Training courses in Freetown"
+ },
+ {
+  "path": "/training/venues/gaborone",
+  "title": "Training courses in Gaborone | Afrimetrica",
+  "description": "Training courses in Gaborone: Dates on request · Local time: Gaborone time (GMT+2)",
+  "h1": "Training courses in Gaborone"
+ },
+ {
+  "path": "/training/venues/harare",
+  "title": "Training courses in Harare | Afrimetrica",
+  "description": "Training courses in Harare: Dates on request · Local time: Harare time (GMT+2)",
+  "h1": "Training courses in Harare"
+ },
+ {
+  "path": "/training/venues/johannesburg",
+  "title": "Training courses in Johannesburg | Afrimetrica",
+  "description": "Training courses in Johannesburg: Dates on request · Local time: Johannesburg time (GMT+2)",
+  "h1": "Training courses in Johannesburg"
+ },
+ {
+  "path": "/training/venues/juba",
+  "title": "Training courses in Juba | Afrimetrica",
+  "description": "Training courses in Juba: Dates on request · Local time: Juba time (GMT+2)",
+  "h1": "Training courses in Juba"
+ },
+ {
+  "path": "/training/venues/kampala",
+  "title": "Training courses in Kampala | Afrimetrica",
+  "description": "Training courses in Kampala: Dates on request · Local time: Kampala time (GMT+3)",
+  "h1": "Training courses in Kampala"
+ },
+ {
+  "path": "/training/venues/kigali",
+  "title": "Training courses in Kigali | Afrimetrica",
+  "description": "Training courses in Kigali: Dates on request · Local time: Kigali time (GMT+2)",
+  "h1": "Training courses in Kigali"
+ },
+ {
+  "path": "/training/venues/kumasi",
+  "title": "Training courses in Kumasi | Afrimetrica",
+  "description": "Training courses in Kumasi: Dates on request · Local time: Accra time (GMT)",
+  "h1": "Training courses in Kumasi"
+ },
+ {
+  "path": "/training/venues/lagos",
+  "title": "Training courses in Lagos | Afrimetrica",
+  "description": "Training courses in Lagos: Dates on request · Local time: Lagos time (GMT+1)",
+  "h1": "Training courses in Lagos"
+ },
+ {
+  "path": "/training/venues/leeds",
+  "title": "Training courses in Leeds | Afrimetrica",
+  "description": "Training courses in Leeds: Dates on request · Local time: London time (GMT)",
+  "h1": "Training courses in Leeds"
+ },
+ {
+  "path": "/training/venues/lilongwe",
+  "title": "Training courses in Lilongwe | Afrimetrica",
+  "description": "Training courses in Lilongwe: Dates on request · Local time: Blantyre time (GMT+2)",
+  "h1": "Training courses in Lilongwe"
+ },
+ {
+  "path": "/training/venues/london",
+  "title": "Training courses in London | Afrimetrica",
+  "description": "Training courses in London: Dates on request · Local time: London time (GMT)",
+  "h1": "Training courses in London"
+ },
+ {
+  "path": "/training/venues/lusaka",
+  "title": "Training courses in Lusaka | Afrimetrica",
+  "description": "Training courses in Lusaka: Dates on request · Local time: Lusaka time (GMT+2)",
+  "h1": "Training courses in Lusaka"
+ },
+ {
+  "path": "/training/venues/maseru",
+  "title": "Training courses in Maseru | Afrimetrica",
+  "description": "Training courses in Maseru: Dates on request · Local time: Maseru time (GMT+2)",
+  "h1": "Training courses in Maseru"
+ },
+ {
+  "path": "/training/venues/mbabane",
+  "title": "Training courses in Mbabane | Afrimetrica",
+  "description": "Training courses in Mbabane: Dates on request · Local time: Mbabane time (GMT+2)",
+  "h1": "Training courses in Mbabane"
+ },
+ {
+  "path": "/training/venues/mombasa",
+  "title": "Training courses in Mombasa | Afrimetrica",
+  "description": "Training courses in Mombasa: Dates on request · Local time: Nairobi time (GMT+3)",
+  "h1": "Training courses in Mombasa"
+ },
+ {
+  "path": "/training/venues/monrovia",
+  "title": "Training courses in Monrovia | Afrimetrica",
+  "description": "Training courses in Monrovia: Dates on request · Local time: Monrovia time (GMT)",
+  "h1": "Training courses in Monrovia"
+ },
+ {
+  "path": "/training/venues/nairobi",
+  "title": "Training courses in Nairobi | Afrimetrica",
+  "description": "Training courses in Nairobi: Dates on request · Local time: Nairobi time (GMT+3)",
+  "h1": "Training courses in Nairobi"
+ },
+ {
+  "path": "/training/venues/paris",
+  "title": "Training courses in Paris | Afrimetrica",
+  "description": "Training courses in Paris: Dates on request · Local time: Paris time (GMT+1)",
+  "h1": "Training courses in Paris"
+ },
+ {
+  "path": "/training/venues/port-louis",
+  "title": "Training courses in Port Louis | Afrimetrica",
+  "description": "Training courses in Port Louis: Dates on request · Local time: Mauritius time (GMT+4)",
+  "h1": "Training courses in Port Louis"
+ },
+ {
+  "path": "/training/venues/san-diego-california",
+  "title": "Training courses in San Diego, California | Afrimetrica",
+  "description": "Training courses in San Diego, California: Dates on request · Local time: Los Angeles time (GMT-8)",
+  "h1": "Training courses in San Diego, California"
+ },
+ {
+  "path": "/training/venues/singapore",
+  "title": "Training courses in Singapore | Afrimetrica",
+  "description": "Training courses in Singapore: Dates on request · Local time: Singapore time (GMT+8)",
+  "h1": "Training courses in Singapore"
+ },
+ {
+  "path": "/training/venues/sunyani",
+  "title": "Training courses in Sunyani | Afrimetrica",
+  "description": "Training courses in Sunyani: Dates on request · Local time: Accra time (GMT)",
+  "h1": "Training courses in Sunyani"
+ },
+ {
+  "path": "/training/venues/takoradi",
+  "title": "Training courses in Takoradi | Afrimetrica",
+  "description": "Training courses in Takoradi: Dates on request · Local time: Accra time (GMT)",
+  "h1": "Training courses in Takoradi"
+ },
+ {
+  "path": "/training/venues/tamale",
+  "title": "Training courses in Tamale | Afrimetrica",
+  "description": "Training courses in Tamale: Dates on request · Local time: Accra time (GMT)",
+  "h1": "Training courses in Tamale"
+ },
+ {
+  "path": "/training/venues/windhoek",
+  "title": "Training courses in Windhoek | Afrimetrica",
+  "description": "Training courses in Windhoek: Dates on request · Local time: Windhoek time (GMT+2)",
+  "h1": "Training courses in Windhoek"
  }
 ]

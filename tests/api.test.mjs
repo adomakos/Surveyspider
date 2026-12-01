@@ -736,6 +736,27 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
       cat.includes('pageIntro("area/" + g') && cat.includes('pageIntro("subject/" + k') && (cat.match(/presetFilters\(/g) || []).length === 2 && (cat.match(/finderResults\(\)/g) || []).length === 2 && (cat.match(/trainingFaq\(/g) || []).length === 3
       && src.includes("const AREA_VENUE_MIN = 3;") && readFileSync(new URL("../server.mjs", import.meta.url), "utf8").includes("export const AREA_VENUE_MIN = 3;") && src.includes("S.catFilter = { ...blankFilter(), ...(S.catPreset || {}) }"));
   }
+  { // venue (city) and live online pages (training pack, Prompt 7)
+    const ok = await Boss.call("PUT", "/api/schedule/tm1", { ...good, start: iso(70), end: iso(74), format: "online", city: "", startTime: "09:00", endTime: "13:00", tz: "Africa/Nairobi" });
+    const tm = _store().schedule.tm1;
+    check("a course date can carry start and finishing times; online dates name their time zone", ok.status === 200 && tm.startTime === "09:00" && tm.endTime === "13:00" && tm.tz === "Africa/Nairobi");
+    const badT = async (patch) => (await Boss.call("PUT", "/api/schedule/tmx", { ...good, ...patch })).status === 400;
+    check("times must be valid and finish after they start", await badT({ startTime: "9am" }) && await badT({ startTime: "10:00", endTime: "09:30" }) && await badT({ startTime: "10:00", endTime: "25:00" }));
+    await Boss.call("PUT", "/api/schedule/tm2", { ...good, start: iso(75), end: iso(79), startTime: "08:30", endTime: "16:30", tz: "Europe/Paris" });
+    await Boss.call("PUT", "/api/schedule/tm3", { ...good, start: iso(80), end: iso(84), format: "online", city: "", startTime: "08:30", tz: "Mars/Olympus" });
+    check("classroom dates use the venue's own time zone; an unknown online time zone falls back to Accra", _store().schedule.tm2.tz === "" && _store().schedule.tm3.tz === "Africa/Accra");
+    for (const id of ["tm1", "tm2", "tm3"]) await Boss.call("DELETE", "/api/schedule/" + id);
+    const put = (key, intro = "Synthetic test text.") => Boss.call("PUT", "/api/pagetext", { key, intro });
+    check("venue pages take a 'why train here' text and venue and travel notes; the online page takes its intro and four sections",
+      (await put("venues/accra")).status === 200 && (await put("venues/accra/travel")).status === 200 && (await put("online")).status === 200 && (await put("online/platform")).status === 200 && (await put("online/attendance")).status === 200);
+    check("other keys are refused", (await put("venues/atlantis")).status === 400 && (await put("area/finance/travel")).status === 400 && (await put("online/visa")).status === 400 && (await put("venues/accra/hotel")).status === 400);
+    check("a venue's edited text becomes its page description", (await (await fetch(base + "/training/venues/accra")).text()).includes('<meta name="description" content="Synthetic test text.">'));
+    for (const k of ["venues/accra", "venues/accra/travel", "online", "online/platform", "online/attendance"]) await put(k, "");
+    const pages = JSON.parse(readFileSync(new URL("../public/pages.json", import.meta.url), "utf8")).map((x) => x.path);
+    check("every venue city has its own page, plus the live online page", pages.filter((x) => x.startsWith("/training/venues/")).length === 36 && pages.includes("/training/online") && pages.includes("/training/venues/accra") && pages.includes("/training/venues/san-diego-california"));
+    check("each venue has a time zone; online times are shown in the visitor's time too", src.includes('Ghana: "Africa/Accra"') && src.includes('"United States": "America/Los_Angeles"') && src.includes("function yourTime(x)") && src.includes('timeZoneName: "shortOffset"')
+      && readFileSync(new URL("../server.mjs", import.meta.url), "utf8").includes('export const ONLINE_TZ = ["Africa/Accra", "Africa/Lagos", "Africa/Johannesburg", "Africa/Nairobi", "Europe/London", "UTC"];') && src.includes('const ONLINE_TZ = ["Africa/Accra", "Africa/Lagos", "Africa/Johannesburg", "Africa/Nairobi", "Europe/London", "UTC"];'));
+  }
   const { sampleSchedule } = await import("../scripts/seed-sample-schedule.mjs"), smp = sampleSchedule(new Date("2027-01-01T00:00:00Z"));
   check("the sample seed has 24 dates for 6 courses in 4 venues within six months, all marked as sample data", smp.length === 24 && new Set(smp.map((s) => s.courseId)).size === 6 && new Set(smp.map((s) => s.city || "online")).size === 4 && smp.every((s) => s.sample && s.start > "2027-01-01" && s.end < "2027-07-01"));
   check("the sample seed refuses to run on the live server", /RENDER \|\| process\.env\.NODE_ENV === "production"/.test(readFileSync(new URL("../scripts/seed-sample-schedule.mjs", import.meta.url), "utf8")) && /!\(x\.sample && process\.env\.RENDER\)/.test(readFileSync(new URL("../server.mjs", import.meta.url), "utf8")));

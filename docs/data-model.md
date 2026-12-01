@@ -22,10 +22,10 @@ Course content is written once; each run of a course is a dated record in `sched
 | Entity | Where it lives | Fields (required in bold) |
 | --- | --- | --- |
 | Course | `CATALOGUE` in `public/index.html` (107 courses) or `courses` (added in Admin) | **id**, **title**, **subject (category)**, summary, **days**, level, objectives[], audience, outline by day; teaching method and certificate are shared text |
-| Session (course date) | `schedule` in store.json | **courseId** (must be a catalogue or Admin course), **start**, end (≥ start; filled from the course length), **format** (classroom/online), city + country (**required for classroom**), fee in USD (blank = "Fee on request"), seats, **status**, notes |
+| Session (course date) | `schedule` in store.json | **courseId** (must be a catalogue or Admin course), **start**, end (≥ start; filled from the course length), **format** (classroom/online), city + country (**required for classroom**), fee in USD (blank = "Fee on request"), seats, **status**, notes, startTime/endTime (HH:MM, optional), tz (online dates only: one of `ONLINE_TZ`) |
 | Category / sub-category | `GROUPS` (11 subject areas) and `SUBJECTS` | name, slug; intro in `pagetext` |
-| Page intro | `pagetext` in store.json, keyed `area/<slug>` or `subject/<slug>` | **intro** (plain text, up to 700 characters), updatedAt; empty = default text |
-| Venue | `VENUES` (19 African countries, 6 cities elsewhere) plus "Live online" | country, cities, region |
+| Page intro | `pagetext` in store.json, keyed `area/<slug>`, `subject/<slug>`, `venues/<city>` (why train here), `venues/<city>/travel`, `online` or `online/<platform|timetable|materials|attendance>` | **intro** (plain text, up to 700 characters), updatedAt; empty = default text |
+| Venue | `VENUES` (19 African countries, 6 countries elsewhere, 36 cities) plus "Live online" | country, cities, region; time zone in `COUNTRY_TZ`; city photo in `CITY_PHOTOS` (none yet) |
 | Accreditation | none held | certificates are certificates of completion; no accreditation data or badges |
 | Enquiry / booking | `enquiries` (type training) | contact, message, details.service, **details.sessionId** (a real course date), **details.delegates** |
 
@@ -46,3 +46,4 @@ Sample data: `node scripts/seed-sample-schedule.mjs <DATA_DIR>` adds 24 sample d
 ## Phase 2 target (PostgreSQL via Prisma)
 User, Organisation, Membership(role) · Course, CourseSession, Enrollment · Survey, SurveyVersion (immutable once published), Question · Response, Answer, ConsentRecord · ConsultancyEnquiry, AnalyticsEnquiry · AuditEvent · Subscription, Payment (later).
 Responses reference a SurveyVersion, never a mutable Survey.
+- Venue pages (`/training/venues/<city>`) and the live online page (`/training/online`): classroom dates and times are in the venue's own time zone and labelled with it ("Nairobi time (GMT+3)"); online dates carry the time zone they run in, and the page also shows the visitor's own time. Dates without times show the date only.
