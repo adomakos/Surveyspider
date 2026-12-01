@@ -1075,7 +1075,7 @@ body.enq-active .m-cta { display: none; }
     // Other people's surveys arrive without questions; put back any we have already loaded (if still current).
     for (const s of d.studies || []) { const c = qCache[s.id]; if (!s.questions && c && c.updatedAt === s.updatedAt) s.questions = c.questions; }
     S.studies = d.studies || []; S.responses = d.responses || []; S.actions = d.actions || []; S.fieldwork = d.fieldwork || [];
-    S.courses = d.courses || []; S.enrollments = d.enrollments || []; S.enquiries = d.enquiries || []; S.settings = d.settings || {};
+    S.courses = d.courses || []; S.schedule = d.schedule || []; S.enrollments = d.enrollments || []; S.enquiries = d.enquiries || []; S.settings = d.settings || {};
     if (typeof d.ai === "boolean" && d.ai !== !!SAMPLE) { SAMPLE = d.ai ? serverSample() : null; if (!isTyping()) setTimeout(render, 0); } // AI switched on or off while the page was open
     S.profile = d.profile || null; S.stale = false;
     return true;
@@ -1142,6 +1142,12 @@ body.enq-active .m-cta { display: none; }
   }).observe(document.getElementById("main"), { childList: true, subtree: true });
   // After moving to another page inside the site, put focus on its main heading so screen readers announce the new page.
   function focusPageStart() { const h = document.querySelector("#main h1"); if (!h) return; h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  document.addEventListener("change", (e) => {
+    if (e.target.id === "sd-past") { S.datesPast = e.target.checked; render(); return; }
+    if (e.target.id === "sd-start" || e.target.id === "sd-course") { const c = schedCourse(($("#sd-course") || {}).value), s = ($("#sd-start") || {}).value, endEl = $("#sd-end");
+      if (c && s && endEl && (!endEl.value || endEl.value < s || e.target.id === "sd-course" || endEl.dataset.auto)) { endEl.value = addDays(s, Math.max(0, Math.ceil(c.days || 1) - 1)); endEl.dataset.auto = "1"; } }
+    if (e.target.id === "sd-end") delete e.target.dataset.auto;
+  });
   function startOffline() {
     API = true; S.mode = "live"; DL = browserDL; S.offline = true;
     S.notice = "We can't reach Afrimetrica right now. Check your connection; we'll keep trying, and you can keep reading.";
@@ -1153,12 +1159,12 @@ body.enq-active .m-cta { display: none; }
   function startDemo(msg) {
     S.mode = "demo"; S.uid = "demo-you"; S.isOwner = true;
     demo = ls.get("cohortly-demo") || { studies: {}, responses: {}, profile: null };
-    demo.actions = demo.actions || {}; demo.fieldwork = demo.fieldwork || {}; demo.courses = demo.courses || {}; demo.enrollments = demo.enrollments || {}; demo.enquiries = demo.enquiries || {}; demo.settings = demo.settings || {};
+    demo.actions = demo.actions || {}; demo.fieldwork = demo.fieldwork || {}; demo.courses = demo.courses || {}; demo.schedule = demo.schedule || {}; demo.enrollments = demo.enrollments || {}; demo.enquiries = demo.enquiries || {}; demo.settings = demo.settings || {};
     S.profile = demo.profile; syncDemo();
     if (msg) S.notice = msg;
     render();
   }
-  function syncDemo() { S.studies = Object.values(demo.studies); S.responses = Object.values(demo.responses); S.actions = Object.values(demo.actions || {}); S.fieldwork = Object.values(demo.fieldwork || {}); S.courses = Object.values(demo.courses || {}); S.enrollments = Object.values(demo.enrollments || {}); S.enquiries = Object.values(demo.enquiries || {}); S.settings = demo.settings || {}; }
+  function syncDemo() { S.schedule = Object.values(demo.schedule || {}); S.studies = Object.values(demo.studies); S.responses = Object.values(demo.responses); S.actions = Object.values(demo.actions || {}); S.fieldwork = Object.values(demo.fieldwork || {}); S.courses = Object.values(demo.courses || {}); S.enrollments = Object.values(demo.enrollments || {}); S.enquiries = Object.values(demo.enquiries || {}); S.settings = demo.settings || {}; }
   function persistDemo() { ls.set("cohortly-demo", demo); syncDemo(); }
   const sync = (p) => p.then(refreshServer);
   const PRIV_KEY = { enquiries: "requesterId", enrollments: "userId" };
@@ -1194,6 +1200,8 @@ body.enq-active .m-cta { display: none; }
       if (DB) return DB.collection(coll).doc(who).set({ items: S[coll].filter((x) => x[key] === who).map((x) => (x.id === item.id ? { ...x, status, updatedAt: Date.now() } : x)) });
       demo[coll][item.id].status = status; persistDemo();
     },
+    async putSchedule(x) { if (API) return sync(api("PUT", "/api/schedule/" + encodeURIComponent(x.id), x)); demo.schedule = demo.schedule || {}; demo.schedule[x.id] = { ...x, currency: "USD", updatedAt: Date.now() }; persistDemo(); },
+    async delSchedule(id) { if (API) return sync(api("DELETE", "/api/schedule/" + encodeURIComponent(id))); delete demo.schedule[id]; persistDemo(); },
     async putCourse(c) { if (API) return sync(api("PUT", "/api/courses/" + encodeURIComponent(c.id), c)); if (DB) return DB.collection("courses").doc(c.id).set(c); demo.courses[c.id] = c; persistDemo(); },
     async delCourse(id) { if (API) return sync(api("DELETE", "/api/courses/" + encodeURIComponent(id))); if (DB) return DB.collection("courses").doc(id).delete(); delete demo.courses[id]; persistDemo(); },
     async putSettings(x) { if (API) return sync(api("PUT", "/api/settings", x)); if (DB) return DB.collection("settings").doc("contact").set(x); demo.settings = x; persistDemo(); },
@@ -3543,9 +3551,10 @@ ${richSummary(st, rows)}`;
     const avgH = S.studies.filter((s) => s.status !== "draft");
     const meanH = avgH.length ? avgH.reduce((a, s) => a + hourly(s), 0) / avgH.length : 0;
     const kpi = (v, l) => `<div class="stat"><span class="v">${v}</span><span class="l">${l}</span></div>`;
-    const ADM = [["overview", "Survey business"], ["courses", "Courses"], ["enrol", `Registrations${S.enrollments.filter((e) => e.status === "registered" || e.status === "interest").length ? ` (${S.enrollments.filter((e) => e.status === "registered" || e.status === "interest").length})` : ""}`], ["enquiries", `Enquiries${S.enquiries.filter((e) => e.status === "new").length ? ` (${S.enquiries.filter((e) => e.status === "new").length})` : ""}`], ["fieldwork", "Paper surveys"], ["plans", "Plans"], ["settings", "Contact details"]];
+    const ADM = [["overview", "Survey business"], ["dates", "Course dates"], ["courses", "Courses"], ["enrol", `Registrations${S.enrollments.filter((e) => e.status === "registered" || e.status === "interest").length ? ` (${S.enrollments.filter((e) => e.status === "registered" || e.status === "interest").length})` : ""}`], ["enquiries", `Enquiries${S.enquiries.filter((e) => e.status === "new").length ? ` (${S.enquiries.filter((e) => e.status === "new").length})` : ""}`], ["fieldwork", "Paper surveys"], ["plans", "Plans"], ["settings", "Contact details"]];
     const head = `<div class="page-head"><div><span class="eyebrow gold">Administrators only</span><h1>Admin area</h1><p class="muted">Administrators see registrations, enquiries and survey totals. Survey answers stay visible only to each survey's owner and, for surveys they share, their team.</p></div></div>
       <div class="subtabs" role="tablist" aria-label="Admin sections">${ADM.map(([k, v]) => `<button role="tab" aria-selected="${S.admTab === k}" class="subtab" data-act="admTab" data-k="${k}">${v}</button>`).join("")}</div>`;
+    if (S.admTab === "dates") return head + datesAdmin();
     if (S.admTab === "courses") return head + coursesAdmin();
     if (S.admTab === "enrol") return head + enrolAdmin();
     if (S.admTab === "enquiries") return head + enquiriesAdmin();
@@ -3572,6 +3581,14 @@ ${richSummary(st, rows)}`;
   const ROUTES = new Set([...TOPNAV.map(([k]) => k), "home", "account", "panel", ...SURVEY_NAV.map(([k]) => k), ...Object.keys(SURVEY_EXTRA), "analytics", "consultancy", "signin", "business", "privacy", "terms", "respond"]);
   const CUR = { USD: "US$", GHS: "GH₵", GBP: "£", EUR: "€" };
   const fee = (x, c) => (+x > 0 ? (CUR[c] || "") + (+x).toLocaleString("en-US", { maximumFractionDigits: 2 }) : "Free");
+  // ---- Course dates (the schedule): one record per dated run of a course. Course content lives on the course;
+  // dates, venue, format, fee and status live here. Past and cancelled dates are never shown to visitors.
+  const SCHED_STATUS = [["open", "Open"], ["guaranteed", "Guaranteed to run"], ["full", "Full"], ["cancelled", "Cancelled"]];
+  const schedCourse = (id) => catCourse(id) || S.courses.find((c) => c.id === id) || null;
+  const upcomingDates = (courseId) => (S.schedule || []).filter((x) => (!courseId || x.courseId === courseId) && x.status !== "cancelled" && (x.end || x.start) >= todayISO()).sort((a, b) => a.start.localeCompare(b.start));
+  const schedVenue = (x) => (x.format === "online" ? "Live online" : x.city + (x.country && x.country !== x.city ? ", " + x.country : ""));
+  const schedFee = (x) => (x.fee === null || x.fee === undefined ? "Fee on request" : fee(x.fee, "USD"));
+  const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   const fmtDay = (d) => (d ? new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Date to be confirmed");
   const courseById = (id) => S.courses.find((c) => c.id === id);
   const sessTaken = (s) => (typeof s.taken === "number" ? s.taken : S.enrollments.filter((e) => e.sessionId === s.id && e.status !== "cancelled").length);
@@ -5270,6 +5287,48 @@ ${richSummary(st, rows)}`;
 
   // ---------- admin: courses, registrations, enquiries, contact details ----------
   function blankCourse() { return { id: newId("c"), title: "", status: "draft", level: "Introductory", format: "In person", duration: "", summary: "", description: "", outcomesText: "", audience: "", certificate: true, sessions: [] }; }
+  // Admin > Course dates: add, edit and remove the dates a course runs. "Save and add another" keeps the course,
+  // venue and fee, so a year of dates takes a few minutes.
+  function datesAdmin() {
+    const all = (S.schedule || []).slice().sort((a, b) => a.start.localeCompare(b.start)), today = todayISO();
+    const shown = S.datesPast ? all : all.filter((x) => (x.end || x.start) >= today && x.status !== "cancelled");
+    const e = S.dateDraft || { id: "", courseId: "", start: "", end: "", format: "classroom", city: "", fee: "", seats: "", status: "open", notes: "" };
+    const groups = GROUPS.map(([g, name, subs]) => [name, CATALOGUE.filter((c) => subs.includes(c.cat)).sort((a, b) => a.title.localeCompare(b.title))]).filter(([, l]) => l.length);
+    const own = S.courses.filter((c) => c.status !== "archived");
+    const opt = (c) => `<option value="${esc(c.id)}"${c.id === e.courseId ? " selected" : ""}>${esc(c.title)}</option>`;
+    const venueVal = e.format === "online" ? "online" : e.city ? VENUE_CITIES.find((v) => v === e.city + (e.country && e.country !== e.city ? ", " + e.country : "")) || e.city : "";
+    const row = (x) => { const c = schedCourse(x.courseId), past = (x.end || x.start) < today;
+      return `<tr><td><b>${esc(c ? c.title : x.courseId)}</b>${c ? "" : ' <span class="pill flag">Course not found</span>'}</td><td class="n">${esc(fmtDay(x.start))}${x.end && x.end !== x.start ? " – " + esc(fmtDay(x.end)) : ""}${past ? ' <span class="hint">(past)</span>' : ""}</td><td>${esc(schedVenue(x))}</td><td class="n">${esc(schedFee(x))}</td><td class="n">${x.seats ? int(x.seats) : "–"}</td><td>${esc((SCHED_STATUS.find(([k]) => k === x.status) || ["", x.status])[1])}</td>
+        <td><div class="row wrap" style="gap:6px"><button class="btn small" data-act="dateEdit" data-id="${esc(x.id)}">Edit<span class="sr-only"> ${esc(c ? c.title : "")} ${esc(x.start)}</span></button><button class="btn small" data-act="dateCopy" data-id="${esc(x.id)}">Copy</button>${S.confirmDel === "d:" + x.id ? `<button class="btn small danger" data-act="dateDel" data-id="${esc(x.id)}">Confirm delete</button>` : `<button class="btn small ghost" data-act="dateAskDel" data-id="${esc(x.id)}">Delete</button>`}</div></td></tr>`; };
+    return `<section class="card"><h2>${e.id ? "Edit course date" : "Add a course date"}</h2>
+      <p class="hint">Course content stays on the course. Here you set when and where it runs. Past dates disappear from the website by themselves; a course with no dates shows "Request dates and fees".</p>
+      <form id="dateForm" class="stack" novalidate>
+        <label for="sd-course">Course<select id="sd-course" required><option value="">Choose a course…</option>${groups.map(([name, list]) => `<optgroup label="${esc(name)}">${list.map(opt).join("")}</optgroup>`).join("")}${own.length ? `<optgroup label="Courses added in Admin">${own.map(opt).join("")}</optgroup>` : ""}</select></label>
+        <div class="grid2"><label for="sd-start">Start date<input id="sd-start" type="date" value="${esc(e.start)}" required></label><label for="sd-end">End date<input id="sd-end" type="date" value="${esc(e.end)}"></label></div>
+        <div class="grid2"><label for="sd-venue">Venue<select id="sd-venue" required><option value="">Choose…</option><option value="online"${venueVal === "online" ? " selected" : ""}>Live online</option>${VENUE_REGIONS.map(([r, list]) => `<optgroup label="${esc(r)}">${list.flatMap(([country, cities]) => cities.map((ci) => { const v = ci === country ? ci : `${ci}, ${country}`; return `<option value="${esc(v)}"${v === venueVal ? " selected" : ""}>${esc(v)}</option>`; })).join("")}</optgroup>`).join("")}</select></label>
+          <label for="sd-fee">Fee in US dollars (optional)<input id="sd-fee" type="number" min="0" step="1" inputmode="numeric" value="${esc(e.fee === null ? "" : e.fee)}" placeholder="Leave blank for 'on request'"></label></div>
+        <div class="grid2"><label for="sd-seats">Seats (optional)<input id="sd-seats" type="number" min="0" max="500" step="1" inputmode="numeric" value="${esc(e.seats || "")}"></label>
+          <label for="sd-status">Status<select id="sd-status">${SCHED_STATUS.map(([k, v]) => `<option value="${k}"${k === e.status ? " selected" : ""}>${v}</option>`).join("")}</select></label></div>
+        <label for="sd-notes">Notes shown with the date (optional)<input id="sd-notes" maxlength="300" value="${esc(e.notes || "")}" placeholder="e.g. Hotel to be confirmed"></label>
+        <div id="sd-err"></div>
+        <div class="row wrap"><button class="btn primary" type="submit" data-again="">Save date</button><button class="btn" type="submit" data-again="1">Save and add another</button>${e.id || e.courseId ? '<button type="button" class="btn ghost" data-act="dateNew">Clear</button>' : ""}</div>
+      </form></section>
+      <section class="card"><div class="qmeta"><h2>${S.datesPast ? "All course dates" : "Upcoming course dates"} (${shown.length})</h2><label class="inline" for="sd-past"><input type="checkbox" id="sd-past" ${S.datesPast ? "checked" : ""}>Show past and cancelled</label></div>
+        ${shown.length ? `<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Course</th><th scope="col">Dates</th><th scope="col">Venue</th><th scope="col">Fee</th><th scope="col">Seats</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>${shown.map(row).join("")}</tbody></table></div>` : `<p class="muted">No course dates yet. Add the first one above; it appears on the course page, the calendar and the course finder as soon as you save.</p>`}</section>`;
+  }
+  async function saveDate(again) {
+    const v = (id) => ($("#" + id) || {}).value || "", courseId = v("sd-course"), start = v("sd-start"), venue = v("sd-venue"), feeTxt = v("sd-fee").trim();
+    const c = schedCourse(courseId), end = v("sd-end") || (c && start ? addDays(start, Math.max(0, Math.ceil(c.days || 1) - 1)) : start);
+    const errs = [[!courseId, "Choose a course."], [!start, "Add a start date."], [start && end < start, "The end date is before the start date."], [!venue, "Choose a venue, or Live online."], [feeTxt && !(+feeTxt >= 0), "Enter the fee as a number, or leave it blank."]].filter(([b]) => b);
+    if (errs.length) { $("#sd-err").innerHTML = `<div class="errs" role="alert"><b>Please check:</b><ul>${errs.map(([, m]) => `<li>${esc(m)}</li>`).join("")}</ul></div>`; return; }
+    const [city, ...rest] = venue === "online" ? [""] : venue.split(", ");
+    const x = { id: (S.dateDraft && S.dateDraft.id) || newId("sd"), courseId, start, end, format: venue === "online" ? "online" : "classroom", city, country: rest.join(", ") || city,
+      fee: feeTxt === "" ? null : Math.round(+feeTxt), seats: +v("sd-seats") || 0, status: v("sd-status") || "open", notes: v("sd-notes").trim() };
+    const ok = await save(() => backend.putSchedule(x), "Course date saved.");
+    if (!ok) return;
+    S.dateDraft = again ? { ...x, id: "", start: "", end: "" } : null; render();
+    if (again) { const f = $("#sd-start"); if (f) f.focus(); }
+  }
   function coursesAdmin() {
     if (S.courseEdit) return courseEditor(S.courseEdit);
     const list = [...S.courses].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
@@ -5450,6 +5509,7 @@ ${richSummary(st, rows)}`;
     if (e.target.dataset && e.target.dataset.actForm === "catQuick") { S.catFilter = { q: ($("#catQuickQ").value || "").trim(), group: "", sub: "", venue: "", format: "", days: "" }; S.catPage = 1; location.hash = "training/finder"; return; }
     if (e.target.id === "regForm") { submitRegistration(); return; }
     if (e.target.id === "courseForm") { saveCourse(); return; }
+    if (e.target.id === "dateForm") { saveDate(!!(e.submitter && e.submitter.dataset.again)); return; }
     if (e.target.id === "settingsForm") { saveSettings(); return; }
     if (e.target.id === "authForm") { submitAuth(); return; }
     if (e.target.id === "forgotForm") { submitForgot(); return; }
@@ -5595,6 +5655,11 @@ ${richSummary(st, rows)}`;
       case "copyText": try { await navigator.clipboard.writeText(b.dataset.v); toast("Copied."); } catch (_) { toast("Couldn't copy. Select the text instead."); } break;
       case "resendVerifyAcct": resendVerify(b); break;
       case "admTab": S.admTab = b.dataset.k; S.courseEdit = null; S.confirmDel = null; render(); break;
+      case "dateEdit": { const x = (S.schedule || []).find((y) => y.id === b.dataset.id); if (x) { S.dateDraft = { ...x }; render(); const f = $("#sd-course"); if (f) f.focus(); } break; }
+      case "dateCopy": { const x = (S.schedule || []).find((y) => y.id === b.dataset.id); if (x) { S.dateDraft = { ...x, id: "", start: "", end: "" }; render(); const f = $("#sd-start"); if (f) f.focus(); } break; }
+      case "dateNew": S.dateDraft = null; render(); break;
+      case "dateAskDel": S.confirmDel = "d:" + b.dataset.id; render(); break;
+      case "dateDel": { const id = b.dataset.id; S.confirmDel = null; if (await save(() => backend.delSchedule(id), "Course date deleted.")) { if (S.dateDraft && S.dateDraft.id === id) S.dateDraft = null; render(); } break; }
       case "courseNew": { const k = ($("#ce-tpl") || {}).value, c = blankCourse(); if (k !== "" && k !== undefined && COURSE_TPL[+k]) { const t = COURSE_TPL[+k]; Object.assign(c, t, { outcomesText: t.outcomes.join("\n") }); delete c.outcomes; } S.courseEdit = c; render(); window.scrollTo(0, 0); break; }
       case "courseEdit": { const c = clone(courseById(id)); c.outcomesText = (c.outcomes || []).join("\n"); delete c.outcomes; c.sessions = (c.sessions || []).map(({ taken, ...x }) => x); S.courseEdit = c; render(); window.scrollTo(0, 0); break; }
       case "courseCancel": S.courseEdit = null; render(); break;

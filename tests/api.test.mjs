@@ -660,5 +660,32 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
   await Boss.call("DELETE", "/api/courses/cq1");
 }
 
+// --- Course dates (schedule): course content on the course, dates, venue, fee and status on each date ---
+{
+  const Anon = browser("e"), iso = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  const good = { courseId: "fi-credit", start: iso(30), end: iso(34), format: "classroom", city: "Accra", country: "Ghana", fee: 2650, seats: 20, status: "open" };
+  check("only administrators can add course dates", (await Anon.call("PUT", "/api/schedule/sd1", good)).status === 403);
+  const bad = async (patch) => (await Boss.call("PUT", "/api/schedule/sdx", { ...good, ...patch })).status === 400;
+  check("course dates need a known course, a start date, an end on or after the start, a city for classroom dates and a numeric fee",
+    await bad({ courseId: "" }) && await bad({ courseId: "no-such-course" }) && await bad({ start: "" }) && await bad({ end: iso(20) }) && await bad({ city: "" }) && await bad({ fee: "lots" }));
+  check("a valid course date saves", (await Boss.call("PUT", "/api/schedule/sd1", good)).status === 200);
+  await Boss.call("PUT", "/api/schedule/sd2", { ...good, start: iso(60), end: iso(64), format: "online", city: "Ignored", fee: null });
+  await Boss.call("PUT", "/api/schedule/sdpast", { ...good, start: iso(-20), end: iso(-16) });
+  await Boss.call("PUT", "/api/schedule/sdcan", { ...good, start: iso(90), end: iso(94), status: "cancelled" });
+  const pub = (await Anon.call("GET", "/api/data")).json.schedule, adm = (await Boss.call("GET", "/api/data")).json.schedule;
+  check("visitors see upcoming dates only; past and cancelled dates are hidden, administrators see all", pub.map((s) => s.id).sort().join() === "sd1,sd2" && ["sdpast", "sdcan"].every((id) => adm.some((s) => s.id === id)));
+  check("online dates carry no city; a blank fee is stored as 'on request'", pub.find((s) => s.id === "sd2").city === "" && pub.find((s) => s.id === "sd2").fee === null);
+  const html = await (await fetch(base + "/training/course/fi-credit")).text();
+  check("the course page tells search engines about each upcoming date (CourseInstance with dates, place and price)", /"@type":"CourseInstance","startDate":"[0-9-]+","endDate":"[0-9-]+","courseMode":"onsite","location":\{"@type":"Place","name":"Accra"/.test(html) && html.includes('"price":2650,"priceCurrency":"USD"') && html.includes('"courseMode":"online"') && !html.includes(iso(-20)));
+  check("pages carry breadcrumbs for search engines", html.includes('"@type":"BreadcrumbList"') && html.includes('"name":"Home"'));
+  const sent = await Anon.call("PUT", "/api/enquiries/eqsd1", { type: "training", contact: { name: "Delegate", email: "delegate@example.com" }, message: "Register two of us for this date.", details: { service: "Register", sessionId: "sd1", delegates: 2 } });
+  check("a training enquiry can name the course date and number of delegates", sent.status === 200 && _store().enquiries.eqsd1.details.sessionId === "sd1" && _store().enquiries.eqsd1.details.delegates === 2);
+  check("an unknown course date is not stored on an enquiry", (await Anon.call("PUT", "/api/enquiries/eqsd2", { type: "training", contact: { name: "D", email: "d@example.com" }, message: "Hello there", details: { sessionId: "nope" } })).status === 200 && !("sessionId" in _store().enquiries.eqsd2.details));
+  check("administrators can delete course dates", (await Boss.call("DELETE", "/api/schedule/sd2")).status === 204 && !_store().schedule.sd2);
+  const { sampleSchedule } = await import("../scripts/seed-sample-schedule.mjs"), smp = sampleSchedule(new Date("2027-01-01T00:00:00Z"));
+  check("the sample seed has 24 dates for 6 courses in 4 venues within six months, all marked as sample data", smp.length === 24 && new Set(smp.map((s) => s.courseId)).size === 6 && new Set(smp.map((s) => s.city || "online")).size === 4 && smp.every((s) => s.sample && s.start > "2027-01-01" && s.end < "2027-07-01"));
+  check("the sample seed refuses to run on the live server", /RENDER \|\| process\.env\.NODE_ENV === "production"/.test(readFileSync(new URL("../scripts/seed-sample-schedule.mjs", import.meta.url), "utf8")) && /!\(x\.sample && process\.env\.RENDER\)/.test(readFileSync(new URL("../server.mjs", import.meta.url), "utf8")));
+}
+
 console.log(`\n${pass} passed, ${failN} failed`);
 server.close(); fakeGoogle.close(); fakeResend.close(); process.exit(failN ? 1 : 0);

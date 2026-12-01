@@ -112,16 +112,34 @@ const DEFAULT_DESC = "An independent, Africa-focused professional services firm 
 const attr = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const shorten = (t, n = 160) => { t = String(t || "").replace(/\s+/g, " ").trim(); if (t.length <= n) return t; const cut = t.slice(0, n - 1); return cut.slice(0, cut.lastIndexOf(" ") > 80 ? cut.lastIndexOf(" ") : cut.length).replace(/[,;:.\s]+$/, "") + "…"; };
 // The page with its own title, description, canonical address, social preview and structured data.
+// schema.org CourseInstance for each upcoming, not-cancelled date of a catalogue course.
+function courseInstances(courseId) {
+  const today = todayIso(), list = Object.values(db.schedule || {}).filter((x) => !(x.sample && process.env.RENDER) && x.courseId === courseId && x.status !== "cancelled" && (x.end || x.start) >= today).sort((a, b) => a.start.localeCompare(b.start));
+  if (!list.length) return {};
+  return { hasCourseInstance: list.map((x) => ({ "@type": "CourseInstance", startDate: x.start, endDate: x.end, courseMode: x.format === "online" ? "online" : "onsite",
+    ...(x.format === "online" ? {} : { location: { "@type": "Place", name: x.city, address: { "@type": "PostalAddress", addressLocality: x.city, ...(x.country ? { addressCountry: x.country } : {}) } } }),
+    ...(x.fee !== null ? { offers: { "@type": "Offer", price: x.fee, priceCurrency: "USD", availability: x.status === "full" ? "https://schema.org/SoldOut" : "https://schema.org/InStock" } } : {}) })) };
+}
+// BreadcrumbList: home, then each listed parent page, then this page.
+function breadcrumbLd(info, base) {
+  if (!info.path || info.path === "/" || !info.h1) return null;
+  const parts = info.path.split("/").filter(Boolean), items = [{ name: "Home", item: base + "/" }];
+  for (let i = 1; i < parts.length; i++) { const pth = "/" + parts.slice(0, i).join("/"), pg = PAGES.get(pth); if (pg && pg.h1 && !pg.canonical) items.push({ name: pg.h1, item: base + pth }); }
+  items.push({ name: info.h1, item: base + info.path });
+  return { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.name, item: x.item })) };
+}
 function pageHtml(info, base, known) {
   const url = base + info.path, title = info.title || DEFAULT_TITLE;
   const desc = shorten(info.description && info.description !== DEFAULT_DESC ? info.description : info.h1 && info.path !== "/" ? `${info.h1}. ${DEFAULT_DESC}` : DEFAULT_DESC);
   const org = { "@type": "Organization", name: "Afrimetrica", url: base + "/", logo: base + "/photos/logo-full.webp", description: DEFAULT_DESC, email: (db.settings && db.settings.email) || CONTACT_EMAIL, contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: (db.settings && db.settings.email) || CONTACT_EMAIL } };
   const ld = info.path === "/" ? { "@context": "https://schema.org", "@graph": [org, { "@type": "WebSite", name: "Afrimetrica", url: base + "/" }] }
-    : info.path.startsWith("/training/course/") ? { "@context": "https://schema.org", "@type": "Course", name: info.h1 || title, description: desc, url, provider: org } : null;
+    : info.path.startsWith("/training/course/") ? { "@context": "https://schema.org", "@type": "Course", name: info.h1 || title, description: desc, url, provider: org, ...courseInstances(info.path.split("/")[3]) } : null;
+  const crumbs = breadcrumbLd(info, base);
   const head = (staging() ? `<meta name="robots" content="noindex, nofollow">` : "") + (known ? `<link rel="canonical" href="${attr(info.canonical ? base + info.canonical : url)}">` : `<meta name="robots" content="noindex"><meta name="afrimetrica-status" content="not-found">`) +
     `<meta property="og:type" content="website"><meta property="og:site_name" content="Afrimetrica"><meta property="og:title" content="${attr(title)}"><meta property="og:description" content="${attr(desc)}"><meta property="og:url" content="${attr(url)}">` +
     (SOCIAL ? `<meta property="og:image" content="${attr(base)}/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : "") +
-    (ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : "");
+    (ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : "") +
+    (crumbs ? `<script type="application/ld+json">${JSON.stringify(crumbs).replace(/</g, "\\u003c")}</script>` : "");
   return PAGE.replace(`<meta name="description" content="${DEFAULT_DESC}">`, `<meta name="description" content="${attr(desc)}">${head}`).replace(`<title>${DEFAULT_TITLE}</title>`, `<title>${attr(title)}</title>`)
     .replace(`<main class="gutter" id="main"></main>`, () => `<main class="gutter" id="main">${(known && !info.canonical && SNAPSHOTS.get(info.path)) || ""}</main>`);
 }
@@ -132,7 +150,7 @@ const PHOTOS = new Map(existsSync(PHOTO_DIR) ? readdirSync(PHOTO_DIR).filter((f)
 // ---------- storage ----------
 mkdirSync(DATA_DIR, { recursive: true });
 const FILE = path.join(DATA_DIR, "store.json");
-let db = { studies: {}, responses: {}, actions: {}, profiles: {}, fieldwork: {}, users: {}, sessions: {}, resets: {}, verifies: {}, courses: {}, enrollments: {}, enquiries: {}, settings: {}, teams: {} };
+let db = { studies: {}, responses: {}, actions: {}, profiles: {}, fieldwork: {}, users: {}, sessions: {}, resets: {}, verifies: {}, courses: {}, enrollments: {}, enquiries: {}, settings: {}, schedule: {}, teams: {} };
 if (existsSync(FILE)) { try { db = { ...db, ...JSON.parse(readFileSync(FILE, "utf8")) }; } catch (e) { console.error("Could not read store.json; starting empty.", e); } }
 let saveTimer = null;
 function flush() { const tmp = FILE + ".tmp"; writeFileSync(tmp, JSON.stringify(db)); renameSync(tmp, FILE); }
@@ -591,6 +609,26 @@ const adminStub = (r) => ({ ...stub(r), reward: r.reward, test: !!r.test, create
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
 const ENQUIRY_TYPES = ["analytics", "consultancy", "contact", "training", "mailing"];
 const ENQUIRY_STATUS = ["new", "contacted", "in_progress", "won", "closed", "subscribed", "unsubscribed"];
+// Course dates: when and where a catalogue course (page /training/course/<id>) runs. Entered by administrators;
+// never invented. Past and cancelled dates are not shown to visitors.
+const SCHEDULE_STATUS = ["open", "guaranteed", "full", "cancelled"];
+const SCHEDULE_FORMATS = ["classroom", "online"];
+const isoDay = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) && !isNaN(Date.parse(v)) ? String(v) : "");
+const todayIso = () => new Date().toISOString().slice(0, 10);
+function cleanSchedule(b, id) {
+  const start = isoDay(b.start), end = isoDay(b.end) || start;
+  if (!/^[a-z0-9-]{2,60}$/.test(String(b.courseId || ""))) return { error: "Choose a course." };
+  if (!start) return { error: "Add a start date." };
+  if (end < start) return { error: "The end date is before the start date." };
+  const format = SCHEDULE_FORMATS.includes(b.format) ? b.format : "classroom";
+  const city = String(b.city || "").trim().slice(0, 80);
+  if (format === "classroom" && !city) return { error: "Add the city for a classroom course." };
+  const fee = b.fee === null || b.fee === "" || b.fee === undefined ? null : Number(b.fee);
+  if (fee !== null && !(Number.isFinite(fee) && fee >= 0 && fee <= 1e6)) return { error: "Enter the fee as a number of US dollars, or leave it blank." };
+  const seats = Math.max(0, Math.min(500, Math.round(Number(b.seats) || 0)));
+  return { value: { id, courseId: String(b.courseId), start, end, format, city: format === "online" ? "" : city, country: format === "online" ? "" : String(b.country || "").trim().slice(0, 60),
+    fee, currency: "USD", seats, status: SCHEDULE_STATUS.includes(b.status) ? b.status : "open", notes: String(b.notes || "").trim().slice(0, 300), updatedAt: Date.now() } };
+}
 const ENROL_STATUS = ["registered", "interest", "confirmed", "attended", "completed", "cancelled"];
 // Email the site owners (ADMIN_EMAILS) about new enquiries and registrations, when Resend is configured.
 // New enquiries, requests and registrations go to the public contact address (info@afrimetrica.com unless Admin >
@@ -745,7 +783,8 @@ async function handleApi(req, res, url) {
       .map((c) => ({ ...c, sessions: (c.sessions || []).map((s) => ({ ...s, taken: live.filter((e) => e.courseId === c.id && e.sessionId === s.id).length })) }));
     const enrollments = Object.values(db.enrollments).filter((x) => me.isAdmin || x.userId === uid);
     const enquiries = Object.values(db.enquiries).filter((x) => me.isAdmin || x.requesterId === uid);
-    return send(res, 200, { studies, responses, counts, totals, actions, fieldwork, courses, enrollments, enquiries, settings: publicSettings(), profile: db.profiles[uid] || null, ai: aiReady() }, { ETag: etag });
+    const today = todayIso(), schedule = Object.values(db.schedule || {}).filter((x) => !(x.sample && process.env.RENDER) && (me.isAdmin || (x.status !== "cancelled" && (x.end || x.start) >= today)));
+    return send(res, 200, { studies, responses, counts, totals, actions, fieldwork, courses, enrollments, enquiries, schedule, settings: publicSettings(), profile: db.profiles[uid] || null, ai: aiReady() }, { ETag: etag });
   }
 
   if (kind === "public" && okId(id)) {
@@ -902,6 +941,16 @@ async function handleApi(req, res, url) {
       db.courses[id] = cleanCourse(b, id, db.courses[id]); persist(); return send(res, 200, { ok: true });
     }
   }
+  if (kind === "schedule" && okId(id)) {
+    if (!me.isAdmin) return fail(res, 403, "invalid_argument", "Only site administrators can manage course dates.");
+    if (m === "DELETE") { delete db.schedule[id]; persist(); return send(res, 204); }
+    if (m === "PUT") {
+      const b = await readBody(req, 10_000); if (!isObj(b)) return fail(res, 400, "invalid_argument", "Invalid course date.");
+      const r = cleanSchedule(b, id); if (r.error) return fail(res, 400, "invalid_argument", r.error);
+      if (!PAGES.has("/training/course/" + r.value.courseId) && !db.courses[r.value.courseId]) return fail(res, 400, "invalid_argument", "That course isn't in the catalogue.");
+      db.schedule[id] = { ...r.value, createdAt: (db.schedule[id] && db.schedule[id].createdAt) || Date.now() }; persist(); return send(res, 200, { ok: true });
+    }
+  }
   if (kind === "enrollments" && okId(id)) {
     const cur = db.enrollments[id];
     if (m === "PUT") {
@@ -947,7 +996,8 @@ async function handleApi(req, res, url) {
       const d = isObj(b.details) ? b.details : {};
       db.enquiries[id] = { id, type: b.type, requesterId: uid, status: "new", createdAt: Date.now(),
         contact: { name: clip(c.name, 80), email: clip(String(c.email).trim().toLowerCase(), 160), phone: clip(c.phone, 40), organisation: clip(c.organisation, 120) },
-        subject: clip(b.subject, 160), message: clip(b.message, 4000), details: { service: clip(d.service, 120), timeline: clip(d.timeline, 80), budget: clip(d.budget, 80) } };
+        subject: clip(b.subject, 160), message: clip(b.message, 4000), details: { service: clip(d.service, 120), timeline: clip(d.timeline, 80), budget: clip(d.budget, 80),
+          ...(db.schedule && db.schedule[d.sessionId] ? { sessionId: d.sessionId } : {}), ...(Number(d.delegates) >= 1 ? { delegates: Math.min(500, Math.round(Number(d.delegates))) } : {}) } };
       persist();
       const q = db.enquiries[id];
       if (q.type === "mailing") { q.status = "subscribed"; q.consentAt = Date.now(); persist(); }
@@ -958,6 +1008,8 @@ async function handleApi(req, res, url) {
         ...(q.contact.phone ? [`Phone: ${q.contact.phone}`] : []), ...(q.contact.organisation ? [`Organisation: ${q.contact.organisation}`] : []),
         ...(q.subject ? [`Subject: ${q.subject}`] : []), ...(q.details.service ? [`Service: ${q.details.service}`] : []),
         ...(q.details.timeline ? [`Timeline: ${q.details.timeline}`] : []), ...(q.details.budget ? [`Budget: ${q.details.budget}`] : []),
+        ...(q.details.sessionId ? (() => { const x = db.schedule[q.details.sessionId]; return [`Course date: ${x.courseId}, ${x.start}${x.end !== x.start ? " to " + x.end : ""}, ${x.format === "online" ? "live online" : x.city}${x.fee !== null ? ", US$" + x.fee : ""}`]; })() : []),
+        ...(q.details.delegates ? [`Delegates: ${q.details.delegates}`] : []),
         `Reference: E-${id.slice(-8).toUpperCase()}`, q.message], q.contact.email);
       return send(res, 200, { ok: true });
     }
