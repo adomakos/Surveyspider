@@ -984,6 +984,18 @@ h2.cal-month:focus { outline: none; } h2.cal-month:focus-visible { outline: 3px 
 /* Ways to learn (training pack, Prompt 10) */
 .hub-points { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .hub-points li { display: grid; gap: 4px; align-content: start; border-top: 3px solid var(--gold); }
+/* Registration and enquiry flows (training pack, Prompt 11) */
+.hp-field { display: none; }
+.bk-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.bk-steps li { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.bk-steps li span { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); font-weight: 700; }
+.bk-steps li[aria-current="step"] { color: var(--ink); font-weight: 600; } .bk-steps li[aria-current="step"] span { background: var(--navy-band); border-color: var(--navy-band); color: var(--navy-band-ink); }
+.bk-delegate { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0; display: grid; gap: 8px; }
+.bk-delegate legend { font-weight: 600; padding: 0 6px; }
+.bk-delegate .linkbtn { justify-self: start; }
+.bro-form label.inline { align-items: flex-start; }
+.bk-sum { grid-template-columns: 1fr; }
+.bro-form { border-top: 1px solid var(--line); padding-top: 10px; }
 </style>
 
 <a class="skip" href="#main">Skip to main content</a>
@@ -3851,6 +3863,33 @@ ${richSummary(st, rows)}`;
   ];
   const sampleN = (z, e, N, p = 0.5) => { const n0 = (z * z * p * (1 - p)) / (e * e); return Math.ceil(N > 0 ? n0 / (1 + (n0 - 1) / N) : n0); };
 
+  // ---------- where enquiries come from, and the spam trap ----------
+  // Campaign tags (utm_*) and the referring site are kept for the visit, so an enquiry sent later still carries them.
+  (() => { try {
+    const qs = new URLSearchParams(location.search), u = {};
+    for (const k of ["source", "medium", "campaign", "term", "content"]) { const v = qs.get("utm_" + k); if (v) u[k] = v.slice(0, 100); }
+    if (Object.keys(u).length) sessionStorage.setItem("ss-utm", JSON.stringify(u));
+    if (!sessionStorage.getItem("ss-ref") && document.referrer) { const h = new URL(document.referrer).hostname; if (h && h !== location.hostname) sessionStorage.setItem("ss-ref", h); }
+  } catch (e) {} })();
+  const leadSource = () => { let utm = {}, referrer = ""; try { utm = JSON.parse(sessionStorage.getItem("ss-utm") || "{}"); referrer = sessionStorage.getItem("ss-ref") || ""; } catch (e) {} return { page: location.pathname, referrer, utm }; };
+  // A field people never see: bots that fill it in are ignored by the server.
+  const honeypot = (id) => `<div class="hp-field"><label for="${id}">Leave this field empty</label><input id="${id}" name="website" tabindex="-1" autocomplete="off"></div>`;
+  const hpValue = (id) => (($("#" + id) || {}).value || "").trim();
+  const consentBox = (id, what) => `<label class="inline" for="${id}"><input type="checkbox" id="${id}">You can contact me about this ${what}. We'll use these details only for that.</label>
+      <p class="hint">How we use your details: see our <a href="#privacy">privacy notice</a>.</p>`;
+  // Shared checks: mark the fields, list the problems and focus the first one.
+  function formErrors(errId, checks) {
+    const errs = checks.filter(([, bad]) => bad);
+    for (const [id, bad] of checks) { const el = $("#" + id); if (!el) continue; if (bad) { el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", errId); } else { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); } }
+    const box = $("#" + errId);
+    if (!errs.length) { if (box) box.innerHTML = ""; return false; }
+    if (box) box.innerHTML = `<div class="errs" role="alert"><b>Please check ${errs.length === 1 ? "this" : "these"}:</b><ul>${errs.map(([, , m]) => `<li>${esc(m)}</li>`).join("")}</ul></div>`;
+    const first = $("#" + errs[0][0]); if (first) first.focus();
+    return true;
+  }
+  const okEmail = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+  const leadRef = (id, booking) => (booking ? "B-" : "E-") + id.slice(-8).toUpperCase();
+
   // ---------- shared enquiry form ----------
   function enquiryForm(type, o = {}) {
     const key = o.key || type;
@@ -3869,7 +3908,7 @@ ${richSummary(st, rows)}`;
       ${o.subject ? `<label for="${f("subject")}">Subject<input id="${f("subject")}" maxlength="160"></label>` : ""}
       <label for="${f("msg")}">${esc(o.messageLabel || "Tell us about your project")}<textarea id="${f("msg")}" rows="5" maxlength="4000" placeholder="${esc(o.placeholder || "")}">${esc(o.message || "")}</textarea></label>
       <label class="inline" for="${f("ok")}"><input type="checkbox" id="${f("ok")}">You can contact me about this enquiry.</label>
-      <p class="hint">How we use your details: see our <a href="#privacy">privacy notice</a>.</p>
+      <p class="hint">How we use your details: see our <a href="#privacy">privacy notice</a>.</p>${honeypot(f("hp"))}
       <div id="${f("err")}"></div><div><button class="btn primary" type="submit">Send enquiry</button></div></form>`;
   }
   async function submitEnquiry(type, key = type) {
@@ -3883,7 +3922,8 @@ ${richSummary(st, rows)}`;
     $(`#${errId}`).innerHTML = "";
     const item = { id: newId("eq"), type, requesterId: S.uid, status: "new", createdAt: Date.now(),
       contact: { name: v("name"), email: v("email").toLowerCase(), phone: v("phone"), organisation: v("org") },
-      subject: v("subject"), message: v("msg"), details: { service: v("service"), timeline: v("timeline"), budget: v("budget"), ...(type === "training" && S.enqSession ? { sessionId: S.enqSession } : {}) } };
+      subject: v("subject"), message: v("msg"), details: { service: v("service"), timeline: v("timeline"), budget: v("budget"), ...(type === "training" && S.enqSession ? { sessionId: S.enqSession } : {}) },
+      consent: true, website: v("hp"), source: leadSource() };
     // If sending fails (often a dropped mobile connection), put back everything the visitor typed.
     const form = $(`#eq-${type}-name`) && $(`#eq-${type}-name`).form;
     const kept = form ? [...form.elements].filter((el) => el.id).map((el) => [el.id, el.type === "checkbox" || el.type === "radio" ? el.checked : el.value]) : [];
@@ -5008,7 +5048,7 @@ ${richSummary(st, rows)}`;
       <ul class="hub-points" aria-label="Why choose ${esc(h.h1.toLowerCase())}">${h.points.map(([b, d]) => `<li class="card"><b>${esc(b)}</b><span class="muted">${esc(d)}</span></li>`).join("")}</ul>
       <section class="stack" aria-labelledby="cfH"><h2 id="cfH">${esc(h.h1)}</h2>${presetFilters({ group: true, sub: true, venue: h.preset.format !== "In-house", ...h.hide })}<div id="catList" class="stack">${finderResults()}</div></section>
       <nav class="sub-jump" aria-label="Other ways to learn">${[...Object.entries(HUBS).filter(([k]) => k !== key).map(([k, x]) => [`#training/${k}`, x.h1]), ["#training/online", "Live online courses"], ["#training/calendar", "Training calendar"]].map(([href, l]) => `<a href="${href}">${esc(l)}</a>`).join("")}</nav>
-      ${askBlock(h.ask ? h.ask[0] : `Ask about ${h.h1.toLowerCase()}`, h.ask ? h.ask[1] : "")}`;
+      ${h.preset.format === "In-house" ? `<div class="split" id="catEnquiry">${inhouseForm("")}<section class="card"><h2>What happens next</h2><ol class="steps"><li>We reply within two working days.</li><li>We agree the content, dates and place with you, and adapt the cases to your sector.</li><li>We send a written proposal with the fee. Invoices are issued by email; no payment is taken on this website.</li></ol></section></div>` : askBlock(`Ask about ${h.h1.toLowerCase()}`, "")}`;
   }
 
   function trCertificates() {
@@ -5019,6 +5059,141 @@ ${richSummary(st, rows)}`;
       </div>
       <p><a class="btn primary" href="#training/finder">Find a course</a></p>`;
   }
+  // ---------- Registration (training pack, Prompt 11): two steps, several delegates, no online payment ----------
+  // Step 1: the course date (pre-selected, can be changed) and each delegate. Step 2: organisation, billing and the
+  // person we write to. Saved as a "booking" enquiry; the booker gets an acknowledgement and the training team an email.
+  const blankDelegate = () => ({ name: "", email: "", jobTitle: "" });
+  function bkHarvest() {
+    const b = S.bk; if (!b) return; const v = (id) => { const el = $("#" + id); return el ? el.value : null; };
+    if (v("bk-session") !== null) b.sessionId = v("bk-session");
+    b.delegates.forEach((d, i) => { for (const k of ["name", "email", "jobTitle"]) { const x = v(`bk-d${i}-${k}`); if (x !== null) d[k] = x; } });
+    for (const k of ["org", "country", "address", "invoice", "ref", "cname", "cemail", "cphone", "notes"]) { const x = v("bk-" + k); if (x !== null) b[k] = x; }
+    const ok = $("#bk-ok"); if (ok) b.ok = ok.checked;
+  }
+  function trRegister(sessionId, done) {
+    if (done) {
+      const d = S.bkDone && S.bkDone.sessionId === sessionId ? S.bkDone : null, x = d && (S.schedule || []).find((y) => y.id === sessionId), c = x && schedCourse(x.courseId);
+      if (!d || !c) return `${crumbs(["", "Registration"])}<div class="page-head"><div><span class="eyebrow gold">Registration</span><h1>Registration sent</h1><p class="muted">If you've just registered, we have your details and will be in touch within two working days.</p></div></div><p><a class="btn" href="#training/calendar">Training calendar</a></p>`;
+      return `${crumbs([`#training/course/${c.id}`, c.title], ["", "Registration received"])}<div class="page-head"><div><span class="eyebrow gold">Registration received</span><h1>Thank you. Your registration has been sent.</h1>
+          <p class="lede-sm">Your reference is <b>${esc(d.ref)}</b>. Please quote it if you write to us about this registration.</p></div></div>
+        <div class="split"><section class="card"><h2>What you registered for</h2><dl class="facts"><div><dt>Course</dt><dd>${esc(c.title)}</dd></div><div><dt>Dates</dt><dd>${esc(dateRange(x))}${x.startTime ? `<br><span class="hint">${esc(schedTime(x))}</span>` : ""}</dd></div><div><dt>Where</dt><dd>${esc(schedVenue(x))}</dd></div><div><dt>Delegates</dt><dd>${d.n}</dd></div><div><dt>Fee</dt><dd>${x.fee !== null && x.fee !== undefined ? `US$${int(x.fee)} per delegate · US$${int(x.fee * d.n)} in total` : "On request: we'll confirm it with you"}</dd></div></dl></section>
+          <section class="card"><h2>What happens next</h2><ol class="steps"><li>We'll send a confirmation email to ${esc(d.email)}.</li><li>We'll be in touch within two working days to confirm the place${d.n === 1 ? "" : "s"} and send an invoice${d.invoice ? ` to ${esc(d.invoice)}` : ""}.</li><li>No payment is taken on this website: you pay the invoice.</li></ol>
+            <div class="row wrap"><button class="btn" data-act="calIcs" data-id="${esc(x.id)}">Add to my calendar (.ics)</button><a class="btn ghost" href="#training/course/${esc(c.id)}">Back to the course</a></div></section></div>`;
+    }
+    const x0 = (S.schedule || []).find((y) => y.id === sessionId), c = x0 && schedCourse(x0.courseId);
+    if (!c) return `${crumbs(["", "Registration"])}<div class="empty"><h1>That course date isn't available</h1><p class="muted">It may have passed or been cancelled. Choose another date in the training calendar, or ask us about dates.</p><div class="row wrap"><a class="btn primary" href="#training/calendar">Training calendar</a><a class="btn" href="#contact">Ask us</a></div></div>`;
+    if (!S.bk || S.bk.courseId !== c.id) { const u = S.user || {}; S.bk = { courseId: c.id, sessionId, step: 1, delegates: [{ name: u.name || "", email: u.email || "", jobTitle: "" }], cname: u.name || "", cemail: u.email || "" }; }
+    const b = S.bk, dates = upcomingDates(c.id), x = dates.find((y) => y.id === b.sessionId) || x0, n = b.delegates.length, fee = x.fee !== null && x.fee !== undefined ? x.fee : null;
+    const inp = (id, label, val, attrs = "") => `<label for="${id}">${label}<input id="${id}" value="${esc(val || "")}" ${attrs}></label>`;
+    const step1 = `<h2 id="bk-step-h" tabindex="-1">Step 1 of 2: Course date and delegates</h2>
+        <label for="bk-session">Course date<select id="bk-session">${dates.map((y) => `<option value="${esc(y.id)}"${y.id === x.id ? " selected" : ""}${y.status === "full" && y.id !== x.id ? " disabled" : ""}>${esc(dateRange(y))} · ${esc(schedVenue(y))} · ${esc(schedFee(y))}${y.status === "full" ? " (full)" : ""}</option>`).join("")}</select></label>
+        ${b.delegates.map((d, i) => `<fieldset class="bk-delegate"><legend>Delegate ${i + 1}</legend><div class="grid3">${inp(`bk-d${i}-name`, "Full name", d.name, 'maxlength="80" autocomplete="' + (i ? "off" : "name") + '"')}${inp(`bk-d${i}-email`, "Email", d.email, 'type="email" maxlength="160" autocomplete="' + (i ? "off" : "email") + '"')}${inp(`bk-d${i}-jobTitle`, "Job title (optional)", d.jobTitle, 'maxlength="100"')}</div>${n > 1 ? `<button type="button" class="linkbtn" data-act="bkRemove" data-i="${i}">Remove delegate ${i + 1}</button>` : ""}</fieldset>`).join("")}
+        ${n < 20 ? '<div><button type="button" class="btn small" data-act="bkAdd">Add another delegate</button></div>' : '<p class="hint">For more than 20 delegates, ask us about in-house training.</p>'}
+        <div id="bk-err"></div><div class="row wrap"><button class="btn primary" type="submit">Continue to organisation and billing</button></div>`;
+    const step2 = `<h2 id="bk-step-h" tabindex="-1">Step 2 of 2: Organisation and billing</h2>
+        <div class="grid2">${inp("bk-org", "Organisation", b.org, 'maxlength="120" autocomplete="organization"')}${inp("bk-country", "Country (optional)", b.country, 'maxlength="80" autocomplete="country-name"')}</div>
+        <label for="bk-address">Billing address (optional)<textarea id="bk-address" rows="3" maxlength="400" autocomplete="street-address">${esc(b.address || "")}</textarea></label>
+        <div class="grid2">${inp("bk-invoice", "Send the invoice to (email, optional)", b.invoice, 'type="email" maxlength="160"')}${inp("bk-ref", "Purchase order or reference (optional)", b.ref, 'maxlength="80"')}</div>
+        <h3>Who should we write to about this registration?</h3>
+        <div class="grid3">${inp("bk-cname", "Your name", b.cname, 'maxlength="80" autocomplete="name"')}${inp("bk-cemail", "Your email", b.cemail, 'type="email" maxlength="160" autocomplete="email"')}${inp("bk-cphone", "Phone (optional)", b.cphone, 'type="tel" maxlength="40" autocomplete="tel"')}</div>
+        <label for="bk-notes">Anything else we should know? (optional)<textarea id="bk-notes" rows="3" maxlength="2000">${esc(b.notes || "")}</textarea></label>
+        ${consentBox("bk-ok", "registration").replace('type="checkbox" id="bk-ok"', `type="checkbox" id="bk-ok"${b.ok ? " checked" : ""}`)}${honeypot("bk-hp")}
+        <div id="bk-err"></div><div class="row wrap"><button type="button" class="btn" data-act="bkBack">Back to delegates</button><button class="btn primary" type="submit">Send registration</button></div>`;
+    return `${crumbs([`#training/course/${c.id}`, c.title], ["", "Register"])}<div class="page-head"><div><span class="eyebrow gold">Registration</span><h1>Register for ${esc(c.title)}</h1><p class="muted">Two short steps. No payment is taken on this website: we'll send an invoice.</p></div></div>
+      <ol class="bk-steps" aria-label="Registration steps"><li${b.step === 1 ? ' aria-current="step"' : ""}><span>1</span> Course date and delegates</li><li${b.step === 2 ? ' aria-current="step"' : ""}><span>2</span> Organisation and billing</li></ol>
+      <div class="cat-detail"><form id="bkForm" class="card stack" novalidate>${b.step === 1 ? step1 : step2}</form>
+        <aside class="stack"><section class="card" aria-labelledby="bkSumH"><h2 id="bkSumH">Summary</h2><dl class="facts bk-sum"><div><dt>Course</dt><dd>${esc(c.title)}</dd></div><div><dt>Dates</dt><dd>${esc(dateRange(x))}${x.startTime ? `<br><span class="hint">${esc(schedTime(x))}</span>` : ""}</dd></div><div><dt>Where</dt><dd>${esc(schedVenue(x))}</dd></div><div><dt>Delegates</dt><dd>${n}</dd></div>
+          <div><dt>Fee</dt><dd>${fee !== null ? `US$${int(fee)} per delegate<br><b>US$${int(fee * n)} in total</b>` : "On request"}</dd></div></dl><p class="hint">Invoices are issued by email. Fees are as listed for this date.</p></section></aside></div>`;
+  }
+  async function submitBooking() {
+    bkHarvest(); const b = S.bk, x = b && (S.schedule || []).find((y) => y.id === b.sessionId); if (!x) return;
+    if (b.step === 1) {
+      const checks = b.delegates.flatMap((d, i) => [[`bk-d${i}-name`, !d.name.trim(), `Enter the name of delegate ${i + 1}.`], [`bk-d${i}-email`, !okEmail(d.email.trim()), `Enter a valid email address for delegate ${i + 1}.`]]);
+      if (x.status === "full") checks.unshift(["bk-session", true, "That date is full. Choose another date."]);
+      if (formErrors("bk-err", checks)) return;
+      b.step = 2; if (!b.cname && b.delegates[0]) b.cname = b.delegates[0].name; if (!b.cemail && b.delegates[0]) b.cemail = b.delegates[0].email;
+      render(); const h = $("#bk-step-h"); if (h) h.focus(); window.scrollTo(0, 0); return;
+    }
+    if (formErrors("bk-err", [["bk-org", !(b.org || "").trim(), "Enter the organisation's name."], ["bk-invoice", !!(b.invoice || "").trim() && !okEmail(b.invoice.trim()), "Check the invoice email address."],
+      ["bk-cname", !(b.cname || "").trim(), "Enter your name."], ["bk-cemail", !okEmail((b.cemail || "").trim()), "Enter a valid email address for you."], ["bk-ok", !b.ok, "Tick the box so we can contact you about this registration."]])) return;
+    const id = newId("bk");
+    const item = { id, type: "booking", requesterId: S.uid, status: "new", createdAt: Date.now(), contact: { name: b.cname.trim(), email: b.cemail.trim().toLowerCase(), phone: (b.cphone || "").trim(), organisation: b.org.trim() },
+      subject: "", message: (b.notes || "").trim(), consent: true, website: hpValue("bk-hp"), source: leadSource(),
+      details: { sessionId: b.sessionId, delegateList: b.delegates.map((d) => ({ name: d.name.trim(), email: d.email.trim().toLowerCase(), jobTitle: d.jobTitle.trim() })),
+        billing: { organisation: b.org.trim(), address: (b.address || "").trim(), country: (b.country || "").trim(), invoiceEmail: (b.invoice || "").trim().toLowerCase(), reference: (b.ref || "").trim() } } };
+    const ok = await save(() => backend.putPriv("enquiries", item), "Registration sent.");
+    if (!ok) return;
+    S.bkDone = { sessionId: b.sessionId, ref: leadRef(id, true), n: b.delegates.length, email: item.contact.email, invoice: item.details.billing.invoiceEmail }; S.bk = null;
+    go(`training/register/${b.sessionId}/done`);
+  }
+
+  // ---------- In-house request: course, preferred dates, location, number of delegates, notes ----------
+  function inhouseForm(courseId = "") {
+    if (S.ihSent) return `<section class="card enq-done" id="ihBox"><span class="eyebrow gold">Request sent</span><h2>Thank you. We'll be in touch.</h2><p class="muted">Your reference is <b>${esc(S.ihSent)}</b>. We reply within two working days with a proposal, dates and a fee.</p><div><button class="btn" data-act="ihAgain">Send another request</button></div></section>`;
+    const u = S.user || {}, groups = GROUPS.map(([g, name, subs]) => [name, CATALOGUE.filter((c) => subs.includes(c.cat)).sort((a, b) => a.title.localeCompare(b.title))]).filter(([, l]) => l.length);
+    return `<form id="ihForm" class="card stack" novalidate><div><h2>Request in-house training</h2><p class="muted" style="margin-top:6px">Tell us what you need. We'll reply with a proposal, dates and a fee.</p></div>
+      <label for="ih-course">Course<select id="ih-course"><option value="">Several courses, or not sure yet</option>${groups.map(([name, list]) => `<optgroup label="${esc(name)}">${list.map((c) => `<option value="${esc(c.id)}"${c.id === courseId ? " selected" : ""}>${esc(c.title)}</option>`).join("")}</optgroup>`).join("")}</select></label>
+      <div class="grid3"><label for="ih-dates">Preferred dates<input id="ih-dates" maxlength="160" placeholder="e.g. March 2027, or flexible"></label><label for="ih-location">Location<input id="ih-location" maxlength="160" placeholder="City, our premises, or online"></label><label for="ih-n">Number of delegates<input id="ih-n" type="number" min="1" max="500" step="1" inputmode="numeric"></label></div>
+      <label for="ih-notes">Notes (optional)<textarea id="ih-notes" rows="4" maxlength="4000" placeholder="Your sector, what the team needs to be able to do, anything to adapt"></textarea></label>
+      <div class="grid2"><label for="ih-name">Your name<input id="ih-name" maxlength="80" autocomplete="name" value="${esc(u.name || "")}"></label><label for="ih-email">Email<input id="ih-email" type="email" maxlength="160" autocomplete="email" value="${esc(u.email || "")}"></label>
+        <label for="ih-phone">Phone (optional)<input id="ih-phone" type="tel" maxlength="40" autocomplete="tel"></label><label for="ih-org">Organisation<input id="ih-org" maxlength="120" autocomplete="organization"></label></div>
+      ${consentBox("ih-ok", "request")}${honeypot("ih-hp")}<div id="ih-err"></div><div><button class="btn primary" type="submit">Send request</button></div></form>`;
+  }
+  async function submitInhouse() {
+    const v = (k) => (($("#ih-" + k) || {}).value || "").trim(), n = Math.round(+v("n"));
+    if (formErrors("ih-err", [["ih-n", !(n >= 1 && n <= 500), "Enter the number of delegates (1 to 500)."], ["ih-name", !v("name"), "Enter your name."], ["ih-email", !okEmail(v("email")), "Enter a valid email address."], ["ih-org", !v("org"), "Enter your organisation."], ["ih-ok", !$("#ih-ok").checked, "Tick the box so we can contact you about this request."]])) return;
+    const id = newId("eq");
+    const item = { id, type: "inhouse", requesterId: S.uid, status: "new", createdAt: Date.now(), contact: { name: v("name"), email: v("email").toLowerCase(), phone: v("phone"), organisation: v("org") },
+      subject: "", message: v("notes"), consent: true, website: hpValue("ih-hp"), source: leadSource(), details: { courseId: v("course"), delegates: n, preferredDates: v("dates"), location: v("location") } };
+    if (await save(() => backend.putPriv("enquiries", item), "Thank you. Your request has been sent.")) { S.ihSent = leadRef(id); render(); const bx = $("#ihBox"); if (bx) { bx.scrollIntoView({ block: "start" }); const h = bx.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } }
+  }
+  function trInhouseRequest(courseId) {
+    const c = courseId ? catCourse(courseId) : null;
+    return `${crumbs(["#training/in-house-training", "In-house training"], ["", "Request"])}<div class="page-head"><div><span class="eyebrow gold">In-house training</span><h1>Request in-house training${c ? `: ${esc(c.title)}` : ""}</h1><p class="lede-sm" style="max-width:70ch">Any course, run for your team alone: at your premises or online, on dates that suit you, and adapted to your sector and your own data.</p></div></div>
+      <div class="split">${inhouseForm(c ? c.id : "")}<section class="card"><h2>What happens next</h2><ol class="steps"><li>We reply within two working days.</li><li>We agree the content, dates and place with you, and adapt the cases to your sector.</li><li>We send a written proposal with the fee. Invoices are issued by email; no payment is taken on this website.</li></ol></section></div>`;
+  }
+
+  // ---------- Brochure: name and email first, then the PDF ----------
+  function brochureGate(c) {
+    return `<form id="broForm" class="stack bro-form" data-c="${esc(c.id)}" novalidate><h3 id="broH" tabindex="-1">Get the brochure</h3><p class="hint">Tell us who you are and the PDF downloads straight away.</p>
+      <label for="bro-name">Your name<input id="bro-name" maxlength="80" autocomplete="name" value="${esc((S.user || {}).name || "")}"></label>
+      <label for="bro-email">Email<input id="bro-email" type="email" maxlength="160" autocomplete="email" value="${esc((S.user || {}).email || "")}"></label>
+      <label for="bro-org">Organisation (optional)<input id="bro-org" maxlength="120" autocomplete="organization"></label>
+      ${consentBox("bro-ok", "brochure request")}${honeypot("bro-hp")}<div id="bro-err"></div>
+      <div class="row wrap"><button class="btn primary" type="submit">Download brochure (PDF)</button><button type="button" class="btn ghost" data-act="broCancel">Cancel</button></div></form>`;
+  }
+  async function downloadBrochure(c) {
+    if (!DL) { toast("Downloads aren't available in this view."); return; }
+    try { await DL.save({ filename: `Afrimetrica-${c.id}-brochure.pdf`, data: new Blob([coursePdf(c, upcomingDates(c.id))], { type: "application/pdf" }) }); toast("Brochure saved."); } catch (err) { if (!err || err.code !== "declined") toast("The brochure could not be saved here."); }
+  }
+  async function submitBrochure(form) {
+    const c = catCourse(form.dataset.c); if (!c) return; const v = (k) => (($("#bro-" + k) || {}).value || "").trim();
+    if (formErrors("bro-err", [["bro-name", !v("name"), "Enter your name."], ["bro-email", !okEmail(v("email")), "Enter a valid email address."], ["bro-ok", !$("#bro-ok").checked, "Tick the box so we can contact you."]])) return;
+    const who = { name: v("name"), email: v("email").toLowerCase(), phone: "", organisation: v("org") };
+    const item = { id: newId("eq"), type: "brochure", requesterId: S.uid, status: "new", createdAt: Date.now(), contact: who, subject: "", message: "", consent: true, website: hpValue("bro-hp"), source: leadSource(), details: { courseId: c.id } };
+    if (!(await save(() => backend.putPriv("enquiries", item), "Thank you."))) return;
+    try { sessionStorage.setItem("ss-bro", JSON.stringify(who)); } catch (e) {}
+    S.broFor = null; render(); await downloadBrochure(c);
+  }
+
+  // ---------- Ask a question: a short form on every course page ----------
+  function questionForm(c) {
+    if (S.qSent && S.qSent[c.id]) return `<section class="card enq-done" id="qBox"><span class="eyebrow gold">Question sent</span><h2>Thank you. We'll reply soon.</h2><p class="muted">Your reference is <b>${esc(S.qSent[c.id])}</b>. We reply within two working days.</p><div><button class="btn" data-act="qAgain" data-id="${esc(c.id)}">Ask another question</button></div></section>`;
+    const u = S.user || {};
+    return `<form id="qForm" class="card stack" data-c="${esc(c.id)}" novalidate><div><h2 id="qH">Ask a question about this course</h2><p class="muted" style="margin-top:6px">About the content, dates, fees, venues or anything else. We reply within two working days.</p></div>
+      <div class="grid2"><label for="qf-name">Your name<input id="qf-name" maxlength="80" autocomplete="name" value="${esc(u.name || "")}"></label><label for="qf-email">Email<input id="qf-email" type="email" maxlength="160" autocomplete="email" value="${esc(u.email || "")}"></label></div>
+      <label for="qf-msg">Your question<textarea id="qf-msg" rows="4" maxlength="4000">${esc(S.qDraft && S.qDraft[c.id] || "")}</textarea></label>
+      ${consentBox("qf-ok", "question")}${honeypot("qf-hp")}<div id="qf-err"></div><div><button class="btn primary" type="submit">Send question</button></div></form>`;
+  }
+  async function submitQuestion(form) {
+    const c = catCourse(form.dataset.c); if (!c) return; const v = (k) => (($("#qf-" + k) || {}).value || "").trim();
+    if (formErrors("qf-err", [["qf-name", !v("name"), "Enter your name."], ["qf-email", !okEmail(v("email")), "Enter a valid email address."], ["qf-msg", v("msg").length < 5, "Write your question."], ["qf-ok", !$("#qf-ok").checked, "Tick the box so we can reply to you."]])) return;
+    const id = newId("eq");
+    const item = { id, type: "question", requesterId: S.uid, status: "new", createdAt: Date.now(), contact: { name: v("name"), email: v("email").toLowerCase(), phone: "", organisation: "" },
+      subject: `Question about ${c.title}`, message: v("msg"), consent: true, website: hpValue("qf-hp"), source: leadSource(), details: { courseId: c.id } };
+    if (await save(() => backend.putPriv("enquiries", item), "Thank you. Your question has been sent.")) { S.qSent = { ...(S.qSent || {}), [c.id]: leadRef(id) }; if (S.qDraft) delete S.qDraft[c.id]; render(); const bx = $("#qBox"); if (bx) { bx.scrollIntoView({ block: "start" }); const h = bx.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } }
+  }
+
   // Course page (training pack, Prompt 5): header, dates table, the course content in anchored sections, a sidebar
   // that stays in view on wide screens (next date, Register, brochure, question), related courses and the enquiry form.
   function trCourse(c) {
@@ -5051,14 +5226,14 @@ ${richSummary(st, rows)}`;
         <aside class="stack course-side" aria-label="Book this course">
           <section class="card">${nx ? `<span class="eyebrow gold">Next date</span><p class="side-date"><b>${esc(dateRange(nx))}</b>${nx.startTime ? `<span>${esc(schedTime(nx))}</span>` : ""}<span>${esc(schedVenue(nx))}</span><span class="side-fee">${esc(schedFee(nx))}</span></p>${regBtn(nx, "btn primary")}${dates.length > 1 ? `<button class="linkbtn" data-act="jump" data-to="c-dates">All ${dates.length} dates</button>` : ""}`
               : `<span class="eyebrow gold">Dates and fees</span><p class="muted">No dates are scheduled yet. Any course can run in the classroom, live online or in-house.</p><button class="btn primary" data-act="jump" data-to="c-dates">Request dates and fees</button>`}
-            <button class="btn" data-act="brochure" data-id="${esc(c.id)}">Download brochure (PDF)</button>
+            ${S.broFor === c.id ? brochureGate(c) : `<button class="btn" data-act="brochure" data-id="${esc(c.id)}">Download brochure (PDF)</button>`}
             <button class="btn" data-act="askCourse" data-id="${esc(c.id)}">Ask a question</button>
             <button class="btn ghost" data-act="catInhouse" data-id="${esc(c.id)}">Run it in-house</button></section>
         </aside>
       </div>
       ${related.length ? `<section class="stack" aria-labelledby="c-related-h"><h2 id="c-related-h">Related courses</h2><div class="area-grid">${related.map((x) => { const d = upcomingDates(x.id)[0]; return `<a class="card area-card" href="#training/course/${esc(x.id)}"><b>${esc(x.title)}</b><span class="hint">${esc(daysLabel(x))} · ${esc(x.level)}${d ? ` · next: ${esc(fmtDay(d.start))}` : ""}</span></a>`; }).join("")}</div></section>` : ""}
       <div class="m-cta"><button type="button" class="btn primary" data-act="${nx ? "jump" : "toEnquiry"}" data-to="c-dates">${nx ? "Dates and fees" : "Request dates and fees"}</button><span>${nx ? esc(fmtDay(nx.start)) + "<br>" + esc(schedFee(nx)) : esc(daysLabel(c)) + "<br>" + esc(c.level)}</span></div>
-      <div id="catEnquiry">${enquiryForm("training", { title: "Ask about this course", intro: "We'll reply with dates, fees and options for the venue you choose.", services: TRAINING_SERVICES, serviceLabel: "What are you interested in?", messageLabel: "Course, venue and group size", message: S.catEnquiry || `Course: ${c.title} (${daysLabel(c)})\nPreferred venue: ${f.venue || "Live online"}\nNumber of delegates: ` })}</div>`;
+      <div id="catEnquiry">${questionForm(c)}</div>`;
   }
   // ---- PDF brochure, built in the browser from the course data and its scheduled dates (no library) ----
   const HELV = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
@@ -5169,6 +5344,8 @@ ${richSummary(st, rows)}`;
   function viewTraining() {
     if (S.courseOpen) { const c = courseById(S.courseOpen); if (c) return courseDetail(c); S.courseOpen = null; }
     const [part, arg, arg2] = (S.tr || "").split("/");
+    if (part === "register" && arg) { if (API && !S.dataReady) return `<div class="empty"><p class="muted">Loading the course date…</p></div>`; return trRegister(arg, arg2 === "done"); }
+    if (part === "in-house-request") return trInhouseRequest(arg && catCourse(arg) ? arg : "");
     if (part === "booking") { const c = courseById(arg); if (c) return courseDetail(c); if (!S.courses.length && S.mode !== "live") return loading(); notFound = true; }
     if (part === "finder") return trFinder();
     if (part === "calendar") return trCalendar();
@@ -5679,8 +5856,8 @@ ${richSummary(st, rows)}`;
     return legalPage("Privacy notice", "How we use your personal data", "This notice explains what personal data Afrimetrica collects through this website, why, who we share it with and your rights. Afrimetrica is operated by Regelco International Ltd, a company registered in Ghana, which is responsible for your data (the data controller).", [
       ["What we collect", ul([
         "<b>Your account:</b> name, email address, a protected (hashed) version of your password, or your Google account identifier if you sign in with Google.",
-        "<b>Enquiries and requests:</b> what you send us through our forms, such as your name, email, phone number, organisation and message, including course, analysis, consultancy, fieldwork, hotel and mailing-list requests.",
-        "<b>Course registrations:</b> the course and date you register for and the details you give us.",
+        "<b>Enquiries and requests:</b> what you send us through our forms, such as your name, email, phone number, organisation and message, including course, in-house training, analysis, consultancy, fieldwork, hotel and mailing-list requests, questions about courses and brochure downloads. With each one we also record the page you sent it from, the website that referred you (its address only) and any campaign tags in the link you followed (such as utm_source), so we can see which pages and campaigns bring enquiries.",
+        "<b>Course registrations:</b> the course and date you register for; the name, email address and job title of each delegate; your organisation's billing details; and the details of the person we write to. If you register colleagues, please let them know you have given us their details.",
         "<b>Surveys:</b> if you create surveys, their questions and settings; if you answer surveys, your answers and your participant profile (age, gender, country and occupation), and the time you took.",
         "<b>Technical data:</b> a sign-in cookie, and information your browser stores on your own device (such as a survey draft). We don't use advertising or tracking cookies.",
       ])],
@@ -5979,11 +6156,22 @@ ${richSummary(st, rows)}`;
     return `<section class="card"><div class="qmeta"><h2>Course registrations</h2>${list.length ? `<button class="btn small" data-act="enrCsv">Download CSV</button>` : ""}</div>
       ${list.length ? `<div class="table-wrap" tabindex="0"><table><thead><tr><th>Date</th><th>Person</th><th>Course and date</th><th>Notes</th><th>Status</th></tr></thead><tbody>${list.map((e) => { const [ct, sd] = cs(e); return `<tr><td class="n">${fmtDate(e.createdAt)}</td><td><b>${esc(e.name || "—")}</b><br><span class="hint">${esc(e.email || "")}${e.phone ? " · " + esc(e.phone) : ""}${e.organisation ? "<br>" + esc(e.organisation) : ""}</span></td><td>${esc(ct)}<br><span class="hint">${esc(sd)}</span></td><td class="hint">${esc(short(e.notes || "", 120))}</td><td><select data-enr="${esc(e.id)}" aria-label="Status">${Object.entries(ENROL_LABEL).map(([k, v]) => `<option value="${k}"${e.status === k ? " selected" : ""}>${v}</option>`).join("")}</select></td></tr>`; }).join("")}</tbody></table></div>` : `<p class="muted">No registrations yet.</p>`}</section>`;
   }
+  // Registration, in-house, brochure and question details, and where the enquiry came from (Admin → Enquiries).
+  function leadDetails(e) {
+    const d = e.details || {}, course = d.courseId ? (catCourse(d.courseId) || {}).title || d.courseId : "", x = d.sessionId ? (S.schedule || []).find((y) => y.id === d.sessionId) : null, out = [];
+    if (e.type === "booking") { out.push(`<b>${esc(course)}</b>${x ? ` · ${esc(dateRange(x))} · ${esc(schedVenue(x))} · ${esc(schedFee(x))}` : ""} · <b>${d.delegates} delegate${d.delegates === 1 ? "" : "s"}</b> · ref ${esc(leadRef(e.id, true))}`);
+      out.push(`<ol class="hint" style="margin:4px 0">${(d.delegateList || []).map((p) => `<li>${esc(p.name)} &lt;${esc(p.email)}&gt;${p.jobTitle ? ", " + esc(p.jobTitle) : ""}</li>`).join("")}</ol>`);
+      const bl = d.billing || {}; out.push(`<span class="hint">Bill: ${esc(bl.organisation || "")}${bl.country ? ", " + esc(bl.country) : ""}${bl.address ? " · " + esc(bl.address) : ""}${bl.invoiceEmail ? " · invoice to " + esc(bl.invoiceEmail) : ""}${bl.reference ? " · PO " + esc(bl.reference) : ""}</span>`); }
+    else if (e.type === "inhouse") out.push(`<b>${esc(course || "Several courses, or not sure yet")}</b> · ${d.delegates} delegates${d.preferredDates ? " · " + esc(d.preferredDates) : ""}${d.location ? " · " + esc(d.location) : ""}`);
+    else if (course) out.push(`<b>${esc(course)}</b>`);
+    if (e.source) out.push(`<span class="hint">From ${esc(e.source.page || "?")}${e.source.referrer ? " via " + esc(e.source.referrer) : ""}${e.source.utm ? " · " + esc(Object.entries(e.source.utm).map(([k, v]) => k + "=" + v).join(", ")) : ""}</span>`);
+    return out.length ? out.join("<br>") + "<br>" : "";
+  }
   function enquiriesAdmin() {
     const f = S.enqFilter || "";
     const list = S.enquiries.filter((e) => !f || e.type === f).sort((a, b) => b.createdAt - a.createdAt);
-    return `<section class="card"><div class="qmeta"><h2>Enquiries</h2><div class="row wrap"><label for="enqFilter" class="inline" style="gap:6px">Show<select id="enqFilter" style="width:auto"><option value="">All</option>${["analytics", "consultancy", "training", "contact"].map((t) => `<option value="${t}"${f === t ? " selected" : ""}>${t[0].toUpperCase() + t.slice(1)}</option>`).join("")}</select></label>${list.length ? `<button class="btn small" data-act="enqCsv">Download CSV</button>` : ""}</div></div>
-      ${list.length ? `<div class="table-wrap" tabindex="0"><table><thead><tr><th>Date</th><th>From</th><th>Enquiry</th><th>Status</th></tr></thead><tbody>${list.map((e) => `<tr><td class="n">${fmtDate(e.createdAt)}<br><span class="pill">${esc(e.type)}</span></td><td><b>${esc(e.contact.name)}</b><br><span class="hint">${esc(e.contact.email)}${e.contact.phone ? " · " + esc(e.contact.phone) : ""}${e.contact.organisation ? "<br>" + esc(e.contact.organisation) : ""}</span></td><td>${e.subject ? `<b>${esc(e.subject)}</b><br>` : ""}${e.details && e.details.service ? `<span class="hint">${esc(e.details.service)}${e.details.timeline ? " · " + esc(e.details.timeline) : ""}${e.details.budget ? " · " + esc(e.details.budget) : ""}</span><br>` : ""}<span style="white-space:pre-line">${esc(short(e.message, 400))}</span></td><td><select data-eqs="${esc(e.id)}" aria-label="Status">${Object.entries(ENQ_LABEL).map(([k, v]) => `<option value="${k}"${e.status === k ? " selected" : ""}>${v}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">No enquiries${f ? " of this type" : ""} yet.</p>`}</section>`;
+    return `<section class="card"><div class="qmeta"><h2>Enquiries</h2><div class="row wrap"><label for="enqFilter" class="inline" style="gap:6px">Show<select id="enqFilter" style="width:auto"><option value="">All</option>${[["booking", "Registrations (bookings)"], ["inhouse", "In-house requests"], ["question", "Course questions"], ["brochure", "Brochure downloads"], ["training", "Training"], ["analytics", "Analytics"], ["consultancy", "Consultancy"], ["contact", "Contact"]].map(([t, l]) => `<option value="${t}"${f === t ? " selected" : ""}>${l}</option>`).join("")}</select></label>${list.length ? `<button class="btn small" data-act="enqCsv">Download CSV</button>` : ""}</div></div>
+      ${list.length ? `<div class="table-wrap" tabindex="0"><table><thead><tr><th>Date</th><th>From</th><th>Enquiry</th><th>Status</th></tr></thead><tbody>${list.map((e) => `<tr><td class="n">${fmtDate(e.createdAt)}<br><span class="pill">${esc(e.type)}</span></td><td><b>${esc(e.contact.name)}</b><br><span class="hint">${esc(e.contact.email)}${e.contact.phone ? " · " + esc(e.contact.phone) : ""}${e.contact.organisation ? "<br>" + esc(e.contact.organisation) : ""}</span></td><td>${e.subject ? `<b>${esc(e.subject)}</b><br>` : ""}${e.details && e.details.service ? `<span class="hint">${esc(e.details.service)}${e.details.timeline ? " · " + esc(e.details.timeline) : ""}${e.details.budget ? " · " + esc(e.details.budget) : ""}</span><br>` : ""}${leadDetails(e)}<span style="white-space:pre-line">${esc(short(e.message || "", 400))}</span></td><td><select data-eqs="${esc(e.id)}" aria-label="Status">${Object.entries(ENQ_LABEL).map(([k, v]) => `<option value="${k}"${e.status === k ? " selected" : ""}>${v}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">No enquiries${f ? " of this type" : ""} yet.</p>`}</section>`;
   }
   function settingsAdmin() {
     const st = S.settings || {};
@@ -6006,6 +6194,7 @@ ${richSummary(st, rows)}`;
   function setPath(o, path, v) { const k = path.split("."); let t = o; while (k.length > 1) t = t[k.shift()]; t[k[0]] = v; }
   function onField(t) {
     const FINDER_FIELDS = { catQ: "q", catGroup: "group", catSub: "sub", catVenue: "venue", catFmt: "format", catDays: "days", catMonth: "month", catFee: "fee" };
+    if (t.id === "bk-session") { bkHarvest(); render(); const s = $("#bk-session"); if (s) s.focus(); return; }
     if (CAL_FIELDS[t.id]) {
       const k = CAL_FIELDS[t.id]; S.calFilter[k] = t.value; S.calMonth = "";
       if (k === "group") { S.calFilter.sub = ""; const sel = $("#calSub"); if (sel) sel.innerHTML = calSubOptions(); }
@@ -6122,6 +6311,10 @@ ${richSummary(st, rows)}`;
     if (e.target.id === "regForm") { submitRegistration(); return; }
     if (e.target.id === "courseForm") { saveCourse(); return; }
     if (e.target.id === "introForm") { saveIntro($("#pi-intro").value); return; }
+    if (e.target.id === "bkForm") { submitBooking(); return; }
+    if (e.target.id === "ihForm") { submitInhouse(); return; }
+    if (e.target.id === "broForm") { submitBrochure(e.target); return; }
+    if (e.target.id === "qForm") { submitQuestion(e.target); return; }
     if (e.target.id === "dateForm") { saveDate(!!(e.submitter && e.submitter.dataset.again)); return; }
     if (e.target.id === "settingsForm") { saveSettings(); return; }
     if (e.target.id === "authForm") { submitAuth(); return; }
@@ -6258,29 +6451,27 @@ ${richSummary(st, rows)}`;
         try { await DL.save(file); toast(b.dataset.act === "calPdf" ? "Calendar saved." : "Calendar file saved: open it to add the date" + (list.length > 1 ? "s" : "") + " to your calendar."); } catch (err) { if (!err || err.code !== "declined") toast("The file could not be saved here."); }
         break; }
       case "jump": { const el = document.getElementById(b.dataset.to); if (el) { el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); const h = el.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } break; }
-      case "brochure": { const c = catCourse(b.dataset.id); if (!c) break; if (!DL) { toast("Downloads aren't available in this view."); break; }
-        try { await DL.save({ filename: `Afrimetrica-${c.id}-brochure.pdf`, data: new Blob([coursePdf(c, upcomingDates(c.id))], { type: "application/pdf" }) }); toast("Brochure saved."); } catch (err) { if (!err || err.code !== "declined") toast("The brochure could not be saved here."); } break; }
-      case "askCourse": { const c = catCourse(b.dataset.id); if (!c) break; S.enqSession = null; S.catEnquiry = `Question about: ${c.title}\n\n`;
-        const ta = $("#eq-training-msg"); if (ta) ta.value = S.catEnquiry; const sv = $("#eq-training-service"); if (sv) sv.value = TRAINING_SERVICES[3];
-        $("#catEnquiry").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); if (ta) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); } break; }
-      case "dateRegister": { const x = (S.schedule || []).find((y) => y.id === b.dataset.id), c = x && schedCourse(x.courseId); if (!c) break;
-        S.enqSession = x.id; S.catEnquiry = `Register for: ${c.title}\nDates: ${dateRange(x)}${x.startTime ? ", " + schedTime(x) : ""}\nWhere: ${schedVenue(x)}\nFee: ${schedFee(x)}\nNumber of delegates: `; render();
-        const box = $("#catEnquiry"); if (box) { box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); const f = box.querySelector("input"); if (f) setTimeout(() => f.focus({ preventScroll: true }), 300); } break; }
+      case "brochure": { const c = catCourse(b.dataset.id); if (!c) break;
+        let who = null; try { who = JSON.parse(sessionStorage.getItem("ss-bro") || "null"); } catch (e2) {}
+        if (who && who.email) { backend.putPriv("enquiries", { id: newId("eq"), type: "brochure", requesterId: S.uid, status: "new", createdAt: Date.now(), contact: who, subject: "", message: "", consent: true, source: leadSource(), details: { courseId: c.id } }).catch(() => {}); await downloadBrochure(c); break; }
+        S.broFor = c.id; render(); const h = $("#broH"); if (h) { h.scrollIntoView({ block: "center" }); h.focus({ preventScroll: true }); } break; }
+      case "broCancel": { const id2 = S.broFor; S.broFor = null; render(); const bt = $(`[data-act="brochure"][data-id="${id2}"]`); if (bt) bt.focus(); break; }
+      case "qAgain": S.qSent = { ...(S.qSent || {}) }; delete S.qSent[b.dataset.id]; render(); { const f = $("#qf-msg"); if (f) f.focus(); } break;
+      case "ihAgain": S.ihSent = null; render(); { const f = $("#ih-course"); if (f) f.focus(); } break;
+      case "bkAdd": bkHarvest(); if (S.bk && S.bk.delegates.length < 20) { S.bk.delegates.push(blankDelegate()); render(); const f = $(`#bk-d${S.bk.delegates.length - 1}-name`); if (f) f.focus(); } break;
+      case "bkRemove": bkHarvest(); if (S.bk && S.bk.delegates.length > 1) { S.bk.delegates.splice(+b.dataset.i, 1); render(); const f = $(`#bk-d${Math.max(0, +b.dataset.i - 1)}-name`); if (f) f.focus(); } break;
+      case "bkBack": bkHarvest(); if (S.bk) { S.bk.step = 1; render(); const h = $("#bk-step-h"); if (h) h.focus(); } break;
+      case "askCourse": { const c = catCourse(b.dataset.id); if (!c) break; const ta = $("#qf-msg"); $("#catEnquiry").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); if (ta) ta.focus({ preventScroll: true }); break; }
+      case "dateRegister": case "finderRegister": { const x = (S.schedule || []).find((y) => y.id === b.dataset.id); if (!x) break; S.bk = null; go(`training/register/${x.id}`); break; }
       case "catVenue": if (b.dataset.v === "Live online") { S.catFilter.venue = ""; S.catFilter.format = "Live online"; } else S.catFilter.venue = b.dataset.v; S.catPage = 1; location.hash = "training/finder"; break;
       case "catFormat": e.preventDefault(); S.catFilter = { q: "", group: "", sub: "", venue: "", format: b.dataset.v, days: "", month: "", fee: "" }; S.catPage = 1; go("training/finder"); break;
       case "catPage": S.catPage = Math.max(1, +b.dataset.p || 1); $("#catList").innerHTML = finderResults(); $("#catList").scrollIntoView({ block: "start" }); { const st = $("#catList [role=status]"); if (st) { st.tabIndex = -1; st.focus({ preventScroll: true }); } } break;
-      case "finderRegister": { const x = (S.schedule || []).find((y) => y.id === b.dataset.id), c = x && schedCourse(x.courseId); if (!c) break;
-        S.enqSession = x.id; S.catEnquiry = `Register for: ${c.title}\nDates: ${dateRange(x)}${x.startTime ? ", " + schedTime(x) : ""}\nWhere: ${schedVenue(x)}\nFee: ${schedFee(x)}\nNumber of delegates: `; go("training/course/" + c.id);
-        setTimeout(() => { const box = $("#catEnquiry"); if (box) { box.scrollIntoView({ block: "start" }); const fl = box.querySelector("input"); if (fl) fl.focus({ preventScroll: true }); } }, 60); break; }
       case "catMonthClear": S.catFilter.month = ""; S.catPage = 1; render(); break;
       case "catReset": S.catFilter = { ...blankFilter(), ...(S.catPreset || {}) }; S.catSort = "date"; S.catPage = 1; render(); break;
-      case "catRequest": S.enqSession = null; case "catInhouse": S.enqSession = null; {
-        const c = catCourse(id), v = ($("#catReqVenue") || {}).value || "";
-        S.catEnquiry = act === "catInhouse" ? `Course: ${c.title} (${daysLabel(c)})\nIn-house for our organisation, at: \nNumber of delegates: ` : `Course: ${c.title} (${daysLabel(c)})\nPreferred venue: ${v || "Live online"}\nNumber of delegates: `;
-        const ta = $("#eq-training-msg"); if (ta) ta.value = S.catEnquiry;
-        const sv = $("#eq-training-service"); if (sv) sv.value = act === "catInhouse" ? TRAINING_SERVICES[1] : v ? TRAINING_SERVICES[0] : TRAINING_SERVICES[2];
-        $("#catEnquiry").scrollIntoView({ behavior: "smooth", block: "start" }); if (ta) ta.focus({ preventScroll: true }); break;
-      }
+      case "catInhouse": go(`training/in-house-request/${id}`); break;
+      case "catRequest": { const c = catCourse(id), v = ($("#catReqVenue") || {}).value || ""; if (!c) break;
+        S.qDraft = { ...(S.qDraft || {}), [c.id]: `Please send dates and fees for this course.\nPreferred venue: ${v || "Live online"}\nNumber of delegates: ` };
+        S.qSent = { ...(S.qSent || {}) }; delete S.qSent[c.id]; render(); const ta = $("#qf-msg"); $("#catEnquiry").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); if (ta) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); } break; }
       case "regStart":
         if (API && !S.user) { requireSignIn("Sign in or create a free account to register for a course."); break; }
         if (unverified()) { toast(`Confirm your email first. We sent a link to ${S.user.email}.`); break; }
@@ -6305,7 +6496,7 @@ ${richSummary(st, rows)}`;
       case "sesAdd": S.courseEdit.sessions.push({ id: newId("cs"), start: "", end: "", location: "", seats: 20, fee: 0, currency: "USD" }); render(); break;
       case "sesDel": S.courseEdit.sessions.splice(+b.dataset.i, 1); render(); break;
       case "enrCsv": csvDownload("afrimetrica-registrations.csv", ["Registered", "Name", "Email", "Phone", "Organisation", "Course", "Session start", "Venue", "Status", "Notes"], [...S.enrollments].sort((a, c) => a.createdAt - c.createdAt).map((x) => { const c = courseById(x.courseId), ss = c && (c.sessions || []).find((y) => y.id === x.sessionId); return [new Date(x.createdAt).toISOString().slice(0, 10), x.name, x.email, x.phone, x.organisation, c ? c.title : "", ss ? ss.start : x.sessionId ? "" : "interest only", ss ? ss.location : "", x.status, x.notes]; })); break;
-      case "enqCsv": csvDownload("afrimetrica-enquiries.csv", ["Received", "Type", "Name", "Email", "Phone", "Organisation", "Service", "Timeline", "Budget", "Subject", "Message", "Status"], [...S.enquiries].sort((a, c) => a.createdAt - c.createdAt).map((x) => [new Date(x.createdAt).toISOString().slice(0, 10), x.type, x.contact.name, x.contact.email, x.contact.phone, x.contact.organisation, (x.details || {}).service, (x.details || {}).timeline, (x.details || {}).budget, x.subject, x.message, x.status])); break;
+      case "enqCsv": csvDownload("afrimetrica-enquiries.csv", ["Received", "Type", "Name", "Email", "Phone", "Organisation", "Service", "Timeline", "Budget", "Subject", "Message", "Status", "Course", "Course date", "Delegates", "Delegate names and emails", "Billing", "Source page", "Campaign (utm)"], [...S.enquiries].sort((a, c) => a.createdAt - c.createdAt).map((x) => [new Date(x.createdAt).toISOString().slice(0, 10), x.type, x.contact.name, x.contact.email, x.contact.phone, x.contact.organisation, (x.details || {}).service, (x.details || {}).timeline, (x.details || {}).budget, x.subject, x.message, x.status, ((x.details || {}).courseId ? ((catCourse(x.details.courseId) || {}).title || x.details.courseId) : ""), ((x.details || {}).sessionId ? (((S.schedule || []).find((y) => y.id === x.details.sessionId) || {}).start || x.details.sessionId) : ""), (x.details || {}).delegates || "", ((x.details || {}).delegateList || []).map((p) => `${p.name} <${p.email}>`).join("; "), (x.details || {}).billing ? Object.values(x.details.billing).filter(Boolean).join(", ") : "", (x.source || {}).page || "", x.source && x.source.utm ? Object.entries(x.source.utm).map(([k2, v2]) => k2 + "=" + v2).join(", ") : ""])); break;
       case "libtoggle": S.libOpen = S.libOpen === id ? null : id; $("#libList").innerHTML = libList(); break;
     }
   });

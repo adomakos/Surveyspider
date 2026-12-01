@@ -802,6 +802,40 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
       hubs.every((k) => hub.includes(`"${k}": { preset:`)) && (hub.match(/points: \[\[/g) || []).length === 5 && [...hub.matchAll(/points: (\[\[[\s\S]*?\]\]) \}/g)].length >= 0 && !/10-day|15-day/.test(hub)
       && src.includes("(!f.fresh || NEW_IDS.includes(c.id))") && src.includes('if (!pm && HUBS[trPart]) { S.catPreset = { ...HUBS[trPart].preset }'));
   }
+  { // registration, in-house, brochure and question flows (training pack, Prompt 11)
+    const Lead = browser("9"); let ipN = 1;
+    await Boss.call("PUT", "/api/schedule/rg1", { ...good, start: iso(40), end: iso(44) });
+    await Boss.call("PUT", "/api/schedule/rgfull", { ...good, start: iso(45), end: iso(49), status: "full" });
+    await Boss.call("PUT", "/api/schedule/rgcan", { ...good, start: iso(50), end: iso(54), status: "cancelled" });
+    const who = { name: "Booker", email: "booker@example.com", phone: "", organisation: "Synthetic Org" };
+    const booking = (patch = {}, dpatch = {}) => ({ type: "booking", contact: who, message: "", consent: true, source: { page: "/training/register/rg1", referrer: "news.example.org", utm: { source: "newsletter", medium: "email", campaign: "dec<script>" } },
+      details: { sessionId: "rg1", delegateList: [{ name: "One", email: "one@example.com", jobTitle: "Analyst" }, { name: "Two", email: "TWO@example.com" }], billing: { organisation: "Synthetic Org", country: "Ghana", invoiceEmail: "ap@example.com", reference: "PO-1" }, ...dpatch }, ...patch });
+    const put = (id, body) => Lead.call("PUT", "/api/enquiries/" + id, body, { "X-Forwarded-For": "192.0.2." + ipN++ });
+    check("a registration needs consent, an available course date, 1 to 20 delegates with names and emails, and an organisation",
+      (await put("p11bkx1", booking({ consent: false }))).status === 400 && (await put("p11bkx2", booking({}, { sessionId: "rgfull" }))).status === 400 && (await put("p11bkx3", booking({}, { sessionId: "rgcan" }))).status === 400 && (await put("p11bkx4", booking({}, { sessionId: "nope" }))).status === 400
+      && (await put("p11bkx5", booking({}, { delegateList: [] }))).status === 400 && (await put("p11bkx6", booking({}, { delegateList: Array.from({ length: 21 }, (_, i) => ({ name: "P" + i, email: `p${i}@example.com` })) }))).status === 400
+      && (await put("p11bkx7", booking({}, { delegateList: [{ name: "No email" }] }))).status === 400 && (await put("p11bkx8", booking({}, { billing: { organisation: "" } }))).status === 400);
+    const ok = await put("p11bk1", booking()), bk = _store().enquiries.p11bk1;
+    check("a registration is stored as a booking with its delegates, billing details, consent time, source page and campaign tags",
+      ok.status === 200 && ok.json.ref === "B-" + "p11bk1".slice(-8).toUpperCase() && bk.type === "booking" && bk.details.courseId === "fi-credit" && bk.details.delegates === 2 && bk.details.delegateList[1].email === "two@example.com"
+      && bk.details.billing.reference === "PO-1" && bk.consentAt > 0 && bk.source.page === "/training/register/rg1" && bk.source.referrer === "news.example.org" && bk.source.utm.source === "newsletter" && bk.source.utm.campaign === "decscript");
+    check("an in-house request needs the number of delegates and a real course (or none)", (await put("p11ihx1", { type: "inhouse", contact: who, consent: true, details: { courseId: "fi-credit" } })).status === 400
+      && (await put("p11ihx2", { type: "inhouse", contact: who, consent: true, details: { courseId: "no-such", delegates: 5 } })).status === 400
+      && (await put("p11ih1", { type: "inhouse", contact: who, consent: true, message: "", details: { courseId: "", delegates: 12, preferredDates: "March", location: "Kumasi" } })).status === 200 && _store().enquiries.p11ih1.details.location === "Kumasi");
+    check("a brochure download is recorded with its course and needs no message; a question needs some text",
+      (await put("p11br1", { type: "brochure", contact: who, consent: true, details: { courseId: "ls-strategy" } })).status === 200 && _store().enquiries.p11br1.details.courseId === "ls-strategy"
+      && (await put("p11brx", { type: "brochure", contact: who, consent: true, details: { courseId: "zzz" } })).status === 400 && (await put("p11qx", { type: "question", contact: who, consent: true, message: "?", details: { courseId: "fi-credit" } })).status === 400
+      && (await put("p11q1", { type: "question", contact: who, consent: true, message: "Is there a payment plan?", details: { courseId: "fi-credit" } })).status === 200);
+    const trap = await put("p11hp1", { ...booking(), website: "http://spam.example" });
+    check("the spam trap: a form with the hidden field filled gets a normal answer but nothing is stored", trap.status === 200 && !_store().enquiries.p11hp1);
+    const admin = (await Boss.call("GET", "/api/data")).json.enquiries, mine = (await Lead.call("GET", "/api/data")).json.enquiries, other = (await browser("8").call("GET", "/api/data")).json.enquiries;
+    check("administrators see the new records; the sender sees their own; nobody else does", ["p11bk1", "p11ih1", "p11br1", "p11q1"].every((id) => admin.some((x) => x.id === id)) && mine.some((x) => x.id === "p11bk1") && !other.some((x) => x.id === "p11bk1"));
+    const flows = src.slice(src.indexOf("  // ---------- Registration (training pack, Prompt 11)"), src.indexOf("  // Course page (training pack, Prompt 5)"));
+    check("registration has two steps with several delegates; every new form has consent, a privacy link and the spam trap; no card payments",
+      flows.includes("Step 1 of 2: Course date and delegates") && flows.includes("Step 2 of 2: Organisation and billing") && flows.includes('data-act="bkAdd"') && (flows.match(/consentBox\(/g) || []).length === 4 && (flows.match(/honeypot\(/g) || []).length === 4
+      && src.includes('<a href="#privacy">privacy notice</a>') && flows.includes("No payment is taken on this website") && !/card number|cvv|stripe|paystack/i.test(flows));
+    for (const id of ["rg1", "rgfull", "rgcan"]) await Boss.call("DELETE", "/api/schedule/" + id);
+  }
   const { sampleSchedule } = await import("../scripts/seed-sample-schedule.mjs"), smp = sampleSchedule(new Date("2027-01-01T00:00:00Z"));
   check("the sample seed has 24 dates for 6 courses in 4 venues within six months, all marked as sample data", smp.length === 24 && new Set(smp.map((s) => s.courseId)).size === 6 && new Set(smp.map((s) => s.city || "online")).size === 4 && smp.every((s) => s.sample && s.start > "2027-01-01" && s.end < "2027-07-01"));
   check("the sample seed refuses to run on the live server", /RENDER \|\| process\.env\.NODE_ENV === "production"/.test(readFileSync(new URL("../scripts/seed-sample-schedule.mjs", import.meta.url), "utf8")) && /!\(x\.sample && process\.env\.RENDER\)/.test(readFileSync(new URL("../server.mjs", import.meta.url), "utf8")));

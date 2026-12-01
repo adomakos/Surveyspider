@@ -636,7 +636,38 @@ function responseCounts() {
 const publicStudy = (s) => { if (s.library) return { ...s, ownerId: "" }; const { questions, ...rest } = s; return { ...rest, ownerId: "", qn: Array.isArray(questions) ? questions.length : 0 }; };
 const adminStub = (r) => ({ ...stub(r), reward: r.reward, test: !!r.test, createdAt: r.createdAt, participantId: "p_" + sha(String(r.participantId)).slice(0, 12) });
 const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
-const ENQUIRY_TYPES = ["analytics", "consultancy", "contact", "training", "mailing"];
+const ENQUIRY_TYPES = ["analytics", "consultancy", "contact", "training", "mailing", "booking", "inhouse", "brochure", "question"];
+// Training leads (training pack, Prompt 11): booking = registration for a course date (one record per booking, with its
+// delegates); inhouse = in-house request; brochure = brochure download; question = a question from a course page.
+const LEAD_TYPES = ["booking", "inhouse", "brochure", "question"];
+const isCatalogueCourse = (id) => typeof id === "string" && /^[a-z0-9-]{2,60}$/.test(id) && (PAGES.has("/training/course/" + id) || !!(db.courses && db.courses[id]));
+// Where an enquiry came from: the page path, the referring site and any utm_* campaign tags of the visit.
+function cleanSource(s) {
+  if (!isObj(s)) return null;
+  const page = /^\/[^\s]{0,200}$/.test(String(s.page || "")) ? String(s.page) : "", u = isObj(s.utm) ? s.utm : {};
+  const utm = Object.fromEntries(["source", "medium", "campaign", "term", "content"].map((k) => [k, clip(String(u[k] || "").replace(/[^\w .,:/+@-]/g, ""), 100)]).filter(([, v]) => v));
+  const referrer = clip(String(s.referrer || "").replace(/[^a-z0-9.-]/gi, ""), 120);
+  return page || referrer || Object.keys(utm).length ? { page, ...(referrer ? { referrer } : {}), ...(Object.keys(utm).length ? { utm } : {}) } : null;
+}
+// A registration's delegates, organisation and billing details; returns { error } or { value }.
+function cleanBooking(d) {
+  const x = db.schedule && db.schedule[d.sessionId], today = todayIso();
+  if (!x || x.status === "cancelled" || (x.end || x.start) < today || (x.sample && process.env.RENDER)) return { error: "That course date is no longer available. Please choose another date." };
+  if (x.status === "full") return { error: "Sorry, that course date is full. Please choose another date." };
+  const list = Array.isArray(d.delegateList) ? d.delegateList : [];
+  if (!list.length || list.length > 20) return { error: "Add between 1 and 20 delegates." };
+  const delegateList = [];
+  for (const p of list) {
+    const name = clip(String((isObj(p) && p.name) || "").trim(), 80), email = String((isObj(p) && p.email) || "").trim().toLowerCase();
+    if (!name || !EMAIL_RX.test(email)) return { error: "Each delegate needs a name and a valid email address." };
+    delegateList.push({ name, email: clip(email, 160), jobTitle: clip(String(p.jobTitle || "").trim(), 100) });
+  }
+  const b = isObj(d.billing) ? d.billing : {}, org = clip(String(b.organisation || "").trim(), 120), inv = String(b.invoiceEmail || "").trim().toLowerCase();
+  if (!org) return { error: "Add the organisation's name." };
+  if (inv && !EMAIL_RX.test(inv)) return { error: "The invoice email address doesn't look right." };
+  return { value: { sessionId: d.sessionId, courseId: x.courseId, delegates: delegateList.length, delegateList,
+    billing: { organisation: org, address: clip(String(b.address || "").trim(), 400), country: clip(String(b.country || "").trim(), 80), invoiceEmail: clip(inv, 160), reference: clip(String(b.reference || "").trim(), 80) } } };
+}
 const ENQUIRY_STATUS = ["new", "contacted", "in_progress", "won", "closed", "subscribed", "unsubscribed"];
 // Course dates: when and where a catalogue course (page /training/course/<id>) runs. Entered by administrators;
 // never invented. Past and cancelled dates are not shown to visitors.
@@ -691,6 +722,18 @@ function ackSender(req, email, what, ref, subId) {
   const m = brandEmail({ name: "" }, { paragraphs: [`Thank you for contacting Afrimetrica. We have received your ${what} and will reply within two working days.`, `Your reference is ${ref}. Please quote it if you write to us about this.`],
     button: "Visit Afrimetrica", link: `${base}/`, footer: "If you didn't send this, you can ignore this email. We won't contact you again about it." });
   sendEmail(email, "We received your message - Afrimetrica", m.html, m.text, publicSettings().email).catch((e) => console.error("Acknowledgement email failed:", e.message));
+}
+// Registration received: to the person who booked. It names the course and date from our own records and the number of
+// delegates, never text the visitor typed, so the form can't be used to send messages to others. Delegates are not
+// emailed automatically; the training team confirms each place.
+function bookingAck(req, q, ref, title, when) {
+  const base = trustedBase(req);
+  if (!RESEND_KEY || !base || tooMany("ack|" + q.contact.email, 3, 864e5)) return;
+  const n = q.details.delegates;
+  const m = brandEmail({ name: "" }, { paragraphs: [`Thank you. We have received your registration for ${title} (${when}) for ${n} delegate${n === 1 ? "" : "s"}.`,
+    "We'll be in touch within two working days to confirm the place" + (n === 1 ? "" : "s") + " and send an invoice. No payment is taken on the website.", `Your reference is ${ref}. Please quote it if you write to us about this registration.`],
+    button: "Visit Afrimetrica", link: `${base}/training`, footer: "If you didn't make this registration, reply to this email and we'll cancel it." });
+  sendEmail(q.contact.email, `Registration received: ${title} - Afrimetrica`, m.html, m.text, publicSettings().email).catch((e) => console.error("Registration acknowledgement failed:", e.message));
 }
 function cleanCourse(b, id, cur) {
   const sessions = (Array.isArray(b.sessions) ? b.sessions : []).slice(0, 50).map((x) => ({
@@ -1027,27 +1070,53 @@ async function handleApi(req, res, url) {
       const ip = clientIp(req);
       if (tooMany("enquiry-ip|" + ip, 10, 3600e3)) return fail(res, 429, "rate_limited", "Too many enquiries from this connection. Please try again later.");
       const b = await readBody(req, 50_000), c = isObj(b) ? b.contact : null;
+      // Spam trap: a field people never see. Bots that fill it get a normal answer and nothing is stored or sent.
+      if (isObj(b) && String(b.website || "").trim()) return send(res, 200, { ok: true });
       if (!isObj(c) || !String(c.name || "").trim() || !EMAIL_RX.test(String(c.email || "").trim())) return fail(res, 400, "invalid_argument", "Add your name and a valid email address.");
-      if (!ENQUIRY_TYPES.includes(b.type) || String(b.message || "").trim().length < 5) return fail(res, 400, "invalid_argument", "Tell us a little about what you need.");
+      const lead = LEAD_TYPES.includes(b.type);
+      if (!ENQUIRY_TYPES.includes(b.type) || (!["booking", "inhouse", "brochure"].includes(b.type) && String(b.message || "").trim().length < 5)) return fail(res, 400, "invalid_argument", "Tell us a little about what you need.");
+      if (lead && b.consent !== true) return fail(res, 400, "invalid_argument", "Tick the box so we can contact you about this.");
       const d = isObj(b.details) ? b.details : {};
+      let extra = {};
+      if (b.type === "booking") { const r = cleanBooking(d); if (r.error) return fail(res, 400, "invalid_argument", r.error); extra = r.value; }
+      if (b.type === "inhouse") {
+        const n = Math.round(Number(d.delegates));
+        if (!(n >= 1 && n <= 500)) return fail(res, 400, "invalid_argument", "Tell us roughly how many delegates (1 to 500).");
+        if (d.courseId && !isCatalogueCourse(d.courseId)) return fail(res, 400, "invalid_argument", "That course isn't in the catalogue.");
+        extra = { courseId: d.courseId || "", delegates: n, preferredDates: clip(String(d.preferredDates || "").trim(), 160), location: clip(String(d.location || "").trim(), 160) };
+      }
+      if (b.type === "brochure" || (b.type === "question" && d.courseId)) { if (!isCatalogueCourse(d.courseId)) return fail(res, 400, "invalid_argument", "That course isn't in the catalogue."); extra = { courseId: d.courseId }; }
       db.enquiries[id] = { id, type: b.type, requesterId: uid, status: "new", createdAt: Date.now(),
         contact: { name: clip(c.name, 80), email: clip(String(c.email).trim().toLowerCase(), 160), phone: clip(c.phone, 40), organisation: clip(c.organisation, 120) },
         subject: clip(b.subject, 160), message: clip(b.message, 4000), details: { service: clip(d.service, 120), timeline: clip(d.timeline, 80), budget: clip(d.budget, 80),
-          ...(db.schedule && db.schedule[d.sessionId] ? { sessionId: d.sessionId } : {}), ...(Number(d.delegates) >= 1 ? { delegates: Math.min(500, Math.round(Number(d.delegates))) } : {}) } };
+          ...(db.schedule && db.schedule[d.sessionId] ? { sessionId: d.sessionId } : {}), ...(Number(d.delegates) >= 1 ? { delegates: Math.min(500, Math.round(Number(d.delegates))) } : {}), ...extra },
+        ...(lead ? { consentAt: Date.now() } : {}), ...(cleanSource(b.source) ? { source: cleanSource(b.source) } : {}) };
       persist();
       const q = db.enquiries[id];
       if (q.type === "mailing") { q.status = "subscribed"; q.consentAt = Date.now(); persist(); }
-      ackSender(req, q.contact.email, "enquiry", "E-" + id.slice(-8).toUpperCase(), q.type === "mailing" ? id : null);
-      const kind = { contact: "message", mailing: "mailing-list sign-up", analytics: "data analysis enquiry", consultancy: "research and advisory enquiry", training: "training enquiry" }[q.type] || "enquiry";
+      const ref = (q.type === "booking" ? "B-" : "E-") + id.slice(-8).toUpperCase(), courseTitle = (cid) => ((PAGES.get("/training/course/" + cid) || {}).h1 || (db.courses[cid] || {}).title || cid);
+      const when = (x) => `${x.start}${x.end && x.end !== x.start ? " to " + x.end : ""}${x.startTime ? ", " + x.startTime + (x.endTime ? "-" + x.endTime : "") : ""}, ${x.format === "online" ? "live online" : x.city + (x.country && x.country !== x.city ? ", " + x.country : "")}`;
+      if (q.type === "booking") bookingAck(req, q, ref, courseTitle(q.details.courseId), when(db.schedule[q.details.sessionId]));
+      else if (q.type !== "brochure") ackSender(req, q.contact.email, q.type === "inhouse" ? "in-house training request" : q.type === "question" ? "question" : "enquiry", ref, q.type === "mailing" ? id : null);
+      const kind = { contact: "message", mailing: "mailing-list sign-up", analytics: "data analysis enquiry", consultancy: "research and advisory enquiry", training: "training enquiry",
+        booking: "course registration", inhouse: "in-house training request", brochure: "brochure download", question: "course question" }[q.type] || "enquiry";
+      const dd = q.details, x = dd.sessionId ? db.schedule[dd.sessionId] : null;
+      const leadLines = q.type === "booking" ? [`Course: ${courseTitle(dd.courseId)}`, `Date: ${when(x)}`, `Fee: ${x.fee !== null ? "US$" + x.fee + " per delegate" : "on request"}`, `Delegates (${dd.delegates}):`,
+          ...dd.delegateList.map((p, i) => `  ${i + 1}. ${p.name} <${p.email}>${p.jobTitle ? ", " + p.jobTitle : ""}`), `Organisation: ${dd.billing.organisation}`, ...(dd.billing.country ? [`Country: ${dd.billing.country}`] : []),
+          ...(dd.billing.address ? [`Billing address: ${dd.billing.address}`] : []), ...(dd.billing.invoiceEmail ? [`Send the invoice to: ${dd.billing.invoiceEmail}`] : []), ...(dd.billing.reference ? [`Purchase order or reference: ${dd.billing.reference}`] : [])]
+        : q.type === "inhouse" ? [`Course: ${dd.courseId ? courseTitle(dd.courseId) : "several courses or not sure yet"}`, `Delegates: ${dd.delegates}`, ...(dd.preferredDates ? [`Preferred dates: ${dd.preferredDates}`] : []), ...(dd.location ? [`Location: ${dd.location}`] : [])]
+        : dd.courseId ? [`Course: ${courseTitle(dd.courseId)}`] : [];
+      const srcLines = q.source ? [`Came from: ${q.source.page || "(unknown page)"}${q.source.referrer ? " via " + q.source.referrer : ""}${q.source.utm ? " · " + Object.entries(q.source.utm).map(([k, v]) => k + "=" + v).join(", ") : ""}`] : [];
+      if (q.type === "brochure") { notifyAdmins(req, `Brochure downloaded: ${courseTitle(dd.courseId)}`, [`${q.contact.name} <${q.contact.email}>${q.contact.organisation ? ", " + q.contact.organisation : ""} downloaded the brochure.`, ...leadLines, ...srcLines, `Reference: ${ref}`], q.contact.email); return send(res, 200, { ok: true, ref }); }
       notifyAdmins(req, `New ${kind} from ${q.contact.name}${q.subject ? ": " + q.subject.slice(0, 80) : ""}`, [
         `From: ${q.contact.name} <${q.contact.email}>`,
         ...(q.contact.phone ? [`Phone: ${q.contact.phone}`] : []), ...(q.contact.organisation ? [`Organisation: ${q.contact.organisation}`] : []),
         ...(q.subject ? [`Subject: ${q.subject}`] : []), ...(q.details.service ? [`Service: ${q.details.service}`] : []),
         ...(q.details.timeline ? [`Timeline: ${q.details.timeline}`] : []), ...(q.details.budget ? [`Budget: ${q.details.budget}`] : []),
         ...(q.details.sessionId ? (() => { const x = db.schedule[q.details.sessionId]; return [`Course date: ${x.courseId}, ${x.start}${x.end !== x.start ? " to " + x.end : ""}, ${x.format === "online" ? "live online" : x.city}${x.fee !== null ? ", US$" + x.fee : ""}`]; })() : []),
-        ...(q.details.delegates ? [`Delegates: ${q.details.delegates}`] : []),
-        `Reference: E-${id.slice(-8).toUpperCase()}`, q.message], q.contact.email);
-      return send(res, 200, { ok: true });
+        ...(q.details.delegates && !lead ? [`Delegates: ${q.details.delegates}`] : []), ...leadLines, ...srcLines,
+        `Reference: ${ref}`, ...(q.message ? [q.message] : [])], q.contact.email);
+      return send(res, 200, { ok: true, ref });
     }
     if (m === "PATCH") {
       if (!me.isAdmin) return fail(res, 403, "invalid_argument", "Only site administrators can update enquiries.");
@@ -1260,6 +1329,11 @@ export const server = http.createServer(async (req, res) => {
       // A course added in the admin area has its own address once it's published.
       const bk = url.pathname.match(/^\/training\/booking\/([a-z0-9_-]+)$/), bc = bk && db.courses[bk[1]] && db.courses[bk[1]].status === "published" ? db.courses[bk[1]] : null;
       if (bc) return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: `${bc.title} | Afrimetrica Executive Education`, description: bc.summary || DEFAULT_DESC, h1: bc.title }, baseUrl(req), true));
+      // Registration pages for a course date, and in-house requests for a named course: real pages, kept out of search.
+      { const rg = url.pathname.match(/^\/training\/register\/([A-Za-z0-9_.~:@+-]{1,120})(\/done)?$/), ih = url.pathname.match(/^\/training\/in-house-request\/([a-z0-9-]{2,60})$/);
+        if (rg) return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: rg[2] ? "Registration received | Afrimetrica" : "Register for a course | Afrimetrica", h1: "Register for a course", noindex: true }, baseUrl(req), true));
+        if (url.pathname === "/training/in-house-request") return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: "Request in-house training | Afrimetrica", canonical: "/training/in-house-training", noindex: true }, baseUrl(req), true));
+        if (ih && isCatalogueCourse(ih[1])) return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: `Request in-house training: ${(PAGES.get("/training/course/" + ih[1]) || {}).h1 || ih[1]} | Afrimetrica`, noindex: true, canonical: "/training/in-house-training" }, baseUrl(req), true)); }
       const av = areaVenuePage(url.pathname);
       if (av) return sendPage(req, res, 200, pageHtml(av, baseUrl(req), true));
       const known = PAGES.has(url.pathname);
