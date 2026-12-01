@@ -937,6 +937,28 @@ body.enq-active .m-cta { display: none; }
   .finder-table td[data-label]:not([data-label="Course"])::before { content: attr(data-label); color: var(--muted); font-size: .85rem; }
   .finder-table .ft-act { text-align: left; padding-top: 8px; }
 }
+/* Course page (training pack, Prompt 5) */
+.page-toc { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.page-toc .linkbtn { font-size: .92rem; padding-block: 6px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 16px; margin: 6px 0 0; }
+.facts dt { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; } .facts dd { margin: 2px 0 0; font-weight: 600; }
+.course-side .card { display: grid; gap: 10px; }
+.course-side .btn { justify-content: center; }
+.side-date { display: grid; gap: 2px; margin: 0; } .side-date .side-fee { font-weight: 700; font-size: 1.1rem; }
+@media (min-width: 961px) { .course-side { position: sticky; top: 124px; align-self: start; } }
+.dates-table td .btn { white-space: nowrap; }
+@media (max-width: 640px) {
+  .dates-wrap { overflow: visible; border: 0; }
+  .dates-table, .dates-table tbody, .dates-table tr, .dates-table td { display: block; width: 100%; }
+  .dates-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .dates-table tr { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .dates-table td { border: 0; padding: 3px 0; white-space: normal; overflow-wrap: anywhere; }
+  .dates-table td .hint { font-family: var(--font-body); }
+  .dates-table td[data-label] { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 8px; }
+  .dates-table td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: .85rem; font-family: var(--font-body); }
+  .dates-table .dt-act { padding-top: 8px; } .dates-table .dt-act .btn { width: 100%; justify-content: center; }
+}
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 </style>
 
 <a class="skip" href="#main">Skip to main content</a>
@@ -4511,12 +4533,18 @@ ${richSummary(st, rows)}`;
   const catName = (k) => SUBJECTS[k] || k;
   // "Half day", "1 day", "5 days"
   // How every course is taught: shown on catalogue course pages and on courses added in the admin area.
-  const teachingMethods = () => `<p class="muted">This is learning by doing, not a series of lectures. Delegates spend most of their time making decisions, debating them with peers and seeing what works, so the skills stay with them long after the course ends.</p>
-            <ul class="ticks small"><li><div><b>The Harvard case teaching method</b><span>Delegates step into the shoes of the people who had to decide, weigh the evidence and argue their case, guided by a facilitator rather than told the answer.</span></div></li>
-              <li><div><b>Real case studies</b><span>Cases are drawn from real organisations and real decisions, including African and international examples, so delegates can compare their judgement with what actually happened.</span></div></li>
-              <li><div><b>Simulations</b><span>Realistic exercises put delegates under the time pressure and uncertainty of real work, and show the consequences of each choice.</span></div></li>
-              <li><div><b>Role play</b><span>Delegates rehearse the conversations that matter, from the boardroom to the front line, in a safe setting before doing it for real.</span></div></li>
-              <li><div><b>Your own challenges</b><span>Short, focused input opens each session, with time to apply the ideas to delegates' own organisations, questions and data. Each delegate leaves with a personal action plan.</span></div></li></ul>`;
+  const TEACH_INTRO = "This is learning by doing, not a series of lectures. Delegates spend most of their time making decisions, debating them with peers and seeing what works, so the skills stay with them long after the course ends.";
+  const TEACH_POINTS = [
+    ["The Harvard case teaching method", "Delegates step into the shoes of the people who had to decide, weigh the evidence and argue their case, guided by a facilitator rather than told the answer."],
+    ["Real case studies", "Cases are drawn from real organisations and real decisions, including African and international examples, so delegates can compare their judgement with what actually happened."],
+    ["Simulations", "Realistic exercises put delegates under the time pressure and uncertainty of real work, and show the consequences of each choice."],
+    ["Role play", "Delegates rehearse the conversations that matter, from the boardroom to the front line, in a safe setting before doing it for real."],
+    ["Your own challenges", "Short, focused input opens each session, with time to apply the ideas to delegates' own organisations, questions and data. Each delegate leaves with a personal action plan."],
+  ];
+  // What every delegate takes away (true of every course; nothing course-specific is claimed).
+  const TAKEAWAYS = [["A personal action plan", "Your next steps for applying the course at work, agreed before you leave."], ["Course materials", "Slides, templates and exercise files that are yours to keep."], ["A certificate of completion", "From Afrimetrica Executive Education, for delegates who attend and complete the course. It is not an accredited academic qualification."]];
+  const teachingMethods = () => `<p class="muted">${esc(TEACH_INTRO)}</p>
+            <ul class="ticks small">${TEACH_POINTS.map(([h, d]) => `<li><div><b>${esc(h)}</b><span>${esc(d)}</span></div></li>`).join("")}</ul>`;
   const daysLabel = (c) => (c.days < 1 ? "Half day" : c.days === 1 ? "1 day" : `${c.days} days`);
   const groupName = (g) => (GROUPS.find(([x]) => x === g) || [g, g])[1];
   const catCourse = (id) => CATALOGUE.find((c) => c.id === id);
@@ -4735,29 +4763,94 @@ ${richSummary(st, rows)}`;
       </div>
       <p><a class="btn primary" href="#training/finder">Find a course</a></p>`;
   }
+  // Course page (training pack, Prompt 5): header, dates table, the course content in anchored sections, a sidebar
+  // that stays in view on wide screens (next date, Register, brochure, question), related courses and the enquiry form.
   function trCourse(c) {
-    const f = S.catFilter, [g, gname] = groupsOfSubject(c.cat)[0] || ["", ""];
+    const f = S.catFilter, [g, gname] = groupsOfSubject(c.cat)[0] || ["", ""], dates = upcomingDates(c.id), nx = dates.find((x) => x.status !== "full") || null;
+    const unit = c.days < 1 ? "Session" : "Day";
+    const secs = [["c-overview", "Overview"], ["c-dates", "Dates and fees"], ["c-objectives", "Objectives"], ["c-audience", "Who should attend"], ["c-outline", "Daily outline"], ["c-method", "Methodology"], ["c-outcomes", "Outcomes"], ["c-certificate", "Certificate"]];
+    const related = [...CATALOGUE.filter((x) => x.cat === c.cat && x.id !== c.id), ...CATALOGUE.filter((x) => x.cat !== c.cat && x.id !== c.id && g && groupOf(g)[2].includes(x.cat))].slice(0, 4);
+    const regBtn = (x, cls = "btn small primary") => (x.status === "full" ? '<span class="hint">Full</span>' : `<button class="${cls}" data-act="dateRegister" data-id="${esc(x.id)}">Register<span class="sr-only"> for ${esc(dateRange(x))}, ${esc(schedVenue(x))}</span></button>`);
     return `${crumbs(...(g ? [[`#training/area/${g}`, gname]] : []), [`#training/subject/${c.cat}`, catName(c.cat)], ["", c.title])}
-      <div class="page-head"><div><span class="eyebrow gold">${esc(catName(c.cat))}</span><h1>${esc(c.title)}</h1><div class="row wrap" style="gap:6px"><span class="pill">${daysLabel(c)}</span><span class="pill">${esc(c.level)}</span>${CAT_FORMATS.map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</div><p class="muted" style="max-width:70ch;margin-top:10px">${esc(c.summary)}</p></div></div>
-      <div class="cat-detail">
+      <div class="page-head"><div><span class="eyebrow gold">${esc(catName(c.cat))}</span><h1>${esc(c.title)}</h1><p class="lede-sm" style="max-width:70ch;margin:6px 0 10px">${esc(c.summary)}</p>
+        <div class="row wrap" style="gap:6px"><span class="pill">${daysLabel(c)}</span><span class="pill">${esc(c.level)}</span>${CAT_FORMATS.map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</div></div></div>
+      <nav class="page-toc" aria-label="On this page">${secs.map(([id, l]) => `<button type="button" class="linkbtn" data-act="jump" data-to="${id}">${l}</button>`).join("")}</nav>
+      <div class="cat-detail course-layout">
         <div class="stack">
-          <section class="card"><h2>What you will be able to do</h2><ul class="ticks small">${c.objectives.map((o) => `<li><div><span>${esc(o)}</span></div></li>`).join("")}</ul></section>
-          <section class="card"><h2>Who should attend</h2><p>${esc(c.audience)}</p></section>
-          <section class="card"><h2>Course outline</h2><ol class="outline">${c.outline.map(([t, topics], i) => `<li><span class="eyebrow gold">${c.days < 1 ? "Session" : "Day"} ${i + 1}</span><b>${esc(t)}</b><span class="muted">${esc(topics)}</span></li>`).join("")}</ol></section>
-          <section class="card"><h2>How the course is taught</h2>${teachingMethods()}
-            <p class="muted">Software courses are taught hands-on: bring a laptop, or ask us about equipment. Materials, templates and exercise files are yours to keep.</p>
-            <h3>Certificate</h3><p class="muted">Delegates who attend and complete the course receive an Afrimetrica Executive Education certificate of completion. It is not an accredited academic qualification.</p></section>
+          <section class="card" id="c-overview" aria-labelledby="c-overview-h"><h2 id="c-overview-h">Overview</h2>
+            <dl class="facts"><div><dt>Length</dt><dd>${esc(daysLabel(c))}</dd></div><div><dt>Level</dt><dd>${esc(c.level)}</dd></div><div><dt>Subject</dt><dd><a href="#training/subject/${esc(c.cat)}">${esc(catName(c.cat))}</a></dd></div><div><dt>Formats</dt><dd>Classroom, live online or in-house</dd></div><div><dt>Next date</dt><dd>${nx ? esc(fmtDay(nx.start)) + ", " + esc(schedVenue(nx)) : "None scheduled yet"}</dd></div></dl></section>
+          <section class="card" id="c-dates" aria-labelledby="c-dates-h"><div class="row-between"><h2 id="c-dates-h">Dates and fees</h2><button class="btn small" data-act="catInhouse" data-id="${esc(c.id)}">Request in-house</button></div>
+            ${dates.length ? `<div class="table-wrap dates-wrap" tabindex="0"><table class="dates-table"><caption class="sr-only">Scheduled dates for ${esc(c.title)}</caption><thead><tr><th scope="col">Dates</th><th scope="col">Where</th><th scope="col">Fee</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Register</span></th></tr></thead><tbody>${dates.map((x) => `<tr><td class="n" data-label="Dates"><div>${esc(dateRange(x))}${x.notes ? `<span class="hint" style="display:block">${esc(x.notes)}</span>` : ""}</div></td><td data-label="Where">${esc(schedVenue(x))}</td><td class="n" data-label="Fee">${esc(schedFee(x))}</td><td data-label="Status">${esc((SCHED_STATUS.find(([k]) => k === x.status) || ["", x.status])[1])}</td><td class="dt-act">${regBtn(x)}</td></tr>`).join("")}</tbody></table></div>
+              <p class="hint">Need another date, city or format? <button class="linkbtn" data-act="catRequest" data-id="${esc(c.id)}">Ask for other dates</button>.</p>`
+              : `<p><b>No dates scheduled yet.</b></p><p class="muted">This course can run as a classroom course in any of our venues, live online, or in-house, on dates that suit you. Tell us where and when, and we'll reply with dates and fees.</p>
+              <div class="row wrap" style="align-items:flex-end"><label for="catReqVenue" style="flex:1 1 220px">Preferred venue<select id="catReqVenue"><option value="">Live online</option>${VENUE_CITIES.map((v) => `<option${v === f.venue ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></label><button class="btn primary" data-act="catRequest" data-id="${esc(c.id)}">Request dates and fees</button></div>`}</section>
+          <section class="card" id="c-objectives" aria-labelledby="c-objectives-h"><h2 id="c-objectives-h">What you will be able to do</h2><ul class="ticks small">${c.objectives.map((o) => `<li><div><span>${esc(o)}</span></div></li>`).join("")}</ul></section>
+          <section class="card" id="c-audience" aria-labelledby="c-audience-h"><h2 id="c-audience-h">Who should attend</h2><p>${esc(c.audience)}</p></section>
+          <section class="card" id="c-outline" aria-labelledby="c-outline-h"><h2 id="c-outline-h">${unit === "Day" ? "Daily outline" : "Session outline"}</h2><ol class="outline">${c.outline.map(([tt, topics], i) => `<li><span class="eyebrow gold">${unit} ${i + 1}</span><b>${esc(tt)}</b><span class="muted">${esc(topics)}</span></li>`).join("")}</ol></section>
+          <section class="card" id="c-method" aria-labelledby="c-method-h"><h2 id="c-method-h">How the course is taught</h2>${teachingMethods()}
+            <p class="muted">Software courses are taught hands-on: bring a laptop, or ask us about equipment.</p></section>
+          <section class="card" id="c-outcomes" aria-labelledby="c-outcomes-h"><h2 id="c-outcomes-h">What you take away</h2><ul class="ticks small">${TAKEAWAYS.map(([h, d]) => `<li><div><b>${esc(h)}</b><span>${esc(d)}</span></div></li>`).join("")}</ul></section>
+          <section class="card" id="c-certificate" aria-labelledby="c-certificate-h"><h2 id="c-certificate-h">Certificate</h2><p class="muted">Delegates who attend and complete the course receive an Afrimetrica Executive Education certificate of completion. It is not an accredited academic qualification. <a href="#training/certificates">About our certificates</a>.</p></section>
         </div>
-        <aside class="stack">
-          ${upcomingDates(c.id).length ? `<section class="card"><h2>Scheduled dates</h2><ul class="ses-list">${upcomingDates(c.id).slice(0, 6).map((x) => `<li class="ses"><div><b>${esc(dateRange(x))}</b><span class="hint">${esc(schedVenue(x))} · ${esc(schedFee(x))}${x.status === "guaranteed" ? " · Guaranteed to run" : ""}${x.notes ? " · " + esc(x.notes) : ""}</span></div>${x.status === "full" ? '<span class="hint">Full</span>' : `<button class="btn small primary" data-act="dateRegister" data-id="${esc(x.id)}">Register<span class="sr-only"> for ${esc(dateRange(x))}, ${esc(schedVenue(x))}</span></button>`}</li>`).join("")}</ul></section>` : ""}
-          <section class="card"><h2>${upcomingDates(c.id).length ? "Other dates and venues" : "Venues and dates"}</h2><p class="muted">${upcomingDates(c.id).length ? "Need another date or city? This course can also run" : "No dates are scheduled yet. This course can run"} as a classroom course in any of our venues, live online, or in-house. Dates and fees depend on the venue.</p>
-            <label for="catReqVenue">Preferred venue<select id="catReqVenue"><option value="">Live online</option>${VENUE_CITIES.map((v) => `<option${v === f.venue ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></label>
-            <button class="btn primary" data-act="catRequest" data-id="${c.id}">Request dates and fees</button>
-            <button class="btn" data-act="catInhouse" data-id="${c.id}">Run it in-house</button></section>
+        <aside class="stack course-side" aria-label="Book this course">
+          <section class="card">${nx ? `<span class="eyebrow gold">Next date</span><p class="side-date"><b>${esc(dateRange(nx))}</b><span>${esc(schedVenue(nx))}</span><span class="side-fee">${esc(schedFee(nx))}</span></p>${regBtn(nx, "btn primary")}${dates.length > 1 ? `<button class="linkbtn" data-act="jump" data-to="c-dates">All ${dates.length} dates</button>` : ""}`
+              : `<span class="eyebrow gold">Dates and fees</span><p class="muted">No dates are scheduled yet. Any course can run in the classroom, live online or in-house.</p><button class="btn primary" data-act="jump" data-to="c-dates">Request dates and fees</button>`}
+            <button class="btn" data-act="brochure" data-id="${esc(c.id)}">Download brochure (PDF)</button>
+            <button class="btn" data-act="askCourse" data-id="${esc(c.id)}">Ask a question</button>
+            <button class="btn ghost" data-act="catInhouse" data-id="${esc(c.id)}">Run it in-house</button></section>
         </aside>
       </div>
-      <div class="m-cta"><button type="button" class="btn primary" data-act="toEnquiry">Request dates and fees</button><span>${esc(daysLabel(c))} · ${esc(c.level)}</span></div>
+      ${related.length ? `<section class="stack" aria-labelledby="c-related-h"><h2 id="c-related-h">Related courses</h2><div class="area-grid">${related.map((x) => { const d = upcomingDates(x.id)[0]; return `<a class="card area-card" href="#training/course/${esc(x.id)}"><b>${esc(x.title)}</b><span class="hint">${esc(daysLabel(x))} · ${esc(x.level)}${d ? ` · next: ${esc(fmtDay(d.start))}` : ""}</span></a>`; }).join("")}</div></section>` : ""}
+      <div class="m-cta"><button type="button" class="btn primary" data-act="${nx ? "jump" : "toEnquiry"}" data-to="c-dates">${nx ? "Dates and fees" : "Request dates and fees"}</button><span>${nx ? esc(fmtDay(nx.start)) + "<br>" + esc(schedFee(nx)) : esc(daysLabel(c)) + "<br>" + esc(c.level)}</span></div>
       <div id="catEnquiry">${enquiryForm("training", { title: "Ask about this course", intro: "We'll reply with dates, fees and options for the venue you choose.", services: TRAINING_SERVICES, serviceLabel: "What are you interested in?", messageLabel: "Course, venue and group size", message: S.catEnquiry || `Course: ${c.title} (${daysLabel(c)})\nPreferred venue: ${f.venue || "Live online"}\nNumber of delegates: ` })}</div>`;
+  }
+  // ---- PDF brochure, built in the browser from the course data and its scheduled dates (no library) ----
+  const HELV = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+  const HELVB = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+  const WINANSI = { "–": 150, "—": 151, "‘": 145, "’": 146, "“": 147, "”": 148, "•": 149, "…": 133, "€": 128, "™": 153 };
+  const pdfCode = (ch) => { const k = ch.charCodeAt(0); if (k >= 32 && k <= 126) return k; if (WINANSI[ch]) return WINANSI[ch]; if (k >= 160 && k <= 255) return k; return 63; };
+  const pdfWidth = (s, bold, size) => [...s].reduce((a, ch) => { const k = pdfCode(ch); return a + (k >= 32 && k <= 126 ? (bold ? HELVB : HELV)[k - 32] : k === 149 ? 350 : k === 151 ? 1000 : k === 145 || k === 146 ? (bold ? 278 : 222) : 556); }, 0) * size / 1000;
+  function coursePdf(c, dates) {
+    const W = 595, H = 842, M = 54, navy = "0.063 0.157 0.353", gold = "0.52 0.38 0.10", ink = "0.055 0.114 0.227", muted = "0.31 0.36 0.45";
+    const pages = []; let ops = [], y = 0;
+    const enc = (s) => [...String(s)].map((ch) => { const k = pdfCode(ch); return k === 40 || k === 41 || k === 92 ? "\\" + ch : String.fromCharCode(k); }).join("");
+    const textAt = (s, x, yy, size, bold, color) => ops.push(`BT /${bold ? "F2" : "F1"} ${size} Tf ${color} rg ${x.toFixed(1)} ${yy.toFixed(1)} Td (${enc(s)}) Tj ET`);
+    const newPage = () => { if (ops.length) pages.push(ops); ops = []; y = H - M; };
+    const need = (h) => { if (y - h < M + 24) newPage(); };
+    const wrap = (s, size, bold, maxW) => { const out = []; let line = ""; for (const w of String(s).split(/\s+/)) { const tryL = line ? line + " " + w : w; if (pdfWidth(tryL, bold, size) > maxW && line) { out.push(line); line = w; } else line = tryL; } if (line) out.push(line); return out; };
+    const para = (s, { size = 10.5, bold = false, color = ink, indent = 0, after = 6, lead = 1.38 } = {}) => { for (const l of wrap(s, size, bold, W - 2 * M - indent)) { need(size * lead); y -= size * lead; textAt(l, M + indent, y, size, bold, color); } y -= after; };
+    const heading = (s) => { need(40); y -= 10; para(s, { size: 13, bold: true, color: navy, after: 0 }); y -= 5; ops.push(`${gold} RG 1.2 w ${M} ${y.toFixed(1)} m ${M + 36} ${y.toFixed(1)} l S`); y -= 8; };
+    const bullet = (s, b) => { const lines = wrap((b ? b + ": " : "") + s, 10.5, false, W - 2 * M - 14); need(14.5); lines.forEach((l, i) => { need(14.5); y -= 14.5; if (i === 0) textAt("•", M + 2, y, 10.5, false, gold); textAt(l, M + 14, y, 10.5, false, ink); }); y -= 3; };
+    newPage();
+    ops.push(`${navy} rg 0 ${H - 92} ${W} 92 re f`, `${gold} rg 0 ${H - 96} ${W} 4 re f`);
+    textAt("Afrimetrica", M, H - 50, 22, true, "1 1 1"); textAt("EXECUTIVE EDUCATION", M, H - 70, 9, true, "0.95 0.82 0.49");
+    y = H - 130;
+    para(c.title, { size: 21, bold: true, color: navy, after: 8, lead: 1.22 });
+    para(c.summary, { size: 11.5, color: muted, after: 10 });
+    para(`${daysLabel(c)} · ${c.level} · ${catName(c.cat)} · Classroom, live online or in-house`, { size: 10, bold: true, color: ink, after: 4 });
+    heading("Scheduled dates");
+    if (dates.length) for (const x of dates) bullet(`${dateRange(x)}, ${schedVenue(x)}, ${schedFee(x)}${x.status === "guaranteed" ? " (guaranteed to run)" : x.status === "full" ? " (full)" : ""}`);
+    else para("No dates are scheduled yet. The course can run in the classroom, live online or in-house on dates that suit you: ask us for dates and fees.");
+    heading("What you will be able to do"); c.objectives.forEach((o) => bullet(o));
+    heading("Who should attend"); para(c.audience);
+    heading(c.days < 1 ? "Session outline" : "Daily outline");
+    c.outline.forEach(([tt, topics], i) => { need(30); para(`${c.days < 1 ? "Session" : "Day"} ${i + 1}: ${tt}`, { size: 11, bold: true, after: 1 }); para(topics, { size: 10, color: muted, after: 6 }); });
+    heading("How the course is taught"); para(TEACH_INTRO); TEACH_POINTS.forEach(([h, d]) => bullet(d, h));
+    heading("What you take away"); TAKEAWAYS.forEach(([h, d]) => bullet(d, h));
+    heading("Book or ask a question");
+    para(`Course page: www.afrimetrica.com/training/course/${c.id}`); para(`Email: ${(S.settings && S.settings.email) || "info@afrimetrica.com"}${S.settings && S.settings.phone ? "  ·  Phone: " + S.settings.phone : ""}`);
+    para(`Brochure created ${fmtDay(todayISO())}. Dates and fees can change; the course page always has the latest.`, { size: 8.5, color: muted });
+    pages.push(ops);
+    // assemble: catalog, page tree, two fonts, then a page and a content stream per page; footers added here
+    const objs = [], add = (s) => (objs.push(s), objs.length);
+    const cat = add(""), tree = add(""), f1 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"), f2 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+    const kids = pages.map((po, i) => { const body = [...po, `BT /F1 8 Tf ${muted} rg ${M} 30 Td (${enc(`Afrimetrica Executive Education · www.afrimetrica.com · Page ${i + 1} of ${pages.length}`)}) Tj ET`].join("\n");
+      const cs = add(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`); return add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${cs} 0 R >>`); });
+    objs[cat - 1] = `<< /Type /Catalog /Pages ${tree} 0 R >>`; objs[tree - 1] = `<< /Type /Pages /Kids [${kids.map((k) => k + " 0 R").join(" ")}] /Count ${kids.length} >>`;
+    let out = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"; const offs = [];
+    objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+    const xref = out.length; out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offs.map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size ${objs.length + 1} /Root ${cat} 0 R /Info << /Title (${enc(c.title + " | Afrimetrica Executive Education")}) /Producer (Afrimetrica) >> >>\nstartxref\n${xref}\n%%EOF\n`;
+    return Uint8Array.from(out, (ch) => ch.charCodeAt(0) & 255);
   }
   function viewTraining() {
     if (S.courseOpen) { const c = courseById(S.courseOpen); if (c) return courseDetail(c); S.courseOpen = null; }
@@ -5798,6 +5891,12 @@ ${richSummary(st, rows)}`;
       case "openCourse": S.courseOpen = null; S.regFor = null; go("training/booking/" + id); break;
       case "closeCourse": S.courseOpen = null; S.regFor = null; go("training"); break;
       case "peopleFilter": S.peopleFilter = b.dataset.v; render(); break;
+      case "jump": { const el = document.getElementById(b.dataset.to); if (el) { el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); const h = el.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } break; }
+      case "brochure": { const c = catCourse(b.dataset.id); if (!c) break; if (!DL) { toast("Downloads aren't available in this view."); break; }
+        try { await DL.save({ filename: `Afrimetrica-${c.id}-brochure.pdf`, data: new Blob([coursePdf(c, upcomingDates(c.id))], { type: "application/pdf" }) }); toast("Brochure saved."); } catch (err) { if (!err || err.code !== "declined") toast("The brochure could not be saved here."); } break; }
+      case "askCourse": { const c = catCourse(b.dataset.id); if (!c) break; S.enqSession = null; S.catEnquiry = `Question about: ${c.title}\n\n`;
+        const ta = $("#eq-training-msg"); if (ta) ta.value = S.catEnquiry; const sv = $("#eq-training-service"); if (sv) sv.value = TRAINING_SERVICES[3];
+        $("#catEnquiry").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); if (ta) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); } break; }
       case "dateRegister": { const x = (S.schedule || []).find((y) => y.id === b.dataset.id), c = x && schedCourse(x.courseId); if (!c) break;
         S.enqSession = x.id; S.catEnquiry = `Register for: ${c.title}\nDates: ${dateRange(x)}\nWhere: ${schedVenue(x)}\nFee: ${schedFee(x)}\nNumber of delegates: `; render();
         const box = $("#catEnquiry"); if (box) { box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); const f = box.querySelector("input"); if (f) setTimeout(() => f.focus({ preventScroll: true }), 300); } break; }

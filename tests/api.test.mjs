@@ -123,7 +123,7 @@ for (const [from, to] of [["/analytics", "/practices/data-intelligence"], ["/ana
   const snap = JSON.parse(readFileSync(new URL("../public/snapshots.json", import.meta.url), "utf8"));
   check("page snapshots were made from the current page (run scripts/build-pages.mjs after changing public/index.html)", snap.hash === createHash("sha256").update(pageSrc).digest("hex"));
   const main = (h) => (h.match(/<main class="gutter" id="main">([\s\S]*?)<\/main>/) || [, ""])[1];
-  check("course pages carry their outline in the HTML", /Who should attend/.test(main(courseHtml)) && /Course outline/.test(main(courseHtml)));
+  check("course pages carry their outline in the HTML", /Who should attend/.test(main(courseHtml)) && /Daily outline|Session outline/.test(main(courseHtml)) && /How the course is taught/.test(main(courseHtml)));
   check("the home page carries its content in the HTML", main(homeHtml).length > 500);
   check("unknown pages are sent without a snapshot", main(await (await fetch(base + "/training/course/not-a-course")).text()) === "");
 }
@@ -687,6 +687,27 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
       !/noindex/.test(f2) && /<meta name="robots" content="noindex, follow">/.test(f3) && f3.includes('<link rel="canonical" href="https://surveyspider.test/training/finder">')); }
   const src = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
   check("the course finder keeps its filters in the address and offers sorting and fee bands", src.includes('const FINDER_URL = { q: "q", group: "area", sub: "subject", venue: "venue"') && src.includes('["date", "Soonest date"], ["fee", "Fee, low to high"], ["title", "Title, A to Z"]') && src.includes("const FINDER_PAGE = 20;"));
+  { // course page (training pack, Prompt 5)
+    const body = src.slice(src.indexOf("  function trCourse(c) {"), src.indexOf("  // ---- PDF brochure"));
+    check("the course page has the eight anchored sections, a dates table with Register per row, a sidebar and related courses",
+      ["c-overview", "c-dates", "c-objectives", "c-audience", "c-outline", "c-method", "c-outcomes", "c-certificate"].every((id) => body.includes(`id="${id}"`)) && body.includes('data-act="jump"') && !/href="#c-/.test(body)
+      && body.includes('class="dates-table"') && body.includes('data-act="dateRegister"') && body.includes("No dates scheduled yet.") && body.includes('data-act="brochure"') && body.includes('data-act="askCourse"') && body.includes("Related courses"));
+    check("the course page never claims accreditation", body.includes("certificate of completion") && body.includes("not an accredited academic qualification") && !/\baccredited (course|programme|training)/i.test(body));
+    // run the in-browser PDF writer under Node with stand-ins for the page helpers
+    const pdfSrc = src.slice(src.indexOf("  const TEACH_INTRO ="), src.indexOf("  const teachingMethods =")) + src.slice(src.indexOf("  const HELV ="), src.indexOf("\n  }\n", src.indexOf("  function coursePdf(")) + 4);
+    const make = new Function("S", "daysLabel", "catName", "dateRange", "schedVenue", "schedFee", "fmtDay", "todayISO", pdfSrc + "; return { coursePdf, HELV, HELVB, pdfWidth };");
+    const lib = make({ settings: { email: "info@example.test" } }, (c) => `${c.days} days`, (k) => "Subject " + k, (x) => `${x.start} – ${x.end}`, (x) => x.city || "Live online", (x) => (x.fee == null ? "Fee on request" : "US$" + x.fee), (d) => d, () => "2027-01-01");
+    const course = { id: "t-1", title: "Planning (and) Budgets \\ Test", summary: "A summary’s “quotes” – ok.", days: 5, level: "Intermediate", cat: "x", audience: "Managers. ".repeat(40), objectives: Array.from({ length: 12 }, (_, i) => "Objective " + i), outline: Array.from({ length: 5 }, (_, i) => ["Day title " + i, "Topic; ".repeat(30)]) };
+    const bytes = lib.coursePdf(course, [{ start: "2027-02-01", end: "2027-02-05", city: "Accra", fee: 2450, status: "open" }, { start: "2027-03-01", end: "2027-03-05", city: "", fee: null, status: "guaranteed" }]);
+    const pdf = Buffer.from(bytes).toString("latin1"), xrefAt = Number(pdf.match(/startxref\n(\d+)\n%%EOF\n$/)[1]), entries = pdf.slice(xrefAt).match(/^(\d{10}) 00000 n $/gm).map((l) => Number(l.slice(0, 10)));
+    check("the brochure PDF is well formed: header, every cross-reference offset points at its object, page count and page footers",
+      pdf.startsWith("%PDF-1.4\n") && pdf.slice(xrefAt, xrefAt + 4) === "xref" && entries.every((o, i) => pdf.startsWith(`${i + 1} 0 obj`, o))
+      && Number(pdf.match(/\/Count (\d+)/)[1]) >= 2 && (pdf.match(/\/Type \/Page /g) || []).length === Number(pdf.match(/\/Count (\d+)/)[1]) && /Page 1 of \d/.test(pdf));
+    check("the brochure PDF escapes brackets and backslashes, maps typographic characters and states sample-free facts",
+      pdf.includes("Planning \\(and\\) Budgets \\\\ Test") && pdf.includes("summary\x92s \x93quotes\x94 \x96 ok") && pdf.includes("Fee on request") && pdf.includes("info@example.test") && pdf.includes("not an accredited academic qualification") && lib.HELV.length === 95 && lib.HELVB.length === 95 && Math.round(lib.pdfWidth("Hello", false, 10)) === 23);
+    const len = [...pdf.matchAll(/<< \/Length (\d+) >>\nstream\n/g)].every((m) => pdf.slice(m.index + m[0].length + Number(m[1]), m.index + m[0].length + Number(m[1]) + 10) === "\nendstream");
+    check("every page stream in the brochure has the right length", len);
+  }
   const { sampleSchedule } = await import("../scripts/seed-sample-schedule.mjs"), smp = sampleSchedule(new Date("2027-01-01T00:00:00Z"));
   check("the sample seed has 24 dates for 6 courses in 4 venues within six months, all marked as sample data", smp.length === 24 && new Set(smp.map((s) => s.courseId)).size === 6 && new Set(smp.map((s) => s.city || "online")).size === 4 && smp.every((s) => s.sample && s.start > "2027-01-01" && s.end < "2027-07-01"));
   check("the sample seed refuses to run on the live server", /RENDER \|\| process\.env\.NODE_ENV === "production"/.test(readFileSync(new URL("../scripts/seed-sample-schedule.mjs", import.meta.url), "utf8")) && /!\(x\.sample && process\.env\.RENDER\)/.test(readFileSync(new URL("../server.mjs", import.meta.url), "utf8")));
