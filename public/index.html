@@ -18,6 +18,7 @@
   --ink: #0e1d3a;
   --muted: #56627a;
   --line: #dde2ec;
+  --field-line: #7d879b; /* form field borders: 3.3:1 or better on light backgrounds (WCAG 1.4.11) */
   --accent: #10285a;
   --accent-ink: #ffffff;
   --accent-soft: #e7ecf6;
@@ -42,14 +43,14 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0a1224; --surface: #111c33; --ink: #e9edf6; --muted: #9aa6bf; --line: #24324f;
+    --bg: #0a1224; --surface: #111c33; --ink: #e9edf6; --muted: #9aa6bf; --line: #24324f; --field-line: #5b6b8f;
     --accent: #dcb75a; --accent-ink: #0e1d3a; --accent-soft: #1b2849; --gold: #dcb75a; --gold-hi: #f6dd96; --gold-soft: #2c2716; --gold-ink: #dcb75a;
     --navy-band: #0f1a33; --navy-band-ink: #f4f1e8; --signal: #f0a35b; --signal-soft: #3a2a18; --good: #5cc98f; --bad: #ef7a6d;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0a1224; --surface: #111c33; --ink: #e9edf6; --muted: #9aa6bf; --line: #24324f;
+  --bg: #0a1224; --surface: #111c33; --ink: #e9edf6; --muted: #9aa6bf; --line: #24324f; --field-line: #5b6b8f;
   --accent: #dcb75a; --accent-ink: #0e1d3a; --accent-soft: #1b2849; --gold: #dcb75a; --gold-hi: #f6dd96; --gold-soft: #2c2716; --gold-ink: #dcb75a;
   --navy-band: #0f1a33; --navy-band-ink: #f4f1e8; --signal: #f0a35b; --signal-soft: #3a2a18; --good: #5cc98f; --bad: #ef7a6d;
   color-scheme: dark;
@@ -69,7 +70,7 @@ a { color: var(--accent); }
 .muted { color: var(--muted); }
 .hint { font-size: 0.9rem; color: var(--muted); }
 .gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.gold-text { background: linear-gradient(100deg, var(--gold) 0%, var(--gold-hi) 45%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.gold-text { color: var(--gold-ink); } /* light mode: solid gold at 5.3:1 (the gradient was 1.4-2.9:1) */
 
 /* Top bar */
 .topbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
@@ -117,7 +118,7 @@ main { max-width: 1180px; margin: 0 auto; padding-block: 28px 80px; display: fle
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 label { display: flex; flex-direction: column; gap: 5px; font-size: 0.84rem; color: var(--muted); font-weight: 500; }
 label.inline { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); }
-input, textarea, select { font: inherit; font-size: 0.95rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; width: 100%; min-width: 0; }
+input, textarea, select { font: inherit; font-size: 0.95rem; color: var(--ink); background: var(--bg); border: 1px solid var(--field-line); border-radius: 8px; padding: 9px 11px; width: 100%; min-width: 0; }
 input[type="checkbox"], input[type="radio"] { width: auto; accent-color: var(--accent); }
 textarea { resize: vertical; }
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -883,6 +884,26 @@ label.inline { flex-wrap: wrap; min-width: 0; max-width: 100%; }
   details summary { padding-block: 10px; min-height: 44px; box-sizing: border-box; }
   .legal-toc li, .links li { margin-block: 2px; }
 }
+/* ---- Accessibility audit fixes (WCAG 2.2 AA, 1 December 2026) ---- */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .gold-text { background: linear-gradient(100deg, var(--gold) 0%, var(--gold-hi) 45%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; } }
+:root[data-theme="dark"] .gold-text { background: linear-gradient(100deg, var(--gold) 0%, var(--gold-hi) 45%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* slideshow controls readable over light photos (white on 4.5:1 or better) */
+.slide-ctl { background: rgba(14, 29, 58, 0.88); }
+.slide-play { background: rgba(255, 255, 255, 0.12); }
+/* small coloured labels at 4.5:1 or better */
+.tag.info { color: var(--gold-ink); }
+.pill.flag, .tag.warn { color: #8f4a0f; }
+.tag.good { color: #17643f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tag.warn { color: var(--signal); } :root:not([data-theme="light"]) .tag.good { color: var(--good); } }
+:root[data-theme="dark"] .tag.warn { color: var(--signal); } :root[data-theme="dark"] .tag.good { color: var(--good); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pill.flag { color: var(--signal); } }
+:root[data-theme="dark"] .pill.flag { color: var(--signal); }
+/* focus rings at 3:1 or better (WCAG 1.4.11): navy on light content, light gold on dark bands */
+main :focus-visible, #foot :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+main .band :focus-visible, main .report-mock :focus-visible, main .slide-ctl :focus-visible, main .m-cta :focus-visible { outline-color: var(--gold-hi); }
+main h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+/* the phone course bar steps aside while someone fills in the form (WCAG 2.4.11) */
+body.enq-active .m-cta { display: none; }
 </style>
 
 <a class="skip" href="#main">Skip to main content</a>
@@ -1103,6 +1124,24 @@ label.inline { flex-wrap: wrap; min-width: 0; max-width: 100%; }
   // Chosen answers get a class as well as the :has() rule, for browsers without :has() (Firefox before 121, older Android).
   document.addEventListener("change", (e) => { const o = e.target.closest && e.target.closest(".opt"); if (!o) return; const grp = o.closest(".opts, .scale, .likert, fieldset") || o.parentElement; grp.querySelectorAll(".opt").forEach((x) => x.classList.toggle("is-checked", !!x.querySelector("input:checked"))); });
   new MutationObserver(() => document.body.classList.toggle("has-mcta", !!document.querySelector("#main .m-cta"))).observe(document.getElementById("main"), { childList: true });
+  // Accessibility helpers (WCAG 2.2 AA audit).
+  // Arrow keys, Home and End move between the analysis tabs.
+  document.addEventListener("keydown", (e) => {
+    const tab = e.target.closest && e.target.closest('[role="tab"][data-act="anTab"]'); if (!tab) return;
+    const all = [...tab.parentElement.querySelectorAll('[role="tab"]')], i = all.indexOf(tab);
+    const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key]; if (j === undefined) return;
+    e.preventDefault(); all[(j + all.length) % all.length].click();
+  });
+  // The phone course bar hides while the enquiry form has focus, so it never covers the field being filled in.
+  document.addEventListener("focusin", (e) => document.body.classList.toggle("enq-active", !!(e.target.closest && e.target.closest("#catEnquiry"))));
+  // After each page is drawn: name scrollable tables, mark required enquiry fields, and say when a link opens a new tab.
+  new MutationObserver(() => {
+    document.querySelectorAll("#main .table-wrap:not([aria-label])").forEach((w) => { const h = w.closest("section, .card") && w.closest("section, .card").querySelector("h2, h3"); w.setAttribute("role", "region"); w.setAttribute("aria-label", h ? h.textContent.trim() + " (table)" : "Table"); });
+    document.querySelectorAll('form[data-enq] [id$="-name"], form[data-enq] [id$="-email"], form[data-enq] [id$="-msg"]').forEach((f) => f.setAttribute("aria-required", "true"));
+    document.querySelectorAll('#main a[target="_blank"]:not([data-nt])').forEach((a) => { a.dataset.nt = "1"; a.insertAdjacentHTML("beforeend", '<span class="sr-only"> (opens in a new tab)</span>'); });
+  }).observe(document.getElementById("main"), { childList: true, subtree: true });
+  // After moving to another page inside the site, put focus on its main heading so screen readers announce the new page.
+  function focusPageStart() { const h = document.querySelector("#main h1"); if (!h) return; h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
   function startOffline() {
     API = true; S.mode = "live"; DL = browserDL; S.offline = true;
     S.notice = "We can't reach Afrimetrica right now. Check your connection; we'll keep trying, and you can keep reading.";
@@ -1430,7 +1469,7 @@ label.inline { flex-wrap: wrap; min-width: 0; max-width: 100%; }
   // The server marks addresses it doesn't know; say so instead of silently showing the section's main page.
   let notFound = !!document.querySelector('meta[name="afrimetrica-status"][content="not-found"]') && !/^\/s\//.test(location.pathname);
   const notFoundPanel = () => (notFound ? `<section class="card notfound" role="alert"><h2>We couldn't find that page</h2><p class="muted">The address ${esc(location.pathname)} doesn't exist on this site. It may have been mistyped or moved. Here is the closest section instead.</p><div class="row wrap"><a class="btn small primary" href="#home">Home</a><a class="btn small" href="#training/finder">Find a course</a><a class="btn small" href="#contact">Contact us</a></div></section>` : "");
-  function onNavigate() { notFound = false; closeNavDrop(true); if (typeof setMenu === "function") setMenu(false); route(); render(); window.scrollTo(0, 0); if (API) refreshServer().then(softRender).catch(() => {}); }
+  function onNavigate() { notFound = false; closeNavDrop(true); if (typeof setMenu === "function") setMenu(false); route(); render(); window.scrollTo(0, 0); focusPageStart(); if (API) refreshServer().then(() => { const onH1 = document.activeElement && document.activeElement.matches("#main h1"); softRender(); if (onH1) focusPageStart(); }).catch(() => {}); }
   // Pages merged into others (the server also answers these addresses with a permanent redirect).
   const MERGED = { analytics: "practices/data-intelligence", "resources/articles": "resources" };
   function route() {
@@ -1486,10 +1525,10 @@ label.inline { flex-wrap: wrap; min-width: 0; max-width: 100%; }
     const c = cleanPath(view);
     if (c) { if (location.pathname !== c || location.hash) history.pushState(null, "", c); route(); render(); }
     else if (location.hash === "#" + view) { route(); render(); } else location.hash = view;
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); focusPageStart();
   }
   let toastT;
-  function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3600); }
+  function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), Math.max(6000, String(m).length * 90) + (/could not|couldn't|check your|try again|error|failed/i.test(m) ? 4000 : 0)); }
   const loading = () => (S.mode === "loading" ? `<div class="empty"><p class="muted">Loading studies…</p></div>` : "");
 
   // ---------- SURVEYS OVERVIEW (Afrimetrica Surveys home) ----------
@@ -1556,7 +1595,7 @@ label.inline { flex-wrap: wrap; min-width: 0; max-width: 100%; }
         <p class="hint hero-alt">Or <a href="#import">upload a Word, PDF or Excel questionnaire</a> · <a href="#create">pick a template</a> · <a href="#pricing">see pricing</a></p>` : `<div class="hero-ctas"><a class="btn primary big" href="#import">Upload a questionnaire</a><a class="btn big" href="#create">Start from a template</a></div>
         <p class="hint hero-alt">Word, PDF and Excel questionnaires become editable surveys. ${S.isOwner && S.aiKeyBad ? esc(aiOff()) : ""} <a href="#pricing">See pricing</a></p>`}
       </div>
-      <div class="report-mock" aria-label="Example insight report with sample data">
+      <div class="report-mock" role="group" aria-label="Example insight report with sample data">
         <div class="rm-head"><span class="eyebrow">Example insight report</span><span class="pill">Sample data</span></div>
         <p class="rm-title">Post-training evaluation · 128 responses</p>
         <div class="rm-kpis"><div><b>+42</b><span>Net Promoter Score</span></div><div><b>81%</b><span>Satisfied or very satisfied</span></div></div>
@@ -2421,7 +2460,7 @@ ${richSummary(st, rows)}`;
   }
   function qField(q, i) {
     const name = "a_" + q.id;
-    const legend = `<legend>${i + 1}. ${esc(q.text)}${q.required ? ` <span class="req" aria-label="required">*</span>` : ""}</legend>`;
+    const legend = `<legend>${i + 1}. ${esc(q.text)}${q.required ? ` <span class="req" aria-hidden="true">*</span><span class="sr-only"> (required)</span>` : ""}</legend>`;
     let body = "";
     if (q.type === "single" && q.display === "dropdown") {
       body = `<select id="${name}" name="${name}" aria-label="Your answer"><option value="">Choose…</option>${q.options.map((o) => `<option>${esc(o)}</option>`).join("")}</select>`;
@@ -2476,7 +2515,7 @@ ${richSummary(st, rows)}`;
       const counts = new Map(q.options.map((o) => [o, 0]));
       vals.forEach((v) => (Array.isArray(v) ? v : [v]).forEach((x) => counts.set(x, (counts.get(x) || 0) + 1)));
       const max = Math.max(1, ...counts.values());
-      return `<div class="bars">${[...counts].map(([o, c]) => barRow(o, c, pct(c, n), (c / max) * 100)).join("")}</div>${q.type === "multi" ? `<p class="hint">People could choose more than one answer, so totals can pass 100%.</p>` : ""}`;
+      return `<div class="bars" role="list">${[...counts].map(([o, c]) => barRow(o, c, pct(c, n), (c / max) * 100)).join("")}</div>${q.type === "multi" ? `<p class="hint">People could choose more than one answer, so totals can pass 100%.</p>` : ""}`;
     }
     if (q.type === "rating") {
       const s = scaleOf(q), nums = vals.map(Number).filter((x) => !isNaN(x));
@@ -2490,14 +2529,14 @@ ${richSummary(st, rows)}`;
         const pro = nums.filter((x) => x >= 9).length, det = nums.filter((x) => x <= 6).length, nps = Math.round(((pro - det) / nums.length) * 100);
         extra = `<p class="hint">Net Promoter Score <b class="num">${nps > 0 ? "+" : ""}${nps}</b> · ${pct(pro, nums.length)}% promoters (9–10) · ${pct(det, nums.length)}% detractors (0–6)</p>`;
       }
-      return `<div class="row" style="align-items:baseline;gap:8px"><span class="bigstat">${nums.length ? mean.toFixed(2) : "–"}</span><span class="muted">average on a ${s.min}–${s.max} scale</span></div>${extra}<div class="bars">${pts.map((k, j) => barRow(lab(k), counts[j], pct(counts[j], nums.length), (counts[j] / max) * 100)).join("")}</div>`;
+      return `<div class="row" style="align-items:baseline;gap:8px"><span class="bigstat">${nums.length ? mean.toFixed(2) : "–"}</span><span class="muted">average on a ${s.min}–${s.max} scale</span></div>${extra}<div class="bars" role="list">${pts.map((k, j) => barRow(lab(k), counts[j], pct(counts[j], nums.length), (counts[j] / max) * 100)).join("")}</div>`;
     }
     if (q.type === "likert") {
       const n = q.options.length, counts = q.options.map((o) => vals.filter((v) => v === o).length);
       const tot = counts.reduce((a, b) => a + b, 0), max = Math.max(1, ...counts);
       const mean = tot ? counts.reduce((a, c, j) => a + c * (j + 1), 0) / tot : 0;
       const top2 = tot ? pct(counts.slice(-2).reduce((a, b) => a + b, 0), tot) : 0;
-      return `<div class="row wrap" style="align-items:baseline;gap:8px"><span class="bigstat">${tot ? mean.toFixed(2) : "–"}</span><span class="muted">average score out of ${n} (1 = ${esc(q.options[0])})</span></div><p class="hint">Top-2 box: <b class="num">${top2}%</b> chose one of the two highest points.</p><div class="bars">${q.options.map((o, j) => barRow(o, counts[j], pct(counts[j], tot), (counts[j] / max) * 100)).join("")}</div>`;
+      return `<div class="row wrap" style="align-items:baseline;gap:8px"><span class="bigstat">${tot ? mean.toFixed(2) : "–"}</span><span class="muted">average score out of ${n} (1 = ${esc(q.options[0])})</span></div><p class="hint">Top-2 box: <b class="num">${top2}%</b> chose one of the two highest points.</p><div class="bars" role="list">${q.options.map((o, j) => barRow(o, counts[j], pct(counts[j], tot), (counts[j] / max) * 100)).join("")}</div>`;
     }
     if (q.type === "number") {
       const nums = vals.map(Number).filter((x) => !isNaN(x));
@@ -2509,7 +2548,7 @@ ${richSummary(st, rows)}`;
     const recent = vals.slice(-8).reverse();
     return recent.length ? `<ul class="quotes">${recent.map((v) => `<li>${esc(v)}</li>`).join("")}</ul>${vals.length > 8 ? `<p class="hint">Showing the 8 newest of ${int(vals.length)} answers. Export CSV to read them all.</p>` : ""}` : `<p class="muted">No answers yet.</p>`;
   }
-  const barRow = (label, count, share, width) => `<div class="br"><span class="br-l">${esc(label)}</span><span class="br-t"><i style="width:${width.toFixed(1)}%"></i></span><span class="br-v">${int(count)} · ${share}%</span></div>`;
+  const barRow = (label, count, share, width) => `<div class="br" role="listitem"><span class="br-l">${esc(label)}</span><span class="br-t" aria-hidden="true"><i style="width:${width.toFixed(1)}%"></i></span><span class="br-v">${int(count)} · ${share}%</span></div>`;
   function demoBars(rows, key, order) {
     const counts = new Map((order || []).map((o) => [o, 0]));
     rows.forEach((r) => { const d = r.demographics || {}; const v = key === "age" ? ageBand(d.age) : d[key] || "Unknown"; counts.set(v, (counts.get(v) || 0) + 1); });
@@ -2517,7 +2556,7 @@ ${richSummary(st, rows)}`;
     const tiny = entries.filter(([, c]) => c > 0 && c < 3);
     if (tiny.length) { entries = entries.filter(([, c]) => !(c > 0 && c < 3)); entries.push(["Smaller groups", tiny.reduce((a, [, c]) => a + c, 0)]); }
     const max = Math.max(1, ...entries.map(([, c]) => c));
-    return `<div class="bars">${entries.map(([o, c]) => barRow(o, c, pct(c, rows.length), (c / max) * 100)).join("")}</div>`;
+    return `<div class="bars" role="list">${entries.map(([o, c]) => barRow(o, c, pct(c, rows.length), (c / max) * 100)).join("")}</div>`;
   }
   function ageBand(a) { a = +a; if (!a) return "Unknown"; if (a < 25) return "18–24"; if (a < 35) return "25–34"; if (a < 45) return "35–44"; if (a < 55) return "45–54"; if (a < 65) return "55–64"; return "65+"; }
   function viewResults() {
@@ -2539,7 +2578,7 @@ ${richSummary(st, rows)}`;
     const tabs = [["summary", "Dashboard"], ["quality", "Data quality"], ["insights", "Insights"], ["patterns", "Hidden patterns"], ["compare", "Compare groups"], ["drivers", "Key drivers"], ["stats", "Statistics studio"], ["analyst", "AI analyst"], ["report", "AI report"], ["actions", "Actions"]];
     if (!tabs.some(([k]) => k === S.anTab)) S.anTab = "summary";
     const openActs = S.actions.filter((a) => a.studyId === st.id && a.status !== "done").length;
-    const subnav = `<div class="subtabs" role="tablist" aria-label="Analysis views">${tabs.map(([k, v]) => `<button role="tab" class="subtab" aria-selected="${S.anTab === k}" data-act="anTab" data-k="${k}">${v}${k === "actions" && openActs ? ` <span class="count">${openActs}</span>` : ""}</button>`).join("")}</div>`;
+    const subnav = `<div class="subtabs" role="tablist" aria-label="Analysis views">${tabs.map(([k, v]) => `<button role="tab" class="subtab" id="antab-${k}" aria-selected="${S.anTab === k}" aria-controls="anPanel" tabindex="${S.anTab === k ? 0 : -1}" data-act="anTab" data-k="${k}">${v}${k === "actions" && openActs ? ` <span class="count">${openActs}</span>` : ""}</button>`).join("")}</div>`;
     const noRows = `<div class="empty"><h2>No responses to analyse${S.filter.key || +S.filter.days ? " with this filter" : " yet"}</h2><p class="muted">${S.filter.key || +S.filter.days ? "Clear or change the filter to see more responses." : `Insights appear once people answer${S.excludeFlagged && all.length ? ". Untick “approved responses only” to include responses waiting for review" : ""}.`}</p></div>`;
     const need = (fn) => (rows.length ? fn(st, rows) : noRows);
     let body;
@@ -2566,13 +2605,14 @@ ${richSummary(st, rows)}`;
       </section>
       <label class="inline" for="excl"><input type="checkbox" id="excl" ${S.excludeFlagged ? "checked" : ""}>Analyse approved responses only (${int(approved.length)})</label>
       ${subnav}
+      <div id="anPanel" role="tabpanel" aria-labelledby="antab-${S.anTab}"><h2 class="sr-only">${esc((tabs.find(([k]) => k === S.anTab) || ["", ""])[1])}</h2>
       ${showFilter ? filterBar(st, base, rows) : ""}
-      ${body}`;
+      ${body}</div>`;
   }
   function reviewQueue(flagged) {
     if (!flagged.length) return `<section class="card"><h2>Quality review</h2><p class="muted">No responses need review. Responses that fail the attention check or finish in under 30% of the expected time are held here.</p></section>`;
     return `<section class="card"><h2>Quality review</h2><p class="hint">Approve to pay the participant. Reject to free the place for someone else.</p>
-      <div class="table-wrap" tabindex="0"><table><thead><tr><th>Reason</th><th>Time</th><th></th></tr></thead><tbody>
+      <div class="table-wrap" tabindex="0"><table><thead><tr><th>Reason</th><th>Time</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
       ${flagged.slice(0, 30).map((r) => `<tr><td>${[!r.passedAttention ? "Failed attention check" : "", r.speeder ? "Too fast" : ""].filter(Boolean).join(", ")}${r.test ? ' <span class="pill">Test</span>' : ""}</td><td class="n">${mmss(r.durationSec)}</td><td><div class="row"><button class="btn small" data-act="approve" data-id="${esc(r.id)}">Approve</button><button class="btn small ghost danger" data-act="reject" data-id="${esc(r.id)}">Reject</button></div></td></tr>`).join("")}
       </tbody></table></div></section>`;
   }
@@ -2603,7 +2643,7 @@ ${richSummary(st, rows)}`;
           <label for="libSearch">Search findings published with Afrimetrica Surveys<input id="libSearch" type="search" value="${esc(S.libQuery)}" placeholder="e.g. shopping, students, pricing"></label>
           <div id="libList" class="stack">${libList()}</div>
         </div>${any ? "" : "-->"}
-        <aside class="stack">
+        <div class="stack lib-side">
           <section class="card"><h2>Search academic papers</h2><label for="libScholar">Topic<input id="libScholar" type="search" placeholder="e.g. online shopping satisfaction"></label><a class="btn" id="scholarLink" href="https://scholar.google.com/" target="_blank" rel="noopener">Search Google Scholar →</a></section>
           <section class="card"><h2>Free public data</h2><ul class="links">
             <li><a href="https://data.worldbank.org" target="_blank" rel="noopener">World Bank Open Data</a><span>Country economic and development indicators</span></li>
@@ -2611,7 +2651,7 @@ ${richSummary(st, rows)}`;
             <li><a href="https://data.gov" target="_blank" rel="noopener">Data.gov</a><span>US government open datasets</span></li>
             <li><a href="https://www.statista.com" target="_blank" rel="noopener">Statista</a><span>Market and industry statistics (some free)</span></li>
           </ul></section>
-        </aside>
+        </div>
       </div>`;
   }
   function libList() {
@@ -2819,7 +2859,7 @@ ${richSummary(st, rows)}`;
         <section class="card"><h2>Question design check</h2>${Q.qi.length ? Q.qi.map((x) => `<div class="issue"><span class="tag ${x.sev === "high" ? "warn" : "info"}">${x.sev}</span><span><b>Q${x.q}.</b> ${esc(x.text)}</span></div>`).join("") : `<p class="ok">No wording or answer-option problems found.</p>`}<p class="hint">Automatic checks for leading wording, double questions, absolute words, missing opt-outs, skipped questions and ceiling effects. Use the AI question checker on your next survey for a deeper review.</p></section>
       </div>
       <section class="card"><div class="qmeta"><h2>Responses with quality problems</h2><span class="hint">${low.length} of ${Q.all.length}</span></div>
-        ${low.length ? `<div class="table-wrap" tabindex="0"><table><thead><tr><th>Quality score</th><th>Problems</th><th>Time</th><th>Status</th><th></th></tr></thead><tbody>${low.slice(0, 40).map((x) => `<tr><td class="n">${x.score}</td><td>${x.flags.map(esc).join("; ")}</td><td class="n">${mmss(x.r.durationSec)}</td><td><span class="pill${x.r.status === "flagged" ? " flag" : ""}">${x.r.status === "flagged" ? "Waiting for review" : "Approved"}</span></td><td><div class="row">${x.r.status === "flagged" ? `<button class="btn small" data-act="approve" data-id="${esc(x.r.id)}">Approve</button>` : ""}<button class="btn small ghost danger" data-act="reject" data-id="${esc(x.r.id)}">Reject</button></div></td></tr>`).join("")}</tbody></table></div><p class="hint">Rejecting a response removes it from every analysis and frees the place for someone else. Checks: attention check, speed, identical answers to every scale question (straight-lining), meaningless written answers and skipped questions.</p>` : `<p class="ok">Every response passed the quality checks.</p>`}</section>`;
+        ${low.length ? `<div class="table-wrap" tabindex="0"><table><thead><tr><th>Quality score</th><th>Problems</th><th>Time</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${low.slice(0, 40).map((x) => `<tr><td class="n">${x.score}</td><td>${x.flags.map(esc).join("; ")}</td><td class="n">${mmss(x.r.durationSec)}</td><td><span class="pill${x.r.status === "flagged" ? " flag" : ""}">${x.r.status === "flagged" ? "Waiting for review" : "Approved"}</span></td><td><div class="row">${x.r.status === "flagged" ? `<button class="btn small" data-act="approve" data-id="${esc(x.r.id)}">Approve</button>` : ""}<button class="btn small ghost danger" data-act="reject" data-id="${esc(x.r.id)}">Reject</button></div></td></tr>`).join("")}</tbody></table></div><p class="hint">Rejecting a response removes it from every analysis and frees the place for someone else. Checks: attention check, speed, identical answers to every scale question (straight-lining), meaningless written answers and skipped questions.</p>` : `<p class="ok">Every response passed the quality checks.</p>`}</section>`;
   }
 
   // ---- 5 · hidden patterns and contradictions ----
@@ -2955,7 +2995,7 @@ ${richSummary(st, rows)}`;
         const T2 = keep.map(([r]) => r.filter((_, j) => cols[j])), Bk = B.filter((_, j) => cols[j]);
         if (T2.length >= 2 && Bk.length >= 2) {
           const c = STAT.chiSquare(T2);
-          table = `<div class="table-wrap" tabindex="0"><table><thead><tr><th></th>${Bk.map((b) => `<th>${esc(short(b, 22))}</th>`).join("")}<th>Total</th></tr></thead><tbody>${T2.map((r, i) => { const tot = r.reduce((x, y) => x + y, 0); return `<tr><td>${esc(keep[i][1])}</td>${r.map((x) => `<td class="n">${x} <span class="muted">(${pct(x, tot)}%)</span></td>`).join("")}<td class="n">${tot}</td></tr>`; }).join("")}</tbody></table></div>`;
+          table = `<div class="table-wrap" tabindex="0"><table><thead><tr><th><span class="sr-only">Answer</span></th>${Bk.map((b) => `<th>${esc(short(b, 22))}</th>`).join("")}<th>Total</th></tr></thead><tbody>${T2.map((r, i) => { const tot = r.reduce((x, y) => x + y, 0); return `<tr><td>${esc(keep[i][1])}</td>${r.map((x) => `<td class="n">${x} <span class="muted">(${pct(x, tot)}%)</span></td>`).join("")}<td class="n">${tot}</td></tr>`; }).join("")}</tbody></table></div>`;
           res = `<p class="stat-line">χ²(${c.df}, N = ${c.N}) = ${f2(c.chi)}, ${fmtP(c.p)}, Cramér's V = ${f2(c.v)}</p><p class="callout">${c.p < 0.05 ? `The two are related: the pattern of answers differs between groups more than chance would explain. The strength of the link is ${effV(c.v)}.` : "No reliable link: differences in this table could be down to chance."}</p>${c.smallShare > 0.2 ? `<p class="warn">${Math.round(c.smallShare * 100)}% of cells expect fewer than 5 people, so the chi-square result is unreliable. Collect more responses or combine answer groups.</p>` : ""}`;
         }
       }
@@ -5454,7 +5494,7 @@ ${richSummary(st, rows)}`;
       case "genAI": generateSurvey(($("#genGoal").value || "").trim(), ($("#genAud").value || "").trim(), +$("#genN").value || 10); break;
       case "aiCheck": runAiCheck(); break;
       case "aiApply": { const it = S.aiCheck && S.aiCheck.items[+b.dataset.j]; const q = it && S.draft.questions.find((x) => x.id === it.qid); if (q && it.rewrite) { q.text = it.rewrite; S.aiCheck.items.splice(+b.dataset.j, 1); saveDraftLocal(); render(); toast("Question updated."); } break; }
-      case "anTab": S.anTab = b.dataset.k; render(); break;
+      case "anTab": S.anTab = b.dataset.k; render(); { const tb = document.getElementById("antab-" + S.anTab); if (tb) tb.focus({ preventScroll: true }); } break;
       case "askChip": runAsk(b.dataset.q); break;
       case "aiReport": runReport(); break;
       case "toEnquiry": { const box = $("#catEnquiry"); if (box) { box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); const f = box.querySelector("input"); if (f) setTimeout(() => f.focus({ preventScroll: true }), 400); } break; }
