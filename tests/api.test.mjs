@@ -708,6 +708,34 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
     const len = [...pdf.matchAll(/<< \/Length (\d+) >>\nstream\n/g)].every((m) => pdf.slice(m.index + m[0].length + Number(m[1]), m.index + m[0].length + Number(m[1]) + 10) === "\nendstream");
     check("every page stream in the brochure has the right length", len);
   }
+  { // subject-area and subject pages (training pack, Prompt 6)
+    const get = async (u) => { const r = await fetch(base + u); return { status: r.status, html: await r.text() }; };
+    check("a subject area × venue page doesn't exist with fewer than three upcoming dates there", (await get("/training/area/finance/accra")).status === 404 && !(await (await fetch(base + "/sitemap.xml")).text()).includes("/training/area/finance/accra"));
+    await Boss.call("PUT", "/api/schedule/av1", { ...good, courseId: "fi-budgeting", start: iso(40), end: iso(44) });
+    await Boss.call("PUT", "/api/schedule/av2", { ...good, courseId: "fi-budgeting", start: iso(50), end: iso(54), status: "cancelled" });
+    check("cancelled dates don't count towards a subject area × venue page", (await get("/training/area/finance/accra")).status === 404);
+    await Boss.call("PUT", "/api/schedule/av2", { ...good, courseId: "fi-budgeting", start: iso(50), end: iso(54) });
+    const av = await get("/training/area/finance/accra");
+    check("with three upcoming dates the page exists, with its own title, description and breadcrumbs, and is in the sitemap",
+      av.status === 200 && av.html.includes("<title>Finance, Investment and Banking courses in Accra | Afrimetrica</title>") && /<meta name="description" content="3 scheduled dates for Finance, Investment and Banking courses in Accra, Ghana, from /.test(av.html)
+      && av.html.includes('"name":"Finance, Investment and Banking","item":"https://surveyspider.test/training/area/finance"') && (await (await fetch(base + "/sitemap.xml")).text()).includes("<loc>https://surveyspider.test/training/area/finance/accra</loc>"));
+    check("other venues, unknown areas and live online stay absent until they have three dates", (await get("/training/area/finance/nairobi")).status === 404 && (await get("/training/area/no-such-area/accra")).status === 404 && (await get("/training/area/finance/online")).status === 404);
+    for (const id of ["av1", "av2"]) await Boss.call("DELETE", "/api/schedule/" + id);
+    check("the page disappears again when dates are removed", (await get("/training/area/finance/accra")).status === 404);
+    const intro = "Finance courses for treasurers, accountants and finance managers. Every course can run in-house.";
+    check("only administrators can change page intros", (await Anon.call("PUT", "/api/pagetext", { key: "area/finance", intro })).status === 403);
+    check("page intros must name a real subject area or subject page and stay short",
+      (await Boss.call("PUT", "/api/pagetext", { key: "area/nope", intro })).status === 400 && (await Boss.call("PUT", "/api/pagetext", { key: "course/fi-credit", intro })).status === 400 && (await Boss.call("PUT", "/api/pagetext", { key: "area/finance", intro: "x".repeat(701) })).status === 400);
+    check("an edited intro is public and becomes the page's description", (await Boss.call("PUT", "/api/pagetext", { key: "area/finance", intro: " " + intro + "\n" })).status === 200
+      && (await Anon.call("GET", "/api/data")).json.pagetext["area/finance"].intro === intro && (await get("/training/area/finance")).html.includes(`<meta name="description" content="${intro}">`));
+    check("an empty intro restores the default", (await Boss.call("PUT", "/api/pagetext", { key: "area/finance", intro: "" })).status === 200 && !("area/finance" in _store().pagetext));
+    const pages = JSON.parse(readFileSync(new URL("../public/pages.json", import.meta.url), "utf8")), areas = pages.filter((x) => /^\/training\/area\/[a-z-]+$/.test(x.path));
+    check("every subject area page lists its courses for the server (pages.json)", areas.length > 5 && areas.every((x) => Array.isArray(x.courses) && x.courses.length > 0) && pages.find((x) => x.path === "/training/area/finance").courses.includes("fi-budgeting"));
+    const cat = src.slice(src.indexOf("  function trArea(g) {"), src.indexOf("  function trVenues() {"));
+    check("subject area and subject pages have an editable intro, subject chips, the preset course finder and a FAQ; the venue rule matches the server",
+      cat.includes('pageIntro("area/" + g') && cat.includes('pageIntro("subject/" + k') && (cat.match(/presetFilters\(/g) || []).length === 2 && (cat.match(/finderResults\(\)/g) || []).length === 2 && (cat.match(/trainingFaq\(/g) || []).length === 3
+      && src.includes("const AREA_VENUE_MIN = 3;") && readFileSync(new URL("../server.mjs", import.meta.url), "utf8").includes("export const AREA_VENUE_MIN = 3;") && src.includes("S.catFilter = { ...blankFilter(), ...(S.catPreset || {}) }"));
+  }
   const { sampleSchedule } = await import("../scripts/seed-sample-schedule.mjs"), smp = sampleSchedule(new Date("2027-01-01T00:00:00Z"));
   check("the sample seed has 24 dates for 6 courses in 4 venues within six months, all marked as sample data", smp.length === 24 && new Set(smp.map((s) => s.courseId)).size === 6 && new Set(smp.map((s) => s.city || "online")).size === 4 && smp.every((s) => s.sample && s.start > "2027-01-01" && s.end < "2027-07-01"));
   check("the sample seed refuses to run on the live server", /RENDER \|\| process\.env\.NODE_ENV === "production"/.test(readFileSync(new URL("../scripts/seed-sample-schedule.mjs", import.meta.url), "utf8")) && /!\(x\.sample && process\.env\.RENDER\)/.test(readFileSync(new URL("../server.mjs", import.meta.url), "utf8")));

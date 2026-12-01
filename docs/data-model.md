@@ -23,7 +23,8 @@ Course content is written once; each run of a course is a dated record in `sched
 | --- | --- | --- |
 | Course | `CATALOGUE` in `public/index.html` (107 courses) or `courses` (added in Admin) | **id**, **title**, **subject (category)**, summary, **days**, level, objectives[], audience, outline by day; teaching method and certificate are shared text |
 | Session (course date) | `schedule` in store.json | **courseId** (must be a catalogue or Admin course), **start**, end (≥ start; filled from the course length), **format** (classroom/online), city + country (**required for classroom**), fee in USD (blank = "Fee on request"), seats, **status**, notes |
-| Category / sub-category | `GROUPS` (11 subject areas) and `SUBJECTS` | name, slug, intro |
+| Category / sub-category | `GROUPS` (11 subject areas) and `SUBJECTS` | name, slug; intro in `pagetext` |
+| Page intro | `pagetext` in store.json, keyed `area/<slug>` or `subject/<slug>` | **intro** (plain text, up to 700 characters), updatedAt; empty = default text |
 | Venue | `VENUES` (19 African countries, 6 cities elsewhere) plus "Live online" | country, cities, region |
 | Accreditation | none held | certificates are certificates of completion; no accreditation data or badges |
 | Enquiry / booking | `enquiries` (type training) | contact, message, details.service, **details.sessionId** (a real course date), **details.delegates** |
@@ -35,6 +36,8 @@ Rules
 - A course with no upcoming dates keeps "Request dates and fees" and the enquiry form.
 - Course pages send schema.org `Course` with one `CourseInstance` per upcoming date (dates, place or online, price); every page sends a `BreadcrumbList`.
 - Dates and fees are entered by administrators only; none are invented.
+- Subject area × venue pages (`/training/area/<area>/<city>` or `/online`) exist only while the area's courses have at least 3 upcoming, not-cancelled dates there (`AREA_VENUE_MIN`, same value in `server.mjs` and the page). Otherwise the address answers 404 and is left out of the sitemap. Each has its own title, description and heading built from the area, the city and the dates. The server knows each area's courses from `courses` in `public/pages.json`, written by `scripts/build-pages.mjs`.
+- Subject area and subject pages show their intro (Admin > Page intros, else a default built from the catalogue), subject chips, the course finder preset to that area or subject, and a short FAQ with answers true of every course. An edited intro is also the page's description for search engines.
 
 Admin workflow (Admin > Course dates): choose the course, the start date (the end date fills in from the course length), the venue or Live online, the fee (optional), seats and status, then **Save date** or **Save and add another** (keeps course, venue and fee). Edit, Copy and Delete sit on each row. A course's content is edited in code (catalogue) or in Admin > Courses (courses added there).
 

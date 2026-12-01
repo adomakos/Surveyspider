@@ -406,68 +406,221 @@
  {
   "path": "/training/area/engineering",
   "title": "Engineering, Maintenance, Oil and Gas | Afrimetrica",
-  "description": "Engineering, Maintenance, Oil and Gas: Oil and Gas Industry Fundamentals; Maintenance Planning and Reliability; Electrical Systems: Operation and Safety; Instrumentation and Process Control and more. In the classroom, live online or in-house, across Africa.",
-  "h1": "Engineering, Maintenance, Oil and Gas"
+  "description": "Practical courses in Engineering, Maintenance, Oil and Gas for managers and professionals: 16 subjects and 17 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
+  "h1": "Engineering, Maintenance, Oil and Gas",
+  "courses": [
+   "pp-construction",
+   "op-quality",
+   "op-rca",
+   "en-oilgas",
+   "en-maintenance",
+   "en-electrical",
+   "en-instrumentation",
+   "en-mechanical",
+   "en-facilities",
+   "en-chemical",
+   "en-power",
+   "en-energy",
+   "en-hydrogen",
+   "en-mining",
+   "en-corrosion",
+   "en-manufacturing",
+   "op-strategic-quality"
+  ]
  },
  {
   "path": "/training/area/finance",
   "title": "Finance, Investment and Banking | Afrimetrica",
-  "description": "Finance, Investment and Banking: Financial Management and Budgeting; Treasury and Investment Management; Fraud Prevention, Detection and Investigation; Banking Regulation and Risk and more. In the classroom, live online or in-house, across Africa.",
-  "h1": "Finance, Investment and Banking"
+  "description": "Practical courses in Finance, Investment and Banking for managers and professionals: 8 subjects and 9 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
+  "h1": "Finance, Investment and Banking",
+  "courses": [
+   "ai-fintech",
+   "fi-budgeting",
+   "fi-treasury",
+   "fi-fraud",
+   "fi-banking",
+   "fi-tax",
+   "fi-realestate",
+   "fi-jv",
+   "fi-credit"
+  ]
  },
  {
   "path": "/training/area/hse",
   "title": "HSE, Emergency and Security | Afrimetrica",
-  "description": "HSE, Emergency and Security: Health, Safety and Environment Management; Emergency and Crisis Management; Security Management; Waste Management and Circular Economy and more. In the classroom, live online or in-house, across Africa.",
-  "h1": "HSE, Emergency and Security"
+  "description": "Practical courses in HSE, Emergency and Security for managers and professionals: 6 subjects and 6 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
+  "h1": "HSE, Emergency and Security",
+  "courses": [
+   "ls-sustainability",
+   "ai-cyber",
+   "hs-hse",
+   "hs-emergency",
+   "hs-security",
+   "hs-waste"
+  ]
  },
  {
   "path": "/training/area/leadership",
   "title": "Leadership, Strategy and Governance | Afrimetrica",
-  "description": "Leadership, Strategy and Governance: Strategic Planning and Execution; Leadership and People Management; Leading Through Resilience and Agility; Corporate Governance, Compliance and Risk and more. In the classroom, live online or in-house, across Africa.",
-  "h1": "Leadership, Strategy and Governance"
+  "description": "Practical courses in Leadership, Strategy and Governance for managers and professionals: 9 subjects and 12 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
+  "h1": "Leadership, Strategy and Governance",
+  "courses": [
+   "ls-strategy",
+   "ls-leadership",
+   "ls-governance",
+   "ls-negotiation",
+   "ls-executive",
+   "ls-stakeholder",
+   "ls-personal",
+   "ls-sustainability",
+   "ls-creativity",
+   "ls-resilience",
+   "ls-innovation",
+   "ls-governance-csr"
+  ]
  },
  {
   "path": "/training/area/operations",
   "title": "Operations, Quality and Auditing | Afrimetrica",
-  "description": "Operations, Quality and Auditing: Creativity, Innovation and Design Thinking; Managing Innovation; Operational Excellence and Lean; Technology and Operations and more. In the classroom, live online or in-house, across Africa.",
-  "h1": "Operations, Quality and Auditing"
+  "description": "Practical courses in Operations, Quality and Auditing for managers and professionals: 5 subjects and 8 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
+  "h1": "Operations, Quality and Auditing",
+  "courses": [
+   "ls-creativity",
+   "op-excellence",
+   "op-bpm",
+   "op-quality",
+   "op-rca",
+   "op-strategic-quality",
+   "op-tech-ops",
+   "ls-innovation"
+  ]
  },
  {
   "path": "/training/area/people",
   "title": "People, HR and Talent Management | Afrimetrica",
-  "description": "People, HR and Talent Management: Strategic Human Resource Management; Learning and Development: Design and Evaluation; Personal Effectiveness and Productivity; Emotional Intelligence and Interpersonal Skills and more. In the classroom, live online or in-house, across Africa.",
-  "h1": "People, HR and Talent Management"
+  "description": "Practical courses in People, HR and Talent Management for managers and professionals: 5 subjects and 5 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
+  "h1": "People, HR and Talent Management",
+  "courses": [
+   "ls-personal",
+   "hr-management",
+   "hr-ld",
+   "hr-behavioural",
+   "hr-admin"
+  ]
  },
  {
   "path": "/training/area/project",
   "title": "Project, Procurement and Contracts | Afrimetrica",
-  "description": "Project, Procurement and Contracts: Project Management Essentials; Procurement and Supply Chain Management; Contract Management; Construction Project Management and more. In the classroom, live online or in-house, across Africa.",
-  "h1": "Project, Procurement and Contracts"
+  "description": "Practical courses in Project, Procurement and Contracts for managers and professionals: 8 subjects and 8 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
+  "h1": "Project, Procurement and Contracts",
+  "courses": [
+   "ls-negotiation",
+   "ai-future",
+   "pp-project",
+   "pp-procurement",
+   "pp-contracts",
+   "pp-construction",
+   "pp-ppp",
+   "pp-legal"
+  ]
  },
  {
   "path": "/training/area/research",
   "title": "Research, Monitoring and Evaluation | Afrimetrica",
-  "description": "Research, Monitoring and Evaluation: Applied Research Design and Methods; Mixed Methods Research; Impact Evaluation and Field Experiments; Questionnaire Design for Reliable Data and more. In the classroom, live online or in-house, across Africa.",
-  "h1": "Research, Monitoring and Evaluation"
+  "description": "Practical courses in Research, Monitoring and Evaluation for managers and professionals: 8 subjects and 26 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
+  "h1": "Research, Monitoring and Evaluation",
+  "courses": [
+   "rd-applied",
+   "rd-mixed",
+   "rd-experiments",
+   "sv-questionnaire",
+   "sv-scales",
+   "sv-online",
+   "fd-sampling",
+   "fd-capi",
+   "fd-management",
+   "st-spss",
+   "st-stata",
+   "st-r",
+   "st-python",
+   "st-regression",
+   "ql-methods",
+   "ql-nvivo",
+   "ql-fgd",
+   "me-fundamentals",
+   "me-results",
+   "me-dqa",
+   "mk-research",
+   "mk-segmentation",
+   "mk-intelligence",
+   "wr-ethics",
+   "wr-proposal",
+   "wr-publishing"
+  ]
  },
  {
   "path": "/training/area/sales",
   "title": "PR, Sales and Customer Service | Afrimetrica",
-  "description": "PR, Sales and Customer Service: Sales and Marketing Strategy; Customer Service Excellence; Negotiation and Influencing Skills; Corporate Communication and more. In the classroom, live online or in-house, across Africa.",
-  "h1": "PR, Sales and Customer Service"
+  "description": "Practical courses in PR, Sales and Customer Service for managers and professionals: 6 subjects and 6 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
+  "h1": "PR, Sales and Customer Service",
+  "courses": [
+   "ls-negotiation",
+   "sc-sales",
+   "sc-customer",
+   "sc-comms",
+   "sc-pr",
+   "sc-hospitality"
+  ]
  },
  {
   "path": "/training/area/sector",
   "title": "Sector-Specific Courses | Afrimetrica",
-  "description": "Sector-Specific Courses: Real Estate Development and Property Management; Future Skills for the Digital Workplace; Oil and Gas Industry Fundamentals; Petroleum Refining Processes and more. In the classroom, live online or in-house, across Africa.",
-  "h1": "Sector-Specific Courses"
+  "description": "Practical courses in Sector-Specific Courses for managers and professionals: 20 subjects and 22 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
+  "h1": "Sector-Specific Courses",
+  "courses": [
+   "ai-future",
+   "pp-legal",
+   "sc-hospitality",
+   "en-oilgas",
+   "en-chemical",
+   "en-power",
+   "en-energy",
+   "en-hydrogen",
+   "en-manufacturing",
+   "sx-realestate",
+   "sx-refining",
+   "sx-urban",
+   "sx-public",
+   "sx-health",
+   "sx-pensions",
+   "sx-policing",
+   "sx-traffic",
+   "sx-defence",
+   "sx-ports",
+   "sx-agri",
+   "ls-public-strategy",
+   "sx-ai-nursing"
+  ]
  },
  {
   "path": "/training/area/tech",
   "title": "AI, Data and Emerging Technologies | Afrimetrica",
-  "description": "AI, Data and Emerging Technologies: AI Tools for Researchers; Introduction to Machine Learning for Analysts; Excel for Data Analysis and Reporting; Dashboards with Power BI and more. In the classroom, live online or in-house, across Africa.",
-  "h1": "AI, Data and Emerging Technologies"
+  "description": "Practical courses in AI, Data and Emerging Technologies for managers and professionals: 8 subjects and 12 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
+  "h1": "AI, Data and Emerging Technologies",
+  "courses": [
+   "vz-excel",
+   "vz-powerbi",
+   "vz-datamgmt",
+   "ai-research",
+   "ai-ml",
+   "ls-creativity",
+   "ai-cyber",
+   "ai-digital",
+   "ai-future",
+   "ai-fintech",
+   "ai-apps",
+   "ls-innovation"
+  ]
  },
  {
   "path": "/training/calendar",
@@ -1138,462 +1291,462 @@
  {
   "path": "/training/subject/admin",
   "title": "Office Administration training courses | Afrimetrica",
-  "description": "Office Administration training courses: Office Administration and Executive Support. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Office Administration, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Office Administration training courses",
   "canonical": "/training/course/hr-admin"
  },
  {
   "path": "/training/subject/agri",
   "title": "Agribusiness Development training courses | Afrimetrica",
-  "description": "Agribusiness Development training courses: Agribusiness Development. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Agribusiness Development, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Agribusiness Development training courses",
   "canonical": "/training/course/sx-agri"
  },
  {
   "path": "/training/subject/ai",
   "title": "Artificial Intelligence (AI) training courses | Afrimetrica",
-  "description": "Artificial Intelligence (AI) training courses: AI Tools for Researchers; Introduction to Machine Learning for Analysts. In the classroom, live online or in-house, across Africa.",
+  "description": "2 practical courses in Artificial Intelligence (AI), taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Artificial Intelligence (AI) training courses"
  },
  {
   "path": "/training/subject/aiapps",
   "title": "AI Applications training courses | Afrimetrica",
-  "description": "AI Applications training courses: Applying AI in Your Sector. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in AI Applications, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "AI Applications training courses",
   "canonical": "/training/course/ai-apps"
  },
  {
   "path": "/training/subject/banking",
   "title": "Banking and Financial Regulation training courses | Afrimetrica",
-  "description": "Banking and Financial Regulation training courses: Banking Regulation and Risk; Credit Analysis Techniques for the Banking Industry. In the classroom, live online or in-house, across Africa.",
+  "description": "2 practical courses in Banking and Financial Regulation, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Banking and Financial Regulation training courses"
  },
  {
   "path": "/training/subject/behavioural",
   "title": "Behavioural Skills training courses | Afrimetrica",
-  "description": "Behavioural Skills training courses: Emotional Intelligence and Interpersonal Skills. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Behavioural Skills, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Behavioural Skills training courses",
   "canonical": "/training/course/hr-behavioural"
  },
  {
   "path": "/training/subject/bpm",
   "title": "Business Process Management training courses | Afrimetrica",
-  "description": "Business Process Management training courses: Business Process Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Business Process Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Business Process Management training courses",
   "canonical": "/training/course/op-bpm"
  },
  {
   "path": "/training/subject/chemical",
   "title": "Chemical and Petrochemical training courses | Afrimetrica",
-  "description": "Chemical and Petrochemical training courses: Chemical and Petrochemical Process Operations. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Chemical and Petrochemical, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Chemical and Petrochemical training courses",
   "canonical": "/training/course/en-chemical"
  },
  {
   "path": "/training/subject/comms",
   "title": "Corporate Communication training courses | Afrimetrica",
-  "description": "Corporate Communication training courses: Corporate Communication. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Corporate Communication, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Corporate Communication training courses",
   "canonical": "/training/course/sc-comms"
  },
  {
   "path": "/training/subject/construction",
   "title": "Construction Management training courses | Afrimetrica",
-  "description": "Construction Management training courses: Construction Project Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Construction Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Construction Management training courses",
   "canonical": "/training/course/pp-construction"
  },
  {
   "path": "/training/subject/contracts",
   "title": "Contracts Management training courses | Afrimetrica",
-  "description": "Contracts Management training courses: Contract Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Contracts Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Contracts Management training courses",
   "canonical": "/training/course/pp-contracts"
  },
  {
   "path": "/training/subject/corrosion",
   "title": "Corrosion, Metallurgy and Inspection training courses | Afrimetrica",
-  "description": "Corrosion, Metallurgy and Inspection training courses: Corrosion Control and Inspection. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Corrosion, Metallurgy and Inspection, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Corrosion, Metallurgy and Inspection training courses",
   "canonical": "/training/course/en-corrosion"
  },
  {
   "path": "/training/subject/creativity",
   "title": "Creativity and Innovation training courses | Afrimetrica",
-  "description": "Creativity and Innovation training courses: Creativity, Innovation and Design Thinking; Managing Innovation. In the classroom, live online or in-house, across Africa.",
+  "description": "2 practical courses in Creativity and Innovation, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Creativity and Innovation training courses"
  },
  {
   "path": "/training/subject/customer",
   "title": "Customer Service training courses | Afrimetrica",
-  "description": "Customer Service training courses: Customer Service Excellence. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Customer Service, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Customer Service training courses",
   "canonical": "/training/course/sc-customer"
  },
  {
   "path": "/training/subject/cyber",
   "title": "Cybersecurity training courses | Afrimetrica",
-  "description": "Cybersecurity training courses: Cybersecurity Essentials for Organisations. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Cybersecurity, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Cybersecurity training courses",
   "canonical": "/training/course/ai-cyber"
  },
  {
   "path": "/training/subject/defence",
   "title": "Defence and National Security training courses | Afrimetrica",
-  "description": "Defence and National Security training courses: Strategic Analysis and Risk for National Security. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Defence and National Security, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Defence and National Security training courses",
   "canonical": "/training/course/sx-defence"
  },
  {
   "path": "/training/subject/design",
   "title": "Research Design and Methods training courses | Afrimetrica",
-  "description": "Research Design and Methods training courses: Applied Research Design and Methods; Mixed Methods Research; Impact Evaluation and Field Experiments. In the classroom, live online or in-house, across Africa.",
+  "description": "3 practical courses in Research Design and Methods, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Research Design and Methods training courses"
  },
  {
   "path": "/training/subject/digital",
   "title": "Digital Transformation training courses | Afrimetrica",
-  "description": "Digital Transformation training courses: Leading Digital Transformation. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Digital Transformation, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Digital Transformation training courses",
   "canonical": "/training/course/ai-digital"
  },
  {
   "path": "/training/subject/electrical",
   "title": "Electrical Engineering training courses | Afrimetrica",
-  "description": "Electrical Engineering training courses: Electrical Systems: Operation and Safety. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Electrical Engineering, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Electrical Engineering training courses",
   "canonical": "/training/course/en-electrical"
  },
  {
   "path": "/training/subject/emergency",
   "title": "Emergency and Crisis Management training courses | Afrimetrica",
-  "description": "Emergency and Crisis Management training courses: Emergency and Crisis Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Emergency and Crisis Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Emergency and Crisis Management training courses",
   "canonical": "/training/course/hs-emergency"
  },
  {
   "path": "/training/subject/energy",
   "title": "Energy training courses | Afrimetrica",
-  "description": "Energy training courses: Energy Transition and Renewable Energy. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Energy, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Energy training courses",
   "canonical": "/training/course/en-energy"
  },
  {
   "path": "/training/subject/executive",
   "title": "Executive Development training courses | Afrimetrica",
-  "description": "Executive Development training courses: Executive Development Programme. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Executive Development, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Executive Development training courses",
   "canonical": "/training/course/ls-executive"
  },
  {
   "path": "/training/subject/facilities",
   "title": "Facilities Management training courses | Afrimetrica",
-  "description": "Facilities Management training courses: Facilities Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Facilities Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Facilities Management training courses",
   "canonical": "/training/course/en-facilities"
  },
  {
   "path": "/training/subject/field",
   "title": "Sampling, Fieldwork and Data Collection training courses | Afrimetrica",
-  "description": "Sampling, Fieldwork and Data Collection training courses: Sampling Methods and Sample Size; Mobile Data Collection with KoboToolbox and ODK; Fieldwork Management and Data Quality. In the classroom, live online or in-house, across Africa.",
+  "description": "3 practical courses in Sampling, Fieldwork and Data Collection, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Sampling, Fieldwork and Data Collection training courses"
  },
  {
   "path": "/training/subject/finance",
   "title": "Finance and Budgeting training courses | Afrimetrica",
-  "description": "Finance and Budgeting training courses: Financial Management and Budgeting. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Finance and Budgeting, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Finance and Budgeting training courses",
   "canonical": "/training/course/fi-budgeting"
  },
  {
   "path": "/training/subject/fintech",
   "title": "Fintech and Blockchain training courses | Afrimetrica",
-  "description": "Fintech and Blockchain training courses: Fintech, Digital Payments and Blockchain. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Fintech and Blockchain, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Fintech and Blockchain training courses",
   "canonical": "/training/course/ai-fintech"
  },
  {
   "path": "/training/subject/fraud",
   "title": "Fraud and Financial Audit training courses | Afrimetrica",
-  "description": "Fraud and Financial Audit training courses: Fraud Prevention, Detection and Investigation. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Fraud and Financial Audit, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Fraud and Financial Audit training courses",
   "canonical": "/training/course/fi-fraud"
  },
  {
   "path": "/training/subject/future",
   "title": "Future Skills training courses | Afrimetrica",
-  "description": "Future Skills training courses: Future Skills for the Digital Workplace. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Future Skills, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Future Skills training courses",
   "canonical": "/training/course/ai-future"
  },
  {
   "path": "/training/subject/governance",
   "title": "Governance, Compliance and Risk training courses | Afrimetrica",
-  "description": "Governance, Compliance and Risk training courses: Corporate Governance, Compliance and Risk; Corporate Governance and Corporate Social Responsibility. In the classroom, live online or in-house, across Africa.",
+  "description": "2 practical courses in Governance, Compliance and Risk, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Governance, Compliance and Risk training courses"
  },
  {
   "path": "/training/subject/health",
   "title": "Healthcare Management training courses | Afrimetrica",
-  "description": "Healthcare Management training courses: Healthcare Management; AI for Nursing. In the classroom, live online or in-house, across Africa.",
+  "description": "2 practical courses in Healthcare Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Healthcare Management training courses"
  },
  {
   "path": "/training/subject/hospitality",
   "title": "Hospitality and Tourism training courses | Afrimetrica",
-  "description": "Hospitality and Tourism training courses: Hospitality and Tourism Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Hospitality and Tourism, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Hospitality and Tourism training courses",
   "canonical": "/training/course/sc-hospitality"
  },
  {
   "path": "/training/subject/hr",
   "title": "HR Management training courses | Afrimetrica",
-  "description": "HR Management training courses: Strategic Human Resource Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in HR Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "HR Management training courses",
   "canonical": "/training/course/hr-management"
  },
  {
   "path": "/training/subject/hse",
   "title": "Health, Safety and Environment training courses | Afrimetrica",
-  "description": "Health, Safety and Environment training courses: Health, Safety and Environment Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Health, Safety and Environment, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Health, Safety and Environment training courses",
   "canonical": "/training/course/hs-hse"
  },
  {
   "path": "/training/subject/hydrogen",
   "title": "Hydrogen training courses | Afrimetrica",
-  "description": "Hydrogen training courses: Hydrogen Economy Fundamentals. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Hydrogen, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Hydrogen training courses",
   "canonical": "/training/course/en-hydrogen"
  },
  {
   "path": "/training/subject/instrumentation",
   "title": "Instrumentation and Process Control training courses | Afrimetrica",
-  "description": "Instrumentation and Process Control training courses: Instrumentation and Process Control. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Instrumentation and Process Control, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Instrumentation and Process Control training courses",
   "canonical": "/training/course/en-instrumentation"
  },
  {
   "path": "/training/subject/jv",
   "title": "Joint Ventures training courses | Afrimetrica",
-  "description": "Joint Ventures training courses: Joint Ventures and Strategic Partnerships. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Joint Ventures, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Joint Ventures training courses",
   "canonical": "/training/course/fi-jv"
  },
  {
   "path": "/training/subject/leadership",
   "title": "Management and Leadership training courses | Afrimetrica",
-  "description": "Management and Leadership training courses: Leadership and People Management; Leading Through Resilience and Agility. In the classroom, live online or in-house, across Africa.",
+  "description": "2 practical courses in Management and Leadership, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Management and Leadership training courses"
  },
  {
   "path": "/training/subject/legal",
   "title": "Legal training courses | Afrimetrica",
-  "description": "Legal training courses: Legal Essentials for Managers. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Legal, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Legal training courses",
   "canonical": "/training/course/pp-legal"
  },
  {
   "path": "/training/subject/lnd",
   "title": "Learning and Development training courses | Afrimetrica",
-  "description": "Learning and Development training courses: Learning and Development: Design and Evaluation. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Learning and Development, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Learning and Development training courses",
   "canonical": "/training/course/hr-ld"
  },
  {
   "path": "/training/subject/maintenance",
   "title": "Maintenance Engineering training courses | Afrimetrica",
-  "description": "Maintenance Engineering training courses: Maintenance Planning and Reliability. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Maintenance Engineering, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Maintenance Engineering training courses",
   "canonical": "/training/course/en-maintenance"
  },
  {
   "path": "/training/subject/manufacturing",
   "title": "Manufacturing training courses | Afrimetrica",
-  "description": "Manufacturing training courses: Manufacturing Operations Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Manufacturing, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Manufacturing training courses",
   "canonical": "/training/course/en-manufacturing"
  },
  {
   "path": "/training/subject/market",
   "title": "Market Research and Business Intelligence training courses | Afrimetrica",
-  "description": "Market Research and Business Intelligence training courses: Market Research Methods; Customer Insight and Segmentation; Market Intelligence and Competitor Analysis for Africa. In the classroom, live online or in-house, across Africa.",
+  "description": "3 practical courses in Market Research and Business Intelligence, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Market Research and Business Intelligence training courses"
  },
  {
   "path": "/training/subject/mechanical",
   "title": "Mechanical Engineering training courses | Afrimetrica",
-  "description": "Mechanical Engineering training courses: Mechanical Equipment: Pumps, Compressors and Valves. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Mechanical Engineering, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Mechanical Engineering training courses",
   "canonical": "/training/course/en-mechanical"
  },
  {
   "path": "/training/subject/mel",
   "title": "Monitoring, Evaluation and Learning training courses | Afrimetrica",
-  "description": "Monitoring, Evaluation and Learning training courses: Monitoring and Evaluation Fundamentals; Results-Based Management and Reporting; Data Quality Assessment for Programmes. In the classroom, live online or in-house, across Africa.",
+  "description": "3 practical courses in Monitoring, Evaluation and Learning, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Monitoring, Evaluation and Learning training courses"
  },
  {
   "path": "/training/subject/mining",
   "title": "Mining Engineering training courses | Afrimetrica",
-  "description": "Mining Engineering training courses: Mining Operations and Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Mining Engineering, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Mining Engineering training courses",
   "canonical": "/training/course/en-mining"
  },
  {
   "path": "/training/subject/negotiation",
   "title": "Negotiation and Influencing Skills training courses | Afrimetrica",
-  "description": "Negotiation and Influencing Skills training courses: Negotiation and Influencing Skills. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Negotiation and Influencing Skills, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Negotiation and Influencing Skills training courses",
   "canonical": "/training/course/ls-negotiation"
  },
  {
   "path": "/training/subject/oilgas",
   "title": "Oil and Gas training courses | Afrimetrica",
-  "description": "Oil and Gas training courses: Oil and Gas Industry Fundamentals. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Oil and Gas, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Oil and Gas training courses",
   "canonical": "/training/course/en-oilgas"
  },
  {
   "path": "/training/subject/opex",
   "title": "Operational Excellence training courses | Afrimetrica",
-  "description": "Operational Excellence training courses: Operational Excellence and Lean; Technology and Operations. In the classroom, live online or in-house, across Africa.",
+  "description": "2 practical courses in Operational Excellence, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Operational Excellence training courses"
  },
  {
   "path": "/training/subject/pensions",
   "title": "Social Insurance and Retirement training courses | Afrimetrica",
-  "description": "Social Insurance and Retirement training courses: Social Insurance and Pensions Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Social Insurance and Retirement, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Social Insurance and Retirement training courses",
   "canonical": "/training/course/sx-pensions"
  },
  {
   "path": "/training/subject/personal",
   "title": "Personal Effectiveness training courses | Afrimetrica",
-  "description": "Personal Effectiveness training courses: Personal Effectiveness and Productivity. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Personal Effectiveness, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Personal Effectiveness training courses",
   "canonical": "/training/course/ls-personal"
  },
  {
   "path": "/training/subject/policing",
   "title": "Police and Law Enforcement training courses | Afrimetrica",
-  "description": "Police and Law Enforcement training courses: Data and Evidence for Law Enforcement. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Police and Law Enforcement, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Police and Law Enforcement training courses",
   "canonical": "/training/course/sx-policing"
  },
  {
   "path": "/training/subject/ports",
   "title": "Ships and Port Management training courses | Afrimetrica",
-  "description": "Ships and Port Management training courses: Port and Shipping Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Ships and Port Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Ships and Port Management training courses",
   "canonical": "/training/course/sx-ports"
  },
  {
   "path": "/training/subject/power",
   "title": "Power and Utilities training courses | Afrimetrica",
-  "description": "Power and Utilities training courses: Power Generation and Utilities Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Power and Utilities, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Power and Utilities training courses",
   "canonical": "/training/course/en-power"
  },
  {
   "path": "/training/subject/ppp",
   "title": "Public-Private Partnerships training courses | Afrimetrica",
-  "description": "Public-Private Partnerships training courses: Public-Private Partnerships. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Public-Private Partnerships, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Public-Private Partnerships training courses",
   "canonical": "/training/course/pp-ppp"
  },
  {
   "path": "/training/subject/pr",
   "title": "Public Relations training courses | Afrimetrica",
-  "description": "Public Relations training courses: Public Relations and Media Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Public Relations, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Public Relations training courses",
   "canonical": "/training/course/sc-pr"
  },
  {
   "path": "/training/subject/procurement",
   "title": "Purchasing and Supply Chain training courses | Afrimetrica",
-  "description": "Purchasing and Supply Chain training courses: Procurement and Supply Chain Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Purchasing and Supply Chain, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Purchasing and Supply Chain training courses",
   "canonical": "/training/course/pp-procurement"
  },
  {
   "path": "/training/subject/project",
   "title": "Project Management training courses | Afrimetrica",
-  "description": "Project Management training courses: Project Management Essentials. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Project Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Project Management training courses",
   "canonical": "/training/course/pp-project"
  },
  {
   "path": "/training/subject/public",
   "title": "Public Sector and Public Affairs training courses | Afrimetrica",
-  "description": "Public Sector and Public Affairs training courses: Public Sector Management and Policy; Public Sector Strategic Management. In the classroom, live online or in-house, across Africa.",
+  "description": "2 practical courses in Public Sector and Public Affairs, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Public Sector and Public Affairs training courses"
  },
  {
   "path": "/training/subject/qual",
   "title": "Qualitative Research training courses | Afrimetrica",
-  "description": "Qualitative Research training courses: Qualitative Research Methods; Qualitative Data Analysis with NVivo; Focus Group Facilitation. In the classroom, live online or in-house, across Africa.",
+  "description": "3 practical courses in Qualitative Research, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Qualitative Research training courses"
  },
  {
   "path": "/training/subject/quality",
   "title": "Quality and Audit training courses | Afrimetrica",
-  "description": "Quality and Audit training courses: Quality Management and Internal Auditing; Strategic Quality Management. In the classroom, live online or in-house, across Africa.",
+  "description": "2 practical courses in Quality and Audit, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Quality and Audit training courses"
  },
  {
   "path": "/training/subject/rca",
   "title": "Root Cause Analysis training courses | Afrimetrica",
-  "description": "Root Cause Analysis training courses: Root Cause Analysis and Problem Solving. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Root Cause Analysis, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Root Cause Analysis training courses",
   "canonical": "/training/course/op-rca"
  },
  {
   "path": "/training/subject/realestate",
   "title": "Real Estate training courses | Afrimetrica",
-  "description": "Real Estate training courses: Real Estate Development and Property Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Real Estate, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Real Estate training courses",
   "canonical": "/training/course/sx-realestate"
  },
  {
   "path": "/training/subject/refinance",
   "title": "Real Estate Investment and Finance training courses | Afrimetrica",
-  "description": "Real Estate Investment and Finance training courses: Real Estate Investment and Finance. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Real Estate Investment and Finance, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Real Estate Investment and Finance training courses",
   "canonical": "/training/course/fi-realestate"
  },
  {
   "path": "/training/subject/refining",
   "title": "Refining training courses | Afrimetrica",
-  "description": "Refining training courses: Petroleum Refining Processes. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Refining, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Refining training courses",
   "canonical": "/training/course/sx-refining"
  },
  {
   "path": "/training/subject/sales",
   "title": "Sales and Marketing training courses | Afrimetrica",
-  "description": "Sales and Marketing training courses: Sales and Marketing Strategy. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Sales and Marketing, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Sales and Marketing training courses",
   "canonical": "/training/course/sc-sales"
  },
  {
   "path": "/training/subject/security",
   "title": "Security Management training courses | Afrimetrica",
-  "description": "Security Management training courses: Security Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Security Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Security Management training courses",
   "canonical": "/training/course/hs-security"
  },
  {
   "path": "/training/subject/stakeholder",
   "title": "Stakeholder Relations training courses | Afrimetrica",
-  "description": "Stakeholder Relations training courses: Stakeholder Engagement and Relations. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Stakeholder Relations, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Stakeholder Relations training courses",
   "canonical": "/training/course/ls-stakeholder"
  },
  {
   "path": "/training/subject/stats",
   "title": "Statistics and Data Analysis training courses | Afrimetrica",
-  "description": "Statistics and Data Analysis training courses: Data Analysis with SPSS; Data Analysis with Stata; Data Science with R; Python for Data Analysis and more. In the classroom, live online or in-house, across Africa.",
+  "description": "5 practical courses in Statistics and Data Analysis, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Statistics and Data Analysis training courses"
  },
  {
@@ -1606,61 +1759,61 @@
  {
   "path": "/training/subject/survey",
   "title": "Survey and Questionnaire Design training courses | Afrimetrica",
-  "description": "Survey and Questionnaire Design training courses: Questionnaire Design for Reliable Data; Measurement Scales and Index Construction; Online and Mobile Surveys. In the classroom, live online or in-house, across Africa.",
+  "description": "3 practical courses in Survey and Questionnaire Design, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Survey and Questionnaire Design training courses"
  },
  {
   "path": "/training/subject/sustainability",
   "title": "Sustainability and CSR training courses | Afrimetrica",
-  "description": "Sustainability and CSR training courses: Sustainability, ESG and CSR. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Sustainability and CSR, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Sustainability and CSR training courses",
   "canonical": "/training/course/ls-sustainability"
  },
  {
   "path": "/training/subject/tax",
   "title": "Tax and Revenue training courses | Afrimetrica",
-  "description": "Tax and Revenue training courses: Tax and Revenue Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Tax and Revenue, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Tax and Revenue training courses",
   "canonical": "/training/course/fi-tax"
  },
  {
   "path": "/training/subject/traffic",
   "title": "Traffic Management training courses | Afrimetrica",
-  "description": "Traffic Management training courses: Traffic Management and Road Safety. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Traffic Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Traffic Management training courses",
   "canonical": "/training/course/sx-traffic"
  },
  {
   "path": "/training/subject/treasury",
   "title": "Treasury and Investment training courses | Afrimetrica",
-  "description": "Treasury and Investment training courses: Treasury and Investment Management. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Treasury and Investment, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Treasury and Investment training courses",
   "canonical": "/training/course/fi-treasury"
  },
  {
   "path": "/training/subject/urban",
   "title": "Urban Planning and Development training courses | Afrimetrica",
-  "description": "Urban Planning and Development training courses: Urban Planning and Development. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Urban Planning and Development, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Urban Planning and Development training courses",
   "canonical": "/training/course/sx-urban"
  },
  {
   "path": "/training/subject/viz",
   "title": "Data Management and Analytics training courses | Afrimetrica",
-  "description": "Data Management and Analytics training courses: Excel for Data Analysis and Reporting; Dashboards with Power BI; Research Data Management. In the classroom, live online or in-house, across Africa.",
+  "description": "3 practical courses in Data Management and Analytics, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Data Management and Analytics training courses"
  },
  {
   "path": "/training/subject/waste",
   "title": "Waste Management training courses | Afrimetrica",
-  "description": "Waste Management training courses: Waste Management and Circular Economy. In the classroom, live online or in-house, across Africa.",
+  "description": "1 practical course in Waste Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Waste Management training courses",
   "canonical": "/training/course/hs-waste"
  },
  {
   "path": "/training/subject/writing",
   "title": "Research Ethics, Writing and Publishing training courses | Afrimetrica",
-  "description": "Research Ethics, Writing and Publishing training courses: Research Ethics and Data Protection; Writing Winning Research Proposals; Academic Writing and Publishing. In the classroom, live online or in-house, across Africa.",
+  "description": "3 practical courses in Research Ethics, Writing and Publishing, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Research Ethics, Writing and Publishing training courses"
  },
  {

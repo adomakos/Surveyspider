@@ -128,6 +128,33 @@ function breadcrumbLd(info, base) {
   items.push({ name: info.h1, item: base + info.path });
   return { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.name, item: x.item })) };
 }
+// Subject-area × venue pages (/training/area/<area>/<venue>): they exist only while at least AREA_VENUE_MIN upcoming
+// dates of that area's courses are scheduled in that city (or live online), so there are never thin or empty pages.
+export const AREA_VENUE_MIN = 3;
+const slugify = (t) => String(t).toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const venueSlug = (x) => (x.format === "online" ? "online" : slugify(x.city || ""));
+function areaVenues(areaPath) {
+  const area = PAGES.get(areaPath); if (!area || !Array.isArray(area.courses)) return new Map();
+  const ids = new Set(area.courses), today = todayIso(), out = new Map();
+  for (const x of Object.values(db.schedule || {})) {
+    if ((x.sample && process.env.RENDER) || x.status === "cancelled" || (x.end || x.start) < today || !ids.has(x.courseId)) continue;
+    const k = venueSlug(x); if (!k) continue;
+    const v = out.get(k) || { slug: k, city: x.format === "online" ? "" : x.city, country: x.format === "online" ? "" : x.country, dates: [] }; v.dates.push(x); out.set(k, v);
+  }
+  for (const [k, v] of out) if (v.dates.length < AREA_VENUE_MIN) out.delete(k); else v.dates.sort((a, b) => a.start.localeCompare(b.start));
+  return out;
+}
+function areaVenuePage(pathname) {
+  const m = pathname.match(/^\/training\/area\/([a-z0-9-]+)\/([a-z0-9-]+)$/); if (!m) return null;
+  const areaPath = `/training/area/${m[1]}`, area = PAGES.get(areaPath), v = area && areaVenues(areaPath).get(m[2]); if (!v) return null;
+  const name = area.h1, where = v.slug === "online" ? "live online" : `in ${v.city}`, place = v.slug === "online" ? "live online with a trainer" : `in ${v.city}${v.country && v.country !== v.city ? ", " + v.country : ""}`;
+  const fmt = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  return { path: pathname, h1: `${name} courses ${where}`, title: `${name} courses ${where} | Afrimetrica`,
+    description: `${v.dates.length} scheduled dates for ${name} courses ${place}, from ${fmt(v.dates[0].start)}. Register, or ask about in-house training.` };
+}
+const areaVenuePaths = () => [...PAGES.keys()].filter((p) => /^\/training\/area\/[a-z0-9-]+$/.test(p)).flatMap((p) => [...areaVenues(p).keys()].map((k) => `${p}/${k}`));
+// An intro edited in Admin → Page intros replaces the description of its subject-area or subject page.
+const withPageText = (info) => { const k = info && info.path && info.path.replace(/^\/training\//, ""), x = k && db.pagetext && db.pagetext[k]; return x && x.intro ? { ...info, description: x.intro } : info; };
 function pageHtml(info, base, known) {
   const url = base + info.path, title = info.title || DEFAULT_TITLE;
   const desc = shorten(info.description && info.description !== DEFAULT_DESC ? info.description : info.h1 && info.path !== "/" ? `${info.h1}. ${DEFAULT_DESC}` : DEFAULT_DESC);
@@ -150,7 +177,7 @@ const PHOTOS = new Map(existsSync(PHOTO_DIR) ? readdirSync(PHOTO_DIR).filter((f)
 // ---------- storage ----------
 mkdirSync(DATA_DIR, { recursive: true });
 const FILE = path.join(DATA_DIR, "store.json");
-let db = { studies: {}, responses: {}, actions: {}, profiles: {}, fieldwork: {}, users: {}, sessions: {}, resets: {}, verifies: {}, courses: {}, enrollments: {}, enquiries: {}, settings: {}, schedule: {}, teams: {} };
+let db = { studies: {}, responses: {}, actions: {}, profiles: {}, fieldwork: {}, users: {}, sessions: {}, resets: {}, verifies: {}, courses: {}, enrollments: {}, enquiries: {}, settings: {}, schedule: {}, teams: {}, pagetext: {} };
 if (existsSync(FILE)) { try { db = { ...db, ...JSON.parse(readFileSync(FILE, "utf8")) }; } catch (e) { console.error("Could not read store.json; starting empty.", e); } }
 let saveTimer = null;
 function flush() { const tmp = FILE + ".tmp"; writeFileSync(tmp, JSON.stringify(db)); renameSync(tmp, FILE); }
@@ -784,7 +811,7 @@ async function handleApi(req, res, url) {
     const enrollments = Object.values(db.enrollments).filter((x) => me.isAdmin || x.userId === uid);
     const enquiries = Object.values(db.enquiries).filter((x) => me.isAdmin || x.requesterId === uid);
     const today = todayIso(), schedule = Object.values(db.schedule || {}).filter((x) => !(x.sample && process.env.RENDER) && (me.isAdmin || (x.status !== "cancelled" && (x.end || x.start) >= today)));
-    return send(res, 200, { studies, responses, counts, totals, actions, fieldwork, courses, enrollments, enquiries, schedule, settings: publicSettings(), profile: db.profiles[uid] || null, ai: aiReady() }, { ETag: etag });
+    return send(res, 200, { studies, responses, counts, totals, actions, fieldwork, courses, enrollments, enquiries, schedule, pagetext: db.pagetext || {}, settings: publicSettings(), profile: db.profiles[uid] || null, ai: aiReady() }, { ETag: etag });
   }
 
   if (kind === "public" && okId(id)) {
@@ -1021,6 +1048,17 @@ async function handleApi(req, res, url) {
       cur.status = b.status; persist(); return send(res, 200, { ok: true });
     }
   }
+  // ---- Intros of the subject-area and subject pages (Admin → Page intros); plain text, empty restores the default ----
+  if (kind === "pagetext" && m === "PUT") {
+    if (!me.isAdmin) return fail(res, 403, "invalid_argument", "Only site administrators can change page intros.");
+    const b = await readBody(req, 10_000), key = isObj(b) ? String(b.key || "") : "";
+    if (!/^(area|subject)\/[a-z0-9-]{1,60}$/.test(key) || !PAGES.has("/training/" + key)) return fail(res, 400, "invalid_argument", "That page doesn't exist.");
+    const intro = String(b.intro || "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim();
+    if (intro.length > 700) return fail(res, 400, "invalid_argument", "Keep the intro under 700 characters (two or three sentences).");
+    db.pagetext = db.pagetext || {};
+    if (intro) db.pagetext[key] = { intro, updatedAt: Date.now() }; else delete db.pagetext[key];
+    persist(); return send(res, 200, { ok: true });
+  }
   // ---- Site settings shown on the Contact page ----
   if (kind === "settings" && m === "PUT") {
     if (!me.isAdmin) return fail(res, 403, "invalid_argument", "Only site administrators can change settings.");
@@ -1177,7 +1215,7 @@ export const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith("/photos/") && PHOTOS.has(url.pathname.slice(8))) { res.writeHead(200, { "Content-Type": "image/webp", "Cache-Control": "public, max-age=86400" }); return res.end(PHOTOS.get(url.pathname.slice(8))); }
     if (req.method === "GET" && url.pathname === "/robots.txt" && staging()) { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache" }); return res.end("User-agent: *\nDisallow: /\n"); }
     if (req.method === "GET" && url.pathname === "/robots.txt") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" }); return res.end(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /auth/\n\nSitemap: ${baseUrl(req)}/sitemap.xml\n`); }
-    if (req.method === "GET" && url.pathname === "/sitemap.xml") { const b = baseUrl(req); res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" }); return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...PAGES.values()].filter((p) => !p.canonical).map((p) => `<url><loc>${attr(b + p.path)}</loc></url>`).join("\n")}\n</urlset>\n`); }
+    if (req.method === "GET" && url.pathname === "/sitemap.xml") { const b = baseUrl(req); res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" }); return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...[...PAGES.values()].filter((p) => !p.canonical).map((p) => p.path), ...areaVenuePaths()].map((p) => `<url><loc>${attr(b + p)}</loc></url>`).join("\n")}\n</urlset>\n`); }
     if (url.pathname === "/social.jpg" && SOCIAL) { res.writeHead(200, { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400" }); return res.end(SOCIAL); }
     if (url.pathname.startsWith("/fonts/") && FONTS.has(url.pathname.slice(7))) { res.writeHead(200, { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=31536000, immutable" }); return res.end(FONTS.get(url.pathname.slice(7))); }
     if (url.pathname.startsWith("/vendor/") && VENDOR.has(url.pathname.slice(8))) { res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "public, max-age=86400" }); return res.end(VENDOR.get(url.pathname.slice(8))); }
@@ -1209,10 +1247,12 @@ export const server = http.createServer(async (req, res) => {
       // A course added in the admin area has its own address once it's published.
       const bk = url.pathname.match(/^\/training\/booking\/([a-z0-9_-]+)$/), bc = bk && db.courses[bk[1]] && db.courses[bk[1]].status === "published" ? db.courses[bk[1]] : null;
       if (bc) return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: `${bc.title} | Afrimetrica Executive Education`, description: bc.summary || DEFAULT_DESC, h1: bc.title }, baseUrl(req), true));
+      const av = areaVenuePage(url.pathname);
+      if (av) return sendPage(req, res, 200, pageHtml(av, baseUrl(req), true));
       const known = PAGES.has(url.pathname);
       // Course finder views with more than two filters: shareable, but search engines index the main finder instead.
       const filters = url.pathname === "/training/finder" ? ["q", "area", "subject", "venue", "format", "month", "days", "fee"].filter((k) => url.searchParams.get(k)).length : 0;
-      return sendPage(req, res, known ? 200 : 404, pageHtml(known ? { ...PAGES.get(url.pathname), ...(filters > 2 ? { noindex: true } : {}) } : { path: url.pathname }, baseUrl(req), known));
+      return sendPage(req, res, known ? 200 : 404, pageHtml(known ? { ...withPageText(PAGES.get(url.pathname)), ...(filters > 2 ? { noindex: true } : {}) } : { path: url.pathname }, baseUrl(req), known));
     }
     // Anything else a browser asks for gets the site with a "page not found" message (still a 404).
     if (req.method === "GET" && !/\.[a-z0-9]{2,5}$/i.test(url.pathname) && !url.pathname.startsWith("/api/")) { res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(pageHtml({ path: url.pathname }, baseUrl(req), false)); }

@@ -671,6 +671,8 @@ details.faq p { margin: 8px 0 0; color: var(--muted); max-width: 75ch; }
 .course-line-meta { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .sub-jump { display: flex; flex-wrap: wrap; gap: 8px; }
 .sub-jump a { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; font-size: .88rem; color: var(--ink); text-decoration: none; }
+.sub-jump a[aria-current="page"] { background: var(--navy-band); border-color: var(--navy-band); color: var(--navy-band-ink); }
+.sub-jump a[aria-current="page"] .hint { color: var(--navy-band-ink); }
 .sub-jump a:hover { border-color: var(--gold); }
 .pager { display: flex; flex-wrap: wrap; gap: 6px; }
 .venue-btn { text-align: left; font: inherit; cursor: pointer; color: var(--ink); }
@@ -1130,7 +1132,7 @@ body.enq-active .m-cta { display: none; }
     // Other people's surveys arrive without questions; put back any we have already loaded (if still current).
     for (const s of d.studies || []) { const c = qCache[s.id]; if (!s.questions && c && c.updatedAt === s.updatedAt) s.questions = c.questions; }
     S.studies = d.studies || []; S.responses = d.responses || []; S.actions = d.actions || []; S.fieldwork = d.fieldwork || [];
-    S.courses = d.courses || []; S.schedule = d.schedule || []; S.enrollments = d.enrollments || []; S.enquiries = d.enquiries || []; S.settings = d.settings || {};
+    S.courses = d.courses || []; S.schedule = d.schedule || []; S.enrollments = d.enrollments || []; S.enquiries = d.enquiries || []; S.settings = d.settings || {}; S.pageText = d.pagetext || {}; S.dataReady = true;
     if (typeof d.ai === "boolean" && d.ai !== !!SAMPLE) { SAMPLE = d.ai ? serverSample() : null; if (!isTyping()) setTimeout(render, 0); } // AI switched on or off while the page was open
     S.profile = d.profile || null; S.stale = false;
     return true;
@@ -1199,6 +1201,7 @@ body.enq-active .m-cta { display: none; }
   function focusPageStart() { const h = document.querySelector("#main h1"); if (!h) return; h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
   document.addEventListener("change", (e) => {
     if (e.target.id === "sd-past") { S.datesPast = e.target.checked; render(); return; }
+    if (e.target.id === "pi-key") { S.introKey = e.target.value; render(); const k = $("#pi-key"); if (k) k.focus(); return; }
     if (e.target.id === "sd-start" || e.target.id === "sd-course") { const c = schedCourse(($("#sd-course") || {}).value), s = ($("#sd-start") || {}).value, endEl = $("#sd-end");
       if (c && s && endEl && (!endEl.value || endEl.value < s || e.target.id === "sd-course" || endEl.dataset.auto)) { endEl.value = addDays(s, Math.max(0, Math.ceil(c.days || 1) - 1)); endEl.dataset.auto = "1"; } }
     if (e.target.id === "sd-end") delete e.target.dataset.auto;
@@ -1219,7 +1222,7 @@ body.enq-active .m-cta { display: none; }
     if (msg) S.notice = msg;
     render();
   }
-  function syncDemo() { S.schedule = Object.values(demo.schedule || {}); S.studies = Object.values(demo.studies); S.responses = Object.values(demo.responses); S.actions = Object.values(demo.actions || {}); S.fieldwork = Object.values(demo.fieldwork || {}); S.courses = Object.values(demo.courses || {}); S.enrollments = Object.values(demo.enrollments || {}); S.enquiries = Object.values(demo.enquiries || {}); S.settings = demo.settings || {}; }
+  function syncDemo() { S.schedule = Object.values(demo.schedule || {}); S.studies = Object.values(demo.studies); S.responses = Object.values(demo.responses); S.actions = Object.values(demo.actions || {}); S.fieldwork = Object.values(demo.fieldwork || {}); S.courses = Object.values(demo.courses || {}); S.enrollments = Object.values(demo.enrollments || {}); S.enquiries = Object.values(demo.enquiries || {}); S.settings = demo.settings || {}; S.pageText = demo.pagetext || {}; }
   function persistDemo() { ls.set("cohortly-demo", demo); syncDemo(); }
   const sync = (p) => p.then(refreshServer);
   const PRIV_KEY = { enquiries: "requesterId", enrollments: "userId" };
@@ -1259,6 +1262,12 @@ body.enq-active .m-cta { display: none; }
     async delSchedule(id) { if (API) return sync(api("DELETE", "/api/schedule/" + encodeURIComponent(id))); delete demo.schedule[id]; persistDemo(); },
     async putCourse(c) { if (API) return sync(api("PUT", "/api/courses/" + encodeURIComponent(c.id), c)); if (DB) return DB.collection("courses").doc(c.id).set(c); demo.courses[c.id] = c; persistDemo(); },
     async delCourse(id) { if (API) return sync(api("DELETE", "/api/courses/" + encodeURIComponent(id))); if (DB) return DB.collection("courses").doc(id).delete(); delete demo.courses[id]; persistDemo(); },
+    async putPageText(key, intro) {
+      if (API) return sync(api("PUT", "/api/pagetext", { key, intro }));
+      const next = { ...(S.pageText || {}) }; if (intro) next[key] = { intro, updatedAt: Date.now() }; else delete next[key];
+      if (DB) return DB.collection("settings").doc("pagetext").set({ texts: next });
+      demo.pagetext = next; persistDemo(); syncDemo();
+    },
     async putSettings(x) { if (API) return sync(api("PUT", "/api/settings", x)); if (DB) return DB.collection("settings").doc("contact").set(x); demo.settings = x; persistDemo(); },
     async putProfile(p) { if (API) return sync(api("PUT", "/api/profile", p)); if (DB) return DB.doc("data/users/" + S.uid + "/profile").set(p); demo.profile = p; persistDemo(); }
   };
@@ -1548,6 +1557,9 @@ body.enq-active .m-cta { display: none; }
     // Training has its own pages: #training/<part>[/<item>]
     const trPart = h.startsWith("training/") ? h.slice(9) : "";
     if (trPart === "finder" && location.pathname === "/training/finder" && location.search) readFinderUrl();
+    { const pm = trPart.match(/^(area|subject)\/([a-z0-9-]+)(?:\/[a-z0-9-]+)?$/);
+      if (pm) { S.catPreset = pm[1] === "area" ? { group: pm[2] } : { sub: pm[2] }; S.catFilter = { ...blankFilter(), ...S.catPreset }; S.catSort = "date"; S.catPage = 1; }
+      else if (S.catPreset) { S.catPreset = null; if (!(trPart === "finder" && location.search)) { S.catFilter = blankFilter(); S.catPage = 1; } } }
     if (trPart) h = "training";
     // Practices: #practices/<id>
     const prPart = h.startsWith("practices/") ? h.slice(10) : "";
@@ -3607,10 +3619,11 @@ ${richSummary(st, rows)}`;
     const avgH = S.studies.filter((s) => s.status !== "draft");
     const meanH = avgH.length ? avgH.reduce((a, s) => a + hourly(s), 0) / avgH.length : 0;
     const kpi = (v, l) => `<div class="stat"><span class="v">${v}</span><span class="l">${l}</span></div>`;
-    const ADM = [["overview", "Survey business"], ["dates", "Course dates"], ["courses", "Courses"], ["enrol", `Registrations${S.enrollments.filter((e) => e.status === "registered" || e.status === "interest").length ? ` (${S.enrollments.filter((e) => e.status === "registered" || e.status === "interest").length})` : ""}`], ["enquiries", `Enquiries${S.enquiries.filter((e) => e.status === "new").length ? ` (${S.enquiries.filter((e) => e.status === "new").length})` : ""}`], ["fieldwork", "Paper surveys"], ["plans", "Plans"], ["settings", "Contact details"]];
+    const ADM = [["overview", "Survey business"], ["dates", "Course dates"], ["intros", "Page intros"], ["courses", "Courses"], ["enrol", `Registrations${S.enrollments.filter((e) => e.status === "registered" || e.status === "interest").length ? ` (${S.enrollments.filter((e) => e.status === "registered" || e.status === "interest").length})` : ""}`], ["enquiries", `Enquiries${S.enquiries.filter((e) => e.status === "new").length ? ` (${S.enquiries.filter((e) => e.status === "new").length})` : ""}`], ["fieldwork", "Paper surveys"], ["plans", "Plans"], ["settings", "Contact details"]];
     const head = `<div class="page-head"><div><span class="eyebrow gold">Administrators only</span><h1>Admin area</h1><p class="muted">Administrators see registrations, enquiries and survey totals. Survey answers stay visible only to each survey's owner and, for surveys they share, their team.</p></div></div>
       <div class="subtabs" role="tablist" aria-label="Admin sections">${ADM.map(([k, v]) => `<button role="tab" aria-selected="${S.admTab === k}" class="subtab" data-act="admTab" data-k="${k}">${v}</button>`).join("")}</div>`;
     if (S.admTab === "dates") return head + datesAdmin();
+    if (S.admTab === "intros") return head + introsAdmin();
     if (S.admTab === "courses") return head + coursesAdmin();
     if (S.admTab === "enrol") return head + enrolAdmin();
     if (S.admTab === "enquiries") return head + enquiriesAdmin();
@@ -4720,18 +4733,73 @@ ${richSummary(st, rows)}`;
       ${months.size ? [...months].map(([m, list]) => `<section class="stack" aria-labelledby="cal-${m}"><h2 id="cal-${m}" class="cal-month">${esc(monthName(m))}</h2><div class="table-wrap" tabindex="0"><table class="up-table"><thead><tr><th scope="col">Course</th><th scope="col">Dates</th><th scope="col">Where</th><th scope="col">Fee</th></tr></thead><tbody>${list.map((x) => { const c = schedCourse(x.courseId); return c ? `<tr><td><a href="#training/course/${esc(c.id)}"><b>${esc(c.title)}</b></a>${schedStatusPill(x)}</td><td class="n">${esc(dateRange(x))}</td><td>${esc(schedVenue(x))}</td><td class="n">${esc(schedFee(x))}</td></tr>` : ""; }).join("")}</tbody></table></div></section>`).join("")
         : `<div class="empty"><h2>No dates scheduled yet</h2><p class="muted">New dates are being set. Every course can run in the classroom, live online or in-house on dates that suit you.</p><div class="row wrap"><a class="btn primary" href="#training/finder">Find a course</a><a class="btn" href="#contact">Ask for dates</a></div></div>`}`;
   }
+  // Subject-area and subject pages (training pack, Prompt 6): an intro editable in Admin → Page intros, subject chips,
+  // the course finder preset to the area or subject, and a short FAQ. Subject area × venue pages exist only while at
+  // least AREA_VENUE_MIN upcoming dates of the area's courses are scheduled there (the server applies the same rule).
+  const blankFilter = () => ({ q: "", group: "", sub: "", venue: "", format: "", days: "", month: "", fee: "" });
+  const AREA_VENUE_MIN = 3;
+  const venueSlug = (x) => (x.format === "online" ? "online" : slug(x.city || ""));
+  const pageIntro = (key, fallback) => (S.pageText && S.pageText[key] && S.pageText[key].intro) || fallback;
+  const areaIntroDefault = (g) => { const [, name, subs] = groupOf(g), n = groupCourses(g).length; return `Practical courses in ${name} for managers and professionals: ${subs.length} subject${subs.length === 1 ? "" : "s"} and ${n} course${n === 1 ? "" : "s"}, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.`; };
+  const subjectIntroDefault = (k) => { const n = CATALOGUE.filter((c) => c.cat === k).length; return SUBJECT_INTRO[k] || `${n} practical course${n === 1 ? "" : "s"} in ${catName(k)}, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.`; };
+  function areaVenueList(g) {
+    const subs = groupOf(g)[2], m = new Map();
+    for (const x of upcomingDates()) { const c = schedCourse(x.courseId), k = venueSlug(x); if (!c || !k || !subs.includes(c.cat)) continue;
+      const v = m.get(k) || { slug: k, label: x.format === "online" ? "Live online" : venueKey(x), city: x.format === "online" ? "" : x.city, place: x.format === "online" ? "live online" : venueKey(x), dates: [] }; v.dates.push(x); m.set(k, v); }
+    return [...m.values()].filter((v) => v.dates.length >= AREA_VENUE_MIN).sort((a, b) => b.dates.length - a.dates.length || a.label.localeCompare(b.label));
+  }
+  // The course finder's filters, minus the ones the page fixes (subject area or subject).
+  function presetFilters(withSub) {
+    const f = S.catFilter, opt = (list, v) => list.map((x) => `<option${x === v ? " selected" : ""}>${esc(x)}</option>`).join("");
+    return `<div class="card cat-search" role="group" aria-label="Filter these courses"><div class="finder-grid">
+        ${withSub ? `<label for="catSub">Subject<select id="catSub">${subOptions()}</select></label>` : ""}
+        <label for="catVenue">Venue<select id="catVenue"><option value="">All venues</option>${opt(["Live online", ...VENUE_CITIES], f.venue)}</select></label>
+        <label for="catMonth">Month<select id="catMonth"><option value="">Any month</option>${nextMonths().map(([v, l]) => `<option value="${v}"${v === f.month ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label for="catFmt">Format<select id="catFmt"><option value="">All formats</option>${opt(CAT_FORMATS, f.format)}</select></label>
+        <label for="catDays">Length<select id="catDays"><option value="">Any length</option>${DURATIONS.map(([v, l]) => `<option value="${v}"${v === f.days ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label for="catSort">Sort by<select id="catSort">${SORTS.map(([v, l]) => `<option value="${v}"${v === S.catSort ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+      </div><div><button class="btn small ghost" data-act="catReset">Clear filters</button></div></div>`;
+  }
+  // Short FAQ for the subject pages: only things that are true of every course.
+  function trainingFaq(scope) {
+    const em = (S.settings && S.settings.email) || "info@afrimetrica.com";
+    const qa = [
+      ["Can these courses run in-house for our organisation?", `Yes. Any course in ${scope} can run at your premises or live online for your team, adapted to your sector and your own data. Tell us the course, the number of delegates and your preferred dates, and we'll reply with dates and fees.`],
+      ["Can I take a course live online?", "Yes. Every course can run live online with a trainer, in short daily sessions you can join from anywhere. Scheduled online dates appear in the list above."],
+      ["What if no dates are listed for the course I want?", "Open the course and ask for dates and fees, telling us the venue or format you'd like. We'll reply with the options."],
+      ["How do I register?", `Choose a date and press Register, or send an enquiry from the course page or to ${em}. We reply by email to confirm your place and the next steps.`],
+      ["What certificate will I receive?", "Delegates who attend and complete a course receive an Afrimetrica Executive Education certificate of completion. It is not an accredited academic qualification."],
+    ];
+    return `<section class="card" aria-labelledby="faqH"><h2 id="faqH">Questions about ${esc(scope)}</h2>${qa.map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>`;
+  }
   function trArea(g) {
-    const [, name, subs] = groupOf(g);
-    return `${crumbs(["", name])}<div class="page-head"><div><span class="eyebrow gold">Subject area</span><h1>${esc(name)}</h1><p class="muted">${subs.length} subjects · ${groupCourses(g).length} courses. Every course can run in the classroom, live online or in-house.</p></div></div>
-      <nav class="sub-jump" aria-label="Subjects in this area">${subs.map((k) => `<a href="#training/subject/${k}">${esc(catName(k))} <span class="hint">${subCount(k)}</span></a>`).join("")}</nav>
-      ${subs.map((k) => `<section class="card"><div class="row-between"><h2>${esc(catName(k))}</h2><a class="btn small" href="#training/subject/${k}">Subject page</a></div>${courseLines(CATALOGUE.filter((c) => c.cat === k))}</section>`).join("")}`;
+    const [, name, subs] = groupOf(g), ids = groupCourses(g).map((c) => c.id), venues = areaVenueList(g);
+    return `${crumbs(["", name])}<div class="page-head" data-area-courses="${esc(ids.join(","))}"><div><span class="eyebrow gold">Subject area</span><h1>${esc(name)}</h1><p class="lede-sm" style="max-width:70ch">${esc(pageIntro("area/" + g, areaIntroDefault(g)))}</p></div></div>
+      <nav class="sub-jump" aria-label="Subjects in ${esc(name)}">${subs.map((k) => `<a href="#training/subject/${k}">${esc(catName(k))} <span class="hint">${subCount(k)}</span></a>`).join("")}</nav>
+      ${venues.length ? `<section class="stack" aria-labelledby="avH"><h2 id="avH">Where these courses run next</h2><nav class="sub-jump" aria-label="Venues with scheduled ${esc(name)} courses">${venues.map((v) => `<a href="#training/area/${g}/${v.slug}">${esc(v.label)} <span class="hint">${v.dates.length} dates</span></a>`).join("")}</nav></section>` : ""}
+      <section class="stack" aria-labelledby="cfH"><h2 id="cfH">Courses in ${esc(name)}</h2>${presetFilters(true)}<div id="catList" class="stack">${finderResults()}</div></section>
+      ${trainingFaq(name)}
+      ${askBlock(`Ask about ${name} training`, "")}`;
+  }
+  function trAreaVenue(g, vs) {
+    const [, name] = groupOf(g), all = areaVenueList(g), v = all.find((x) => x.slug === vs);
+    if (!v) return null;
+    const where = vs === "online" ? "live online" : `in ${v.city}`, byCourse = new Map();
+    for (const x of v.dates) { const c = schedCourse(x.courseId); if (!byCourse.has(c.id)) byCourse.set(c.id, { c, x, dates: [] }); byCourse.get(c.id).dates.push(x); }
+    return `${crumbs([`#training/area/${g}`, name], ["", vs === "online" ? "Live online" : v.city])}<div class="page-head"><div><span class="eyebrow gold">${esc(name)}</span><h1>${esc(name)} courses ${esc(where)}</h1>
+        <p class="lede-sm" style="max-width:70ch">${v.dates.length} scheduled dates for ${esc(name)} courses ${vs === "online" ? "live online with a trainer" : "in " + esc(v.place)}, starting ${esc(fmtDay(v.dates[0].start))}. Register for a date, or ask us to run any of these courses in-house.</p></div></div>
+      <section class="stack" aria-labelledby="avlH"><h2 id="avlH">Scheduled courses</h2><p class="hint" role="status">${byCourse.size} course${byCourse.size === 1 ? "" : "s"} · ${v.dates.length} dates</p>${finderTable([...byCourse.values()])}</section>
+      <section class="stack" aria-labelledby="avoH"><h2 id="avoH">More ${esc(name)} courses</h2><nav class="sub-jump" aria-label="Other venues and all courses"><a href="#training/area/${g}">All ${esc(name)} courses</a>${all.filter((x) => x.slug !== vs).map((x) => `<a href="#training/area/${g}/${x.slug}">${esc(x.label)} <span class="hint">${x.dates.length} dates</span></a>`).join("")}</nav></section>
+      ${trainingFaq(name)}
+      ${askBlock(`Ask about ${name} training ${where}`, `Preferred venue: ${v.label}\nCourse: \nNumber of delegates: `)}`;
   }
   function trSubject(k) {
-    const areas = groupsOfSubject(k), list = CATALOGUE.filter((c) => c.cat === k);
+    const areas = groupsOfSubject(k);
     const [g, gname] = areas[0] || ["", ""];
-    return `${crumbs(...(g ? [[`#training/area/${g}`, gname]] : []), ["", catName(k)])}<div class="page-head"><div><span class="eyebrow gold">${esc(areas.map(([, n]) => n).join(" · "))}</span><h1>${esc(catName(k))} training courses</h1>${SUBJECT_INTRO[k] ? `<p class="muted" style="max-width:70ch">${esc(SUBJECT_INTRO[k])}</p>` : `<p class="muted">${list.length} course${list.length === 1 ? "" : "s"}, in the classroom, live online or in-house.</p>`}</div></div>
-      <section class="card">${courseLines(list)}</section>
-      ${g ? `<section class="stack"><h2>More in ${esc(gname)}</h2><nav class="sub-jump">${groupOf(g)[2].filter((x) => x !== k).map((x) => `<a href="#training/subject/${x}">${esc(catName(x))} <span class="hint">${subCount(x)}</span></a>`).join("")}</nav></section>` : ""}
+    return `${crumbs(...(g ? [[`#training/area/${g}`, gname]] : []), ["", catName(k)])}<div class="page-head"><div><span class="eyebrow gold">${esc(areas.map(([, n]) => n).join(" · "))}</span><h1>${esc(catName(k))} training courses</h1><p class="lede-sm" style="max-width:70ch">${esc(pageIntro("subject/" + k, subjectIntroDefault(k)))}</p></div></div>
+      ${g ? `<nav class="sub-jump" aria-label="Subjects in ${esc(gname)}">${groupOf(g)[2].map((x) => `<a href="#training/subject/${x}"${x === k ? ' aria-current="page"' : ""}>${esc(catName(x))} <span class="hint">${subCount(x)}</span></a>`).join("")}</nav>` : ""}
+      <section class="stack" aria-labelledby="cfH"><h2 id="cfH">Courses in ${esc(catName(k))}</h2>${presetFilters(false)}<div id="catList" class="stack">${finderResults()}</div></section>
+      ${trainingFaq(catName(k))}
       ${askBlock(`Ask about ${catName(k)} training`, "")}`;
   }
   function trVenues() {
@@ -4854,7 +4922,7 @@ ${richSummary(st, rows)}`;
   }
   function viewTraining() {
     if (S.courseOpen) { const c = courseById(S.courseOpen); if (c) return courseDetail(c); S.courseOpen = null; }
-    const [part, arg] = (S.tr || "").split("/");
+    const [part, arg, arg2] = (S.tr || "").split("/");
     if (part === "booking") { const c = courseById(arg); if (c) return courseDetail(c); if (!S.courses.length && S.mode !== "live") return loading(); notFound = true; }
     if (part === "finder") return trFinder();
     if (part === "calendar") return trCalendar();
@@ -4862,7 +4930,10 @@ ${richSummary(st, rows)}`;
     if (part === "certificates") return trCertificates();
     if (part === "venues") return trVenues();
     if (part === "sectors") return trSectors();
-    if (part === "area" && groupOf(arg)) return trArea(arg);
+    if (part === "area" && groupOf(arg)) {
+      if (arg2) { if (API && !S.dataReady) return `<div class="empty"><p class="muted">Loading course dates…</p></div>`; const r = trAreaVenue(arg, arg2); if (r) return r; notFound = true; }
+      return trArea(arg);
+    }
     if (part === "subject" && SUBJECTS[arg]) return trSubject(arg);
     if (part === "venue" && countryOf(arg)) return trVenue(arg);
     if (part === "course" && catCourse(arg)) return trCourse(catCourse(arg));
@@ -5540,6 +5611,25 @@ ${richSummary(st, rows)}`;
   function blankCourse() { return { id: newId("c"), title: "", status: "draft", level: "Introductory", format: "In person", duration: "", summary: "", description: "", outcomesText: "", audience: "", certificate: true, sessions: [] }; }
   // Admin > Course dates: add, edit and remove the dates a course runs. "Save and add another" keeps the course,
   // venue and fee, so a year of dates takes a few minutes.
+  // Intros of the subject-area and subject pages: two or three sentences each, plain text. Empty restores the default.
+  function introsAdmin() {
+    const key = S.introKey || "area/" + GROUPS[0][0], [kind, id] = key.split("/"), cur = (S.pageText || {})[key];
+    const def = kind === "area" ? areaIntroDefault(id) : subjectIntroDefault(id), edited = Object.keys(S.pageText || {}).length;
+    return `<section class="card"><h2>Page intros</h2><p class="hint">The two or three sentences under the heading of each subject area and subject page. They also become the page's description in search results. Leave the box empty to use the default.</p>
+      <form id="introForm" class="stack" novalidate>
+        <label for="pi-key">Page<select id="pi-key"><optgroup label="Subject areas">${GROUPS.map(([g, n]) => `<option value="area/${g}"${key === "area/" + g ? " selected" : ""}>${esc(n)}${S.pageText && S.pageText["area/" + g] ? " (edited)" : ""}</option>`).join("")}</optgroup>
+          <optgroup label="Subjects">${Object.keys(SUBJECTS).sort((a, b) => catName(a).localeCompare(catName(b))).map((k) => `<option value="subject/${k}"${key === "subject/" + k ? " selected" : ""}>${esc(catName(k))}${S.pageText && S.pageText["subject/" + k] ? " (edited)" : ""}</option>`).join("")}</optgroup></select></label>
+        <label for="pi-intro">Intro<textarea id="pi-intro" rows="4" maxlength="700" aria-describedby="pi-hint">${esc(cur ? cur.intro : "")}</textarea></label>
+        <p class="hint" id="pi-hint">Up to 700 characters. Default: ${esc(def)}</p>
+        <div id="pi-err"></div>
+        <div class="row wrap"><button class="btn primary" type="submit">Save intro</button>${cur ? '<button type="button" class="btn ghost" data-act="introDefault">Use the default</button>' : ""}<a class="btn ghost" href="#training/${esc(key)}">View the page</a></div>
+      </form><p class="hint">${edited} page${edited === 1 ? "" : "s"} with an edited intro.</p></section>`;
+  }
+  async function saveIntro(intro) {
+    const key = S.introKey || "area/" + GROUPS[0][0]; intro = String(intro || "").replace(/\s+/g, " ").trim();
+    if (intro.length > 700) { $("#pi-err").innerHTML = `<div class="errs" role="alert">Keep the intro under 700 characters.</div>`; return; }
+    await save(() => backend.putPageText(key, intro), intro ? "Intro saved." : "Default intro restored.");
+  }
   function datesAdmin() {
     const all = (S.schedule || []).slice().sort((a, b) => a.start.localeCompare(b.start)), today = todayISO();
     const shown = S.datesPast ? all : all.filter((x) => (x.end || x.start) >= today && x.status !== "cancelled");
@@ -5767,6 +5857,7 @@ ${richSummary(st, rows)}`;
     if (e.target.dataset && e.target.dataset.actForm === "catQuick") { S.catFilter = { q: ($("#catQuickQ").value || "").trim(), group: "", sub: "", venue: "", format: "", days: "", month: "", fee: "" }; S.catPage = 1; location.hash = "training/finder"; return; }
     if (e.target.id === "regForm") { submitRegistration(); return; }
     if (e.target.id === "courseForm") { saveCourse(); return; }
+    if (e.target.id === "introForm") { saveIntro($("#pi-intro").value); return; }
     if (e.target.id === "dateForm") { saveDate(!!(e.submitter && e.submitter.dataset.again)); return; }
     if (e.target.id === "settingsForm") { saveSettings(); return; }
     if (e.target.id === "authForm") { submitAuth(); return; }
@@ -5891,6 +5982,7 @@ ${richSummary(st, rows)}`;
       case "openCourse": S.courseOpen = null; S.regFor = null; go("training/booking/" + id); break;
       case "closeCourse": S.courseOpen = null; S.regFor = null; go("training"); break;
       case "peopleFilter": S.peopleFilter = b.dataset.v; render(); break;
+      case "introDefault": saveIntro(""); break;
       case "jump": { const el = document.getElementById(b.dataset.to); if (el) { el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); const h = el.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } break; }
       case "brochure": { const c = catCourse(b.dataset.id); if (!c) break; if (!DL) { toast("Downloads aren't available in this view."); break; }
         try { await DL.save({ filename: `Afrimetrica-${c.id}-brochure.pdf`, data: new Blob([coursePdf(c, upcomingDates(c.id))], { type: "application/pdf" }) }); toast("Brochure saved."); } catch (err) { if (!err || err.code !== "declined") toast("The brochure could not be saved here."); } break; }
@@ -5907,7 +5999,7 @@ ${richSummary(st, rows)}`;
         S.enqSession = x.id; S.catEnquiry = `Register for: ${c.title}\nDates: ${dateRange(x)}\nWhere: ${schedVenue(x)}\nFee: ${schedFee(x)}\nNumber of delegates: `; go("training/course/" + c.id);
         setTimeout(() => { const box = $("#catEnquiry"); if (box) { box.scrollIntoView({ block: "start" }); const fl = box.querySelector("input"); if (fl) fl.focus({ preventScroll: true }); } }, 60); break; }
       case "catMonthClear": S.catFilter.month = ""; S.catPage = 1; render(); break;
-      case "catReset": S.catFilter = { q: "", group: "", sub: "", venue: "", format: "", days: "", month: "", fee: "" }; S.catSort = "date"; S.catPage = 1; render(); break;
+      case "catReset": S.catFilter = { ...blankFilter(), ...(S.catPreset || {}) }; S.catSort = "date"; S.catPage = 1; render(); break;
       case "catRequest": S.enqSession = null; case "catInhouse": S.enqSession = null; {
         const c = catCourse(id), v = ($("#catReqVenue") || {}).value || "";
         S.catEnquiry = act === "catInhouse" ? `Course: ${c.title} (${daysLabel(c)})\nIn-house for our organisation, at: \nNumber of delegates: ` : `Course: ${c.title} (${daysLabel(c)})\nPreferred venue: ${v || "Live online"}\nNumber of delegates: `;
@@ -6686,6 +6778,7 @@ ${im.text.slice(0, 60000)}
     DB.collection("fieldwork").limit(1000).onSnapshot((snap) => { S.fieldwork = snap.docs.flatMap((d) => (((d.data() || {}).requests) || []).map((r) => ({ ...r, requesterId: d.id }))); softRender(); }, () => {});
     DB.collection("courses").limit(500).onSnapshot((snap) => { S.courses = snap.docs.map((d) => ({ ...d.data(), id: d.id })); softRender(); }, () => {});
     DB.collection("settings").doc("contact").onSnapshot((d) => { S.settings = d.exists ? d.data() || {} : {}; softRender(); }, () => {});
+    DB.collection("settings").doc("pagetext").onSnapshot((d) => { S.pageText = (d.exists && (d.data() || {}).texts) || {}; softRender(); }, () => {});
     for (const coll of ["enquiries", "enrollments"]) DB.collection(coll).limit(1000).onSnapshot((snap) => { S[coll] = snap.docs.flatMap((d) => (((d.data() || {}).items) || []).map((x) => ({ ...x, [PRIV_KEY[coll]]: d.id }))); softRender(); }, () => {});
     DB.collection("actions").limit(1000).onSnapshot((snap) => { S.actions = snap.docs.map((d) => ({ ...d.data(), id: d.id })); softRender(); }, () => {});
     DB.collection("responses").limit(1000).onSnapshot((snap) => { S.responses = snap.docs.map((d) => ({ ...d.data(), id: d.id })); gotResp = true; if (gotStudies) S.mode = "live"; settle(snap); softRender(); }, fail("responses"));
