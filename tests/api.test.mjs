@@ -71,14 +71,18 @@ const homeHtml = await (await fetch(base + "/")).text();
 check("the Google ownership code is in the page (pasted whole tag is accepted)", homeHtml.includes('<meta name="google-site-verification" content="abcDEF123_-xyz456">'));
 const robots = await fetch(base + "/robots.txt"), robotsText = await robots.text();
 check("robots.txt lets search engines in, keeps them out of the API, and names the sitemap", robots.status === 200 && /Allow: \//.test(robotsText) && /Disallow: \/api\//.test(robotsText) && robotsText.includes("Sitemap: https://surveyspider.test/sitemap.xml"));
-const sitemap = await fetch(base + "/sitemap.xml");
-const smText = await sitemap.text();
+const sitemap = await fetch(base + "/sitemap.xml"), smIndex = await sitemap.text();
+// The sitemap is an index of four lists (courses, categories, venues, other pages); smText is all four together.
+const smParts = await Promise.all(["courses", "categories", "venues", "pages"].map(async (s) => { const r = await fetch(base + `/sitemaps/${s}.xml`); return [s, r.status, await r.text()]; }));
+const smText = smParts.map(([, , x]) => x).join("\n");
+check("sitemap.xml is an index of the courses, categories, venues and pages sitemaps", ["courses", "categories", "venues", "pages"].every((s) => smIndex.includes(`<loc>https://surveyspider.test/sitemaps/${s}.xml</loc>`)) && smParts.every(([, st, x]) => st === 200 && x.includes("<urlset"))
+  && /\/training\/courses\//.test(smParts[0][2]) && !/\/training\/courses\//.test(smParts[1][2]) && smParts[1][2].includes("/training/finance-investment-and-banking</loc>") && smParts[2][2].includes("/training/venues/accra</loc>") && smParts[2][2].includes("/training/online-courses</loc>") && smParts[3][2].includes("<loc>https://surveyspider.test/</loc>"));
 check("sitemap.xml lists every public page at its real address", sitemap.status === 200 && /xml/.test(sitemap.headers.get("content-type")) && smText.includes("<loc>https://surveyspider.test/</loc>") && smText.includes("<loc>https://surveyspider.test/training/venue/ghana</loc>") && (smText.match(/<loc>/g) || []).length > 200 && !/<loc>https:\/\/surveyspider\.test\/(studies|create|results|account|admin|signin)[/<]/.test(smText));
 check("the Bing ownership code is in the page", homeHtml.includes('<meta name="msvalidate.01" content="ABCDEF0123456789ABCDEF0123456789">'));
 check("the home page has its canonical address, social preview and organisation details", homeHtml.includes('<link rel="canonical" href="https://surveyspider.test/">') && homeHtml.includes('property="og:image" content="https://surveyspider.test/social.jpg"') && /"@type":"Organization"/.test(homeHtml));
 const aboutPage = await fetch(base + "/about"), aboutHtml = await aboutPage.text();
 check("public pages have real addresses with their own title and description", aboutPage.status === 200 && /<title>An independent, Africa-focused professional services firm \| Afrimetrica<\/title>/.test(aboutHtml) && aboutHtml.includes('<link rel="canonical" href="https://surveyspider.test/about">') && !aboutHtml.includes(`<meta name="description" content="Data, research and executive training, survey tools`));
-const coursePath = smText.match(/<loc>https:\/\/surveyspider\.test(\/training\/course\/[a-z0-9-]+)<\/loc>/)[1];
+const coursePath = smText.match(/<loc>https:\/\/surveyspider\.test(\/training\/courses\/[a-z0-9-]+)<\/loc>/)[1];
 const courseHtml = await (await fetch(base + coursePath)).text();
 check("course pages describe the course for search engines", /"@type":"Course"/.test(courseHtml) && /"provider":\{"@type":"Organization"/.test(courseHtml));
 const oneCourse = JSON.parse(readFileSync(new URL("../public/pages.json", import.meta.url), "utf8")).find((p) => p.canonical);
@@ -96,7 +100,7 @@ check("pages without real content yet are left out of the sitemap", !/case-studi
   check("menu and footer links are in the HTML for browsers without JavaScript", /<nav class="tabs" id="tabs" aria-label="Main"><a href="\/about">About Us<\/a>/.test(h1) && /<footer class="gutter" id="foot"><div class="foot-inner">/.test(h1));
 }
 check("descriptions are kept to search-result length", [homeHtml, aboutHtml, courseHtml].every((h) => (h.match(/<meta name="description" content="([^"]*)"/) || [, "x".repeat(999)])[1].length <= 170));
-const unknown = await fetch(base + "/training/course/not-a-course");
+const unknown = await fetch(base + "/training/courses/not-a-course");
 check("unknown public addresses still open the app but aren't indexed", unknown.status === 404 && (await unknown.text()).includes('<meta name="robots" content="noindex">'));
 const slash = await fetch(base + "/about/", { redirect: "manual" });
 check("a trailing slash redirects to the page's address", slash.status === 301 && slash.headers.get("location") === "/about");
@@ -125,7 +129,7 @@ for (const [from, to] of [["/analytics", "/practices/data-intelligence"], ["/ana
   const main = (h) => (h.match(/<main class="gutter" id="main">([\s\S]*?)<\/main>/) || [, ""])[1];
   check("course pages carry their outline in the HTML", /Who should attend/.test(main(courseHtml)) && /Daily outline|Session outline/.test(main(courseHtml)) && /How the course is taught/.test(main(courseHtml)));
   check("the home page carries its content in the HTML", main(homeHtml).length > 500);
-  check("unknown pages are sent without a snapshot", main(await (await fetch(base + "/training/course/not-a-course")).text()) === "");
+  check("unknown pages are sent without a snapshot", main(await (await fetch(base + "/training/courses/not-a-course")).text()) === "");
 }
 check("merged pages are not in the sitemap, their replacements are", !smText.includes("<loc>https://surveyspider.test/analytics</loc>") && !smText.includes("<loc>https://surveyspider.test/resources/articles</loc>") && smText.includes("<loc>https://surveyspider.test/resources</loc>") && (await fetch(base + "/resources/articles/sample")).status === 200);
 {
@@ -675,7 +679,7 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
   const pub = (await Anon.call("GET", "/api/data")).json.schedule, adm = (await Boss.call("GET", "/api/data")).json.schedule;
   check("visitors see upcoming dates only; past and cancelled dates are hidden, administrators see all", pub.map((s) => s.id).sort().join() === "sd1,sd2" && ["sdpast", "sdcan"].every((id) => adm.some((s) => s.id === id)));
   check("online dates carry no city; a blank fee is stored as 'on request'", pub.find((s) => s.id === "sd2").city === "" && pub.find((s) => s.id === "sd2").fee === null);
-  const html = await (await fetch(base + "/training/course/fi-credit")).text();
+  const html = await (await fetch(base + "/training/courses/credit-analysis-techniques-for-the-banking-industry")).text();
   check("the course page tells search engines about each upcoming date (CourseInstance with dates, place and price)", /"@type":"CourseInstance","startDate":"[0-9-]+","endDate":"[0-9-]+","courseMode":"onsite","location":\{"@type":"Place","name":"Accra"/.test(html) && html.includes('"price":2650,"priceCurrency":"USD"') && html.includes('"courseMode":"online"') && !html.includes(iso(-20)));
   check("pages carry breadcrumbs for search engines", html.includes('"@type":"BreadcrumbList"') && html.includes('"name":"Home"'));
   const sent = await Anon.call("PUT", "/api/enquiries/eqsd1", { type: "training", contact: { name: "Delegate", email: "delegate@example.com" }, message: "Register two of us for this date.", details: { service: "Register", sessionId: "sd1", delegates: 2 } });
@@ -683,8 +687,10 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
   check("an unknown course date is not stored on an enquiry", (await Anon.call("PUT", "/api/enquiries/eqsd2", { type: "training", contact: { name: "D", email: "d@example.com" }, message: "Hello there", details: { sessionId: "nope" } })).status === 200 && !("sessionId" in _store().enquiries.eqsd2.details));
   check("administrators can delete course dates", (await Boss.call("DELETE", "/api/schedule/sd2")).status === 204 && !_store().schedule.sd2);
   { const f2 = await (await fetch(base + "/training/finder?area=finance&venue=Accra")).text(), f3 = await (await fetch(base + "/training/finder?area=finance&venue=Accra&month=2027-03")).text();
-    check("course finder views are shareable; more than two filters are kept out of search results, all point to the main finder",
-      !/noindex/.test(f2) && /<meta name="robots" content="noindex, follow">/.test(f3) && f3.includes('<link rel="canonical" href="https://surveyspider.test/training/finder">')); }
+    const f3b = await (await fetch(base + "/training/finder?q=risk&month=2027-03&fee=0-1500")).text(), f3c = await (await fetch(base + "/training/finder?subject=strategy&venue=Accra&month=2027-03")).text();
+    check("course finder views are shareable; more than two filters are kept out of search results and point to the closest hub page",
+      !/noindex/.test(f2) && /<meta name="robots" content="noindex, follow">/.test(f3) && f3.includes('<link rel="canonical" href="https://surveyspider.test/training/finance-investment-and-banking">')
+      && f3b.includes('<link rel="canonical" href="https://surveyspider.test/training/finder">') && f3c.includes('<link rel="canonical" href="https://surveyspider.test/training/leadership-strategy-and-governance/strategy-and-strategic-planning">')); }
   const src = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
   check("the course finder keeps its filters in the address and offers sorting and fee bands", src.includes('const FINDER_URL = { q: "q", group: "area", sub: "subject", venue: "venue"') && src.includes('["date", "Soonest date"], ["fee", "Fee, low to high"], ["title", "Title, A to Z"]') && src.includes("const FINDER_PAGE = 20;"));
   { // course page (training pack, Prompt 5)
@@ -695,8 +701,8 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
     check("the course page never claims accreditation", body.includes("certificate of completion") && body.includes("not an accredited academic qualification") && !/\baccredited (course|programme|training)/i.test(body));
     // run the in-browser PDF writer under Node with stand-ins for the page helpers
     const pdfSrc = src.slice(src.indexOf("  const TEACH_INTRO ="), src.indexOf("  const teachingMethods =")) + src.slice(src.indexOf("  const HELV ="), src.indexOf("\n  }\n", src.indexOf("  function coursePdf(")) + 4);
-    const make = new Function("S", "daysLabel", "catName", "dateRange", "schedVenue", "schedFee", "fmtDay", "todayISO", pdfSrc + "; return { coursePdf, HELV, HELVB, pdfWidth };");
-    const lib = make({ settings: { email: "info@example.test" } }, (c) => `${c.days} days`, (k) => "Subject " + k, (x) => `${x.start} – ${x.end}`, (x) => x.city || "Live online", (x) => (x.fee == null ? "Fee on request" : "US$" + x.fee), (d) => d, () => "2027-01-01");
+    const make = new Function("S", "daysLabel", "catName", "dateRange", "schedVenue", "schedFee", "fmtDay", "todayISO", "courseSlug", pdfSrc + "; return { coursePdf, HELV, HELVB, pdfWidth };");
+    const lib = make({ settings: { email: "info@example.test" } }, (c) => `${c.days} days`, (k) => "Subject " + k, (x) => `${x.start} – ${x.end}`, (x) => x.city || "Live online", (x) => (x.fee == null ? "Fee on request" : "US$" + x.fee), (d) => d, () => "2027-01-01", (id) => id);
     const course = { id: "t-1", title: "Planning (and) Budgets \\ Test", summary: "A summary’s “quotes” – ok.", days: 5, level: "Intermediate", cat: "x", audience: "Managers. ".repeat(40), objectives: Array.from({ length: 12 }, (_, i) => "Objective " + i), outline: Array.from({ length: 5 }, (_, i) => ["Day title " + i, "Topic; ".repeat(30)]) };
     const bytes = lib.coursePdf(course, [{ start: "2027-02-01", end: "2027-02-05", city: "Accra", fee: 2450, status: "open" }, { start: "2027-03-01", end: "2027-03-05", city: "", fee: null, status: "guaranteed" }]);
     const pdf = Buffer.from(bytes).toString("latin1"), xrefAt = Number(pdf.match(/startxref\n(\d+)\n%%EOF\n$/)[1]), entries = pdf.slice(xrefAt).match(/^(\d{10}) 00000 n $/gm).map((l) => Number(l.slice(0, 10)));
@@ -710,27 +716,27 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
   }
   { // subject-area and subject pages (training pack, Prompt 6)
     const get = async (u) => { const r = await fetch(base + u); return { status: r.status, html: await r.text() }; };
-    check("a subject area × venue page doesn't exist with fewer than three upcoming dates there", (await get("/training/area/finance/accra")).status === 404 && !(await (await fetch(base + "/sitemap.xml")).text()).includes("/training/area/finance/accra"));
+    check("a subject area × venue page doesn't exist with fewer than three upcoming dates there", (await get("/training/finance-investment-and-banking/accra")).status === 404 && !(await (await fetch(base + "/sitemaps/categories.xml")).text()).includes("/training/finance-investment-and-banking/accra"));
     await Boss.call("PUT", "/api/schedule/av1", { ...good, courseId: "fi-budgeting", start: iso(40), end: iso(44) });
     await Boss.call("PUT", "/api/schedule/av2", { ...good, courseId: "fi-budgeting", start: iso(50), end: iso(54), status: "cancelled" });
-    check("cancelled dates don't count towards a subject area × venue page", (await get("/training/area/finance/accra")).status === 404);
+    check("cancelled dates don't count towards a subject area × venue page", (await get("/training/finance-investment-and-banking/accra")).status === 404);
     await Boss.call("PUT", "/api/schedule/av2", { ...good, courseId: "fi-budgeting", start: iso(50), end: iso(54) });
-    const av = await get("/training/area/finance/accra");
+    const av = await get("/training/finance-investment-and-banking/accra");
     check("with three upcoming dates the page exists, with its own title, description and breadcrumbs, and is in the sitemap",
       av.status === 200 && av.html.includes("<title>Finance, Investment and Banking courses in Accra | Afrimetrica</title>") && /<meta name="description" content="3 scheduled dates for Finance, Investment and Banking courses in Accra, Ghana, from /.test(av.html)
-      && av.html.includes('"name":"Finance, Investment and Banking","item":"https://surveyspider.test/training/area/finance"') && (await (await fetch(base + "/sitemap.xml")).text()).includes("<loc>https://surveyspider.test/training/area/finance/accra</loc>"));
-    check("other venues, unknown areas and live online stay absent until they have three dates", (await get("/training/area/finance/nairobi")).status === 404 && (await get("/training/area/no-such-area/accra")).status === 404 && (await get("/training/area/finance/online")).status === 404);
+      && av.html.includes('"name":"Finance, Investment and Banking","item":"https://surveyspider.test/training/finance-investment-and-banking"') && (await (await fetch(base + "/sitemaps/categories.xml")).text()).includes("<loc>https://surveyspider.test/training/finance-investment-and-banking/accra</loc>"));
+    check("other venues, unknown areas and live online stay absent until they have three dates", (await get("/training/finance-investment-and-banking/nairobi")).status === 404 && (await get("/training/no-such-area/accra")).status === 404 && (await get("/training/finance-investment-and-banking/online")).status === 404);
     for (const id of ["av1", "av2"]) await Boss.call("DELETE", "/api/schedule/" + id);
-    check("the page disappears again when dates are removed", (await get("/training/area/finance/accra")).status === 404);
+    check("the page disappears again when dates are removed", (await get("/training/finance-investment-and-banking/accra")).status === 404);
     const intro = "Finance courses for treasurers, accountants and finance managers. Every course can run in-house.";
     check("only administrators can change page intros", (await Anon.call("PUT", "/api/pagetext", { key: "area/finance", intro })).status === 403);
     check("page intros must name a real subject area or subject page and stay short",
       (await Boss.call("PUT", "/api/pagetext", { key: "area/nope", intro })).status === 400 && (await Boss.call("PUT", "/api/pagetext", { key: "course/fi-credit", intro })).status === 400 && (await Boss.call("PUT", "/api/pagetext", { key: "area/finance", intro: "x".repeat(701) })).status === 400);
     check("an edited intro is public and becomes the page's description", (await Boss.call("PUT", "/api/pagetext", { key: "area/finance", intro: " " + intro + "\n" })).status === 200
-      && (await Anon.call("GET", "/api/data")).json.pagetext["area/finance"].intro === intro && (await get("/training/area/finance")).html.includes(`<meta name="description" content="${intro}">`));
+      && (await Anon.call("GET", "/api/data")).json.pagetext["area/finance"].intro === intro && (await get("/training/finance-investment-and-banking")).html.includes(`<meta name="description" content="${intro}">`));
     check("an empty intro restores the default", (await Boss.call("PUT", "/api/pagetext", { key: "area/finance", intro: "" })).status === 200 && !("area/finance" in _store().pagetext));
-    const pages = JSON.parse(readFileSync(new URL("../public/pages.json", import.meta.url), "utf8")), areas = pages.filter((x) => /^\/training\/area\/[a-z-]+$/.test(x.path));
-    check("every subject area page lists its courses for the server (pages.json)", areas.length > 5 && areas.every((x) => Array.isArray(x.courses) && x.courses.length > 0) && pages.find((x) => x.path === "/training/area/finance").courses.includes("fi-budgeting"));
+    const pages = JSON.parse(readFileSync(new URL("../public/pages.json", import.meta.url), "utf8")), areas = pages.filter((x) => (x.key || "").startsWith("area/"));
+    check("every subject area page lists its courses for the server (pages.json)", areas.length > 5 && areas.every((x) => Array.isArray(x.courses) && x.courses.length > 0) && pages.find((x) => x.key === "area/finance").courses.includes("fi-budgeting"));
     const cat = src.slice(src.indexOf("  function trArea(g) {"), src.indexOf("  function trVenues() {"));
     check("subject area and subject pages have an editable intro, subject chips, the preset course finder and a FAQ; the venue rule matches the server",
       cat.includes('pageIntro("area/" + g') && cat.includes('pageIntro("subject/" + k') && (cat.match(/presetFilters\(/g) || []).length === 2 && (cat.match(/finderResults\(\)/g) || []).length === 2 && (cat.match(/trainingFaq\(/g) || []).length === 3
@@ -753,7 +759,7 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
     check("a venue's edited text becomes its page description", (await (await fetch(base + "/training/venues/accra")).text()).includes('<meta name="description" content="Synthetic test text.">'));
     for (const k of ["venues/accra", "venues/accra/travel", "online", "online/platform", "online/attendance"]) await put(k, "");
     const pages = JSON.parse(readFileSync(new URL("../public/pages.json", import.meta.url), "utf8")).map((x) => x.path);
-    check("every venue city has its own page, plus the live online page", pages.filter((x) => x.startsWith("/training/venues/")).length === 36 && pages.includes("/training/online") && pages.includes("/training/venues/accra") && pages.includes("/training/venues/san-diego-california"));
+    check("every venue city has its own page, plus the live online page", pages.filter((x) => x.startsWith("/training/venues/")).length === 36 && pages.includes("/training/online-courses") && pages.includes("/training/venues/accra") && pages.includes("/training/venues/san-diego-california"));
     check("each venue has a time zone; online times are shown in the visitor's time too", src.includes('Ghana: "Africa/Accra"') && src.includes('"United States": "America/Los_Angeles"') && src.includes("function yourTime(x)") && src.includes('timeZoneName: "shortOffset"')
       && readFileSync(new URL("../server.mjs", import.meta.url), "utf8").includes('export const ONLINE_TZ = ["Africa/Accra", "Africa/Lagos", "Africa/Johannesburg", "Africa/Nairobi", "Europe/London", "UTC"];') && src.includes('const ONLINE_TZ = ["Africa/Accra", "Africa/Lagos", "Africa/Johannesburg", "Africa/Nairobi", "Europe/London", "UTC"];'));
   }
@@ -785,21 +791,21 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
       body.includes('id="calMonth"') && body.includes('data-act="calPdf"') && body.includes('data-act="calIcsAll"') && body.includes('data-act="calIcs"') && body.includes('data-act="finderRegister"') && body.includes('data-act="calMonthGo"')
       && src.includes('const CAL_URL = { q: "q", group: "area", sub: "subject", venue: "venue", format: "format", days: "days", fee: "fee" };'));
     const c3 = await (await fetch(base + "/training/calendar?area=finance&venue=Accra&month=2027-03")).text(), c1 = await (await fetch(base + "/training/calendar?month=2027-03")).text();
-    check("calendar views with more than two filters stay out of search results and point to the main calendar", /<meta name="robots" content="noindex, follow">/.test(c3) && !/noindex/.test(c1) && c3.includes('<link rel="canonical" href="https://surveyspider.test/training/calendar">'));
+    check("calendar views with more than two filters stay out of search results and point to the closest hub page", /<meta name="robots" content="noindex, follow">/.test(c3) && !/noindex/.test(c1) && c3.includes('<link rel="canonical" href="https://surveyspider.test/training/finance-investment-and-banking">'));
   }
   { // ways to learn (training pack, Prompt 10)
     const pages = JSON.parse(readFileSync(new URL("../public/pages.json", import.meta.url), "utf8")).map((x) => x.path);
-    const hubs = ["classroom-courses", "in-house-training", "3-day-courses", "5-day-courses", "new"];
-    check("each way to learn has its own page: classroom, in-house, 3-day, 5-day and new courses (live online is /training/online)", hubs.every((k) => pages.includes("/training/" + k)) && pages.includes("/training/online"));
-    const r = await fetch(base + "/training/online-courses", { redirect: "manual" });
-    check("/training/online-courses goes to the live online page", r.status === 301 && r.headers.get("location") === "/training/online");
+    const hubs = ["classroom-courses", "in-house-training", "3-day-courses", "5-day-courses", "new-courses"];
+    check("each way to learn has its own page: classroom, in-house, 3-day, 5-day and new courses (live online is /training/online-courses)", hubs.every((k) => pages.includes("/training/" + k)) && pages.includes("/training/online-courses"));
+    const r = await fetch(base + "/training/online", { redirect: "manual" });
+    check("the old /training/online address goes to /training/online-courses", r.status === 301 && r.headers.get("location") === "/training/online-courses");
     const put = (key, intro = "Synthetic hub intro.") => Boss.call("PUT", "/api/pagetext", { key, intro });
     check("the ways-to-learn intros are editable; pages that don't exist are refused", (await put("in-house-training")).status === 200 && (await put("5-day-courses")).status === 200 && (await put("10-day-courses")).status === 400 && (await put("weekend-courses")).status === 400
       && (await (await fetch(base + "/training/in-house-training")).text()).includes('<meta name="description" content="Synthetic hub intro.">'));
     for (const k of ["in-house-training", "5-day-courses"]) await put(k, "");
     const hub = src.slice(src.indexOf("  const HUBS = {"), src.indexOf("  function trHub(key) {"));
     check("each ways-to-learn page has an intro, three points and a preset course finder; there are no 10- or 15-day programme pages",
-      hubs.every((k) => hub.includes(`"${k}": { preset:`)) && (hub.match(/points: \[\[/g) || []).length === 5 && [...hub.matchAll(/points: (\[\[[\s\S]*?\]\]) \}/g)].length >= 0 && !/10-day|15-day/.test(hub)
+      hubs.map((k) => (k === "new-courses" ? "new" : k)).every((k) => hub.includes(`"${k}": { preset:`)) && (hub.match(/points: \[\[/g) || []).length === 5 && [...hub.matchAll(/points: (\[\[[\s\S]*?\]\]) \}/g)].length >= 0 && !/10-day|15-day/.test(hub)
       && src.includes("(!f.fresh || NEW_IDS.includes(c.id))") && src.includes('if (!pm && HUBS[trPart]) { S.catPreset = { ...HUBS[trPart].preset }'));
   }
   { // registration, in-house, brochure and question flows (training pack, Prompt 11)
@@ -835,6 +841,30 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
       flows.includes("Step 1 of 2: Course date and delegates") && flows.includes("Step 2 of 2: Organisation and billing") && flows.includes('data-act="bkAdd"') && (flows.match(/consentBox\(/g) || []).length === 4 && (flows.match(/honeypot\(/g) || []).length === 4
       && src.includes('<a href="#privacy">privacy notice</a>') && flows.includes("No payment is taken on this website") && !/card number|cvv|stripe|paystack/i.test(flows));
     for (const id of ["rg1", "rgfull", "rgcan"]) await Boss.call("DELETE", "/api/schedule/" + id);
+  }
+  { // readable addresses, redirects, breadcrumbs, titles and sitemaps (training pack, Prompt 12)
+    const loc = async (u) => { const r = await fetch(base + u, { redirect: "manual" }); return [r.status, r.headers.get("location")]; };
+    const FI = "/training/courses/credit-analysis-techniques-for-the-banking-industry", FA = "/training/finance-investment-and-banking";
+    const pairs = [["/training/course/fi-credit", FI], ["/training/area/finance", FA], ["/training/subject/strategy", "/training/leadership-strategy-and-governance/strategy-and-strategic-planning"],
+      ["/training/area/finance/accra", FA + "/accra"], ["/training/online", "/training/online-courses"], ["/training/new", "/training/new-courses"], ["/training/courses", "/training/finder"]];
+    const got = await Promise.all(pairs.map(([a]) => loc(a)));
+    check("every old training address redirects permanently to its new readable address", got.every(([s, l], i) => s === 301 && l === pairs[i][1]));
+    check("query strings survive the redirect", (await loc("/training/course/fi-credit?utm_source=x"))[1] === FI + "?utm_source=x");
+    const pages = JSON.parse(readFileSync(new URL("../public/pages.json", import.meta.url), "utf8"));
+    check("training addresses are lowercase and hyphenated, with no codes: courses by title, subject areas and subjects by name",
+      pages.filter((x) => x.path.startsWith("/training")).every((x) => /^\/training(\/[a-z0-9]+(-[a-z0-9]+)*)*$/.test(x.path)) && !pages.some((x) => /\/training\/(course|area|subject)\//.test(x.path))
+      && pages.filter((x) => (x.key || "").startsWith("course/")).length === 107 && pages.filter((x) => (x.key || "").startsWith("course/")).every((x) => x.path.startsWith("/training/courses/")));
+    await Boss.call("PUT", "/api/schedule/u1", { ...good, start: iso(33), end: iso(37) });
+    const ch = await (await fetch(base + FI)).text();
+    check("course pages: title template, the next date in the description, and breadcrumbs for search engines that match the visible trail",
+      ch.includes("<title>Credit Analysis Techniques for the Banking Industry | 5-day course | Afrimetrica</title>") && /<meta name="description" content="Next date: [0-9]{1,2} [A-Z][a-z]{2} [0-9]{4}, Accra\. /.test(ch)
+      && ch.includes(`{"@type":"ListItem","position":2,"name":"Training","item":"https://surveyspider.test/training"}`) && ch.includes(`"name":"Finance, Investment and Banking","item":"https://surveyspider.test${FA}"}`) && ch.includes(`"position":5,"name":"Credit Analysis Techniques for the Banking Industry"`));
+    const smc = await (await fetch(base + "/sitemaps/courses.xml")).text();
+    check("the courses sitemap marks when a course's dates last changed", new RegExp(`<loc>https://surveyspider.test${FI}</loc><lastmod>\\d{4}-\\d{2}-\\d{2}</lastmod>`).test(smc));
+    await Boss.call("DELETE", "/api/schedule/u1");
+    const titled = pages.filter((x) => /^\/training\//.test(x.path) && x.key);
+    check("every training page has a title from its page-type template and a description", titled.every((x) => / \| Afrimetrica( Executive Education)?$/.test(x.title) && (x.description || "").length > 40));
+    check("the training mega-menu lists each subject area with its subjects, plus the ways to learn", src.includes('<div class="tr-mega">') && src.includes('<a class="tr-mega-h" href="#training/${areaSlug(g)}">') && src.includes('href="#training/${subjectPub(k)}"') && src.includes('<li><a href="#training/in-house-training">In-house training</a></li>'));
   }
   const { sampleSchedule } = await import("../scripts/seed-sample-schedule.mjs"), smp = sampleSchedule(new Date("2027-01-01T00:00:00Z"));
   check("the sample seed has 24 dates for 6 courses in 4 venues within six months, all marked as sample data", smp.length === 24 && new Set(smp.map((s) => s.courseId)).size === 6 && new Set(smp.map((s) => s.city || "online")).size === 4 && smp.every((s) => s.sample && s.start > "2027-01-01" && s.end < "2027-07-01"));

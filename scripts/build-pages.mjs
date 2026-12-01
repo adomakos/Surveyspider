@@ -32,14 +32,19 @@ while (queue.length) {
     links: [...document.querySelectorAll('a[href^="#"], a[href^="/"]')].map((a) => a.getAttribute("href")),
     // The page's main content as rendered, so the server can send it in the HTML (search engines see it without running scripts).
     html: (() => { const m = document.querySelector("#main").cloneNode(true); m.querySelectorAll("script, template").forEach((x) => x.remove()); return m.innerHTML.replace(/\s+\n/g, "\n"); })(),
-    courses: [...new Set([...document.querySelectorAll('#main a[href*="training/course/"]')].map((a) => a.getAttribute("href").replace(/^#/, "/")))],
+    courses: [...new Set([...document.querySelectorAll('#main a[href*="training/courses/"]')].map((a) => a.getAttribute("href").replace(/^#/, "/")))],
     // A subject area lists every course id it holds, so the server can tell which subject-area × venue pages have dates.
     areaCourses: document.querySelector("#main [data-area-courses]")?.dataset.areaCourses || "",
+    // What the page shows (course/<id>, area/<id>, subject/<id>, venues/<city>, online...) and its visible breadcrumb trail.
+    key: document.querySelector("#main [data-page-key]")?.dataset.pageKey || "",
+    crumbs: [...document.querySelectorAll("#main nav.crumbs a")].map((a) => [a.textContent.replace(/\s+/g, " ").trim(), a.getAttribute("href").replace(/^#/, "/")]),
   }));
   const entry = { path: "/" + k, title: info.title, description: info.description, h1: info.h1 };
   // A subject with a single course mostly repeats that course's page: point search engines to the course instead.
-  if (k.startsWith("training/subject/") && info.courses.length === 1) entry.canonical = info.courses[0];
-  if (k.startsWith("training/area/") && info.areaCourses) entry.courses = info.areaCourses.split(",");
+  if (info.key.startsWith("subject/") && info.courses.length === 1) entry.canonical = info.courses[0];
+  if (info.areaCourses) entry.courses = info.areaCourses.split(",");
+  if (info.key) entry.key = info.key;
+  if (info.crumbs.length) entry.crumbs = info.crumbs;
   // The approach page appears under both About and Research & Advisory; About is the main one.
   if (k === "consultancy/approach") entry.canonical = "/about/approach";
   // About and Executive Education both explain certificates of completion; the Executive Education page is the fuller one.

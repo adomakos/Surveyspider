@@ -85,6 +85,17 @@ const VENDOR_DIR = path.join(here, "public", "vendor");
 const VENDOR = new Map(existsSync(VENDOR_DIR) ? readdirSync(VENDOR_DIR).filter((f) => /^[a-z0-9.-]+\.js$/.test(f)).map((f) => [f, readFileSync(path.join(VENDOR_DIR, f))]) : []);
 // Public pages with real addresses, for search engines (written by scripts/build-pages.mjs; see that file).
 const PAGES = new Map((existsSync(path.join(here, "public", "pages.json")) ? JSON.parse(readFileSync(path.join(here, "public", "pages.json"), "utf8")) : [{ path: "/" }]).map((p) => [p.path, p]));
+// Training pages carry a key (course/<id>, area/<id>, subject/<id>, venues/<city>, online, ...) written by
+// scripts/build-pages.mjs, so the server can find a page by what it shows rather than by its address.
+const KEY_PATH = new Map([...PAGES.values()].filter((p) => p.key).map((p) => [p.key, p.path]));
+const COURSE_PAGES = new Map([...PAGES.values()].filter((p) => (p.key || "").startsWith("course/")).map((p) => [p.key.slice(7), p]));
+// Old training addresses (before the readable ones) → the page that replaced them; 301.
+const OLD_TRAINING = new Map([...KEY_PATH].flatMap(([k, path]) => { const [a, b] = k.split("/");
+  return a === "course" ? [[`/training/course/${b}`, path]] : a === "area" ? [[`/training/area/${b}`, path]] : a === "subject" ? [[`/training/subject/${b}`, path]] : k === "online" ? [["/training/online", path]] : k === "new" ? [["/training/new", path]] : []; }));
+function oldTrainingRedirect(pathname) {
+  if (OLD_TRAINING.has(pathname)) return OLD_TRAINING.get(pathname);
+  const m = pathname.match(/^\/training\/area\/([a-z0-9-]+)\/([a-z0-9-]+)$/); return m && KEY_PATH.has("area/" + m[1]) ? `${KEY_PATH.get("area/" + m[1])}/${m[2]}` : null;
+}
 // Each public page's main content as the browser renders it (written with pages.json by scripts/build-pages.mjs), sent in
 // the HTML so search engines and slow phones see the page before the script runs; the script then draws it as usual.
 // Used only while they were made from this exact index.html, so an out-of-date snapshot is never shown.
@@ -106,8 +117,8 @@ const MERGED_PAGES = { "/analytics": "/practices/data-intelligence", "/resources
   // One Monitoring and evaluation service (under Research & Evaluation); units with their own top menu.
   "/analytics/service/mel": "/consultancy/service/mel", "/consultancy/service/evaluations": "/consultancy/service/mel",
   "/practices/executive-education": "/training", "/practices/digital-solutions": "/surveys",
-  // The training pack's /online-courses address: the live online page is /training/online.
-  "/training/online-courses": "/training/online" };
+  // /training/courses/<course> has no list page of its own: the course finder is the list.
+  "/training/courses": "/training/finder" };
 const SOCIAL = existsSync(path.join(here, "public", "social.jpg")) ? readFileSync(path.join(here, "public", "social.jpg")) : null;
 const DEFAULT_TITLE = "Afrimetrica — Data, Research, Advisory and Executive Education";
 const DEFAULT_DESC = "An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.";
@@ -126,7 +137,8 @@ function courseInstances(courseId) {
 function breadcrumbLd(info, base) {
   if (!info.path || info.path === "/" || !info.h1) return null;
   const parts = info.path.split("/").filter(Boolean), items = [{ name: "Home", item: base + "/" }];
-  for (let i = 1; i < parts.length; i++) { const pth = "/" + parts.slice(0, i).join("/"), pg = PAGES.get(pth); if (pg && pg.h1 && !pg.canonical) items.push({ name: pg.h1, item: base + pth }); }
+  if (Array.isArray(info.crumbs) && info.crumbs.length) { for (const [name, href] of info.crumbs) if (/^\/[a-z0-9/-]*$/.test(href) && href !== info.path) items.push({ name, item: base + href }); }
+  else for (let i = 1; i < parts.length; i++) { const pth = "/" + parts.slice(0, i).join("/"), pg = PAGES.get(pth); if (pg && pg.h1 && !pg.canonical) items.push({ name: pg.h1, item: base + pth }); }
   items.push({ name: info.h1, item: base + info.path });
   return { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.name, item: x.item })) };
 }
@@ -147,22 +159,43 @@ function areaVenues(areaPath) {
   return out;
 }
 function areaVenuePage(pathname) {
-  const m = pathname.match(/^\/training\/area\/([a-z0-9-]+)\/([a-z0-9-]+)$/); if (!m) return null;
-  const areaPath = `/training/area/${m[1]}`, area = PAGES.get(areaPath), v = area && areaVenues(areaPath).get(m[2]); if (!v) return null;
+  const m = pathname.match(/^\/training\/([a-z0-9-]+)\/([a-z0-9-]+)$/); if (!m || PAGES.has(pathname)) return null;
+  const areaPath = `/training/${m[1]}`, area = PAGES.get(areaPath); if (!area || !(area.key || "").startsWith("area/")) return null;
+  const v = areaVenues(areaPath).get(m[2]); if (!v) return null;
   const name = area.h1, where = v.slug === "online" ? "live online" : `in ${v.city}`, place = v.slug === "online" ? "live online with a trainer" : `in ${v.city}${v.country && v.country !== v.city ? ", " + v.country : ""}`;
   const fmt = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-  return { path: pathname, h1: `${name} courses ${where}`, title: `${name} courses ${where} | Afrimetrica`,
+  return { path: pathname, h1: `${name} courses ${where}`, title: `${name} courses ${where} | Afrimetrica`, crumbs: [["Training", "/training"], [name, areaPath]],
     description: `${v.dates.length} scheduled dates for ${name} courses ${place}, from ${fmt(v.dates[0].start)}. Register, or ask about in-house training.` };
 }
-const areaVenuePaths = () => [...PAGES.keys()].filter((p) => /^\/training\/area\/[a-z0-9-]+$/.test(p)).flatMap((p) => [...areaVenues(p).keys()].map((k) => `${p}/${k}`));
+const areaVenuePaths = () => [...KEY_PATH].filter(([k]) => k.startsWith("area/")).flatMap(([, p]) => [...areaVenues(p).keys()].map((k) => `${p}/${k}`));
 // An intro edited in Admin → Page intros replaces the description of its subject-area or subject page.
-const withPageText = (info) => { const k = info && info.path && info.path.replace(/^\/training\//, ""), x = k && db.pagetext && db.pagetext[k]; return x && x.intro ? { ...info, description: x.intro } : info; };
+const withPageText = (info) => { const x = info && info.key && db.pagetext && db.pagetext[info.key]; return x && x.intro ? { ...info, description: x.intro } : info; };
+// Course pages: the description says when and where the next date is, from the live course dates.
+function withNextDate(info) {
+  if (!info || !(info.key || "").startsWith("course/")) return info;
+  const today = todayIso(), x = Object.values(db.schedule || {}).filter((s) => s.courseId === info.key.slice(7) && !(s.sample && process.env.RENDER) && s.status !== "cancelled" && s.status !== "full" && (s.end || s.start) >= today).sort((a, b) => a.start.localeCompare(b.start))[0];
+  if (!x) return info;
+  const day = new Date(x.start + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return { ...info, description: `Next date: ${day}, ${x.format === "online" ? "live online" : x.city}. ${info.description || ""}` };
+}
+// Filtered course finder and calendar views with more than two filters point search engines to the closest hub page.
+function closestHub(sp) {
+  const at = (k) => KEY_PATH.get(k), sub = sp.get("subject"), area = sp.get("area"), venue = String(sp.get("venue") || ""), city = venue && slugify(venue.split(",")[0]), fmt = sp.get("format"), days = sp.get("days");
+  if (sub && at("subject/" + sub)) return at("subject/" + sub);
+  if (area && at("area/" + area)) { const p = at("area/" + area), v = venue === "Live online" ? "online" : city; return v && areaVenues(p).has(v) ? `${p}/${v}` : p; }
+  if (venue === "Live online" || fmt === "Live online") return at("online") || "/training/finder";
+  if (city && at("venues/" + city)) return at("venues/" + city);
+  if (fmt === "Classroom" && at("classroom-courses")) return at("classroom-courses");
+  if (fmt === "In-house" && at("in-house-training")) return at("in-house-training");
+  if (days && at(`${days}-day-courses`)) return at(`${days}-day-courses`);
+  return null;
+}
 function pageHtml(info, base, known) {
   const url = base + info.path, title = info.title || DEFAULT_TITLE;
   const desc = shorten(info.description && info.description !== DEFAULT_DESC ? info.description : info.h1 && info.path !== "/" ? `${info.h1}. ${DEFAULT_DESC}` : DEFAULT_DESC);
   const org = { "@type": "Organization", name: "Afrimetrica", url: base + "/", logo: base + "/photos/logo-full.webp", description: DEFAULT_DESC, email: (db.settings && db.settings.email) || CONTACT_EMAIL, contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: (db.settings && db.settings.email) || CONTACT_EMAIL } };
   const ld = info.path === "/" ? { "@context": "https://schema.org", "@graph": [org, { "@type": "WebSite", name: "Afrimetrica", url: base + "/" }] }
-    : info.path.startsWith("/training/course/") ? { "@context": "https://schema.org", "@type": "Course", name: info.h1 || title, description: desc, url, provider: org, ...courseInstances(info.path.split("/")[3]) } : null;
+    : (info.key || "").startsWith("course/") ? { "@context": "https://schema.org", "@type": "Course", name: info.h1 || title, description: desc, url, provider: org, ...courseInstances(info.key.slice(7)) } : null;
   const crumbs = breadcrumbLd(info, base);
   const head = (staging() ? `<meta name="robots" content="noindex, nofollow">` : info.noindex ? `<meta name="robots" content="noindex, follow">` : "") + (known ? `<link rel="canonical" href="${attr(info.canonical ? base + info.canonical : url)}">` : `<meta name="robots" content="noindex"><meta name="afrimetrica-status" content="not-found">`) +
     `<meta property="og:type" content="website"><meta property="og:site_name" content="Afrimetrica"><meta property="og:title" content="${attr(title)}"><meta property="og:description" content="${attr(desc)}"><meta property="og:url" content="${attr(url)}">` +
@@ -640,7 +673,7 @@ const ENQUIRY_TYPES = ["analytics", "consultancy", "contact", "training", "maili
 // Training leads (training pack, Prompt 11): booking = registration for a course date (one record per booking, with its
 // delegates); inhouse = in-house request; brochure = brochure download; question = a question from a course page.
 const LEAD_TYPES = ["booking", "inhouse", "brochure", "question"];
-const isCatalogueCourse = (id) => typeof id === "string" && /^[a-z0-9-]{2,60}$/.test(id) && (PAGES.has("/training/course/" + id) || !!(db.courses && db.courses[id]));
+const isCatalogueCourse = (id) => typeof id === "string" && /^[a-z0-9-]{2,60}$/.test(id) && (COURSE_PAGES.has(id) || !!(db.courses && db.courses[id]));
 // Where an enquiry came from: the page path, the referring site and any utm_* campaign tags of the visit.
 function cleanSource(s) {
   if (!isObj(s)) return null;
@@ -1026,7 +1059,7 @@ async function handleApi(req, res, url) {
     if (m === "PUT") {
       const b = await readBody(req, 10_000); if (!isObj(b)) return fail(res, 400, "invalid_argument", "Invalid course date.");
       const r = cleanSchedule(b, id); if (r.error) return fail(res, 400, "invalid_argument", r.error);
-      if (!PAGES.has("/training/course/" + r.value.courseId) && !db.courses[r.value.courseId]) return fail(res, 400, "invalid_argument", "That course isn't in the catalogue.");
+      if (!isCatalogueCourse(r.value.courseId)) return fail(res, 400, "invalid_argument", "That course isn't in the catalogue.");
       db.schedule[id] = { ...r.value, createdAt: (db.schedule[id] && db.schedule[id].createdAt) || Date.now() }; persist(); return send(res, 200, { ok: true });
     }
   }
@@ -1094,7 +1127,7 @@ async function handleApi(req, res, url) {
       persist();
       const q = db.enquiries[id];
       if (q.type === "mailing") { q.status = "subscribed"; q.consentAt = Date.now(); persist(); }
-      const ref = (q.type === "booking" ? "B-" : "E-") + id.slice(-8).toUpperCase(), courseTitle = (cid) => ((PAGES.get("/training/course/" + cid) || {}).h1 || (db.courses[cid] || {}).title || cid);
+      const ref = (q.type === "booking" ? "B-" : "E-") + id.slice(-8).toUpperCase(), courseTitle = (cid) => ((COURSE_PAGES.get(cid) || {}).h1 || (db.courses[cid] || {}).title || cid);
       const when = (x) => `${x.start}${x.end && x.end !== x.start ? " to " + x.end : ""}${x.startTime ? ", " + x.startTime + (x.endTime ? "-" + x.endTime : "") : ""}, ${x.format === "online" ? "live online" : x.city + (x.country && x.country !== x.city ? ", " + x.country : "")}`;
       if (q.type === "booking") bookingAck(req, q, ref, courseTitle(q.details.courseId), when(db.schedule[q.details.sessionId]));
       else if (q.type !== "brochure") ackSender(req, q.contact.email, q.type === "inhouse" ? "in-house training request" : q.type === "question" ? "question" : "enquiry", ref, q.type === "mailing" ? id : null);
@@ -1132,9 +1165,8 @@ async function handleApi(req, res, url) {
     const b = await readBody(req, 10_000), key = isObj(b) ? String(b.key || "") : "";
     // area/<slug>, subject/<slug>, venues/<city> (why train here) and venues/<city>/travel, online and online/<section>
     // ...and the ways-to-learn pages: classroom-courses, in-house-training, 3-day-courses, 5-day-courses, new
-    const km = key.match(/^(?:(area|subject|venues)\/([a-z0-9-]{1,60})(\/travel)?|online(\/(?:platform|timetable|materials|attendance))?|(classroom-courses|in-house-training|[0-9]{1,2}-day-courses|new))$/);
-    const pagePath = km ? (km[1] ? `/training/${km[1]}/${km[2]}` : km[5] ? `/training/${km[5]}` : "/training/online") : "";
-    if (!km || (km[3] && km[1] !== "venues") || !PAGES.has(pagePath)) return fail(res, 400, "invalid_argument", "That page doesn't exist.");
+    const km = key.match(/^((?:area|subject|venues)\/[a-z0-9-]{1,60}|online|classroom-courses|in-house-training|[0-9]{1,2}-day-courses|new)(?:\/(travel|platform|timetable|materials|attendance))?$/);
+    if (!km || !KEY_PATH.has(km[1]) || (km[2] && !(km[2] === "travel" ? km[1].startsWith("venues/") : km[1] === "online"))) return fail(res, 400, "invalid_argument", "That page doesn't exist.");
     const intro = String(b.intro || "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim();
     if (intro.length > 700) return fail(res, 400, "invalid_argument", "Keep the intro under 700 characters (two or three sentences).");
     db.pagetext = db.pagetext || {};
@@ -1297,7 +1329,17 @@ export const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith("/photos/") && PHOTOS.has(url.pathname.slice(8))) { res.writeHead(200, { "Content-Type": "image/webp", "Cache-Control": "public, max-age=86400" }); return res.end(PHOTOS.get(url.pathname.slice(8))); }
     if (req.method === "GET" && url.pathname === "/robots.txt" && staging()) { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-cache" }); return res.end("User-agent: *\nDisallow: /\n"); }
     if (req.method === "GET" && url.pathname === "/robots.txt") { res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" }); return res.end(`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /auth/\n\nSitemap: ${baseUrl(req)}/sitemap.xml\n`); }
-    if (req.method === "GET" && url.pathname === "/sitemap.xml") { const b = baseUrl(req); res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" }); return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...[...PAGES.values()].filter((p) => !p.canonical).map((p) => p.path), ...areaVenuePaths()].map((p) => `<url><loc>${attr(b + p)}</loc></url>`).join("\n")}\n</urlset>\n`); }
+    // Sitemaps: an index and four lists, built on each request from the page list and the live course dates, so
+    // subject-area × venue pages appear and disappear as dates change. Course pages carry the date their dates changed.
+    if (req.method === "GET" && (url.pathname === "/sitemap.xml" || /^\/sitemaps\/(courses|categories|venues|pages)\.xml$/.test(url.pathname))) {
+      const b = baseUrl(req), pages = [...PAGES.values()].filter((p) => !p.canonical), group = (p) => { const k = p.key || ""; return k.startsWith("course/") ? "courses" : k.startsWith("area/") || k.startsWith("subject/") ? "categories" : k.startsWith("venues/") || k === "online" || p.path.startsWith("/training/venue") ? "venues" : "pages"; };
+      const lastmod = (p) => { if (!(p.key || "").startsWith("course/")) return ""; const ts = Object.values(db.schedule || {}).filter((x) => x.courseId === p.key.slice(7) && !(x.sample && process.env.RENDER)).map((x) => x.updatedAt || x.createdAt || 0); const m = ts.length ? Math.max(...ts) : 0; return m ? `<lastmod>${new Date(m).toISOString().slice(0, 10)}</lastmod>` : ""; };
+      res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300" });
+      if (url.pathname === "/sitemap.xml") return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["courses", "categories", "venues", "pages"].map((s) => `<sitemap><loc>${attr(b)}/sitemaps/${s}.xml</loc></sitemap>`).join("\n")}\n</sitemapindex>\n`);
+      const which = url.pathname.slice(10, -4), list = pages.filter((p) => group(p) === which).map((p) => `<url><loc>${attr(b + p.path)}</loc>${lastmod(p)}</url>`);
+      if (which === "categories") list.push(...areaVenuePaths().map((p) => `<url><loc>${attr(b + p)}</loc></url>`));
+      return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${list.join("\n")}\n</urlset>\n`);
+    }
     if (url.pathname === "/social.jpg" && SOCIAL) { res.writeHead(200, { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400" }); return res.end(SOCIAL); }
     if (url.pathname.startsWith("/fonts/") && FONTS.has(url.pathname.slice(7))) { res.writeHead(200, { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=31536000, immutable" }); return res.end(FONTS.get(url.pathname.slice(7))); }
     if (url.pathname.startsWith("/vendor/") && VENDOR.has(url.pathname.slice(8))) { res.writeHead(200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "public, max-age=86400" }); return res.end(VENDOR.get(url.pathname.slice(8))); }
@@ -1317,6 +1359,7 @@ export const server = http.createServer(async (req, res) => {
       const low = url.pathname.toLowerCase().replace(/\/+$/, "") || "/";
       if ((req.method === "GET" || req.method === "HEAD") && ALIASES[low]) { res.writeHead(301, { Location: ALIASES[low] + url.search }); return res.end(); }
       if ((req.method === "GET" || req.method === "HEAD") && low !== url.pathname && (PAGES.has(low) || MERGED_PAGES[low])) { res.writeHead(301, { Location: (MERGED_PAGES[low] || low) + url.search }); return res.end(); } }
+    { const to = (req.method === "GET" || req.method === "HEAD") && oldTrainingRedirect(url.pathname.replace(/\/+$/, "")); if (to) { res.writeHead(301, { Location: to + url.search }); return res.end(); } }
     if ((req.method === "GET" || req.method === "HEAD") && MERGED_PAGES[url.pathname.replace(/\/+$/, "")]) { res.writeHead(301, { Location: MERGED_PAGES[url.pathname.replace(/\/+$/, "")] + url.search }); return res.end(); }
     if (req.method === "GET" && url.pathname.length > 1 && url.pathname.endsWith("/") && PAGES.has(url.pathname.replace(/\/+$/, ""))) { res.writeHead(301, { Location: url.pathname.replace(/\/+$/, "") + url.search }); return res.end(); }
     if (req.method === "GET" && /^\/s\/[A-Za-z0-9_-]{1,120}$/.test(url.pathname)) {
@@ -1333,14 +1376,15 @@ export const server = http.createServer(async (req, res) => {
       { const rg = url.pathname.match(/^\/training\/register\/([A-Za-z0-9_.~:@+-]{1,120})(\/done)?$/), ih = url.pathname.match(/^\/training\/in-house-request\/([a-z0-9-]{2,60})$/);
         if (rg) return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: rg[2] ? "Registration received | Afrimetrica" : "Register for a course | Afrimetrica", h1: "Register for a course", noindex: true }, baseUrl(req), true));
         if (url.pathname === "/training/in-house-request") return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: "Request in-house training | Afrimetrica", canonical: "/training/in-house-training", noindex: true }, baseUrl(req), true));
-        if (ih && isCatalogueCourse(ih[1])) return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: `Request in-house training: ${(PAGES.get("/training/course/" + ih[1]) || {}).h1 || ih[1]} | Afrimetrica`, noindex: true, canonical: "/training/in-house-training" }, baseUrl(req), true)); }
+        if (ih && isCatalogueCourse(ih[1])) return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: `Request in-house training: ${(COURSE_PAGES.get(ih[1]) || {}).h1 || ih[1]} | Afrimetrica`, noindex: true, canonical: "/training/in-house-training" }, baseUrl(req), true)); }
       const av = areaVenuePage(url.pathname);
       if (av) return sendPage(req, res, 200, pageHtml(av, baseUrl(req), true));
       const known = PAGES.has(url.pathname);
       // Course finder views with more than two filters: shareable, but search engines index the main finder instead.
       // The same for the training calendar (its month menu counts as a filter).
       const filters = url.pathname === "/training/finder" || url.pathname === "/training/calendar" ? ["q", "area", "subject", "venue", "format", "month", "days", "fee"].filter((k) => url.searchParams.get(k)).length : 0;
-      return sendPage(req, res, known ? 200 : 404, pageHtml(known ? { ...withPageText(PAGES.get(url.pathname)), ...(filters > 2 ? { noindex: true } : {}) } : { path: url.pathname }, baseUrl(req), known));
+      const hub = filters > 2 ? closestHub(url.searchParams) : null;
+      return sendPage(req, res, known ? 200 : 404, pageHtml(known ? { ...withNextDate(withPageText(PAGES.get(url.pathname))), ...(filters > 2 ? { noindex: true, ...(hub ? { canonical: hub } : {}) } : {}) } : { path: url.pathname }, baseUrl(req), known));
     }
     // Anything else a browser asks for gets the site with a "page not found" message (still a 404).
     if (req.method === "GET" && !/\.[a-z0-9]{2,5}$/i.test(url.pathname) && !url.pathname.startsWith("/api/")) { res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(pageHtml({ path: url.pathname }, baseUrl(req), false)); }
