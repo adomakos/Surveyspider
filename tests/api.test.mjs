@@ -757,6 +757,36 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
     check("each venue has a time zone; online times are shown in the visitor's time too", src.includes('Ghana: "Africa/Accra"') && src.includes('"United States": "America/Los_Angeles"') && src.includes("function yourTime(x)") && src.includes('timeZoneName: "shortOffset"')
       && readFileSync(new URL("../server.mjs", import.meta.url), "utf8").includes('export const ONLINE_TZ = ["Africa/Accra", "Africa/Lagos", "Africa/Johannesburg", "Africa/Nairobi", "Europe/London", "UTC"];') && src.includes('const ONLINE_TZ = ["Africa/Accra", "Africa/Lagos", "Africa/Johannesburg", "Africa/Nairobi", "Europe/London", "UTC"];'));
   }
+  { // training calendar (training pack, Prompt 8)
+    const icsSrc = src.slice(src.indexOf("  function buildIcs("), src.indexOf("  function icsFor("));
+    const { buildIcs } = new Function(icsSrc + "; return { buildIcs };")();
+    const ics = buildIcs([
+      { uid: "a@afrimetrica.com", title: "Leading teams, change; and \\ more", location: "Nairobi, Kenya", start: "2027-03-01", end: "2027-03-05", startTime: "09:00", endTime: "16:30", offsetMin: 180, confirmed: true, url: "https://www.afrimetrica.com/training/course/x", description: "A long description ".repeat(10) },
+      { uid: "b@afrimetrica.com", title: "All-day course", location: "Live online", start: "2027-04-28", end: "2027-04-30", startTime: "", endTime: "", offsetMin: 0, confirmed: false, url: "https://www.afrimetrica.com/training/course/y", description: "No times" },
+    ], Date.UTC(2027, 0, 1));
+    const lines = ics.split("\r\n");
+    check("calendar files (.ics) are valid iCalendar: CRLF lines folded at 75 octets, escaped text, one event per date",
+      ics.startsWith("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n") && ics.endsWith("END:VCALENDAR\r\n") && !/[^\r]\n/.test(ics) && lines.every((l) => Buffer.byteLength(l) <= 75) && (ics.match(/BEGIN:VEVENT/g) || []).length === 2
+      && ics.includes("SUMMARY:Leading teams\\, change\\; and \\\\ more") && ics.includes("DTSTAMP:20270101T000000Z"));
+    check("dates with times are converted from the venue's time zone to UTC and repeat daily for the length of the course",
+      ics.includes("DTSTART:20270301T060000Z") && ics.includes("DTEND:20270301T133000Z") && ics.includes("RRULE:FREQ=DAILY;COUNT=5") && ics.includes("STATUS:CONFIRMED"));
+    check("dates without times are all-day events ending the day after the last day, marked tentative until guaranteed",
+      ics.includes("DTSTART;VALUE=DATE:20270428") && ics.includes("DTEND;VALUE=DATE:20270501") && ics.includes("STATUS:TENTATIVE"));
+    const pdfAll = src.slice(src.indexOf("  const HELV ="), src.indexOf("\n  }\n", src.indexOf("  function coursePdf(")) + 4);
+    const mk = new Function("S", "monthName", "schedCourse", "dateRange", "schedVenue", "schedFee", "schedTime", "fmtDay", "todayISO", pdfAll + "; return { calendarPdf };");
+    const cal = mk({ settings: {} }, (m) => ({ "2027-03": "March 2027", "2027-04": "April 2027" })[m], (id) => ({ id, title: "Course " + id }), (x) => x.start, (x) => x.city || "Live online", () => "US$1,000", () => "", (d) => d, () => "2027-01-01");
+    const rows = Array.from({ length: 120 }, (_, i) => ({ id: "r" + i, courseId: "c" + i, start: i < 60 ? "2027-03-10" : "2027-04-10", city: "Accra", status: "open" }));
+    const cpdf = Buffer.from(cal.calendarPdf(rows, "Finance")).toString("latin1"), xAt = Number(cpdf.match(/startxref\n(\d+)\n%%EOF\n$/)[1]);
+    check("the calendar PDF lists the filtered dates under month headings, over as many pages as it needs, and is well formed",
+      cpdf.includes("(MARCH 2027)") && cpdf.includes("(APRIL 2027)") && cpdf.includes("(Course c119)") && cpdf.includes("120 scheduled dates \xb7 Finance") && Number(cpdf.match(/\/Count (\d+)/)[1]) > 2
+      && cpdf.slice(xAt).match(/^(\d{10}) 00000 n $/gm).map((l) => Number(l.slice(0, 10))).every((o, i) => cpdf.startsWith(`${i + 1} 0 obj`, o)));
+    const body = src.slice(src.indexOf("  function calResults() {"), src.indexOf("  const calSubOptions ="));
+    check("the calendar shows one month at a time with a month jump menu, PDF and .ics downloads, and Register and Add to my calendar on each date",
+      body.includes('id="calMonth"') && body.includes('data-act="calPdf"') && body.includes('data-act="calIcsAll"') && body.includes('data-act="calIcs"') && body.includes('data-act="finderRegister"') && body.includes('data-act="calMonthGo"')
+      && src.includes('const CAL_URL = { q: "q", group: "area", sub: "subject", venue: "venue", format: "format", days: "days", fee: "fee" };'));
+    const c3 = await (await fetch(base + "/training/calendar?area=finance&venue=Accra&month=2027-03")).text(), c1 = await (await fetch(base + "/training/calendar?month=2027-03")).text();
+    check("calendar views with more than two filters stay out of search results and point to the main calendar", /<meta name="robots" content="noindex, follow">/.test(c3) && !/noindex/.test(c1) && c3.includes('<link rel="canonical" href="https://surveyspider.test/training/calendar">'));
+  }
   const { sampleSchedule } = await import("../scripts/seed-sample-schedule.mjs"), smp = sampleSchedule(new Date("2027-01-01T00:00:00Z"));
   check("the sample seed has 24 dates for 6 courses in 4 venues within six months, all marked as sample data", smp.length === 24 && new Set(smp.map((s) => s.courseId)).size === 6 && new Set(smp.map((s) => s.city || "online")).size === 4 && smp.every((s) => s.sample && s.start > "2027-01-01" && s.end < "2027-07-01"));
   check("the sample seed refuses to run on the live server", /RENDER \|\| process\.env\.NODE_ENV === "production"/.test(readFileSync(new URL("../scripts/seed-sample-schedule.mjs", import.meta.url), "utf8")) && /!\(x\.sample && process\.env\.RENDER\)/.test(readFileSync(new URL("../server.mjs", import.meta.url), "utf8")));

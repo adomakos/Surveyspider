@@ -625,7 +625,7 @@
  {
   "path": "/training/calendar",
   "title": "Training calendar | Afrimetrica",
-  "description": "Every scheduled course date, month by month. Any course can also run on other dates, live online or in-house.",
+  "description": "Every scheduled course date, month by month. Dates and times are in each venue's local time. Any course can also run on other dates, live online or in-house.",
   "h1": "Training calendar"
  },
  {

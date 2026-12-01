@@ -1261,7 +1261,8 @@ export const server = http.createServer(async (req, res) => {
       if (av) return sendPage(req, res, 200, pageHtml(av, baseUrl(req), true));
       const known = PAGES.has(url.pathname);
       // Course finder views with more than two filters: shareable, but search engines index the main finder instead.
-      const filters = url.pathname === "/training/finder" ? ["q", "area", "subject", "venue", "format", "month", "days", "fee"].filter((k) => url.searchParams.get(k)).length : 0;
+      // The same for the training calendar (its month menu counts as a filter).
+      const filters = url.pathname === "/training/finder" || url.pathname === "/training/calendar" ? ["q", "area", "subject", "venue", "format", "month", "days", "fee"].filter((k) => url.searchParams.get(k)).length : 0;
       return sendPage(req, res, known ? 200 : 404, pageHtml(known ? { ...withPageText(PAGES.get(url.pathname)), ...(filters > 2 ? { noindex: true } : {}) } : { path: url.pathname }, baseUrl(req), known));
     }
     // Anything else a browser asks for gets the site with a "page not found" message (still a 404).
