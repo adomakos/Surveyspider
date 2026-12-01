@@ -105,7 +105,9 @@ const MERGED_PAGES = { "/analytics": "/practices/data-intelligence", "/resources
   "/about/mission": "/about", "/about/vision": "/about", "/about/organisation": "/about", "/resources/testimonials": "/resources",
   // One Monitoring and evaluation service (under Research & Evaluation); units with their own top menu.
   "/analytics/service/mel": "/consultancy/service/mel", "/consultancy/service/evaluations": "/consultancy/service/mel",
-  "/practices/executive-education": "/training", "/practices/digital-solutions": "/surveys" };
+  "/practices/executive-education": "/training", "/practices/digital-solutions": "/surveys",
+  // The training pack's /online-courses address: the live online page is /training/online.
+  "/training/online-courses": "/training/online" };
 const SOCIAL = existsSync(path.join(here, "public", "social.jpg")) ? readFileSync(path.join(here, "public", "social.jpg")) : null;
 const DEFAULT_TITLE = "Afrimetrica — Data, Research, Advisory and Executive Education";
 const DEFAULT_DESC = "An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.";
@@ -1060,8 +1062,9 @@ async function handleApi(req, res, url) {
     if (!me.isAdmin) return fail(res, 403, "invalid_argument", "Only site administrators can change page intros.");
     const b = await readBody(req, 10_000), key = isObj(b) ? String(b.key || "") : "";
     // area/<slug>, subject/<slug>, venues/<city> (why train here) and venues/<city>/travel, online and online/<section>
-    const km = key.match(/^(?:(area|subject|venues)\/([a-z0-9-]{1,60})(\/travel)?|online(\/(?:platform|timetable|materials|attendance))?)$/);
-    const pagePath = km ? (km[1] ? `/training/${km[1]}/${km[2]}` : "/training/online") : "";
+    // ...and the ways-to-learn pages: classroom-courses, in-house-training, 3-day-courses, 5-day-courses, new
+    const km = key.match(/^(?:(area|subject|venues)\/([a-z0-9-]{1,60})(\/travel)?|online(\/(?:platform|timetable|materials|attendance))?|(classroom-courses|in-house-training|[0-9]{1,2}-day-courses|new))$/);
+    const pagePath = km ? (km[1] ? `/training/${km[1]}/${km[2]}` : km[5] ? `/training/${km[5]}` : "/training/online") : "";
     if (!km || (km[3] && km[1] !== "venues") || !PAGES.has(pagePath)) return fail(res, 400, "invalid_argument", "That page doesn't exist.");
     const intro = String(b.intro || "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim();
     if (intro.length > 700) return fail(res, 400, "invalid_argument", "Keep the intro under 700 characters (two or three sentences).");

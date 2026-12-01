@@ -404,6 +404,18 @@
   "h1": "Executive education and professional training"
  },
  {
+  "path": "/training/3-day-courses",
+  "title": "3-day courses | Afrimetrica",
+  "description": "Short, focused courses that cover the essentials of one topic in three days.",
+  "h1": "3-day courses"
+ },
+ {
+  "path": "/training/5-day-courses",
+  "title": "5-day courses | Afrimetrica",
+  "description": "Courses that take a full working week on one subject, with time to go deeper and practise.",
+  "h1": "5-day courses"
+ },
+ {
   "path": "/training/area/engineering",
   "title": "Engineering, Maintenance, Oil and Gas | Afrimetrica",
   "description": "Practical courses in Engineering, Maintenance, Oil and Gas for managers and professionals: 16 subjects and 17 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
@@ -633,6 +645,12 @@
   "title": "Certificates of completion | Afrimetrica",
   "description": "Every delegate who attends and completes an Afrimetrica Executive Education course receives a certificate of completion.",
   "h1": "Certificates of completion"
+ },
+ {
+  "path": "/training/classroom-courses",
+  "title": "Classroom courses | Afrimetrica",
+  "description": "Public courses in cities across Africa and abroad, where you learn alongside managers and professionals from other organisations and countries.",
+  "h1": "Classroom courses"
  },
  {
   "path": "/training/course/ai-apps",
@@ -1283,9 +1301,15 @@
   "h1": "Find a course"
  },
  {
+  "path": "/training/in-house-training",
+  "title": "In-house training | Afrimetrica",
+  "description": "Any of our courses, run for your team alone: at your premises or online, on dates that suit you, and adapted to your sector and your own data.",
+  "h1": "In-house training"
+ },
+ {
   "path": "/training/new",
   "title": "New courses | Afrimetrica",
-  "description": "Recently added executive and professional courses. All run in the classroom, live online or in-house.",
+  "description": "Executive and professional courses recently added to our catalogue. All run in the classroom, live online or in-house.",
   "h1": "New courses"
  },
  {

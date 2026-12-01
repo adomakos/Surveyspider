@@ -981,6 +981,9 @@ body.enq-active .m-cta { display: none; }
 .cal-pager { justify-content: space-between; }
 h2.cal-month:focus { outline: none; } h2.cal-month:focus-visible { outline: 3px solid var(--navy-band); outline-offset: 4px; }
 @media (max-width: 760px) { .cal-act { align-items: stretch; } .cal-tools label { flex-basis: 100%; } }
+/* Ways to learn (training pack, Prompt 10) */
+.hub-points { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.hub-points li { display: grid; gap: 4px; align-content: start; border-top: 3px solid var(--gold); }
 </style>
 
 <a class="skip" href="#main">Skip to main content</a>
@@ -1454,7 +1457,7 @@ h2.cal-month:focus { outline: none; } h2.cal-month:focus-visible { outline: 3px 
   function navDropGroups(k) {
     const L = (href, label) => [href, label];
     if (k === "about") return [["About Afrimetrica", ABOUT_MENU.map(([x, l]) => L(`#about${x ? "/" + x : ""}`, l))]];
-    if (k === "training") return [["Explore", [L("#training", "Training home"), L("#training/new", "New courses"), L("#training/finder", "Course finder"), L("#training/venues", "Training venues"), L("#training/sectors", "Training sectors"), L("#training/certificates", "Certificates")]], ["Subject areas", GROUPS.filter(([g]) => g !== "sector").map(([g, n]) => L(`#training/area/${g}`, n))]];
+    if (k === "training") return [["Explore", [L("#training", "Training home"), L("#training/new", "New courses"), L("#training/finder", "Course finder"), L("#training/venues", "Training venues"), L("#training/sectors", "Training sectors"), L("#training/certificates", "Certificates")]], ["Ways to learn", [L("#training/calendar", "Training calendar"), L("#training/classroom-courses", "Classroom courses"), L("#training/online", "Live online courses"), L("#training/in-house-training", "In-house training"), L("#training/3-day-courses", "3-day courses"), L("#training/5-day-courses", "5-day courses")]], ["Subject areas", GROUPS.filter(([g]) => g !== "sector").map(([g, n]) => L(`#training/area/${g}`, n))]];
     if (k === "surveys") return [["Afrimetrica Surveys", SURVEY_NAV.map(([x, l]) => L(`#${x}`, l))]];
     if (k === "analytics") return [["Services", AN_SERVICES.map((x) => L(`#analytics/service/${x.id}`, x.name))], ["Sectors", AN_SECTORS.map((x) => L(`#analytics/sector/${x.id}`, x.name))], ["More", [L("#analytics", "Overview"), L("#analytics/tools", "Tools we use"), L("#analytics/how-we-work", "How we work"), L("#analytics/data-security", "Data security"), L("#analytics/request", "Request analysis")]]];
     if (k === "consultancy") return [["Services", CO_SERVICES.map((x) => L(`#consultancy/service/${x.id}`, x.name))], ["Sectors", CO_SECTORS.map((x) => L(`#consultancy/sector/${x.id}`, x.name))], ["More", [L("#consultancy", "Overview"), L("#consultancy/approach", "Our approach"), L("#paper-survey", "Fieldwork quote"), L("#consultancy/work-with-us", "Work with us"), L("#consultancy/request", "Request a proposal")]]];
@@ -1563,7 +1566,7 @@ h2.cal-month:focus { outline: none; } h2.cal-month:focus-visible { outline: 3px 
   const notFoundPanel = () => (notFound ? `<section class="card notfound" role="alert"><h2>We couldn't find that page</h2><p class="muted">The address ${esc(location.pathname)} doesn't exist on this site. It may have been mistyped or moved. Here is the closest section instead.</p><div class="row wrap"><a class="btn small primary" href="#home">Home</a><a class="btn small" href="#training/finder">Find a course</a><a class="btn small" href="#contact">Contact us</a></div></section>` : "");
   function onNavigate() { notFound = false; closeNavDrop(true); if (typeof setMenu === "function") setMenu(false); route(); render(); window.scrollTo(0, 0); focusPageStart(); if (API) refreshServer().then(() => { const onH1 = document.activeElement && document.activeElement.matches("#main h1"); softRender(); if (onH1) focusPageStart(); }).catch(() => {}); }
   // Pages merged into others (the server also answers these addresses with a permanent redirect).
-  const MERGED = { analytics: "practices/data-intelligence", "resources/articles": "resources" };
+  const MERGED = { analytics: "practices/data-intelligence", "resources/articles": "resources", "training/online-courses": "training/online" };
   function route() {
     let h = routeKey();
     if (MERGED[h]) { h = MERGED[h]; history.replaceState(history.state, "", "/" + h + location.search); }
@@ -1579,7 +1582,8 @@ h2.cal-month:focus { outline: none; } h2.cal-month:focus-visible { outline: 3px 
     if (trPart === "finder" && location.pathname === "/training/finder" && location.search) readFinderUrl();
     if (trPart === "calendar") readCalUrl();
     { const pm = trPart.match(/^(area|subject|venues)\/([a-z0-9-]+)(?:\/[a-z0-9-]+)?$/), vc = pm && pm[1] === "venues" ? cityOf(pm[2]) : null;
-      if (pm && (pm[1] !== "venues" || vc)) { S.catPreset = pm[1] === "area" ? { group: pm[2] } : pm[1] === "subject" ? { sub: pm[2] } : { venue: vc.label }; S.catFilter = { ...blankFilter(), ...S.catPreset }; S.catSort = "date"; S.catPage = 1; }
+      if (!pm && HUBS[trPart]) { S.catPreset = { ...HUBS[trPart].preset }; S.catFilter = { ...blankFilter(), ...S.catPreset }; S.catSort = "date"; S.catPage = 1; }
+      else if (pm && (pm[1] !== "venues" || vc)) { S.catPreset = pm[1] === "area" ? { group: pm[2] } : pm[1] === "subject" ? { sub: pm[2] } : { venue: vc.label }; S.catFilter = { ...blankFilter(), ...S.catPreset }; S.catSort = "date"; S.catPage = 1; }
       else if (S.catPreset) { S.catPreset = null; if (!(trPart === "finder" && location.search)) { S.catFilter = blankFilter(); S.catPage = 1; } } }
     if (trPart) h = "training";
     // Practices: #practices/<id>
@@ -4649,7 +4653,7 @@ ${richSummary(st, rows)}`;
     const f = S.catFilter, q = f.q.trim().toLowerCase(), [lo, hi] = (f.fee || "-").split("-").map((x) => (x === "" ? null : +x));
     const fmtOk = (x) => !f.format || (f.format === "Live online" ? x.format === "online" : f.format === "Classroom" ? x.format !== "online" : false);
     const feeOk = (x) => !f.fee || (x.fee !== null && x.fee !== undefined && (lo === null || x.fee >= lo) && (hi === null || x.fee < hi));
-    const base = CATALOGUE.filter((c) => (!f.group || (groupOf(f.group) || [0, 0, []])[2].includes(c.cat)) && (!f.sub || c.cat === f.sub) && (!f.days || String(c.days) === f.days)
+    const base = CATALOGUE.filter((c) => (!f.fresh || NEW_IDS.includes(c.id)) && (!f.group || (groupOf(f.group) || [0, 0, []])[2].includes(c.cat)) && (!f.sub || c.cat === f.sub) && (!f.days || String(c.days) === f.days)
       && (!q || [c.title, c.summary, catName(c.cat), ...c.objectives].join(" ").toLowerCase().includes(q)));
     const rows = [];
     for (const c of base) {
@@ -4736,9 +4740,9 @@ ${richSummary(st, rows)}`;
 
       <section class="stack" aria-labelledby="waysH"><div class="section-head"><span class="eyebrow gold">Ways to learn</span><h2 id="waysH" class="h2xl">In the classroom, live online or at your organisation</h2></div>
         <div class="units">
-          <a class="card unit unit-link" href="#training/finder" data-act="catFormat" data-v="Classroom"><span class="eyebrow gold">Classroom</span><h3>Public courses</h3><p class="muted">Learn alongside professionals from other organisations in ${int(africa)} African countries and ${int(abroad)} cities abroad.</p><span class="hint">${classroomN ? plural(classroomN, "upcoming classroom date") : "Dates on request"}</span></a>
-          <a class="card unit unit-link" href="#training/finder" data-act="catFormat" data-v="Live online"><span class="eyebrow gold">Live online</span><h3>Online with a trainer</h3><p class="muted">The same course, taught live in short daily sessions you can join from anywhere.</p><span class="hint">${onlineN ? plural(onlineN, "upcoming online date") : "Dates on request"}</span></a>
-          <a class="card unit unit-link" href="#training/finder" data-act="catFormat" data-v="In-house"><span class="eyebrow gold">In-house</span><h3>For your organisation</h3><p class="muted">Any of our ${int(CATALOGUE.length)} courses, adapted to your sector, data and team, at your premises or online.</p><span class="hint">On dates that suit you</span></a>
+          <a class="card unit unit-link" href="#training/classroom-courses"><span class="eyebrow gold">Classroom</span><h3>Public courses</h3><p class="muted">Learn alongside professionals from other organisations in ${int(africa)} African countries and ${int(abroad)} cities abroad.</p><span class="hint">${classroomN ? plural(classroomN, "upcoming classroom date") : "Dates on request"}</span></a>
+          <a class="card unit unit-link" href="#training/online"><span class="eyebrow gold">Live online</span><h3>Online with a trainer</h3><p class="muted">The same course, taught live in short daily sessions you can join from anywhere.</p><span class="hint">${onlineN ? plural(onlineN, "upcoming online date") : "Dates on request"}</span></a>
+          <a class="card unit unit-link" href="#training/in-house-training"><span class="eyebrow gold">In-house</span><h3>For your organisation</h3><p class="muted">Any of our ${int(CATALOGUE.length)} courses, adapted to your sector, data and team, at your premises or online.</p><span class="hint">On dates that suit you</span></a>
         </div></section>
 
       ${ACCREDITATIONS.length ? `<section class="stack" aria-labelledby="accH"><h2 id="accH">Accreditations</h2><div class="row wrap">${ACCREDITATIONS.map((a) => `<a href="${esc(a.url)}"><img src="${esc(a.logo)}" alt="${esc(a.name)}" height="48"></a>`).join("")}</div></section>` : ""}
@@ -4752,7 +4756,7 @@ ${richSummary(st, rows)}`;
         <div class="dir-grid">
           <nav aria-label="Subject areas"><h3>Subject areas</h3><ul>${GROUPS.map(([g, n]) => `<li><a href="#training/area/${g}">${esc(n)}</a> <span class="hint">${groupCourses(g).length}</span></li>`).join("")}</ul></nav>
           <nav aria-label="Venues"><h3>Venues</h3><ul>${VENUES.map(([country]) => `<li><a href="#training/venue/${slug(country)}">${esc(country)}</a></li>`).join("")}</ul></nav>
-          <nav aria-label="Ways to learn"><h3>Ways to learn</h3><ul><li><a href="#training/calendar">Training calendar</a></li><li><a href="#training/finder">Course finder</a></li><li><a href="#training/new">New courses</a></li>${CAT_FORMATS.map((x) => `<li><button class="linkbtn" data-act="catFormat" data-v="${esc(x)}">${esc(x)}</button></li>`).join("")}<li><a href="#training/certificates">Certificates</a></li></ul>
+          <nav aria-label="Ways to learn"><h3>Ways to learn</h3><ul><li><a href="#training/calendar">Training calendar</a></li><li><a href="#training/finder">Course finder</a></li><li><a href="#training/new">New courses</a></li><li><a href="#training/classroom-courses">Classroom courses</a></li><li><a href="#training/online">Live online courses</a></li><li><a href="#training/in-house-training">In-house training</a></li><li><a href="#training/3-day-courses">3-day courses</a></li><li><a href="#training/5-day-courses">5-day courses</a></li><li><a href="#training/certificates">Certificates</a></li></ul>
             <h3>Contact</h3><p class="hint">${esc((S.settings && S.settings.email) || "info@afrimetrica.com")}${S.settings && S.settings.phone ? "<br>" + esc(S.settings.phone) : ""}</p></nav>
           <div class="dir-news">${enquiryForm("mailing", { title: "New dates by email", intro: "Hear about new courses and dates. You can unsubscribe at any time.", messageLabel: "Interests", message: "Please add me to the Afrimetrica training mailing list.\nInterests: " })}</div>
         </div></section>`;
@@ -4828,7 +4832,7 @@ ${richSummary(st, rows)}`;
   // Subject-area and subject pages (training pack, Prompt 6): an intro editable in Admin → Page intros, subject chips,
   // the course finder preset to the area or subject, and a short FAQ. Subject area × venue pages exist only while at
   // least AREA_VENUE_MIN upcoming dates of the area's courses are scheduled there (the server applies the same rule).
-  const blankFilter = () => ({ q: "", group: "", sub: "", venue: "", format: "", days: "", month: "", fee: "" });
+  const blankFilter = () => ({ q: "", group: "", sub: "", venue: "", format: "", days: "", month: "", fee: "", fresh: "" });
   const AREA_VENUE_MIN = 3;
   const venueSlug = (x) => (x.format === "online" ? "online" : slug(x.city || ""));
   const pageIntro = (key, fallback) => (S.pageText && S.pageText[key] && S.pageText[key].intro) || fallback;
@@ -4841,15 +4845,15 @@ ${richSummary(st, rows)}`;
     return [...m.values()].filter((v) => v.dates.length >= AREA_VENUE_MIN).sort((a, b) => b.dates.length - a.dates.length || a.label.localeCompare(b.label));
   }
   // The course finder's filters, minus the ones the page fixes (subject area or subject).
-  function presetFilters({ group = false, sub = false, venue = false } = {}) {
+  function presetFilters({ group = false, sub = false, venue = false, format = true, days = true, month = true } = {}) {
     const f = S.catFilter, opt = (list, v) => list.map((x) => `<option${x === v ? " selected" : ""}>${esc(x)}</option>`).join("");
     return `<div class="card cat-search" role="group" aria-label="Filter these courses"><div class="finder-grid">
         ${group ? `<label for="catGroup">Subject area<select id="catGroup"><option value="">All subject areas</option>${GROUPS.map(([k, n]) => `<option value="${k}"${k === f.group ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>` : ""}
         ${sub ? `<label for="catSub">Subject<select id="catSub">${subOptions()}</select></label>` : ""}
         ${venue ? `<label for="catVenue">Venue<select id="catVenue"><option value="">All venues</option>${opt(["Live online", ...VENUE_CITIES], f.venue)}</select></label>` : ""}
-        <label for="catMonth">Month<select id="catMonth"><option value="">Any month</option>${nextMonths().map(([v, l]) => `<option value="${v}"${v === f.month ? " selected" : ""}>${l}</option>`).join("")}</select></label>
-        <label for="catFmt">Format<select id="catFmt"><option value="">All formats</option>${opt(CAT_FORMATS, f.format)}</select></label>
-        <label for="catDays">Length<select id="catDays"><option value="">Any length</option>${DURATIONS.map(([v, l]) => `<option value="${v}"${v === f.days ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+        ${month ? `<label for="catMonth">Month<select id="catMonth"><option value="">Any month</option>${nextMonths().map(([v, l]) => `<option value="${v}"${v === f.month ? " selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
+        ${format ? `<label for="catFmt">Format<select id="catFmt"><option value="">All formats</option>${opt(CAT_FORMATS, f.format)}</select></label>` : ""}
+        ${days ? `<label for="catDays">Length<select id="catDays"><option value="">Any length</option>${DURATIONS.map(([v, l]) => `<option value="${v}"${v === f.days ? " selected" : ""}>${l}</option>`).join("")}</select></label>` : ""}
         <label for="catSort">Sort by<select id="catSort">${SORTS.map(([v, l]) => `<option value="${v}"${v === S.catSort ? " selected" : ""}>${l}</option>`).join("")}</select></label>
       </div><div><button class="btn small ghost" data-act="catReset">Clear filters</button></div></div>`;
   }
@@ -4957,6 +4961,7 @@ ${richSummary(st, rows)}`;
     const dates = upcomingDates().filter((x) => x.format === "online"); let me = ""; try { me = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
     const intro = pageIntro("online", "Any of our courses can be taken live online: the same course and the same trainers, in short live sessions you join from your office or home, wherever you are.");
     return `${crumbs(["#training/venues", "Training venues"], ["", "Live online"])}<div class="page-head"><div><span class="eyebrow gold">Live online</span><h1>Live online courses</h1><p class="lede-sm" style="max-width:70ch">${esc(intro)}</p></div></div>
+      <ul class="hub-points" aria-label="Why choose live online courses">${[["From anywhere", "Join from your office or home, with no travel or hotel costs."], ["Live, not recorded", "A trainer teaches each session live, with time for questions, group work and feedback."], ["The same course", "The same content, cases and certificate of completion as the classroom course."]].map(([b, d]) => `<li class="card"><b>${esc(b)}</b><span class="muted">${esc(d)}</span></li>`).join("")}</ul>
       <section class="stack" aria-labelledby="howH"><h2 id="howH">How live online courses work</h2><div class="area-grid online-how">
         ${ONLINE_SECTIONS.map(([k, h, d]) => `<section class="card"><h3>${esc(h)}</h3><p class="muted">${esc(pageIntro("online/" + k, d))}</p></section>`).join("")}
         <section class="card"><h3>Time zones</h3><p class="muted">Each online date shows its times in the time zone it is run in${me ? `, followed by the same times in your time zone (${esc(tzCity(me))}, ${esc(tzOffset(me))})` : ""}.</p></section>
@@ -4976,11 +4981,36 @@ ${richSummary(st, rows)}`;
     return `${crumbs(["", "Training sectors"])}<div class="page-head"><div><span class="eyebrow gold">Training sectors</span><h1>Training for your sector</h1><p class="muted" style="max-width:70ch">Courses built around the challenges of specific sectors, from energy and health to the public sector and agribusiness. Any course can also be tailored to your organisation.</p></div></div>
       <div class="area-grid">${subs.map((k) => `<a class="card area-card" href="#training/subject/${k}"><b>${esc(catName(k))}</b><span class="hint">${subCount(k)} course${subCount(k) === 1 ? "" : "s"}</span></a>`).join("")}</div>`;
   }
-  function trNew() {
-    const list = NEW_IDS.map(catCourse).filter(Boolean);
-    return `${crumbs(["", "New courses"])}<div class="page-head"><div><span class="eyebrow gold">New</span><h1>New courses</h1><p class="muted" style="max-width:70ch">Recently added executive and professional courses. All run in the classroom, live online or in-house.</p></div></div>
-      <section class="card">${courseLines(list, true)}</section><p><a class="btn" href="#training/finder">Search all ${CATALOGUE.length} courses</a></p>`;
+  // Ways to learn (training pack, Prompt 10): a page per format and course length, each with an intro edited in
+  // Admin → Page intros, three points that hold for every course of that kind, and the course finder preset to it.
+  // Live online is /training/online (Prompt 7). There are no 10- or 15-day programmes, so there are no pages for them.
+  const HUBS = {
+    "classroom-courses": { preset: { format: "Classroom" }, eyebrow: "Classroom", h1: "Classroom courses", hide: { format: false },
+      intro: "Public courses in cities across Africa and abroad, where you learn alongside managers and professionals from other organisations and countries.",
+      points: [["Learn with peers", "Delegates come from different organisations, sectors and countries, so discussions bring in many ways of working."], ["Time to focus", "Days away from the office give you room to think, practise and plan how you'll use what you learn."], ["Learning by doing, in person", "Case studies, simulations and role play work best face to face, with a facilitator in the room."]] },
+    "in-house-training": { preset: { format: "In-house" }, eyebrow: "In-house", h1: "In-house training", hide: { format: false, month: false },
+      intro: "Any of our courses, run for your team alone: at your premises or online, on dates that suit you, and adapted to your sector and your own data.",
+      points: [["Adapted to your organisation", "Examples, cases and exercises are chosen for your sector, and delegates can work on your own data and challenges."], ["On your dates, in your place", "At your premises, a venue near you or live online, on the dates that work for your team."], ["A shared way of working", "Colleagues learn the same methods together and leave with action plans they can carry out as a team."]],
+      ask: ["Request in-house training", "In-house training\nCourse: \nNumber of delegates: \nPreferred dates: \nLocation, or online: \nNotes: "] },
+    "3-day-courses": { preset: { days: "3" }, eyebrow: "3-day courses", h1: "3-day courses", hide: { days: false },
+      intro: "Short, focused courses that cover the essentials of one topic in three days.",
+      points: [["Focused", "One topic, covered in depth over three days, with time to apply it."], ["Less time away", "Three days away from work instead of a full week."], ["The same method", "Case studies, simulations and role play, and a personal action plan to take back to work."]] },
+    "5-day-courses": { preset: { days: "5" }, eyebrow: "5-day courses", h1: "5-day courses", hide: { days: false },
+      intro: "Courses that take a full working week on one subject, with time to go deeper and practise.",
+      points: [["Time to go deeper", "Five days on one subject: from the principles to the tools and their use at work."], ["More practice", "More time for case studies, simulations and role play, and for applying them to your own work."], ["Leave with a plan", "Each delegate finishes with a personal action plan for using the course at work."]] },
+    "new": { preset: { fresh: "1" }, eyebrow: "New", h1: "New courses", hide: {},
+      intro: "Executive and professional courses recently added to our catalogue. All run in the classroom, live online or in-house.",
+      points: [["Current topics", "New courses respond to what managers and professionals across Africa are asking for now."], ["Every format", "Like every course, each runs in the classroom, live online or in-house."], ["The same method", "Case studies, simulations and role play, and a certificate of completion for delegates who attend and complete the course."]] },
+  };
+  function trHub(key) {
+    const h = HUBS[key];
+    return `${crumbs(["", h.h1])}<div class="page-head"><div><span class="eyebrow gold">${esc(h.eyebrow)}</span><h1>${esc(h.h1)}</h1><p class="lede-sm" style="max-width:70ch">${esc(pageIntro(key, h.intro))}</p></div></div>
+      <ul class="hub-points" aria-label="Why choose ${esc(h.h1.toLowerCase())}">${h.points.map(([b, d]) => `<li class="card"><b>${esc(b)}</b><span class="muted">${esc(d)}</span></li>`).join("")}</ul>
+      <section class="stack" aria-labelledby="cfH"><h2 id="cfH">${esc(h.h1)}</h2>${presetFilters({ group: true, sub: true, venue: h.preset.format !== "In-house", ...h.hide })}<div id="catList" class="stack">${finderResults()}</div></section>
+      <nav class="sub-jump" aria-label="Other ways to learn">${[...Object.entries(HUBS).filter(([k]) => k !== key).map(([k, x]) => [`#training/${k}`, x.h1]), ["#training/online", "Live online courses"], ["#training/calendar", "Training calendar"]].map(([href, l]) => `<a href="${href}">${esc(l)}</a>`).join("")}</nav>
+      ${askBlock(h.ask ? h.ask[0] : `Ask about ${h.h1.toLowerCase()}`, h.ask ? h.ask[1] : "")}`;
   }
+
   function trCertificates() {
     return `${crumbs(["", "Certificates"])}<div class="page-head"><div><span class="eyebrow gold">Certificates</span><h1>Certificates of completion</h1><p class="muted" style="max-width:70ch">Every delegate who attends and completes an Afrimetrica Executive Education course receives a certificate of completion.</p></div></div>
       <div class="split">
@@ -5142,7 +5172,7 @@ ${richSummary(st, rows)}`;
     if (part === "booking") { const c = courseById(arg); if (c) return courseDetail(c); if (!S.courses.length && S.mode !== "live") return loading(); notFound = true; }
     if (part === "finder") return trFinder();
     if (part === "calendar") return trCalendar();
-    if (part === "new") return trNew();
+    if (!arg && HUBS[part]) return trHub(part);
     if (part === "certificates") return trCertificates();
     if (part === "venues" && !arg) return trVenues();
     if (part === "sectors") return trSectors();
@@ -5834,12 +5864,13 @@ ${richSummary(st, rows)}`;
     const key = S.introKey || "area/" + GROUPS[0][0], [kind, id] = key.split("/"), cur = (S.pageText || {})[key];
     const parts = key.split("/"), vc = kind === "venues" ? cityOf(id) : null;
     const def = kind === "area" ? areaIntroDefault(id) : kind === "subject" ? subjectIntroDefault(id) : vc ? (parts[2] ? "(none: the page asks visitors to contact you about the venue and travel)" : `Classroom courses in ${vc.city} bring together managers and professionals from across the region. Any course in our catalogue can run here on the dates listed below, on dates you request, or in-house at your organisation.`)
-      : key === "online" ? "Any of our courses can be taken live online: the same course and the same trainers, in short live sessions you join from your office or home, wherever you are." : ((ONLINE_SECTIONS.find(([k]) => "online/" + k === key) || [])[2] || ""), edited = Object.keys(S.pageText || {}).length;
+      : HUBS[key] ? HUBS[key].intro : key === "online" ? "Any of our courses can be taken live online: the same course and the same trainers, in short live sessions you join from your office or home, wherever you are." : ((ONLINE_SECTIONS.find(([k]) => "online/" + k === key) || [])[2] || ""), edited = Object.keys(S.pageText || {}).length;
     return `<section class="card"><h2>Page intros</h2><p class="hint">Short texts on the subject area, subject, venue and live online pages. A page's main intro also becomes its description in search results. Leave the box empty to use the default.</p>
       <form id="introForm" class="stack" novalidate>
         <label for="pi-key">Page<select id="pi-key"><optgroup label="Subject areas">${GROUPS.map(([g, n]) => `<option value="area/${g}"${key === "area/" + g ? " selected" : ""}>${esc(n)}${S.pageText && S.pageText["area/" + g] ? " (edited)" : ""}</option>`).join("")}</optgroup>
           <optgroup label="Venues: why train here">${VENUE_INFO().map((v) => `<option value="venues/${v.slug}"${key === "venues/" + v.slug ? " selected" : ""}>${esc(v.city)}${S.pageText && S.pageText["venues/" + v.slug] ? " (edited)" : ""}</option>`).join("")}</optgroup>
           <optgroup label="Venues: venue and travel notes">${VENUE_INFO().map((v) => `<option value="venues/${v.slug}/travel"${key === "venues/" + v.slug + "/travel" ? " selected" : ""}>${esc(v.city)}${S.pageText && S.pageText["venues/" + v.slug + "/travel"] ? " (edited)" : ""}</option>`).join("")}</optgroup>
+          <optgroup label="Ways to learn">${Object.entries(HUBS).map(([k, x]) => `<option value="${k}"${key === k ? " selected" : ""}>${esc(x.h1)}${S.pageText && S.pageText[k] ? " (edited)" : ""}</option>`).join("")}</optgroup>
           <optgroup label="Live online page">${[["online", "Introduction"], ...ONLINE_SECTIONS.map(([k, h]) => ["online/" + k, h])].map(([k, l]) => `<option value="${k}"${key === k ? " selected" : ""}>${esc(l)}${S.pageText && S.pageText[k] ? " (edited)" : ""}</option>`).join("")}</optgroup>
           <optgroup label="Subjects">${Object.keys(SUBJECTS).sort((a, b) => catName(a).localeCompare(catName(b))).map((k) => `<option value="subject/${k}"${key === "subject/" + k ? " selected" : ""}>${esc(catName(k))}${S.pageText && S.pageText["subject/" + k] ? " (edited)" : ""}</option>`).join("")}</optgroup></select></label>
         <label for="pi-intro">Intro<textarea id="pi-intro" rows="4" maxlength="700" aria-describedby="pi-hint">${esc(cur ? cur.intro : "")}</textarea></label>

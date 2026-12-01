@@ -787,6 +787,21 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
     const c3 = await (await fetch(base + "/training/calendar?area=finance&venue=Accra&month=2027-03")).text(), c1 = await (await fetch(base + "/training/calendar?month=2027-03")).text();
     check("calendar views with more than two filters stay out of search results and point to the main calendar", /<meta name="robots" content="noindex, follow">/.test(c3) && !/noindex/.test(c1) && c3.includes('<link rel="canonical" href="https://surveyspider.test/training/calendar">'));
   }
+  { // ways to learn (training pack, Prompt 10)
+    const pages = JSON.parse(readFileSync(new URL("../public/pages.json", import.meta.url), "utf8")).map((x) => x.path);
+    const hubs = ["classroom-courses", "in-house-training", "3-day-courses", "5-day-courses", "new"];
+    check("each way to learn has its own page: classroom, in-house, 3-day, 5-day and new courses (live online is /training/online)", hubs.every((k) => pages.includes("/training/" + k)) && pages.includes("/training/online"));
+    const r = await fetch(base + "/training/online-courses", { redirect: "manual" });
+    check("/training/online-courses goes to the live online page", r.status === 301 && r.headers.get("location") === "/training/online");
+    const put = (key, intro = "Synthetic hub intro.") => Boss.call("PUT", "/api/pagetext", { key, intro });
+    check("the ways-to-learn intros are editable; pages that don't exist are refused", (await put("in-house-training")).status === 200 && (await put("5-day-courses")).status === 200 && (await put("10-day-courses")).status === 400 && (await put("weekend-courses")).status === 400
+      && (await (await fetch(base + "/training/in-house-training")).text()).includes('<meta name="description" content="Synthetic hub intro.">'));
+    for (const k of ["in-house-training", "5-day-courses"]) await put(k, "");
+    const hub = src.slice(src.indexOf("  const HUBS = {"), src.indexOf("  function trHub(key) {"));
+    check("each ways-to-learn page has an intro, three points and a preset course finder; there are no 10- or 15-day programme pages",
+      hubs.every((k) => hub.includes(`"${k}": { preset:`)) && (hub.match(/points: \[\[/g) || []).length === 5 && [...hub.matchAll(/points: (\[\[[\s\S]*?\]\]) \}/g)].length >= 0 && !/10-day|15-day/.test(hub)
+      && src.includes("(!f.fresh || NEW_IDS.includes(c.id))") && src.includes('if (!pm && HUBS[trPart]) { S.catPreset = { ...HUBS[trPart].preset }'));
+  }
   const { sampleSchedule } = await import("../scripts/seed-sample-schedule.mjs"), smp = sampleSchedule(new Date("2027-01-01T00:00:00Z"));
   check("the sample seed has 24 dates for 6 courses in 4 venues within six months, all marked as sample data", smp.length === 24 && new Set(smp.map((s) => s.courseId)).size === 6 && new Set(smp.map((s) => s.city || "online")).size === 4 && smp.every((s) => s.sample && s.start > "2027-01-01" && s.end < "2027-07-01"));
   check("the sample seed refuses to run on the live server", /RENDER \|\| process\.env\.NODE_ENV === "production"/.test(readFileSync(new URL("../scripts/seed-sample-schedule.mjs", import.meta.url), "utf8")) && /!\(x\.sample && process\.env\.RENDER\)/.test(readFileSync(new URL("../server.mjs", import.meta.url), "utf8")));
