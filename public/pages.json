@@ -1126,7 +1126,7 @@
  {
   "path": "/training/finder",
   "title": "Find a course | Afrimetrica",
-  "description": "Search 107 courses by keyword, subject, venue, format and length.",
+  "description": "Search 107 courses by keyword, subject, venue, month, format, length and fee.",
   "h1": "Find a course"
  },
  {

@@ -135,7 +135,7 @@ function pageHtml(info, base, known) {
   const ld = info.path === "/" ? { "@context": "https://schema.org", "@graph": [org, { "@type": "WebSite", name: "Afrimetrica", url: base + "/" }] }
     : info.path.startsWith("/training/course/") ? { "@context": "https://schema.org", "@type": "Course", name: info.h1 || title, description: desc, url, provider: org, ...courseInstances(info.path.split("/")[3]) } : null;
   const crumbs = breadcrumbLd(info, base);
-  const head = (staging() ? `<meta name="robots" content="noindex, nofollow">` : "") + (known ? `<link rel="canonical" href="${attr(info.canonical ? base + info.canonical : url)}">` : `<meta name="robots" content="noindex"><meta name="afrimetrica-status" content="not-found">`) +
+  const head = (staging() ? `<meta name="robots" content="noindex, nofollow">` : info.noindex ? `<meta name="robots" content="noindex, follow">` : "") + (known ? `<link rel="canonical" href="${attr(info.canonical ? base + info.canonical : url)}">` : `<meta name="robots" content="noindex"><meta name="afrimetrica-status" content="not-found">`) +
     `<meta property="og:type" content="website"><meta property="og:site_name" content="Afrimetrica"><meta property="og:title" content="${attr(title)}"><meta property="og:description" content="${attr(desc)}"><meta property="og:url" content="${attr(url)}">` +
     (SOCIAL ? `<meta property="og:image" content="${attr(base)}/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : "") +
     (ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : "") +
@@ -1210,7 +1210,9 @@ export const server = http.createServer(async (req, res) => {
       const bk = url.pathname.match(/^\/training\/booking\/([a-z0-9_-]+)$/), bc = bk && db.courses[bk[1]] && db.courses[bk[1]].status === "published" ? db.courses[bk[1]] : null;
       if (bc) return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: `${bc.title} | Afrimetrica Executive Education`, description: bc.summary || DEFAULT_DESC, h1: bc.title }, baseUrl(req), true));
       const known = PAGES.has(url.pathname);
-      return sendPage(req, res, known ? 200 : 404, pageHtml(known ? PAGES.get(url.pathname) : { path: url.pathname }, baseUrl(req), known));
+      // Course finder views with more than two filters: shareable, but search engines index the main finder instead.
+      const filters = url.pathname === "/training/finder" ? ["q", "area", "subject", "venue", "format", "month", "days", "fee"].filter((k) => url.searchParams.get(k)).length : 0;
+      return sendPage(req, res, known ? 200 : 404, pageHtml(known ? { ...PAGES.get(url.pathname), ...(filters > 2 ? { noindex: true } : {}) } : { path: url.pathname }, baseUrl(req), known));
     }
     // Anything else a browser asks for gets the site with a "page not found" message (still a 404).
     if (req.method === "GET" && !/\.[a-z0-9]{2,5}$/i.test(url.pathname) && !url.pathname.startsWith("/api/")) { res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(pageHtml({ path: url.pathname }, baseUrl(req), false)); }

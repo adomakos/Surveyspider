@@ -921,6 +921,22 @@ body.enq-active .m-cta { display: none; }
 .tr-directory ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 2px; }
 .tr-directory h3 { font-size: .95rem; margin: 0 0 6px; }
 .logo-row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+/* Course finder results (training pack, Prompt 4): a table on wide screens, stacked cards on phones */
+.finder-table td { vertical-align: top; }
+.finder-table .ft-sum { display: block; margin-top: 2px; max-width: 60ch; }
+.finder-table .ft-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.finder-table .ft-more { display: block; }
+.finder-table .ft-act { white-space: nowrap; text-align: right; }
+@media (max-width: 760px) {
+  .finder-wrap { overflow: visible; border: 0; background: none; }
+  .finder-table, .finder-table tbody, .finder-table tr, .finder-table td { display: block; width: 100%; }
+  .finder-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .finder-table tr { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .finder-table td { border: 0; padding: 4px 0; }
+  .finder-table td[data-label]:not([data-label="Course"]) { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 8px; }
+  .finder-table td[data-label]:not([data-label="Course"])::before { content: attr(data-label); color: var(--muted); font-size: .85rem; }
+  .finder-table .ft-act { text-align: left; padding-top: 8px; }
+}
 </style>
 
 <a class="skip" href="#main">Skip to main content</a>
@@ -1030,7 +1046,7 @@ body.enq-active .m-cta { display: none; }
     studies: [], responses: [], profile: null,
     view: "home", draft: ls.get("cohortly-draft"), taking: null, takeStart: 0, justDone: null,
     editProfile: false, resultsId: null, excludeFlagged: true, libQuery: "", libOpen: null,
-    catFilter: { q: "", group: "", sub: "", venue: "", format: "", days: "", month: "" }, catPage: 1, catEnquiry: "", tr: "", an: "", co: "", res: "", ct: "", ab: "", acc: "", trMenu: null,
+    catFilter: { q: "", group: "", sub: "", venue: "", format: "", days: "", month: "", fee: "" }, catPage: 1, catSort: "date", catEnquiry: "", tr: "", an: "", co: "", res: "", ct: "", ab: "", acc: "", trMenu: null,
     confirmDel: null, stale: false, notice: "",
     imp: { status: "idle" }, importNote: null,
     gen: { status: "idle" }, billing: "annual", anTab: "summary", aiCheck: null, ask: { q: "", a: "", busy: false },
@@ -1509,6 +1525,7 @@ body.enq-active .m-cta { display: none; }
     if (rsPart) { h = "respond"; if (!S.pub || S.pub.id !== rsPart) S.pub = { id: rsPart }; }
     // Training has its own pages: #training/<part>[/<item>]
     const trPart = h.startsWith("training/") ? h.slice(9) : "";
+    if (trPart === "finder" && location.pathname === "/training/finder" && location.search) readFinderUrl();
     if (trPart) h = "training";
     // Practices: #practices/<id>
     const prPart = h.startsWith("practices/") ? h.slice(10) : "";
@@ -4513,7 +4530,7 @@ ${richSummary(st, rows)}`;
   const subCount = (k) => CATALOGUE.filter((c) => c.cat === k).length;
   const groupCourses = (g) => CATALOGUE.filter((c) => (groupOf(g) || [0, 0, []])[2].includes(c.cat));
   const countryOf = (s) => VENUES.find(([country]) => slug(country) === s);
-  const FINDER_PAGE = 12;
+  const FINDER_PAGE = 20;
   const DURATIONS = [["3", "3 days"], ["5", "5 days"], ["7", "7 days"]];
   function trNav() {
     const t = S.tr || "", m = S.trMenu;
@@ -4537,29 +4554,80 @@ ${richSummary(st, rows)}`;
         ${enquiryForm("training", { title, intro: "Tell us which course, where and how many people. We'll reply with dates, fees and options.", services: TRAINING_SERVICES, serviceLabel: "What are you interested in?", messageLabel: "Course, venue and group size", placeholder: "e.g. Strategic Planning and Execution for 15 managers in Accra, or online", message })}
         <section class="card"><h2>What to expect</h2><ul class="ticks small"><li><div><b>Hands-on learning</b><span>The Harvard case teaching method, real case studies, simulations and role play, applied to your own work and data.</span></div></li><li><div><b>Small groups</b><span>Enough time for questions and feedback.</span></div></li><li><div><b>Course materials</b><span>Slides, templates and exercises to keep.</span></div></li><li><div><b>Certificate of completion</b><span>For delegates who attend and complete the course. It is not an accredited qualification.</span></div></li></ul></section>
       </div>`;
-  function finderResults() {
-    const f = S.catFilter, q = f.q.trim().toLowerCase();
-    const dated = (c) => upcomingDates(c.id).some((x) => x.start.slice(0, 7) === f.month && (!f.venue || venueKey(x) === f.venue) && (!f.format || f.format === "In-house" || (f.format === "Live online") === (x.format === "online")));
-    const list = CATALOGUE.filter((c) => (!f.group || (groupOf(f.group) || [0, 0, []])[2].includes(c.cat)) && (!f.sub || c.cat === f.sub) && (!f.days || String(c.days) === f.days) && (!f.month || dated(c))
+  // Course finder (training pack, Prompt 4). Every hub links here with filters preset; the filters live in the address
+  // (/training/finder?area=finance&venue=Accra%2C+Ghana&month=2027-03), so each view can be shared and survives refresh
+  // and Back. Each row is a course with its next date that matches; courses without dates stay listed "on request".
+  const FEE_BANDS = [["", "Any fee"], ["0-1500", "Under US$1,500"], ["1500-2500", "US$1,500 to 2,500"], ["2500-4000", "US$2,500 to 4,000"], ["4000-", "Over US$4,000"]];
+  const SORTS = [["date", "Soonest date"], ["fee", "Fee, low to high"], ["title", "Title, A to Z"]];
+  const FINDER_URL = { q: "q", group: "area", sub: "subject", venue: "venue", format: "format", month: "month", days: "days", fee: "fee" };
+  function readFinderUrl() {
+    const qs = new URLSearchParams(location.search), f = { q: "", group: "", sub: "", venue: "", format: "", days: "", month: "", fee: "" };
+    for (const [k, u] of Object.entries(FINDER_URL)) f[k] = (qs.get(u) || "").slice(0, 120);
+    if (f.group && !groupOf(f.group)) f.group = ""; if (f.sub && !SUBJECTS[f.sub]) f.sub = "";
+    S.catFilter = f; S.catSort = SORTS.some(([k]) => k === qs.get("sort")) ? qs.get("sort") : "date"; S.catPage = Math.max(1, +qs.get("page") || 1);
+  }
+  function writeFinderUrl() {
+    if (location.pathname !== "/training/finder") return;
+    const qs = new URLSearchParams(); for (const [k, u] of Object.entries(FINDER_URL)) if (S.catFilter[k]) qs.set(u, S.catFilter[k]);
+    if (S.catSort !== "date") qs.set("sort", S.catSort); if (S.catPage > 1) qs.set("page", S.catPage);
+    const next = "/training/finder" + (qs.toString() ? "?" + qs : ""); if (next !== location.pathname + location.search) history.replaceState(history.state, "", next);
+  }
+  function finderRows() {
+    const f = S.catFilter, q = f.q.trim().toLowerCase(), [lo, hi] = (f.fee || "-").split("-").map((x) => (x === "" ? null : +x));
+    const fmtOk = (x) => !f.format || (f.format === "Live online" ? x.format === "online" : f.format === "Classroom" ? x.format !== "online" : false);
+    const feeOk = (x) => !f.fee || (x.fee !== null && x.fee !== undefined && (lo === null || x.fee >= lo) && (hi === null || x.fee < hi));
+    const base = CATALOGUE.filter((c) => (!f.group || (groupOf(f.group) || [0, 0, []])[2].includes(c.cat)) && (!f.sub || c.cat === f.sub) && (!f.days || String(c.days) === f.days)
       && (!q || [c.title, c.summary, catName(c.cat), ...c.objectives].join(" ").toLowerCase().includes(q)));
-    const pages = Math.max(1, Math.ceil(list.length / FINDER_PAGE)), page = Math.min(S.catPage || 1, pages);
-    const shown = list.slice((page - 1) * FINDER_PAGE, page * FINDER_PAGE);
-    const where = f.venue ? (f.month ? ` · in ${esc(f.venue)}` : ` · can run in ${esc(f.venue)}`) : "", how = f.format ? ` · ${esc(f.format)}` : "", when = f.month ? ` · with dates in ${esc(monthName(f.month))}` : "";
-    if (!list.length && f.month) return `<p class="hint" role="status">No courses${where}${how}${when}.</p><div class="empty"><h2>No dates match yet</h2><p class="muted">Try another month or venue, see the <a href="#training/calendar">training calendar</a>, or ask us to run a course when and where you need it.</p><div class="row wrap"><button class="btn" data-act="catMonthClear">Show all courses</button><a class="btn primary" href="#contact">Ask us to run it</a></div></div>`;
-    return `<p class="hint" role="status">${list.length} course${list.length === 1 ? "" : "s"}${where}${how}${when}${list.length > FINDER_PAGE ? ` · page ${page} of ${pages}` : ""}</p>${courseLines(shown, true)}
+    const rows = [];
+    for (const c of base) {
+      const dates = upcomingDates(c.id).filter((x) => (!f.month || x.start.slice(0, 7) === f.month) && (!f.venue || venueKey(x) === f.venue) && fmtOk(x) && feeOk(x));
+      if (dates.length || (!f.month && !f.fee)) rows.push({ c, x: dates[0] || null, dates });
+    }
+    const t = (r) => r.c.title;
+    const by = { date: (a, b) => (a.x ? 0 : 1) - (b.x ? 0 : 1) || (a.x && b.x ? a.x.start.localeCompare(b.x.start) : 0) || t(a).localeCompare(t(b)),
+      fee: (a, b) => { const fa = a.x && a.x.fee !== null ? a.x.fee : Infinity, fb = b.x && b.x.fee !== null ? b.x.fee : Infinity; return fa - fb || (a.x ? 0 : 1) - (b.x ? 0 : 1) || t(a).localeCompare(t(b)); },
+      title: (a, b) => t(a).localeCompare(t(b)) };
+    rows.sort(by[S.catSort] || by.date);
+    return { rows, base };
+  }
+  function finderTable(rows) {
+    const f = S.catFilter;
+    return `<div class="table-wrap finder-wrap" tabindex="0"><table class="finder-table"><thead><tr><th scope="col">Course</th><th scope="col">Next date</th><th scope="col">Where</th><th scope="col">Fee</th><th scope="col"><span class="sr-only">Book or ask</span></th></tr></thead><tbody>${rows.map(({ c, x, dates }) => `<tr>
+      <td data-label="Course"><a href="#training/course/${esc(c.id)}"><b>${esc(c.title)}</b></a><span class="hint ft-sum">${esc(c.summary)}</span><span class="ft-meta"><span class="pill">${esc(daysLabel(c))}</span><span class="pill">${esc(c.level)}</span><span class="hint">${esc(catName(c.cat))}</span></span></td>
+      <td data-label="Next date" class="n">${x ? `${esc(dateRange(x))}${schedStatusPill(x)}${dates.length > 1 ? `<span class="hint ft-more">+${dates.length - 1} more date${dates.length > 2 ? "s" : ""}</span>` : ""}` : '<span class="muted">On request</span>'}</td>
+      <td data-label="Where">${x ? esc(schedVenue(x)) : `<span class="muted">${f.venue ? esc(f.venue) + ", on request" : f.format === "In-house" ? "At your organisation" : "Classroom, online or in-house"}</span>`}</td>
+      <td data-label="Fee" class="n">${x ? esc(schedFee(x)) : '<span class="muted">On request</span>'}</td>
+      <td class="ft-act">${x && x.status !== "full" ? `<button class="btn small primary" data-act="finderRegister" data-id="${esc(x.id)}">Register<span class="sr-only"> for ${esc(c.title)}, ${esc(dateRange(x))}</span></button>` : x ? '<span class="hint">Full</span>' : `<a class="btn small" href="#training/course/${esc(c.id)}">Request dates<span class="sr-only"> for ${esc(c.title)}</span></a>`}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+  function finderResults() {
+    const f = S.catFilter, { rows, base } = finderRows(), nDates = rows.reduce((a, r) => a + r.dates.length, 0);
+    const pages = Math.max(1, Math.ceil(rows.length / FINDER_PAGE)), page = Math.min(S.catPage || 1, pages); S.catPage = page;
+    const shown = rows.slice((page - 1) * FINDER_PAGE, page * FINDER_PAGE);
+    setTimeout(writeFinderUrl, 0);
+    const summary = `${int(rows.length)} course${rows.length === 1 ? "" : "s"} match${rows.length === 1 ? "es" : ""}${nDates ? ` · ${int(nDates)} scheduled date${nDates === 1 ? "" : "s"}` : ""}${f.month ? ` in ${esc(monthName(f.month))}` : ""}${f.venue ? ` · ${esc(f.venue)}` : ""}${rows.length > FINDER_PAGE ? ` · page ${page} of ${pages}` : ""}`;
+    if (!rows.length) {
+      // Nearest alternatives: the same courses on other dates, in other places or online.
+      const alt = base.map((c) => ({ c, x: upcomingDates(c.id)[0] || null, dates: upcomingDates(c.id) })).filter((r) => r.x).sort((a, b) => a.x.start.localeCompare(b.x.start)).slice(0, 5);
+      return `<p class="hint" role="status">No courses match these filters.</p><div class="empty"><h2>Nothing matches yet</h2><p class="muted">${alt.length ? "These matching courses run on other dates or in other places:" : "Change or clear a filter, or ask us to run a course when and where you need it."}</p></div>
+        ${alt.length ? finderTable(alt) : ""}
+        <div class="row wrap"><button class="btn" data-act="catReset">Clear all filters</button><a class="btn primary" href="#contact">Ask us to run it</a></div>`;
+    }
+    return `<p class="hint" role="status">${summary}</p>${finderTable(shown)}
       ${pages > 1 ? `<nav class="pager" aria-label="Result pages"><button class="btn small" data-act="catPage" data-p="${page - 1}" ${page === 1 ? "disabled" : ""}>Previous</button>${Array.from({ length: pages }, (_, i) => `<button class="btn small${i + 1 === page ? " primary" : ""}" data-act="catPage" data-p="${i + 1}"${i + 1 === page ? ' aria-current="page"' : ""}>${i + 1}</button>`).join("")}<button class="btn small" data-act="catPage" data-p="${page + 1}" ${page === pages ? "disabled" : ""}>Next</button></nav>` : ""}`;
   }
   const subOptions = () => { const f = S.catFilter, subs = f.group ? groupOf(f.group)[2] : Object.keys(SUBJECTS).sort((a, b) => catName(a).localeCompare(catName(b))); return `<option value="">All subjects</option>${subs.map((k) => `<option value="${k}"${k === f.sub ? " selected" : ""}>${esc(catName(k))}</option>`).join("")}`; };
   function trFinder() {
     const f = S.catFilter, opt = (list, v) => list.map((x) => `<option${x === v ? " selected" : ""}>${esc(x)}</option>`).join("");
-    return `${crumbs(["", "Course finder"])}<div class="page-head"><div><span class="eyebrow gold">Course finder</span><h1>Find a course</h1><p class="muted">Search ${CATALOGUE.length} courses by keyword, subject, venue, format and length.</p></div></div>
+    return `${crumbs(["", "Course finder"])}<div class="page-head"><div><span class="eyebrow gold">Course finder</span><h1>Find a course</h1><p class="muted">Search ${CATALOGUE.length} courses by keyword, subject, venue, month, format, length and fee.</p></div></div>
       <section class="card cat-search" aria-label="Filters"><div class="finder-grid">
         <label for="catQ">Keyword<input id="catQ" type="search" value="${esc(f.q)}" placeholder="e.g. strategy, SPSS, procurement"></label>
         <label for="catGroup">Subject area<select id="catGroup"><option value="">All subject areas</option>${GROUPS.map(([k, n]) => `<option value="${k}"${k === f.group ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
         <label for="catSub">Subject<select id="catSub">${subOptions()}</select></label>
-        <label for="catVenue">Venue<select id="catVenue"><option value="">All venues</option>${opt(VENUE_CITIES, f.venue)}</select></label>
+        <label for="catVenue">Venue<select id="catVenue"><option value="">All venues</option>${opt(["Live online", ...VENUE_CITIES], f.venue)}</select></label>
         <label for="catFmt">Format<select id="catFmt"><option value="">All formats</option>${opt(CAT_FORMATS, f.format)}</select></label>
         <label for="catMonth">Month<select id="catMonth"><option value="">Any month</option>${nextMonths().map(([v, l]) => `<option value="${v}"${v === f.month ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label for="catFee">Fee<select id="catFee">${FEE_BANDS.map(([v, l]) => `<option value="${v}"${v === f.fee ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label for="catSort">Sort by<select id="catSort">${SORTS.map(([v, l]) => `<option value="${v}"${v === S.catSort ? " selected" : ""}>${l}</option>`).join("")}</select></label>
         <label for="catDays">Length<select id="catDays"><option value="">Any length</option>${DURATIONS.map(([v, l]) => `<option value="${v}"${v === f.days ? " selected" : ""}>${l}</option>`).join("")}</select></label>
       </div><div><button class="btn small ghost" data-act="catReset">Clear filters</button></div></section>
       <section id="catList" class="stack">${finderResults()}</section>`;
@@ -5496,7 +5564,8 @@ ${richSummary(st, rows)}`;
   // ---------- events ----------
   function setPath(o, path, v) { const k = path.split("."); let t = o; while (k.length > 1) t = t[k.shift()]; t[k[0]] = v; }
   function onField(t) {
-    const FINDER_FIELDS = { catQ: "q", catGroup: "group", catSub: "sub", catVenue: "venue", catFmt: "format", catDays: "days", catMonth: "month" };
+    const FINDER_FIELDS = { catQ: "q", catGroup: "group", catSub: "sub", catVenue: "venue", catFmt: "format", catDays: "days", catMonth: "month", catFee: "fee" };
+    if (t.id === "catSort") { S.catSort = t.value; S.catPage = 1; const box = $("#catList"); if (box) box.innerHTML = finderResults(); return; }
     if (FINDER_FIELDS[t.id]) {
       const k = FINDER_FIELDS[t.id];
       S.catFilter[k] = t.value; S.catPage = 1;
@@ -5598,11 +5667,11 @@ ${richSummary(st, rows)}`;
     if (e.target.dataset && e.target.dataset.enq) { submitEnquiry(e.target.dataset.enq, e.target.dataset.key); return; }
     if (e.target.dataset && e.target.dataset.actForm === "trSearch") {
       const v = (id) => ($("#" + id) || {}).value || "", city = v("hsCity");
-      S.catFilter = { q: v("hsQ").trim(), group: v("hsArea"), sub: "", venue: city, format: city === "Live online" ? "Live online" : "", days: "", month: v("hsMonth") };
+      S.catFilter = { q: v("hsQ").trim(), group: v("hsArea"), sub: "", venue: city, format: city === "Live online" ? "Live online" : "", days: "", month: v("hsMonth"), fee: "" };
       if (city === "Live online") S.catFilter.venue = "";
       S.catPage = 1; go("training/finder"); return;
     }
-    if (e.target.dataset && e.target.dataset.actForm === "catQuick") { S.catFilter = { q: ($("#catQuickQ").value || "").trim(), group: "", sub: "", venue: "", format: "", days: "", month: "" }; S.catPage = 1; location.hash = "training/finder"; return; }
+    if (e.target.dataset && e.target.dataset.actForm === "catQuick") { S.catFilter = { q: ($("#catQuickQ").value || "").trim(), group: "", sub: "", venue: "", format: "", days: "", month: "", fee: "" }; S.catPage = 1; location.hash = "training/finder"; return; }
     if (e.target.id === "regForm") { submitRegistration(); return; }
     if (e.target.id === "courseForm") { saveCourse(); return; }
     if (e.target.id === "dateForm") { saveDate(!!(e.submitter && e.submitter.dataset.again)); return; }
@@ -5733,10 +5802,13 @@ ${richSummary(st, rows)}`;
         S.enqSession = x.id; S.catEnquiry = `Register for: ${c.title}\nDates: ${dateRange(x)}\nWhere: ${schedVenue(x)}\nFee: ${schedFee(x)}\nNumber of delegates: `; render();
         const box = $("#catEnquiry"); if (box) { box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); const f = box.querySelector("input"); if (f) setTimeout(() => f.focus({ preventScroll: true }), 300); } break; }
       case "catVenue": if (b.dataset.v === "Live online") { S.catFilter.venue = ""; S.catFilter.format = "Live online"; } else S.catFilter.venue = b.dataset.v; S.catPage = 1; location.hash = "training/finder"; break;
-      case "catFormat": e.preventDefault(); S.catFilter = { q: "", group: "", sub: "", venue: "", format: b.dataset.v, days: "", month: "" }; S.catPage = 1; go("training/finder"); break;
-      case "catPage": S.catPage = Math.max(1, +b.dataset.p || 1); $("#catList").innerHTML = finderResults(); $("#catList").scrollIntoView({ block: "start" }); break;
+      case "catFormat": e.preventDefault(); S.catFilter = { q: "", group: "", sub: "", venue: "", format: b.dataset.v, days: "", month: "", fee: "" }; S.catPage = 1; go("training/finder"); break;
+      case "catPage": S.catPage = Math.max(1, +b.dataset.p || 1); $("#catList").innerHTML = finderResults(); $("#catList").scrollIntoView({ block: "start" }); { const st = $("#catList [role=status]"); if (st) { st.tabIndex = -1; st.focus({ preventScroll: true }); } } break;
+      case "finderRegister": { const x = (S.schedule || []).find((y) => y.id === b.dataset.id), c = x && schedCourse(x.courseId); if (!c) break;
+        S.enqSession = x.id; S.catEnquiry = `Register for: ${c.title}\nDates: ${dateRange(x)}\nWhere: ${schedVenue(x)}\nFee: ${schedFee(x)}\nNumber of delegates: `; go("training/course/" + c.id);
+        setTimeout(() => { const box = $("#catEnquiry"); if (box) { box.scrollIntoView({ block: "start" }); const fl = box.querySelector("input"); if (fl) fl.focus({ preventScroll: true }); } }, 60); break; }
       case "catMonthClear": S.catFilter.month = ""; S.catPage = 1; render(); break;
-      case "catReset": S.catFilter = { q: "", group: "", sub: "", venue: "", format: "", days: "", month: "" }; S.catPage = 1; render(); break;
+      case "catReset": S.catFilter = { q: "", group: "", sub: "", venue: "", format: "", days: "", month: "", fee: "" }; S.catSort = "date"; S.catPage = 1; render(); break;
       case "catRequest": S.enqSession = null; case "catInhouse": S.enqSession = null; {
         const c = catCourse(id), v = ($("#catReqVenue") || {}).value || "";
         S.catEnquiry = act === "catInhouse" ? `Course: ${c.title} (${daysLabel(c)})\nIn-house for our organisation, at: \nNumber of delegates: ` : `Course: ${c.title} (${daysLabel(c)})\nPreferred venue: ${v || "Live online"}\nNumber of delegates: `;
@@ -5825,7 +5897,7 @@ ${richSummary(st, rows)}`;
     const k = decodeURIComponent(a.pathname).replace(/^\/+|\/+$/g, "");
     if (k && !CLEAN.has(k.split("/")[0])) return;
     e.preventDefault();
-    if (a.pathname !== location.pathname || location.hash) history.pushState(null, "", a.pathname);
+    if (a.pathname + a.search !== location.pathname + location.search || location.hash) history.pushState(null, "", a.pathname + a.search);
     onNavigate();
   });
   new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) cleanLinks(n); }).observe(document.body, { childList: true, subtree: true });
