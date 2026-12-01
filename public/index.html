@@ -875,6 +875,14 @@ label.inline { flex-wrap: wrap; min-width: 0; max-width: 100%; }
 .linkbtn { min-height: 32px; }
 /* D11: Safari ignores scrollbar-width; hide the bars on the sideways menus there too */
 .tabs::-webkit-scrollbar, .subnav-links::-webkit-scrollbar, .subtabs::-webkit-scrollbar { display: none; }
+/* Round 2 (1 December 2026). iPhones zoom into form fields under 16px: keep fields at 16px on phones and tablets. */
+@media (max-width: 1024px), (pointer: coarse) { input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px; } }
+/* Touch screens: lists of links, contents lists and help questions get finger-sized rows. */
+@media (pointer: coarse), (max-width: 720px) {
+  .links a, .legal-toc a, .flow-links a, .ticks li a, .link-row a, .sub-jump a { display: inline-block; padding-block: 8px; }
+  details summary { padding-block: 10px; min-height: 44px; box-sizing: border-box; }
+  .legal-toc li, .links li { margin-block: 2px; }
+}
 </style>
 
 <a class="skip" href="#main">Skip to main content</a>
@@ -1365,7 +1373,7 @@ label.inline { flex-wrap: wrap; min-width: 0; max-width: 100%; }
     document.documentElement.style.setProperty("--header-h", `${($(".topbar") || {}).offsetHeight || 110}px`);
     // Contact details come from Admin → Settings, so the footer shows only what the owner has confirmed.
     const footContact = () => { const c = S.settings || {}, bits = [c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "", c.phone ? esc(c.phone) : ""].filter(Boolean); return bits.length ? `<span class="hint">Contact: ${bits.join(" · ")}</span><br>` : ""; };
-    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-full.webp" width="216" height="72" alt="Afrimetrica: Data, Research, Advisory, Executive Education"><br><b>Afrimetrica</b> · Data. Research. Advisory. Executive Education.<br><span class="hint">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.</span><br><span class="hint">${PRACTICES.map((x) => `<a href="${unitHref(x)}">${esc(x.name)}</a>`).join(" · ")}</span><br>${footContact()}<span class="hint"><a href="#about/team">Our people</a> · <a href="#resources">Insights</a> · <a href="#surveys/help">Survey help</a> · <a href="#contact">Contact</a> · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Afrimetrica Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "Survey answers are stored on Afrimetrica's server and shown only to the survey's owner and, if they share it, their team." : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
+    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-full.webp" width="216" height="72" loading="lazy" decoding="async" alt="Afrimetrica: Data, Research, Advisory, Executive Education"><br><b>Afrimetrica</b> · Data. Research. Advisory. Executive Education.<br><span class="hint">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.</span><br><span class="hint">${PRACTICES.map((x) => `<a href="${unitHref(x)}">${esc(x.name)}</a>`).join(" · ")}</span><br>${footContact()}<span class="hint"><a href="#about/team">Our people</a> · <a href="#resources">Insights</a> · <a href="#surveys/help">Survey help</a> · <a href="#contact">Contact</a> · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Afrimetrica Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "Survey answers are stored on Afrimetrica's server and shown only to the survey's owner and, if they share it, their team." : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
   }
   // Each page gets its own browser-tab title and description (used when people bookmark or share it).
   const SITE_TITLE = "Afrimetrica — Data, Research, Advisory and Executive Education";
@@ -3551,12 +3559,12 @@ ${richSummary(st, rows)}`;
     district: ["p08-generated-business-district.webp", "Illustrative modern business district with palm trees", "center 50%", "AI illustration (placement guide P08), used at the owner's request", true],
     digital: ["p09-digital-survey-tools.webp", "Professional using survey tools on a laptop, tablet and phone", "center 40%", "AI illustration (placement guide P09)", true],
     execGroup: ["p10-executive-group-portrait.webp", "Illustrative group of professionals in business dress", "center 30%", "AI illustration (placement guide P10), used at the owner's request; not Afrimetrica staff", true],
-    homeAI: ["home.webp", "A team around a laptop discussing research results, with charts and a map of Africa on a screen behind them", "center 30%", "AI-generated: illustrative only"],
-    trainingAI: ["training.webp", "A trainer points to charts and a map of Africa on a screen while participants at a table listen and take notes", "center 35%", "AI-generated: illustrative only"],
-    surveysAI: ["surveys.webp", "An interviewer with a tablet talks with a smiling market trader at her stall", "center 35%", "AI-generated: illustrative only"],
-    consultancyAI: ["consultancy.webp", "A consultant presents to a group around a meeting table, with a map of Africa and charts on a screen and printed reports on the table", "center 35%", "AI-generated: illustrative only"],
-    analyticsAI: ["analytics.webp", "Three analysts look at a laptop together, with a dashboard of charts on the wall behind them", "center 8%", "AI-generated: illustrative only"],
-    fieldworkAI: ["fieldwork-team.webp", "A field team with a tablet and clipboards talks with women in a village, beside thatched houses", "center 40%", "AI-generated: illustrative only"],
+    homeAI: ["home.webp", "A team around a laptop discussing research results, with charts and a map of Africa on a screen behind them", "center 30%", "AI-generated: illustrative only", true],
+    trainingAI: ["training.webp", "A trainer points to charts and a map of Africa on a screen while participants at a table listen and take notes", "center 35%", "AI-generated: illustrative only", true],
+    surveysAI: ["surveys.webp", "An interviewer with a tablet talks with a smiling market trader at her stall", "center 35%", "AI-generated: illustrative only", true],
+    consultancyAI: ["consultancy.webp", "A consultant presents to a group around a meeting table, with a map of Africa and charts on a screen and printed reports on the table", "center 35%", "AI-generated: illustrative only", true],
+    analyticsAI: ["analytics.webp", "Three analysts look at a laptop together, with a dashboard of charts on the wall behind them", "center 8%", "AI-generated: illustrative only", true],
+    fieldworkAI: ["fieldwork-team.webp", "A field team with a tablet and clipboards talks with women in a village, beside thatched houses", "center 40%", "AI-generated: illustrative only", true],
     shotBuilder: ["screen-builder.webp", "Screenshot of the Afrimetrica Surveys questionnaire builder, showing a sample questionnaire", "top left", "Screenshot of Afrimetrica Surveys with sample data", true],
     shotResults: ["screen-results.webp", "Screenshot of Afrimetrica Surveys results, with charts for a sample survey", "top left", "Screenshot of Afrimetrica Surveys with sample data", true],
   };
@@ -4675,7 +4683,7 @@ ${richSummary(st, rows)}`;
       <section class="stack" aria-labelledby="anSvcH"><div class="section-head"><span class="eyebrow gold">Services</span><h2 id="anSvcH" class="h2xl">What we can do with your data</h2></div>${anServiceCards()}</section>
       <div class="feature">${sidePhoto("analyticsTeam")}<section class="stack" aria-labelledby="anSecH"><div class="section-head"><span class="eyebrow gold">Sectors</span><h2 id="anSecH" class="h2xl">Analysis for your sector</h2></div><nav class="sub-jump" aria-label="Sectors">${AN_SECTORS.map((x) => `<a href="#analytics/sector/${x.id}">${esc(x.name)}</a>`).join("")}</nav></section></div>
       <div class="split">${anForm("Request an analysis", "")}
-        <section class="card"><h2>How we work</h2>${anSteps}<p><a href="#analytics/how-we-work">More about how we work</a> · <a href="#analytics/data-security">How we protect your data</a></p>
+        <section class="card"><h2>How we work</h2>${anSteps}<p class="link-row"><a href="#analytics/how-we-work">More about how we work</a> · <a href="#analytics/data-security">How we protect your data</a></p>
           <h3>Collecting data with Afrimetrica Surveys?</h3><p class="muted">Every survey you run on Afrimetrica Surveys comes with built-in analysis: charts, group comparisons, key drivers, statistical tests, AI insight reports and Excel exports.</p><a class="btn" href="#results" style="align-self:flex-start">Open Analyze</a></section>
       </div>`;
   }
@@ -4787,7 +4795,7 @@ ${richSummary(st, rows)}`;
       <div class="feature">${sidePhoto("coWorkshop")}<section class="stack" aria-labelledby="coSecH"><div class="section-head"><span class="eyebrow gold">Sectors</span><h2 id="coSecH" class="h2xl">Who we work with</h2></div><nav class="sub-jump" aria-label="Sectors">${CO_SECTORS.map((x) => `<a href="#consultancy/sector/${x.id}">${esc(x.name)}</a>`).join("")}</nav></section></div>
       <div class="split">${coForm("Discuss a project", "")}
         <section class="card"><h2>Need face-to-face interviews?</h2><p class="muted">Upload your questionnaire and get an itemised fieldwork quote in US dollars straight away.</p><a class="btn primary" href="#paper-survey" style="align-self:flex-start">Get a fieldwork quote</a>
-          <h3>How we work</h3>${coPhases}<p><a href="#consultancy/approach">More about our approach</a></p></section>
+          <h3>How we work</h3>${coPhases}<p class="link-row"><a href="#consultancy/approach">More about our approach</a></p></section>
       </div>`;
   }
   function coServicePage(x) {
@@ -4938,7 +4946,7 @@ ${richSummary(st, rows)}`;
         <section class="card"><h2>Typical deliverables</h2>${tickList(deliver)}</section>
         <section class="card"><h2>Sectors</h2><nav class="sub-jump" aria-label="${esc(x.name)} sectors">${sectors.map(([href, n]) => `<a href="${href}">${esc(n)}</a>`).join("")}</nav>${x.more.length ? `<h3>More</h3><ul class="ticks small">${x.more.map(([href, l]) => `<li><div><a href="${href}">${esc(l)}</a></div></li>`).join("")}</ul>` : ""}</section>
       </div>
-      ${x.id === "data-intelligence" ? `<div class="feature">${sidePhoto("analyticsTeam")}<section class="card"><h2>How we work</h2>${anSteps}<p><a href="#analytics/how-we-work">More about how we work</a> · <a href="#analytics/data-security">How we protect your data</a></p><h3>Collecting data with Afrimetrica Surveys?</h3><p class="muted">Every survey run on Afrimetrica Surveys includes built-in analysis: charts, group comparisons, key drivers, statistical tests, AI-assisted reports and Excel exports.</p><a class="btn" href="#results" style="align-self:flex-start">Open Analyse</a></section></div>` : `<section class="card"><h2>How we work</h2>${coPhases}<p><a href="#about/approach">More about our approach</a></p></section>`}
+      ${x.id === "data-intelligence" ? `<div class="feature">${sidePhoto("analyticsTeam")}<section class="card"><h2>How we work</h2>${anSteps}<p class="link-row"><a href="#analytics/how-we-work">More about how we work</a> · <a href="#analytics/data-security">How we protect your data</a></p><h3>Collecting data with Afrimetrica Surveys?</h3><p class="muted">Every survey run on Afrimetrica Surveys includes built-in analysis: charts, group comparisons, key drivers, statistical tests, AI-assisted reports and Excel exports.</p><a class="btn" href="#results" style="align-self:flex-start">Open Analyse</a></section></div>` : `<section class="card"><h2>How we work</h2>${coPhases}<p class="link-row"><a href="#about/approach">More about our approach</a></p></section>`}
       <section class="stack" aria-labelledby="prInsH"><div class="section-head"><span class="eyebrow gold">Insights</span><h2 id="prInsH">Related guides</h2></div><div class="stack" style="gap:10px">${(x.guides || []).map((id) => GUIDES.find((g) => g.id === id)).filter(Boolean).map((g) => `<a class="card guide-link" href="#resources/articles/${g.id}"><b>${esc(g.title)}</b><span class="hint">${esc(g.summary)} · ${g.minutes} min read</span></a>`).join("")}</div></section>
       <div id="prEnquiry">${form}</div>`;
   }
