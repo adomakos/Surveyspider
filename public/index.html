@@ -969,6 +969,7 @@ body.enq-active .m-cta { display: none; }
 .city-hero-text { position: relative; z-index: 1; display: grid; gap: 6px; }
 .city-hero h1 { color: inherit; margin: 0; } .city-hero .eyebrow { color: var(--gold-hi); }
 .city-meta { margin: 0; font-size: 1.02rem; }
+.photo-credit { margin: -10px 0 0; font-size: .8rem; }
 .sched-time { display: block; font-family: var(--font-body); }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 @media (max-width: 760px) { .grid3 { grid-template-columns: 1fr; } .city-hero { padding: 28px 20px; } }
@@ -4144,7 +4145,8 @@ ${richSummary(st, rows)}`;
     "United States": "America/Los_Angeles", Singapore: "Asia/Singapore" };
   // Time zones a live online date can be set in (the server keeps the same list).
   const ONLINE_TZ = ["Africa/Accra", "Africa/Lagos", "Africa/Johannesburg", "Africa/Nairobi", "Europe/London", "UTC"];
-  // City photos with cleared rights, by city slug (public/photos/<file>.webp). None yet: pages show a plain banner.
+  // City photos from Wikimedia Commons under open licences, by city slug: { file, alt, by, licence, licenceUrl, source }.
+  // Each is credited on its page and listed in docs/imagery.md. A city without one shows a plain banner.
   const CITY_PHOTOS = {};
   const VENUE_REGIONS = ["Africa", "Europe", "North America", "Asia"].map((r) => [r, VENUES.filter((v) => (v[2] || "Africa") === r)]);
   const VENUE_CITIES = VENUES.flatMap(([country, cities]) => cities.map((c) => (c === country ? c : `${c}, ${country}`)));
@@ -4864,8 +4866,9 @@ ${richSummary(st, rows)}`;
     const why = pageIntro("venues/" + v.slug, `Classroom courses in ${v.city} bring together managers and professionals from across the region. Any course in our catalogue can run here on the dates listed below, on dates you request, or in-house at your organisation.`);
     const travel = pageIntro("venues/" + v.slug + "/travel", "");
     return `${crumbs(["#training/venues", "Training venues"], [`#training/venue/${slug(v.country)}`, v.country], ["", v.city])}
-      <div class="city-hero${photo ? " has-photo" : ""}">${photo ? `<img src="/photos/${esc(photo.file)}" alt="${esc(photo.alt)}" width="1200" height="600">` : ""}<div class="city-hero-text"><span class="eyebrow gold">${esc(v.country)}</span><h1>Training courses in ${esc(v.city)}</h1>
+      <div class="city-hero${photo ? " has-photo" : ""}">${photo ? `<img src="/photos/${esc(photo.file)}" srcset="/photos/${esc(photo.file.replace(".webp", "-640.webp"))} 640w, /photos/${esc(photo.file)} 1600w" sizes="(max-width: 760px) 100vw, 1200px" alt="${esc(photo.alt)}" width="1600" height="900" fetchpriority="high">` : ""}<div class="city-hero-text"><span class="eyebrow gold">${esc(v.country)}</span><h1>Training courses in ${esc(v.city)}</h1>
         <p class="city-meta">${dates.length ? `${dates.length} upcoming date${dates.length === 1 ? "" : "s"}` : "Dates on request"} · Local time: ${esc(zoneLabel(v.tz))}</p></div></div>
+      ${photo ? `<p class="hint photo-credit">Photo: ${esc(photo.by)}, <a href="${esc(photo.licenceUrl)}" rel="license noopener" target="_blank">${esc(photo.licence)}<span class="sr-only"> (opens in a new tab)</span></a>, via <a href="${esc(photo.source)}" rel="noopener" target="_blank">Wikimedia Commons<span class="sr-only"> (opens in a new tab)</span></a>${photo.edited ? ". Cropped and resized" : ""}.</p>` : ""}
       <div class="split">
         <section class="card" aria-labelledby="whyH"><h2 id="whyH">Why train in ${esc(v.city)}</h2><p>${esc(why)}</p></section>
         <section class="card" aria-labelledby="travelH"><h2 id="travelH">Venue and travel</h2>${travel ? `<p>${esc(travel)}</p>` : `<p class="muted">The venue for each date is shown with the date when it is confirmed. Ask us about the venue, accommodation or travel for the date you're interested in.</p>`}
