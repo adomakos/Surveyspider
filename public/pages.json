@@ -1852,6 +1852,27 @@
   ]
  },
  {
+  "path": "/training/courses/from-waste-to-resource-the-circular-economy-in-practice",
+  "title": "From Waste to Resource: The Circular Economy in Practice | 3-day course | Afrimetrica",
+  "description": "Reduce, manage and dispose of waste responsibly, and find value in it.",
+  "h1": "From Waste to Resource: The Circular Economy in Practice",
+  "key": "course/hs-waste",
+  "crumbs": [
+   [
+    "Training",
+    "/training"
+   ],
+   [
+    "HSE, Emergency and Security",
+    "/training/hse-emergency-and-security"
+   ],
+   [
+    "Waste Management",
+    "/training/hse-emergency-and-security/waste-management"
+   ]
+  ]
+ },
+ {
   "path": "/training/courses/future-skills-for-the-digital-workplace",
   "title": "Future Skills for the Digital Workplace | 3-day course | Afrimetrica",
   "description": "Build the digital, analytical and collaboration skills modern workplaces need.",
@@ -2079,27 +2100,6 @@
    [
     "Digital Transformation",
     "/training/ai-data-and-emerging-technologies/digital-transformation"
-   ]
-  ]
- },
- {
-  "path": "/training/courses/leading-through-resilience-and-agility",
-  "title": "Leading Through Resilience and Agility | 5-day course | Afrimetrica",
-  "description": "Navigate change and build organisational flexibility: lead with resilience, apply agile methods and manage change in uncertain times.",
-  "h1": "Leading Through Resilience and Agility",
-  "key": "course/ls-resilience",
-  "crumbs": [
-   [
-    "Training",
-    "/training"
-   ],
-   [
-    "Leadership, Strategy and Governance",
-    "/training/leadership-strategy-and-governance"
-   ],
-   [
-    "Management and Leadership",
-    "/training/leadership-strategy-and-governance/management-and-leadership"
    ]
   ]
  },
@@ -2902,6 +2902,27 @@
   ]
  },
  {
+  "path": "/training/courses/resilient-and-agile-leadership-in-uncertain-times",
+  "title": "Resilient and Agile Leadership in Uncertain Times | 5-day course | Afrimetrica",
+  "description": "Navigate change and build organisational flexibility: lead with resilience, apply agile methods and manage change in uncertain times.",
+  "h1": "Resilient and Agile Leadership in Uncertain Times",
+  "key": "course/ls-resilience",
+  "crumbs": [
+   [
+    "Training",
+    "/training"
+   ],
+   [
+    "Leadership, Strategy and Governance",
+    "/training/leadership-strategy-and-governance"
+   ],
+   [
+    "Management and Leadership",
+    "/training/leadership-strategy-and-governance/management-and-leadership"
+   ]
+  ]
+ },
+ {
   "path": "/training/courses/results-based-management-and-reporting",
   "title": "Results-Based Management and Reporting | 3-day course | Afrimetrica",
   "description": "Use evidence to steer programmes and report convincingly to donors and boards.",
@@ -3255,27 +3276,6 @@
    [
     "Urban Planning and Development",
     "/training/sector-specific-courses/urban-planning-and-development"
-   ]
-  ]
- },
- {
-  "path": "/training/courses/waste-management-and-circular-economy",
-  "title": "Waste Management and Circular Economy | 3-day course | Afrimetrica",
-  "description": "Reduce, manage and dispose of waste responsibly, and find value in it.",
-  "h1": "Waste Management and Circular Economy",
-  "key": "course/hs-waste",
-  "crumbs": [
-   [
-    "Training",
-    "/training"
-   ],
-   [
-    "HSE, Emergency and Security",
-    "/training/hse-emergency-and-security"
-   ],
-   [
-    "Waste Management",
-    "/training/hse-emergency-and-security/waste-management"
    ]
   ]
  },
@@ -3807,7 +3807,7 @@
   "title": "Waste Management training courses | Afrimetrica",
   "description": "1 practical course in Waste Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Waste Management training courses",
-  "canonical": "/training/courses/waste-management-and-circular-economy",
+  "canonical": "/training/courses/from-waste-to-resource-the-circular-economy-in-practice",
   "key": "subject/waste",
   "crumbs": [
    [

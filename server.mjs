@@ -118,7 +118,10 @@ const MERGED_PAGES = { "/analytics": "/practices/data-intelligence", "/resources
   "/analytics/service/mel": "/consultancy/service/mel", "/consultancy/service/evaluations": "/consultancy/service/mel",
   "/practices/executive-education": "/training", "/practices/digital-solutions": "/surveys",
   // /training/courses/<course> has no list page of its own: the course finder is the list.
-  "/training/courses": "/training/finder" };
+  "/training/courses": "/training/finder",
+  // Courses renamed in the final QA (their old titles matched another provider's course names).
+  "/training/courses/waste-management-and-circular-economy": "/training/courses/from-waste-to-resource-the-circular-economy-in-practice",
+  "/training/courses/leading-through-resilience-and-agility": "/training/courses/resilient-and-agile-leadership-in-uncertain-times" };
 const SOCIAL = existsSync(path.join(here, "public", "social.jpg")) ? readFileSync(path.join(here, "public", "social.jpg")) : null;
 const DEFAULT_TITLE = "Afrimetrica — Data, Research, Advisory and Executive Education";
 const DEFAULT_DESC = "An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.";
@@ -129,9 +132,15 @@ const shorten = (t, n = 160) => { t = String(t || "").replace(/\s+/g, " ").trim(
 function courseInstances(courseId) {
   const today = todayIso(), list = Object.values(db.schedule || {}).filter((x) => !(x.sample && process.env.RENDER) && x.courseId === courseId && x.status !== "cancelled" && (x.end || x.start) >= today).sort((a, b) => a.start.localeCompare(b.start));
   if (!list.length) return {};
-  return { hasCourseInstance: list.map((x) => ({ "@type": "CourseInstance", startDate: x.start, endDate: x.end, courseMode: x.format === "online" ? "online" : "onsite",
+  const days = (x) => Math.round((Date.parse((x.end || x.start) + "T12:00:00Z") - Date.parse(x.start + "T12:00:00Z")) / 864e5) + 1;
+  // A daily schedule only where the start and finishing times were entered; nothing is guessed.
+  const schedule = (x) => { if (!x.startTime || !x.endTime) return {}; const m = (+x.endTime.slice(0, 2) * 60 + +x.endTime.slice(3, 5)) - (+x.startTime.slice(0, 2) * 60 + +x.startTime.slice(3, 5));
+    return m > 0 ? { courseSchedule: { "@type": "Schedule", duration: `PT${Math.floor(m / 60)}H${m % 60 ? (m % 60) + "M" : ""}`, repeatFrequency: "Daily", repeatCount: days(x), startDate: x.start, endDate: x.end || x.start } } : {}; };
+  const fees = list.filter((x) => x.fee !== null && x.fee !== undefined).map((x) => x.fee);
+  return { ...(fees.length ? { offers: { "@type": "Offer", category: "Paid", price: Math.min(...fees), priceCurrency: "USD" } } : {}),
+    hasCourseInstance: list.map((x) => ({ "@type": "CourseInstance", startDate: x.start, endDate: x.end, courseMode: x.format === "online" ? "online" : "onsite", ...schedule(x),
     ...(x.format === "online" ? {} : { location: { "@type": "Place", name: x.city, address: { "@type": "PostalAddress", addressLocality: x.city, ...(x.country ? { addressCountry: x.country } : {}) } } }),
-    ...(x.fee !== null ? { offers: { "@type": "Offer", price: x.fee, priceCurrency: "USD", availability: x.status === "full" ? "https://schema.org/SoldOut" : "https://schema.org/InStock" } } : {}) })) };
+    ...(x.fee !== null ? { offers: { "@type": "Offer", category: "Paid", price: x.fee, priceCurrency: "USD", availability: x.status === "full" ? "https://schema.org/SoldOut" : "https://schema.org/InStock" } } : {}) })) };
 }
 // BreadcrumbList: home, then each listed parent page, then this page.
 function breadcrumbLd(info, base) {
@@ -1382,8 +1391,9 @@ export const server = http.createServer(async (req, res) => {
       const known = PAGES.has(url.pathname);
       // Course finder views with more than two filters: shareable, but search engines index the main finder instead.
       // The same for the training calendar (its month menu counts as a filter).
-      const filters = url.pathname === "/training/finder" || url.pathname === "/training/calendar" ? ["q", "area", "subject", "venue", "format", "month", "days", "fee"].filter((k) => url.searchParams.get(k)).length : 0;
-      const hub = filters > 2 ? closestHub(url.searchParams) : null;
+      // ...and filtered views of the subject area, subject, city and ways-to-learn pages: canonical is the page itself.
+      const filters = url.pathname.startsWith("/training/") ? ["q", "area", "subject", "venue", "format", "month", "days", "fee"].filter((k) => url.searchParams.get(k)).length : 0;
+      const hub = filters > 2 && (url.pathname === "/training/finder" || url.pathname === "/training/calendar") ? closestHub(url.searchParams) : null;
       return sendPage(req, res, known ? 200 : 404, pageHtml(known ? { ...withNextDate(withPageText(PAGES.get(url.pathname))), ...(filters > 2 ? { noindex: true, ...(hub ? { canonical: hub } : {}) } : {}) } : { path: url.pathname }, baseUrl(req), known));
     }
     // Anything else a browser asks for gets the site with a "page not found" message (still a 404).

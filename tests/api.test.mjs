@@ -866,6 +866,35 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
     check("every training page has a title from its page-type template and a description", titled.every((x) => / \| Afrimetrica( Executive Education)?$/.test(x.title) && (x.description || "").length > 40));
     check("the training mega-menu lists each subject area with its subjects, plus the ways to learn", src.includes('<div class="tr-mega">') && src.includes('<a class="tr-mega-h" href="#training/${areaSlug(g)}">') && src.includes('href="#training/${subjectPub(k)}"') && src.includes('<li><a href="#training/in-house-training">In-house training</a></li>'));
   }
+  { // final QA: confirmation emails for the training forms (through the fake email server)
+    const Q = browser("7"); let ip = 1; const put = (id, body) => Q.call("PUT", "/api/enquiries/" + id, body, { "X-Forwarded-For": "198.18.0." + ip++ });
+    await Boss.call("PUT", "/api/schedule/qa1", { ...good, start: iso(41), end: iso(45) });
+    const before = emails.length, who = (e) => ({ name: "QA " + e, email: e, phone: "", organisation: "QA Org" });
+    await put("qabk1", { type: "booking", contact: who("qa.booker@example.com"), consent: true, source: { page: "/training/register/qa1" }, details: { sessionId: "qa1", delegateList: [{ name: "Del One", email: "del.one@example.com" }], billing: { organisation: "QA Org" } } });
+    await put("qaq1", { type: "question", contact: who("qa.asker@example.com"), consent: true, message: "Is there a discount for groups?", details: { courseId: "fi-credit" } });
+    await put("qabr1", { type: "brochure", contact: who("qa.reader@example.com"), consent: true, details: { courseId: "fi-credit" } });
+    await put("qahp1", { type: "question", contact: who("qa.bot@example.com"), consent: true, message: "Buy cheap things now", website: "x", details: {} });
+    await wait(300); const sent = emails.slice(before), to = (a) => sent.filter((e) => e.to[0] === a);
+    check("a registration emails the person who booked (course and date from our records) and the training team (every detail); delegates are not emailed",
+      to("qa.booker@example.com").some((e) => /^Registration received: Credit Analysis/.test(e.subject) && /B-QABK1/.test(e.text) && !/Del One/.test(e.text)) && sent.some((e) => e.to[0] !== "qa.booker@example.com" && /New course registration/.test(e.subject) && /Del One <del.one@example.com>/.test(e.text) && /Came from: \/training\/register\/qa1/.test(e.text)) && !to("del.one@example.com").length);
+    check("a question gets an acknowledgement; a brochure download only notifies the team; the spam trap sends nothing",
+      to("qa.asker@example.com").some((e) => /We received your message/.test(e.subject)) && !to("qa.reader@example.com").length && sent.some((e) => /^Brochure downloaded: Credit Analysis/.test(e.subject)) && !to("qa.bot@example.com").length && !sent.some((e) => /Buy cheap/.test(e.text || "")));
+    await Boss.call("DELETE", "/api/schedule/qa1");
+  }
+  { // final QA fixes
+    const rd = async (u) => { const r = await fetch(base + u, { redirect: "manual" }); return [r.status, r.headers.get("location")]; };
+    const [s1, l1] = await rd("/training/courses/leading-through-resilience-and-agility"), [s2, l2] = await rd("/training/courses/waste-management-and-circular-economy");
+    check("the two renamed courses keep their old addresses as redirects", s1 === 301 && l1 === "/training/courses/resilient-and-agile-leadership-in-uncertain-times" && s2 === 301 && l2 === "/training/courses/from-waste-to-resource-the-circular-economy-in-practice"
+      && (await fetch(base + l1)).status === 200 && !src.includes('"Leading Through Resilience and Agility"') && !src.includes('"Waste Management and Circular Economy"'));
+    const fa = "/training/finance-investment-and-banking", v2 = await (await fetch(base + fa + "?venue=Accra%2C+Ghana&month=2027-03")).text(), v3 = await (await fetch(base + fa + "?venue=Accra%2C+Ghana&month=2027-03&days=5")).text();
+    check("filtered views of a subject area page: shareable; with more than two filters noindex, canonical the page itself", !/noindex/.test(v2) && /noindex, follow/.test(v3) && v3.includes(`<link rel="canonical" href="https://surveyspider.test${fa}">`) && src.includes("function readPresetUrl()"));
+    await Boss.call("PUT", "/api/schedule/qa2", { ...good, start: iso(42), end: iso(46), startTime: "09:00", endTime: "16:30" });
+    const ch = await (await fetch(base + "/training/courses/credit-analysis-techniques-for-the-banking-industry")).text(), c = JSON.parse(ch.match(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema.org","@type":"Course"[\s\S]*?)<\/script>/)[1]);
+    const inst = c.hasCourseInstance.find((x) => x.startDate === iso(42));
+    check("course data: course-level offer with category Paid and the lowest fee; a daily schedule only where times were entered",
+      c.offers && c.offers.category === "Paid" && c.offers.priceCurrency === "USD" && inst.courseSchedule && inst.courseSchedule.duration === "PT7H30M" && inst.courseSchedule.repeatCount === 5 && inst.offers.category === "Paid" && c.hasCourseInstance.filter((x) => x !== inst).every((x) => !x.courseSchedule));
+    await Boss.call("DELETE", "/api/schedule/qa2");
+  }
   const { sampleSchedule } = await import("../scripts/seed-sample-schedule.mjs"), smp = sampleSchedule(new Date("2027-01-01T00:00:00Z"));
   check("the sample seed has 24 dates for 6 courses in 4 venues within six months, all marked as sample data", smp.length === 24 && new Set(smp.map((s) => s.courseId)).size === 6 && new Set(smp.map((s) => s.city || "online")).size === 4 && smp.every((s) => s.sample && s.start > "2027-01-01" && s.end < "2027-07-01"));
   check("the sample seed refuses to run on the live server", /RENDER \|\| process\.env\.NODE_ENV === "production"/.test(readFileSync(new URL("../scripts/seed-sample-schedule.mjs", import.meta.url), "utf8")) && /!\(x\.sample && process\.env\.RENDER\)/.test(readFileSync(new URL("../server.mjs", import.meta.url), "utf8")));
