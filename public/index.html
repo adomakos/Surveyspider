@@ -904,6 +904,23 @@ main .band :focus-visible, main .report-mock :focus-visible, main .slide-ctl :fo
 main h1[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 /* the phone course bar steps aside while someone fills in the form (WCAG 2.4.11) */
 body.enq-active .m-cta { display: none; }
+/* Executive Education landing (training pack, Prompt 3) */
+.hero-search { display: grid; gap: 12px; margin-top: 4px; }
+.hs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+@media (max-width: 520px) { .hs-grid { grid-template-columns: 1fr; } }
+.hero-search .btn { justify-self: start; }
+.area-card-icon { display: grid; gap: 6px; align-content: start; }
+.area-icon { color: var(--gold-ink); }
+.unit-link { text-decoration: none; color: inherit; display: grid; gap: 6px; align-content: start; }
+.unit-link:hover { border-color: var(--gold); }
+.up-table td .pill { margin-left: 6px; }
+.cal-month { text-transform: uppercase; letter-spacing: .08em; font-size: 1rem; color: var(--gold-ink); }
+.tr-directory .dir-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); gap: 20px; }
+@media (max-width: 960px) { .tr-directory .dir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .tr-directory .dir-grid { grid-template-columns: 1fr; } }
+.tr-directory ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 2px; }
+.tr-directory h3 { font-size: .95rem; margin: 0 0 6px; }
+.logo-row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
 </style>
 
 <a class="skip" href="#main">Skip to main content</a>
@@ -1013,7 +1030,7 @@ body.enq-active .m-cta { display: none; }
     studies: [], responses: [], profile: null,
     view: "home", draft: ls.get("cohortly-draft"), taking: null, takeStart: 0, justDone: null,
     editProfile: false, resultsId: null, excludeFlagged: true, libQuery: "", libOpen: null,
-    catFilter: { q: "", group: "", sub: "", venue: "", format: "", days: "" }, catPage: 1, catEnquiry: "", tr: "", an: "", co: "", res: "", ct: "", ab: "", acc: "", trMenu: null,
+    catFilter: { q: "", group: "", sub: "", venue: "", format: "", days: "", month: "" }, catPage: 1, catEnquiry: "", tr: "", an: "", co: "", res: "", ct: "", ab: "", acc: "", trMenu: null,
     confirmDel: null, stale: false, notice: "",
     imp: { status: "idle" }, importNote: null,
     gen: { status: "idle" }, billing: "annual", anTab: "summary", aiCheck: null, ask: { q: "", a: "", busy: false },
@@ -3588,6 +3605,15 @@ ${richSummary(st, rows)}`;
   const upcomingDates = (courseId) => (S.schedule || []).filter((x) => (!courseId || x.courseId === courseId) && x.status !== "cancelled" && (x.end || x.start) >= todayISO()).sort((a, b) => a.start.localeCompare(b.start));
   const schedVenue = (x) => (x.format === "online" ? "Live online" : x.city + (x.country && x.country !== x.city ? ", " + x.country : ""));
   const schedFee = (x) => (x.fee === null || x.fee === undefined ? "Fee on request" : fee(x.fee, "USD"));
+  const venueKey = (x) => (x.format === "online" ? "Live online" : x.city === x.country || !x.country ? x.city : `${x.city}, ${x.country}`);
+  const monthName = (ym) => new Date(ym + "-15T12:00:00").toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  const nextMonths = (n = 12) => { const d = new Date(); return Array.from({ length: n }, (_, i) => { const x = new Date(d.getFullYear(), d.getMonth() + i, 15); const v = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}`; return [v, monthName(v)]; }); };
+  const dateRange = (x) => `${fmtDay(x.start)}${x.end && x.end !== x.start ? " – " + fmtDay(x.end) : ""}`;
+  const schedStatusPill = (x) => (x.status === "guaranteed" ? ' <span class="pill live">Guaranteed</span>' : x.status === "full" ? ' <span class="pill flag">Full</span>' : "");
+  // Real accreditations and client proof only: these stay empty until Afrimetrica has them, and their sections are hidden.
+  const ACCREDITATIONS = []; // { name, logo, url, credits }
+  const TESTIMONIALS = [];   // { quote, name, role, organisation } with the person's permission
+  const CLIENT_LOGOS = [];   // { name, logo } with the client's permission
   const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   const fmtDay = (d) => (d ? new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Date to be confirmed");
   const courseById = (id) => S.courses.find((c) => c.id === id);
@@ -3780,12 +3806,12 @@ ${richSummary(st, rows)}`;
     $(`#${errId}`).innerHTML = "";
     const item = { id: newId("eq"), type, requesterId: S.uid, status: "new", createdAt: Date.now(),
       contact: { name: v("name"), email: v("email").toLowerCase(), phone: v("phone"), organisation: v("org") },
-      subject: v("subject"), message: v("msg"), details: { service: v("service"), timeline: v("timeline"), budget: v("budget") } };
+      subject: v("subject"), message: v("msg"), details: { service: v("service"), timeline: v("timeline"), budget: v("budget"), ...(type === "training" && S.enqSession ? { sessionId: S.enqSession } : {}) } };
     // If sending fails (often a dropped mobile connection), put back everything the visitor typed.
     const form = $(`#eq-${type}-name`) && $(`#eq-${type}-name`).form;
     const kept = form ? [...form.elements].filter((el) => el.id).map((el) => [el.id, el.type === "checkbox" || el.type === "radio" ? el.checked : el.value]) : [];
     const ok = await save(() => backend.putPriv("enquiries", item), type === "mailing" ? "You're on the mailing list. Check your email for a confirmation." : "Thank you. Your enquiry has been sent.");
-    if (ok) { S.enqSent[key] = true; render(); return; }
+    if (ok) { S.enqSent[key] = true; if (type === "training") S.enqSession = null; render(); return; }
     for (const [id, v] of kept) { const el = document.getElementById(id); if (!el) continue; if (el.type === "checkbox" || el.type === "radio") el.checked = v; else el.value = v; }
   }
 
@@ -4020,6 +4046,20 @@ ${richSummary(st, rows)}`;
     ["sector", "Sector-Specific Courses", ["realestate", "future", "oilgas", "refining", "chemical", "energy", "power", "hydrogen", "manufacturing", "legal", "urban", "public", "health", "hospitality", "pensions", "policing", "traffic", "defence", "ports", "agri"]],
   ];
   const CAT_FORMATS = ["Classroom", "Live online", "In-house"];
+  const AREA_ICON = {
+    research: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
+    leadership: '<path d="M5 21V4h11l-2.5 4L16 12H5"/>',
+    tech: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
+    finance: '<path d="M4 20h16M7 17v-6M12 17V7M17 17v-9"/>',
+    project: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 10h7M8.5 14h7M8.5 18h4"/>',
+    people: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3.5 20c.6-3.6 2.9-5.5 5.5-5.5s4.9 1.9 5.5 5.5M15 14.6c2.6-.3 4.6 1.4 5.3 4.4"/>',
+    operations: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+    sales: '<path d="M3 10v4l11 5V5L3 10z"/><path d="M14 8.5h2.5a3.5 3.5 0 0 1 0 7H14"/>',
+    engineering: '<path d="M14.5 5.5a4.5 4.5 0 0 0-5.7 5.7L3.5 16.5l4 4 5.3-5.3a4.5 4.5 0 0 0 5.7-5.7l-2.9 2.9-3-3z"/>',
+    hse: '<path d="M12 3l7.5 3v5.5c0 4.6-3.1 8-7.5 9.5-4.4-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/>',
+    sector: '<rect x="4" y="3" width="10" height="18"/><path d="M14 9h6v12h-6M7 7h4M7 11h4M7 15h4"/>',
+  };
+  const areaIcon = (g) => `<svg class="area-icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${AREA_ICON[g] || AREA_ICON.research}</svg>`;
   const VENUES = [
     ["Ghana", ["Accra", "Kumasi", "Tamale", "Takoradi", "Sunyani"]], ["Nigeria", ["Lagos", "Abuja"]], ["Kenya", ["Nairobi", "Mombasa"]], ["Uganda", ["Kampala"]],
     ["Tanzania", ["Dar es Salaam", "Arusha"]], ["Rwanda", ["Kigali"]], ["South Africa", ["Johannesburg", "Cape Town"]], ["Zambia", ["Lusaka"]],
@@ -4479,7 +4519,7 @@ ${richSummary(st, rows)}`;
     const t = S.tr || "", m = S.trMenu;
     const cur = (k) => (t === k || t.startsWith(k + "/") ? ' aria-current="page"' : "");
     const menu = (k, label, active) => `<button type="button" class="tr-menu-btn" data-act="trMenu" data-k="${k}" aria-expanded="${m === k}" aria-controls="trPanel"${active ? ' aria-current="page"' : ""}>${label} <span aria-hidden="true">▾</span></button>`;
-    const links = `<a href="#training/new"${cur("new")}><span class="new-badge">New</span></a><a href="#training/finder"${cur("finder")}>Course finder</a>
+    const links = `<a href="#training/new"${cur("new")}><span class="new-badge">New</span></a><a href="#training/finder"${cur("finder")}>Course finder</a><a href="#training/calendar"${cur("calendar")}>Calendar</a>
       ${menu("courses", "Courses", t.startsWith("area/") || (t.startsWith("subject/") && !groupOf(SECTOR_GROUP)[2].includes(t.slice(8))))}
       ${menu("venues", "Training venues", t === "venues" || t.startsWith("venue/"))}<a href="#training/certificates"${cur("certificates")}>Certificates</a>
       ${menu("sectors", "Training sectors", t === "sectors" || (t.startsWith("subject/") && groupOf(SECTOR_GROUP)[2].includes(t.slice(8))))}`;
@@ -4499,12 +4539,14 @@ ${richSummary(st, rows)}`;
       </div>`;
   function finderResults() {
     const f = S.catFilter, q = f.q.trim().toLowerCase();
-    const list = CATALOGUE.filter((c) => (!f.group || (groupOf(f.group) || [0, 0, []])[2].includes(c.cat)) && (!f.sub || c.cat === f.sub) && (!f.days || String(c.days) === f.days)
+    const dated = (c) => upcomingDates(c.id).some((x) => x.start.slice(0, 7) === f.month && (!f.venue || venueKey(x) === f.venue) && (!f.format || f.format === "In-house" || (f.format === "Live online") === (x.format === "online")));
+    const list = CATALOGUE.filter((c) => (!f.group || (groupOf(f.group) || [0, 0, []])[2].includes(c.cat)) && (!f.sub || c.cat === f.sub) && (!f.days || String(c.days) === f.days) && (!f.month || dated(c))
       && (!q || [c.title, c.summary, catName(c.cat), ...c.objectives].join(" ").toLowerCase().includes(q)));
     const pages = Math.max(1, Math.ceil(list.length / FINDER_PAGE)), page = Math.min(S.catPage || 1, pages);
     const shown = list.slice((page - 1) * FINDER_PAGE, page * FINDER_PAGE);
-    const where = f.venue ? ` · can run in ${esc(f.venue)}` : "", how = f.format ? ` · ${esc(f.format)}` : "";
-    return `<p class="hint" role="status">${list.length} course${list.length === 1 ? "" : "s"}${where}${how}${list.length > FINDER_PAGE ? ` · page ${page} of ${pages}` : ""}</p>${courseLines(shown, true)}
+    const where = f.venue ? (f.month ? ` · in ${esc(f.venue)}` : ` · can run in ${esc(f.venue)}`) : "", how = f.format ? ` · ${esc(f.format)}` : "", when = f.month ? ` · with dates in ${esc(monthName(f.month))}` : "";
+    if (!list.length && f.month) return `<p class="hint" role="status">No courses${where}${how}${when}.</p><div class="empty"><h2>No dates match yet</h2><p class="muted">Try another month or venue, see the <a href="#training/calendar">training calendar</a>, or ask us to run a course when and where you need it.</p><div class="row wrap"><button class="btn" data-act="catMonthClear">Show all courses</button><a class="btn primary" href="#contact">Ask us to run it</a></div></div>`;
+    return `<p class="hint" role="status">${list.length} course${list.length === 1 ? "" : "s"}${where}${how}${when}${list.length > FINDER_PAGE ? ` · page ${page} of ${pages}` : ""}</p>${courseLines(shown, true)}
       ${pages > 1 ? `<nav class="pager" aria-label="Result pages"><button class="btn small" data-act="catPage" data-p="${page - 1}" ${page === 1 ? "disabled" : ""}>Previous</button>${Array.from({ length: pages }, (_, i) => `<button class="btn small${i + 1 === page ? " primary" : ""}" data-act="catPage" data-p="${i + 1}"${i + 1 === page ? ' aria-current="page"' : ""}>${i + 1}</button>`).join("")}<button class="btn small" data-act="catPage" data-p="${page + 1}" ${page === pages ? "disabled" : ""}>Next</button></nav>` : ""}`;
   }
   const subOptions = () => { const f = S.catFilter, subs = f.group ? groupOf(f.group)[2] : Object.keys(SUBJECTS).sort((a, b) => catName(a).localeCompare(catName(b))); return `<option value="">All subjects</option>${subs.map((k) => `<option value="${k}"${k === f.sub ? " selected" : ""}>${esc(catName(k))}</option>`).join("")}`; };
@@ -4517,24 +4559,70 @@ ${richSummary(st, rows)}`;
         <label for="catSub">Subject<select id="catSub">${subOptions()}</select></label>
         <label for="catVenue">Venue<select id="catVenue"><option value="">All venues</option>${opt(VENUE_CITIES, f.venue)}</select></label>
         <label for="catFmt">Format<select id="catFmt"><option value="">All formats</option>${opt(CAT_FORMATS, f.format)}</select></label>
+        <label for="catMonth">Month<select id="catMonth"><option value="">Any month</option>${nextMonths().map(([v, l]) => `<option value="${v}"${v === f.month ? " selected" : ""}>${l}</option>`).join("")}</select></label>
         <label for="catDays">Length<select id="catDays"><option value="">Any length</option>${DURATIONS.map(([v, l]) => `<option value="${v}"${v === f.days ? " selected" : ""}>${l}</option>`).join("")}</select></label>
       </div><div><button class="btn small ghost" data-act="catReset">Clear filters</button></div></section>
       <section id="catList" class="stack">${finderResults()}</section>`;
   }
   function trLanding() {
-    const pub = S.courses.filter((c) => c.status === "published").sort((a, b) => ((upcoming(a)[0] || {}).start || "9").localeCompare((upcoming(b)[0] || {}).start || "9"));
-    return `${introMedia(`<div class="page-head"><div><span class="eyebrow gold">Executive Education · Plan. Analyse. Lead.</span><h1>Executive education and professional training</h1><p style="max-width:70ch;font-size:1.12rem;font-weight:500;margin:10px 0 6px">Practical programmes that strengthen the skills of leaders and teams in government, business, development institutions and civil society.</p><p class="muted" style="max-width:70ch">Build skills in research design, surveys, statistics, monitoring and evaluation, dashboards and market research, alongside executive programmes in strategy and strategic planning, leadership, governance, finance and project management. Join a classroom course in a city near you, learn live online, or bring any course to your organisation, tailored to your sector and your team.</p></div></div>`, "trainingIntro")}
-      <form class="card quick-find" data-act-form="catQuick" role="search"><label for="catQuickQ">Search ${CATALOGUE.length} courses<input id="catQuickQ" type="search" placeholder="e.g. strategy, Power BI, monitoring and evaluation"></label><button class="btn primary" type="submit">Find courses</button></form>
-      <section class="stack" aria-labelledby="areasH"><div class="section-head"><span class="eyebrow gold">Courses</span><h2 id="areasH" class="h2xl">Start with a subject area</h2></div>${areaCards()}</section>
-      <section class="feature" aria-labelledby="execH">${sidePhoto("trainingExec")}<div class="stack"><div class="section-head"><span class="eyebrow gold">Executive and in-house training</span><h2 id="execH" class="h2xl">Programmes for leaders and their teams</h2></div><p class="muted">Strategy, leadership, governance, finance and data skills for senior teams, run at your premises or at a venue near you, and tailored to your sector, your data and your goals.</p><ul class="ticks small"><li><div><span>Designed around the decisions your team makes</span></div></li><li><div><span>Your own cases and data in the exercises</span></div></li><li><div><span>Classroom, live online or a mix of both</span></div></li></ul><div class="row wrap"><a class="btn primary" href="#training/area/leadership">Executive courses</a><button class="btn" data-act="scrollToId" data-t="catEnquiry">Ask about in-house training</button></div></div></section>
-      ${pub.length ? `<section class="stack"><div class="section-head"><span class="eyebrow gold">Scheduled dates</span><h2 class="h2xl">Courses open for registration</h2></div><div class="course-grid">${pub.map((c) => courseCard(c)).join("")}</div></section>` : ""}
-      <section class="units" aria-label="Ways to learn">
-        <article class="card unit"><span class="eyebrow gold">Classroom</span><h3>Public courses</h3><p class="muted">Learn alongside professionals from other organisations, in a city near you. <a href="#training/venues">See venues</a>.</p></article>
-        <article class="card unit"><span class="eyebrow gold">Live online</span><h3>Online with a trainer</h3><p class="muted">The same course, taught live in short daily sessions you can join from anywhere.</p></article>
-        <article class="card unit"><span class="eyebrow gold">In-house</span><h3>For your organisation</h3><p class="muted">Any course, adapted to your data, sector and team, at your premises or online.</p></article>
-        <article class="card unit"><span class="eyebrow gold">Tailored</span><h3>Designed for you</h3><p class="muted">Need something not listed? We build programmes around your goals.</p></article>
-      </section>
-      ${askBlock("Ask about dates, fees or in-house training", "")}`;
+    const up = upcomingDates(), open = up.filter((x) => x.status !== "full"), next = open.slice(0, 8);
+    const byVenue = new Map(); for (const x of up) byVenue.set(venueKey(x), (byVenue.get(venueKey(x)) || 0) + 1);
+    const cities = [...byVenue].filter(([k]) => k !== "Live online").sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const classroomN = up.filter((x) => x.format !== "online").length, onlineN = up.filter((x) => x.format === "online").length;
+    const africa = VENUES.filter((v) => !v[2]).length, abroad = VENUES.filter((v) => v[2]).reduce((a, v) => a + v[1].length, 0);
+    const plural = (n, w) => `${int(n)} ${n === 1 ? w : w.endsWith("y") ? w.slice(0, -1) + "ies" : w + "s"}`;
+    return `${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">Executive Education</span><h1>Executive education and professional training</h1>
+        <p class="lede-sm" style="max-width:62ch">Practical, case-based courses that help managers in government, development organisations, universities and business across Africa make better decisions and lead their teams.</p></div></div>
+      <form class="card hero-search" data-act-form="trSearch" role="search" aria-label="Search courses">
+        <div class="hs-grid">
+          <label for="hsQ">Keyword<input id="hsQ" type="search" placeholder="e.g. strategy, Power BI, procurement"></label>
+          <label for="hsArea">Subject area<select id="hsArea"><option value="">All subject areas</option>${GROUPS.map(([g, n]) => `<option value="${g}">${esc(n)}</option>`).join("")}</select></label>
+          <label for="hsCity">City<select id="hsCity"><option value="">Any city or online</option><option>Live online</option>${VENUE_REGIONS.map(([r, list]) => `<optgroup label="${esc(r)}">${list.flatMap(([country, cs]) => cs.map((c) => { const v = c === country ? c : `${c}, ${country}`; return `<option>${esc(v)}</option>`; })).join("")}</optgroup>`).join("")}</select></label>
+          <label for="hsMonth">Month<select id="hsMonth"><option value="">Any month</option>${nextMonths().map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></label>
+        </div><button class="btn primary" type="submit">Search ${int(CATALOGUE.length)} courses</button></form></div>`, "trainingIntro")}
+
+      <section class="stack" aria-labelledby="areasH"><div class="section-head"><span class="eyebrow gold">Browse by subject</span><h2 id="areasH" class="h2xl">${int(GROUPS.length)} subject areas, ${int(CATALOGUE.length)} courses</h2></div>
+        <div class="area-grid">${GROUPS.map(([g, name, subs]) => `<a class="card area-card area-card-icon" href="#training/area/${g}">${areaIcon(g)}<b>${esc(name)}</b><span class="hint">${plural(groupCourses(g).length, "course")} · ${plural(subs.length, "subject")}</span></a>`).join("")}</div></section>
+
+      <section class="stack" aria-labelledby="upH"><div class="row-between"><div class="section-head"><span class="eyebrow gold">Upcoming courses</span><h2 id="upH" class="h2xl">Next dates open for registration</h2></div><a class="btn" href="#training/calendar">View full calendar</a></div>
+        ${next.length ? `<div class="table-wrap" tabindex="0"><table class="up-table"><thead><tr><th scope="col">Course</th><th scope="col">Dates</th><th scope="col">Where</th><th scope="col">Fee</th></tr></thead><tbody>${next.map((x) => { const c = schedCourse(x.courseId); return c ? `<tr><td><a href="#training/course/${esc(c.id)}"><b>${esc(c.title)}</b></a>${schedStatusPill(x)}</td><td class="n">${esc(dateRange(x))}</td><td>${esc(schedVenue(x))}</td><td class="n">${esc(schedFee(x))}</td></tr>` : ""; }).join("")}</tbody></table></div>`
+          : `<div class="card"><p class="muted">New dates are being scheduled. Every course can run in the classroom, live online or in-house on dates that suit you: <a href="#training/finder">find a course</a> and ask for dates and fees.</p></div>`}</section>
+
+      <section class="stack" aria-labelledby="venH"><div class="row-between"><div class="section-head"><span class="eyebrow gold">Browse by venue</span><h2 id="venH" class="h2xl">Train in ${int(africa)} African countries, online or abroad</h2></div><a class="btn" href="#training/venues">All venues</a></div>
+        <div class="venue-grid">${cities.map(([k, n]) => `<button class="venue venue-btn" data-act="catVenue" data-v="${esc(k)}"><b>${esc(k)}</b><span>${plural(n, "upcoming date")}</span></button>`).join("")}
+          <button class="venue venue-btn" data-act="catVenue" data-v="Live online"><b>Live online</b><span>${onlineN ? plural(onlineN, "upcoming date") : "Any course, live online"}</span></button>
+          ${cities.length ? "" : VENUE_REGIONS.map(([r, list]) => `<a class="venue" href="#training/venues"><b>${esc(r)}</b><span>${r === "Africa" ? plural(list.length, "country") : plural(list.reduce((a, v) => a + v[1].length, 0), "city")}</span></a>`).join("")}</div></section>
+
+      <section class="stack" aria-labelledby="waysH"><div class="section-head"><span class="eyebrow gold">Ways to learn</span><h2 id="waysH" class="h2xl">In the classroom, live online or at your organisation</h2></div>
+        <div class="units">
+          <a class="card unit unit-link" href="#training/finder" data-act="catFormat" data-v="Classroom"><span class="eyebrow gold">Classroom</span><h3>Public courses</h3><p class="muted">Learn alongside professionals from other organisations in ${int(africa)} African countries and ${int(abroad)} cities abroad.</p><span class="hint">${classroomN ? plural(classroomN, "upcoming classroom date") : "Dates on request"}</span></a>
+          <a class="card unit unit-link" href="#training/finder" data-act="catFormat" data-v="Live online"><span class="eyebrow gold">Live online</span><h3>Online with a trainer</h3><p class="muted">The same course, taught live in short daily sessions you can join from anywhere.</p><span class="hint">${onlineN ? plural(onlineN, "upcoming online date") : "Dates on request"}</span></a>
+          <a class="card unit unit-link" href="#training/finder" data-act="catFormat" data-v="In-house"><span class="eyebrow gold">In-house</span><h3>For your organisation</h3><p class="muted">Any of our ${int(CATALOGUE.length)} courses, adapted to your sector, data and team, at your premises or online.</p><span class="hint">On dates that suit you</span></a>
+        </div></section>
+
+      ${ACCREDITATIONS.length ? `<section class="stack" aria-labelledby="accH"><h2 id="accH">Accreditations</h2><div class="row wrap">${ACCREDITATIONS.map((a) => `<a href="${esc(a.url)}"><img src="${esc(a.logo)}" alt="${esc(a.name)}" height="48"></a>`).join("")}</div></section>` : ""}
+      ${TESTIMONIALS.length || CLIENT_LOGOS.length ? `<section class="stack" aria-labelledby="proofH"><div class="section-head"><span class="eyebrow gold">What delegates say</span><h2 id="proofH" class="h2xl">Trusted by organisations across Africa</h2></div>
+        ${CLIENT_LOGOS.length ? `<ul class="logo-row">${CLIENT_LOGOS.map((l) => `<li><img src="${esc(l.logo)}" alt="${esc(l.name)}" height="40"></li>`).join("")}</ul>` : ""}
+        ${TESTIMONIALS.length ? `<div class="area-grid">${TESTIMONIALS.map((q) => `<figure class="card"><blockquote>${esc(q.quote)}</blockquote><figcaption class="hint">${esc(q.name)}, ${esc(q.role)}, ${esc(q.organisation)}</figcaption></figure>`).join("")}</div>` : ""}</section>` : ""}
+
+      ${askBlock("Ask about dates, fees or in-house training", "")}
+
+      <section class="card tr-directory" aria-labelledby="dirH"><h2 id="dirH">Find training</h2>
+        <div class="dir-grid">
+          <nav aria-label="Subject areas"><h3>Subject areas</h3><ul>${GROUPS.map(([g, n]) => `<li><a href="#training/area/${g}">${esc(n)}</a> <span class="hint">${groupCourses(g).length}</span></li>`).join("")}</ul></nav>
+          <nav aria-label="Venues"><h3>Venues</h3><ul>${VENUES.map(([country]) => `<li><a href="#training/venue/${slug(country)}">${esc(country)}</a></li>`).join("")}</ul></nav>
+          <nav aria-label="Ways to learn"><h3>Ways to learn</h3><ul><li><a href="#training/calendar">Training calendar</a></li><li><a href="#training/finder">Course finder</a></li><li><a href="#training/new">New courses</a></li>${CAT_FORMATS.map((x) => `<li><button class="linkbtn" data-act="catFormat" data-v="${esc(x)}">${esc(x)}</button></li>`).join("")}<li><a href="#training/certificates">Certificates</a></li></ul>
+            <h3>Contact</h3><p class="hint">${esc((S.settings && S.settings.email) || "info@afrimetrica.com")}${S.settings && S.settings.phone ? "<br>" + esc(S.settings.phone) : ""}</p></nav>
+          <div class="dir-news">${enquiryForm("mailing", { title: "New dates by email", intro: "Hear about new courses and dates. You can unsubscribe at any time.", messageLabel: "Interests", message: "Please add me to the Afrimetrica training mailing list.\nInterests: " })}</div>
+        </div></section>`;
+  }
+  // Training calendar: every upcoming date, grouped by month.
+  function trCalendar() {
+    const up = upcomingDates(), months = new Map();
+    for (const x of up) { const k = x.start.slice(0, 7); if (!months.has(k)) months.set(k, []); months.get(k).push(x); }
+    return `${crumbs(["", "Training calendar"])}<div class="page-head"><div><span class="eyebrow gold">Training calendar</span><h1>Training calendar</h1><p class="muted" style="max-width:70ch">Every scheduled course date, month by month. Any course can also run on other dates, live online or in-house.</p></div></div>
+      ${months.size ? [...months].map(([m, list]) => `<section class="stack" aria-labelledby="cal-${m}"><h2 id="cal-${m}" class="cal-month">${esc(monthName(m))}</h2><div class="table-wrap" tabindex="0"><table class="up-table"><thead><tr><th scope="col">Course</th><th scope="col">Dates</th><th scope="col">Where</th><th scope="col">Fee</th></tr></thead><tbody>${list.map((x) => { const c = schedCourse(x.courseId); return c ? `<tr><td><a href="#training/course/${esc(c.id)}"><b>${esc(c.title)}</b></a>${schedStatusPill(x)}</td><td class="n">${esc(dateRange(x))}</td><td>${esc(schedVenue(x))}</td><td class="n">${esc(schedFee(x))}</td></tr>` : ""; }).join("")}</tbody></table></div></section>`).join("")
+        : `<div class="empty"><h2>No dates scheduled yet</h2><p class="muted">New dates are being set. Every course can run in the classroom, live online or in-house on dates that suit you.</p><div class="row wrap"><a class="btn primary" href="#training/finder">Find a course</a><a class="btn" href="#contact">Ask for dates</a></div></div>`}`;
   }
   function trArea(g) {
     const [, name, subs] = groupOf(g);
@@ -4593,7 +4681,8 @@ ${richSummary(st, rows)}`;
             <h3>Certificate</h3><p class="muted">Delegates who attend and complete the course receive an Afrimetrica Executive Education certificate of completion. It is not an accredited academic qualification.</p></section>
         </div>
         <aside class="stack">
-          <section class="card"><h2>Venues and dates</h2><p class="muted">This course can run as a classroom course in any of our venues, live online, or in-house. Dates and fees depend on the venue.</p>
+          ${upcomingDates(c.id).length ? `<section class="card"><h2>Scheduled dates</h2><ul class="ses-list">${upcomingDates(c.id).slice(0, 6).map((x) => `<li class="ses"><div><b>${esc(dateRange(x))}</b><span class="hint">${esc(schedVenue(x))} · ${esc(schedFee(x))}${x.status === "guaranteed" ? " · Guaranteed to run" : ""}${x.notes ? " · " + esc(x.notes) : ""}</span></div>${x.status === "full" ? '<span class="hint">Full</span>' : `<button class="btn small primary" data-act="dateRegister" data-id="${esc(x.id)}">Register<span class="sr-only"> for ${esc(dateRange(x))}, ${esc(schedVenue(x))}</span></button>`}</li>`).join("")}</ul></section>` : ""}
+          <section class="card"><h2>${upcomingDates(c.id).length ? "Other dates and venues" : "Venues and dates"}</h2><p class="muted">${upcomingDates(c.id).length ? "Need another date or city? This course can also run" : "No dates are scheduled yet. This course can run"} as a classroom course in any of our venues, live online, or in-house. Dates and fees depend on the venue.</p>
             <label for="catReqVenue">Preferred venue<select id="catReqVenue"><option value="">Live online</option>${VENUE_CITIES.map((v) => `<option${v === f.venue ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></label>
             <button class="btn primary" data-act="catRequest" data-id="${c.id}">Request dates and fees</button>
             <button class="btn" data-act="catInhouse" data-id="${c.id}">Run it in-house</button></section>
@@ -4607,6 +4696,7 @@ ${richSummary(st, rows)}`;
     const [part, arg] = (S.tr || "").split("/");
     if (part === "booking") { const c = courseById(arg); if (c) return courseDetail(c); if (!S.courses.length && S.mode !== "live") return loading(); notFound = true; }
     if (part === "finder") return trFinder();
+    if (part === "calendar") return trCalendar();
     if (part === "new") return trNew();
     if (part === "certificates") return trCertificates();
     if (part === "venues") return trVenues();
@@ -5406,7 +5496,7 @@ ${richSummary(st, rows)}`;
   // ---------- events ----------
   function setPath(o, path, v) { const k = path.split("."); let t = o; while (k.length > 1) t = t[k.shift()]; t[k[0]] = v; }
   function onField(t) {
-    const FINDER_FIELDS = { catQ: "q", catGroup: "group", catSub: "sub", catVenue: "venue", catFmt: "format", catDays: "days" };
+    const FINDER_FIELDS = { catQ: "q", catGroup: "group", catSub: "sub", catVenue: "venue", catFmt: "format", catDays: "days", catMonth: "month" };
     if (FINDER_FIELDS[t.id]) {
       const k = FINDER_FIELDS[t.id];
       S.catFilter[k] = t.value; S.catPage = 1;
@@ -5506,7 +5596,13 @@ ${richSummary(st, rows)}`;
     if (e.target.id === "actionForm") { saveAction(); return; }
     if (e.target.id === "f2fForm") { sendF2FRequest(); return; }
     if (e.target.dataset && e.target.dataset.enq) { submitEnquiry(e.target.dataset.enq, e.target.dataset.key); return; }
-    if (e.target.dataset && e.target.dataset.actForm === "catQuick") { S.catFilter = { q: ($("#catQuickQ").value || "").trim(), group: "", sub: "", venue: "", format: "", days: "" }; S.catPage = 1; location.hash = "training/finder"; return; }
+    if (e.target.dataset && e.target.dataset.actForm === "trSearch") {
+      const v = (id) => ($("#" + id) || {}).value || "", city = v("hsCity");
+      S.catFilter = { q: v("hsQ").trim(), group: v("hsArea"), sub: "", venue: city, format: city === "Live online" ? "Live online" : "", days: "", month: v("hsMonth") };
+      if (city === "Live online") S.catFilter.venue = "";
+      S.catPage = 1; go("training/finder"); return;
+    }
+    if (e.target.dataset && e.target.dataset.actForm === "catQuick") { S.catFilter = { q: ($("#catQuickQ").value || "").trim(), group: "", sub: "", venue: "", format: "", days: "", month: "" }; S.catPage = 1; location.hash = "training/finder"; return; }
     if (e.target.id === "regForm") { submitRegistration(); return; }
     if (e.target.id === "courseForm") { saveCourse(); return; }
     if (e.target.id === "dateForm") { saveDate(!!(e.submitter && e.submitter.dataset.again)); return; }
@@ -5633,10 +5729,15 @@ ${richSummary(st, rows)}`;
       case "openCourse": S.courseOpen = null; S.regFor = null; go("training/booking/" + id); break;
       case "closeCourse": S.courseOpen = null; S.regFor = null; go("training"); break;
       case "peopleFilter": S.peopleFilter = b.dataset.v; render(); break;
-      case "catVenue": S.catFilter.venue = b.dataset.v; S.catPage = 1; location.hash = "training/finder"; break;
+      case "dateRegister": { const x = (S.schedule || []).find((y) => y.id === b.dataset.id), c = x && schedCourse(x.courseId); if (!c) break;
+        S.enqSession = x.id; S.catEnquiry = `Register for: ${c.title}\nDates: ${dateRange(x)}\nWhere: ${schedVenue(x)}\nFee: ${schedFee(x)}\nNumber of delegates: `; render();
+        const box = $("#catEnquiry"); if (box) { box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); const f = box.querySelector("input"); if (f) setTimeout(() => f.focus({ preventScroll: true }), 300); } break; }
+      case "catVenue": if (b.dataset.v === "Live online") { S.catFilter.venue = ""; S.catFilter.format = "Live online"; } else S.catFilter.venue = b.dataset.v; S.catPage = 1; location.hash = "training/finder"; break;
+      case "catFormat": e.preventDefault(); S.catFilter = { q: "", group: "", sub: "", venue: "", format: b.dataset.v, days: "", month: "" }; S.catPage = 1; go("training/finder"); break;
       case "catPage": S.catPage = Math.max(1, +b.dataset.p || 1); $("#catList").innerHTML = finderResults(); $("#catList").scrollIntoView({ block: "start" }); break;
-      case "catReset": S.catFilter = { q: "", group: "", sub: "", venue: "", format: "", days: "" }; S.catPage = 1; render(); break;
-      case "catRequest": case "catInhouse": {
+      case "catMonthClear": S.catFilter.month = ""; S.catPage = 1; render(); break;
+      case "catReset": S.catFilter = { q: "", group: "", sub: "", venue: "", format: "", days: "", month: "" }; S.catPage = 1; render(); break;
+      case "catRequest": S.enqSession = null; case "catInhouse": S.enqSession = null; {
         const c = catCourse(id), v = ($("#catReqVenue") || {}).value || "";
         S.catEnquiry = act === "catInhouse" ? `Course: ${c.title} (${daysLabel(c)})\nIn-house for our organisation, at: \nNumber of delegates: ` : `Course: ${c.title} (${daysLabel(c)})\nPreferred venue: ${v || "Live online"}\nNumber of delegates: `;
         const ta = $("#eq-training-msg"); if (ta) ta.value = S.catEnquiry;

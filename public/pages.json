@@ -400,7 +400,7 @@
  {
   "path": "/training",
   "title": "Executive education and professional training | Afrimetrica",
-  "description": "Practical programmes that strengthen the skills of leaders and teams in government, business, development institutions and civil society.",
+  "description": "Practical, case-based courses that help managers in government, development organisations, universities and business across Africa make better decisions and lead their teams.",
   "h1": "Executive education and professional training"
  },
  {
@@ -468,6 +468,12 @@
   "title": "AI, Data and Emerging Technologies | Afrimetrica",
   "description": "AI, Data and Emerging Technologies: AI Tools for Researchers; Introduction to Machine Learning for Analysts; Excel for Data Analysis and Reporting; Dashboards with Power BI and more. In the classroom, live online or in-house, across Africa.",
   "h1": "AI, Data and Emerging Technologies"
+ },
+ {
+  "path": "/training/calendar",
+  "title": "Training calendar | Afrimetrica",
+  "description": "Every scheduled course date, month by month. Any course can also run on other dates, live online or in-house.",
+  "h1": "Training calendar"
  },
  {
   "path": "/training/certificates",
