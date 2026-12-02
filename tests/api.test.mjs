@@ -895,6 +895,34 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
       c.offers && c.offers.category === "Paid" && c.offers.priceCurrency === "USD" && inst.courseSchedule && inst.courseSchedule.duration === "PT7H30M" && inst.courseSchedule.repeatCount === 5 && inst.offers.category === "Paid" && c.hasCourseInstance.filter((x) => x !== inst).every((x) => !x.courseSchedule));
     await Boss.call("DELETE", "/api/schedule/qa2");
   }
+  { // importing course dates from a spreadsheet: the row checker, run under Node
+    const fn = src.slice(src.indexOf("  const IMPORT_COLS = "), src.indexOf("  // Read an uploaded .xlsx"));
+    const { parseScheduleRows } = new Function(fn + "; return { parseScheduleRows };")();
+    const ctx = { courses: [{ id: "fi-credit", title: "Credit Analysis Techniques for the Banking Industry", days: 5 }, { id: "ls-resilience", title: "Resilient and Agile Leadership in Uncertain Times", days: 5, aliases: ["leading through resilience and agility"] }],
+      venues: ["Accra, Ghana", "Kumasi, Ghana", "Nairobi, Kenya", "London, United Kingdom", "Singapore"], tz: ["Africa/Accra", "Africa/Lagos", "Africa/Johannesburg", "Africa/Nairobi", "Europe/London", "UTC"],
+      existing: [{ courseId: "fi-credit", start: "2027-03-01", format: "classroom", city: "Accra", status: "open" }], today: "2026-12-02" };
+    const H = ["Course", "Start date", "End date (optional)", "Venue (city, or Online)", "Fee in US dollars (blank = on request)", "Seats (optional)", "Status", "Starts at (optional)", "Finishes at (optional)", "Time zone (online dates only)", "Notes (optional)"];
+    const res = parseScheduleRows([["Afrimetrica"], H,
+      ["credit analysis techniques for the banking industry", new Date(Date.UTC(2027, 1, 8)), "", "Accra", "US$2,650", "20", "Guaranteed", "9:00", "4:30pm", "", "Hotel to be confirmed"],
+      ["Leading Through Resilience and Agility", 46454, "", "online", "1,950", "", "", 0.375, 0.6875, "Nairobi", ""],
+      ["fi-credit", "15/03/2027", "19/03/2027", "Nairobi, Kenya", "", "", "open", "", "", "", ""],
+      ["Fi-Credit", "1 Mar 2027", "", "accra", "2650", "", "", "", "", "", ""],
+      ["No Such Course", "2027-02-30", "", "Atlantis", "GHS 3000", "900", "maybe", "25:00", "", "", ""],
+      ["fi-credit", "2026-11-01", "", "Accra", "", "", "", "", "", "", ""],
+      ["", "", "", "", "", "", "", "", "", "", ""],
+      ["fi-credit", "Mar 22, 2027", "2027-03-20", "Kumasi", "", "", "", "10:00", "09:00", "", ""],
+    ], ctx).rows;
+    const [a, b, c2, d, e, f, g] = res;
+    check("spreadsheet import: titles (any case, old titles too) or ids, Excel dates and times, day/month/year text, US$ fees and online time zones are read",
+      res.length === 7 && a.value.courseId === "fi-credit" && a.value.start === "2027-02-08" && a.value.end === "2027-02-12" && a.value.city === "Accra" && a.value.country === "Ghana" && a.value.fee === 2650 && a.value.seats === 20 && a.value.status === "guaranteed" && a.value.startTime === "09:00" && a.value.endTime === "16:30" && a.value.notes === "Hotel to be confirmed"
+      && b.value.courseId === "ls-resilience" && b.value.start === "2027-03-08" && b.value.format === "online" && b.value.city === "" && b.value.tz === "Africa/Nairobi" && b.value.startTime === "09:00" && b.value.endTime === "16:30" && b.value.fee === 1950
+      && c2.value.start === "2027-03-15" && c2.value.end === "2027-03-19" && c2.value.fee === null && c2.value.city === "Nairobi");
+    check("spreadsheet import: rows already in the schedule are skipped, not doubled", d.value && d.duplicate === "already in the schedule");
+    check("spreadsheet import: every problem in a row is listed and the row is not imported (course, impossible date, venue, currency, seats, status, time, past date, end before start)",
+      !e.value && e.errors.length === 7 && /Course not found/.test(e.errors[0]) && e.errors.some((x) => /Start date not understood/.test(x)) && e.errors.some((x) => /Venue not in the venue list/.test(x)) && e.errors.some((x) => /US dollars/.test(x)) && e.errors.some((x) => /Seats/.test(x)) && e.errors.some((x) => /Status not understood/.test(x)) && e.errors.some((x) => /Start time not understood/.test(x))
+      && !f.value && f.errors.some((x) => /already over/.test(x)) && !g.value && g.errors.some((x) => /end date is before/.test(x)) && g.errors.some((x) => /finishing time is before/.test(x)));
+    check("spreadsheet import: a file without the right columns is refused with a clear message", /No header row/.test(parseScheduleRows([["a", "b"], ["1", "2"]], ctx).error) && /Missing column: Venue/.test(parseScheduleRows([["Course", "Start date"], ["fi-credit", "2027-03-01"]], ctx).error));
+  }
   const { sampleSchedule } = await import("../scripts/seed-sample-schedule.mjs"), smp = sampleSchedule(new Date("2027-01-01T00:00:00Z"));
   check("the sample seed has 24 dates for 6 courses in 4 venues within six months, all marked as sample data", smp.length === 24 && new Set(smp.map((s) => s.courseId)).size === 6 && new Set(smp.map((s) => s.city || "online")).size === 4 && smp.every((s) => s.sample && s.start > "2027-01-01" && s.end < "2027-07-01"));
   check("the sample seed refuses to run on the live server", /RENDER \|\| process\.env\.NODE_ENV === "production"/.test(readFileSync(new URL("../scripts/seed-sample-schedule.mjs", import.meta.url), "utf8")) && /!\(x\.sample && process\.env\.RENDER\)/.test(readFileSync(new URL("../server.mjs", import.meta.url), "utf8")));

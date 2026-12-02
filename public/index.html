@@ -1017,6 +1017,12 @@ a.tr-mega-h, span.tr-mega-h { font-weight: 700; font-size: .88rem; line-height: 
   .tr-mega-col a { min-height: 44px; display: flex; align-items: center; }
   .slide-dot { width: 44px; height: 44px; } .slide-play { min-height: 44px; padding: 4px 14px; }
 }
+/* Import course dates from a spreadsheet */
+.file-btn { position: relative; cursor: pointer; } .file-btn:focus-within { outline: 3px solid var(--navy-band); outline-offset: 2px; }
+.imp-table td { vertical-align: top; } .imp-errs { margin: 4px 0 0; padding-left: 18px; color: var(--ink); font-size: .88rem; }
+.imp-tag { font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; } .imp-tag.ok { color: #1d6b3a; } .imp-tag.bad { color: #a32020; } .imp-tag.dup { color: var(--muted); }
+.imp-done { border-left: 4px solid #1d6b3a; background: var(--bg); padding: 10px 14px; border-radius: 8px; }
+tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
 </style>
 
 <a class="skip" href="#main">Skip to main content</a>
@@ -1257,6 +1263,9 @@ a.tr-mega-h, span.tr-mega-h { font-weight: 700; font-size: .88rem; line-height: 
   function focusPageStart() { const h = document.querySelector("#main h1"); if (!h) return; h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
   document.addEventListener("change", (e) => {
     if (e.target.id === "sd-past") { S.datesPast = e.target.checked; render(); return; }
+    if (e.target.id === "sd-file") { const f = e.target.files && e.target.files[0]; if (!f) return;
+      readSpreadsheet(f).then((rows) => { S.importRes = { file: f.name, ...parseScheduleRows(rows, importCtx()) }; }).catch((err) => { S.importRes = { file: f.name, error: (err && err.message) || "The file couldn't be read." }; })
+        .then(() => { render(); const s = $(".imp-sum, #impH + p + div + .errs") || $("#impH"); if (s) { s.tabIndex = -1; s.focus(); } }); return; }
     if (e.target.id === "pi-key") { S.introKey = e.target.value; render(); const k = $("#pi-key"); if (k) k.focus(); return; }
     if (e.target.id === "sd-start" || e.target.id === "sd-course") { const c = schedCourse(($("#sd-course") || {}).value), s = ($("#sd-start") || {}).value, endEl = $("#sd-end");
       if (c && s && endEl && (!endEl.value || endEl.value < s || e.target.id === "sd-course" || endEl.dataset.auto)) { endEl.value = addDays(s, Math.max(0, Math.ceil(c.days || 1) - 1)); endEl.dataset.auto = "1"; } }
@@ -6121,6 +6130,144 @@ ${richSummary(st, rows)}`;
     if (intro.length > 700) { $("#pi-err").innerHTML = `<div class="errs" role="alert">Keep the intro under 700 characters.</div>`; return; }
     await save(() => backend.putPageText(key, intro), intro ? "Intro saved." : "Default intro restored.");
   }
+  // ---- Import course dates from a spreadsheet (Excel .xlsx or .csv) ----
+  // One row per date: course, start date, end date (optional), venue or Online, fee in US dollars (blank = on request),
+  // seats, status, start and finishing times, time zone (online dates), notes. Every row is checked like the single-date
+  // form; the preview shows each row's result and only rows without problems are imported.
+  const IMPORT_COLS = [["course", "Course"], ["start", "Start date"], ["end", "End date (optional)"], ["venue", "Venue (city, or Online)"], ["fee", "Fee in US dollars (blank = on request)"], ["seats", "Seats (optional)"], ["status", "Status"], ["startTime", "Starts at (optional)"], ["endTime", "Finishes at (optional)"], ["tz", "Time zone (online dates only)"], ["notes", "Notes (optional)"]];
+  const IMPORT_TZ = { accra: "Africa/Accra", gmt: "Africa/Accra", lagos: "Africa/Lagos", wat: "Africa/Lagos", johannesburg: "Africa/Johannesburg", sast: "Africa/Johannesburg", nairobi: "Africa/Nairobi", eat: "Africa/Nairobi", london: "Europe/London", uk: "Europe/London", utc: "UTC" };
+  // Pure: rows (arrays of cell values, header row included) and ctx { courses: [{ id, title, days, aliases }], venues, tz,
+  // existing, today } → one result per data row: { row, value, errors, notes, duplicate }.
+  function parseScheduleRows(rows, ctx) {
+    const norm = (s) => String(s == null ? "" : s).toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim();
+    const p2 = (n) => String(n).padStart(2, "0"), isoOf = (y, m, d) => { const x = new Date(Date.UTC(y, m - 1, d)); return x.getUTCFullYear() === y && x.getUTCMonth() === m - 1 && x.getUTCDate() === d ? `${y}-${p2(m)}-${p2(d)}` : ""; };
+    const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
+    const cellText = (v) => (v == null ? "" : v instanceof Date ? v : typeof v === "object" ? (v.result !== undefined ? v.result : v.richText ? v.richText.map((x) => x.text).join("") : v.text !== undefined ? v.text : "") : v);
+    function day(v, notes, label) {
+      v = cellText(v); if (v === "" || v == null) return "";
+      if (v instanceof Date) return isoOf(v.getUTCFullYear(), v.getUTCMonth() + 1, v.getUTCDate()) || null;
+      if (typeof v === "number" && v > 20000 && v < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 864e5); return isoOf(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()) || null; }
+      const s = String(v).trim(); let m;
+      if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) return isoOf(+m[1], +m[2], +m[3]) || null;
+      if ((m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})$/))) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; if (+m[1] <= 12 && +m[2] <= 12 && m[1] !== m[2]) notes.push(`${label} ${s} read as day/month/year`); return isoOf(y, +m[2], +m[1]) || null; }
+      const mon = (w) => MON[w.slice(0, 4).toLowerCase()] || MON[w.slice(0, 3).toLowerCase()];
+      if ((m = s.match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+)\.?,?\s+(\d{4})$/i)) && mon(m[2])) return isoOf(+m[3], mon(m[2]), +m[1]) || null;
+      if ((m = s.match(/^([a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/i)) && mon(m[1])) return isoOf(+m[3], mon(m[1]), +m[2]) || null;
+      return null;
+    }
+    function time(v) {
+      v = cellText(v); if (v === "" || v == null) return "";
+      if (v instanceof Date) return `${p2(v.getUTCHours())}:${p2(v.getUTCMinutes())}`;
+      if (typeof v === "number" && v >= 0 && v < 1) { const mins = Math.round(v * 1440); return `${p2(Math.floor(mins / 60) % 24)}:${p2(mins % 60)}`; }
+      const m = String(v).trim().toLowerCase().match(/^(\d{1,2})(?:[:.h](\d{2}))?\s*(am|pm)?$/); if (!m) return null;
+      let h = +m[1]; const mi = +(m[2] || 0); if (m[3] === "pm" && h < 12) h += 12; if (m[3] === "am" && h === 12) h = 0;
+      return h < 24 && mi < 60 ? `${p2(h)}:${p2(mi)}` : null;
+    }
+    const addD = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+    const byKey = new Map(); for (const c of ctx.courses) for (const k of [c.id, c.title, ...(c.aliases || [])]) byKey.set(norm(k), c);
+    const venueKeyOf = new Map(); const cityCount = {}; for (const v of ctx.venues) { const city = v.split(",")[0]; cityCount[norm(city)] = (cityCount[norm(city)] || 0) + 1; }
+    for (const v of ctx.venues) { venueKeyOf.set(norm(v), v); const city = v.split(",")[0]; if (cityCount[norm(city)] === 1) venueKeyOf.set(norm(city), v); }
+    const STATUS = { open: "open", "open for registration": "open", guaranteed: "guaranteed", "guaranteed to run": "guaranteed", confirmed: "guaranteed", full: "full", "fully booked": "full", cancelled: "cancelled", canceled: "cancelled" };
+    // header row: the first row naming a course and a start date
+    const hi = rows.findIndex((r) => { const h = (r || []).map((x) => norm(cellText(x))); return h.some((x) => x.startsWith("course")) && h.some((x) => x.startsWith("start")); });
+    if (hi < 0) return { error: "No header row found. The first row should name the columns, starting with Course and Start date (use the template)." };
+    const head = rows[hi].map((x) => norm(cellText(x))), col = {};
+    head.forEach((h, i) => { const k = /time zone|timezone/.test(h) ? "tz" : /^(starts? at|start time)/.test(h) ? "startTime" : /^(finish|ends? at|end time)/.test(h) ? "endTime" : /^course/.test(h) ? "course" : /^start/.test(h) ? "start" : /^end/.test(h) ? "end" : /^(venue|city|where|location)/.test(h) ? "venue" : /^(fee|price|cost)/.test(h) ? "fee" : /^seat/.test(h) ? "seats" : /^status/.test(h) ? "status" : /^note/.test(h) ? "notes" : ""; if (k && col[k] === undefined) col[k] = i; });
+    const missing = ["course", "start", "venue"].filter((k) => col[k] === undefined);
+    if (missing.length) return { error: `Missing column${missing.length > 1 ? "s" : ""}: ${missing.map((k) => IMPORT_COLS.find(([x]) => x === k)[1]).join(", ")}.` };
+    const seen = new Set(), existing = new Set((ctx.existing || []).filter((x) => x.status !== "cancelled").map((x) => `${x.courseId}|${x.start}|${x.format === "online" ? "online" : norm(x.city)}`)), out = [];
+    rows.slice(hi + 1).forEach((r, i) => {
+      const get = (k) => (col[k] === undefined ? "" : cellText((r || [])[col[k]])), str = (k) => String(get(k) == null ? "" : get(k) instanceof Date ? "" : get(k)).trim();
+      if (!(r || []).some((x) => String(cellText(x) == null ? "" : cellText(x)).trim())) return;
+      const errors = [], notes = [], row = hi + i + 2;
+      const c = byKey.get(norm(str("course"))); if (!str("course")) errors.push("Add the course."); else if (!c) errors.push(`Course not found: "${str("course")}". Use the course title as it appears on the website (see the Courses sheet in the template).`);
+      const start = day(get("start"), notes, "Start date"); if (start === "") errors.push("Add the start date."); else if (start === null) errors.push(`Start date not understood: "${str("start")}". Use a date such as 14/12/2026 or 14 Dec 2026.`);
+      let end = day(get("end"), notes, "End date"); if (end === null) { errors.push(`End date not understood: "${str("end")}".`); end = ""; }
+      if (!end && start && c) { end = addD(start, Math.max(0, Math.ceil(c.days || 1) - 1)); notes.push(`ends ${end} (from the course length)`); }
+      if (start && end && end < start) errors.push("The end date is before the start date.");
+      if (start && (end || start) < ctx.today) errors.push("This date is already over.");
+      const vRaw = norm(str("venue")); let format = "classroom", city = "", country = "";
+      if (!vRaw) errors.push("Add the venue, or Online."); else if (/^(live )?online$|^virtual$|^zoom$|^teams$/.test(vRaw)) format = "online"; else { const v = venueKeyOf.get(vRaw); if (!v) errors.push(`Venue not in the venue list: "${str("venue")}".`); else { const [ct, ...rest] = v.split(", "); city = ct; country = rest.join(", ") || ct; } }
+      const feeRaw = str("fee"); let fee = null;
+      if (feeRaw && !/^(on request|tbc|tba|-)$/i.test(feeRaw)) { if (/ghs|gh₵|cedi|€|eur|£|gbp|kes|ngn|₦/i.test(feeRaw)) errors.push(`Fees must be in US dollars: "${feeRaw}".`); else { const n = Number(feeRaw.replace(/us\$|usd|\$|,|\s/gi, "")); if (Number.isFinite(n) && n >= 0 && n <= 1e6) fee = Math.round(n); else errors.push(`Fee not understood: "${feeRaw}".`); } }
+      const seatsRaw = str("seats"); const seats = seatsRaw ? Math.round(Number(seatsRaw)) : 0; if (seatsRaw && !(seats >= 0 && seats <= 500)) errors.push(`Seats must be a number from 0 to 500: "${seatsRaw}".`);
+      const stRaw = norm(str("status")), status = stRaw ? STATUS[stRaw] : "open"; if (!status) errors.push(`Status not understood: "${str("status")}". Use Open, Guaranteed, Full or Cancelled.`);
+      const st = time(get("startTime")), et = time(get("endTime"));
+      if (st === null) errors.push(`Start time not understood: "${str("startTime")}". Use 09:00.`); if (et === null) errors.push(`Finishing time not understood: "${str("endTime")}". Use 16:30.`);
+      if (et && !st) errors.push("Add the start time too."); if (st && et && et <= st) errors.push("The finishing time is before the start time.");
+      let tz = ""; const tzRaw = norm(str("tz"));
+      if (format === "online" && st) { tz = ctx.tz.find((z) => norm(z) === tzRaw) || IMPORT_TZ[tzRaw] || ctx.tz.find((z) => norm(z.split("/").pop()) === tzRaw) || ""; if (tzRaw && !tz) errors.push(`Time zone not in the list: "${str("tz")}".`); if (!tzRaw) { tz = "Africa/Accra"; notes.push("times read as Accra time (GMT)"); } }
+      const key = c && start ? `${c.id}|${start}|${format === "online" ? "online" : norm(city)}` : "";
+      const duplicate = key && existing.has(key) ? "already in the schedule" : key && seen.has(key) ? "repeated in this file" : ""; if (key) seen.add(key);
+      out.push({ row, errors, notes, duplicate, value: errors.length ? null : { courseId: c.id, title: c.title, start, end, format, city, country, fee, seats, status, notes: str("notes").slice(0, 300), startTime: st || "", endTime: st ? et || "" : "", tz } });
+    });
+    return { rows: out };
+  }
+  // Read an uploaded .xlsx (first sheet, or one called "Course dates") or .csv into rows of cell values.
+  async function readSpreadsheet(file) {
+    if (/\.csv$/i.test(file.name) || /text\/csv/.test(file.type)) {
+      const text = (await file.text()).replace(/^﻿/, ""), first = text.split(/\r?\n/)[0] || "", sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : first.includes("\t") && !first.includes(",") ? "\t" : ",";
+      const rows = []; let row = [], cell = "", q = false;
+      for (let i = 0; i < text.length; i++) { const ch = text[i];
+        if (q) { if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+        else if (ch === '"') q = true; else if (ch === sep) { row.push(cell); cell = ""; } else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; } else cell += ch; }
+      if (cell || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+    if (!/\.xlsx$/i.test(file.name)) throw new Error("Choose an Excel (.xlsx) or CSV file.");
+    await loadScript(EXCELJS); const wb = new window.ExcelJS.Workbook(); await wb.xlsx.load(await file.arrayBuffer());
+    const ws = wb.getWorksheet("Course dates") || wb.worksheets[0]; const rows = [];
+    ws.eachRow({ includeEmpty: true }, (r, n) => { rows[n - 1] = (r.values || []).slice(1); });
+    return Array.from(rows, (r) => r || []);
+  }
+  const importCtx = () => ({ courses: [...CATALOGUE.map((c) => ({ id: c.id, title: c.title, days: c.days, aliases: Object.entries(COURSE_RENAMED).filter(([, id]) => id === c.id).map(([s]) => s.replace(/-/g, " ")) })), ...S.courses.filter((c) => c.status !== "archived").map((c) => ({ id: c.id, title: c.title, days: c.days || 1 }))],
+    venues: VENUE_CITIES, tz: ONLINE_TZ, existing: S.schedule || [], today: todayISO() });
+  async function importTemplate() {
+    const wb = await xlBook(), ws = xlSheet(wb, "Course dates"), list = [...CATALOGUE].sort((a, b) => a.title.localeCompare(b.title));
+    xlHead(ws.addRow(IMPORT_COLS.map(([, h]) => h))); ws.views = [{ state: "frozen", ySplit: 1, showGridLines: true }]; xlWidths(ws, [48, 14, 16, 26, 18, 10, 14, 12, 12, 22, 30]);
+    const cs = xlSheet(wb, "Courses"); xlHead(cs.addRow(["Course", "Length (days)", "Subject area"])); xlRows(cs, list.map((c) => [c.title, c.days, (groupsOfSubject(c.cat)[0] || ["", ""])[1]])); xlWidths(cs, [60, 14, 40]);
+    const vs = xlSheet(wb, "Venues"); xlHead(vs.addRow(["Venue"])); xlRows(vs, ["Online", ...VENUE_CITIES].map((v) => [v])); xlWidths(vs, [36]);
+    const zs = xlSheet(wb, "Lists"); xlHead(zs.addRow(["Status", "Time zone (online)"])); xlRows(zs, [["Open", "Africa/Accra"], ["Guaranteed", "Africa/Lagos"], ["Full", "Africa/Johannesburg"], ["Cancelled", "Africa/Nairobi"], ["", "Europe/London"], ["", "UTC"]]);
+    const rs = xlSheet(wb, "Read me"); xlRows(rs, [["How to fill in this spreadsheet"], ["One row per course date, on the Course dates sheet. Choose the course, venue and status from the lists."], ["Start date: type it as a date, e.g. 14/12/2026 (day/month/year). The end date can stay blank: it fills in from the course length."], ["Venue: a city from the Venues sheet, or Online."], ["Fee: in US dollars per delegate, numbers only. Leave it blank to show \"Fee on request\"."], ["Times are optional (e.g. 09:00 and 16:30). Classroom times are the venue's local time; for online dates pick the time zone."], ["Then in Admin > Course dates choose \"Import from a spreadsheet\". You'll see every row checked before anything is published."]]);
+    rs.getRow(1).font = { bold: true, size: 14, color: { argb: XL.navy } }; xlWidths(rs, [110]);
+    for (let r = 2; r <= 501; r++) {
+      ws.getCell(`A${r}`).dataValidation = { type: "list", allowBlank: true, formulae: [`Courses!$A$2:$A$${list.length + 1}`], showErrorMessage: true, errorTitle: "Course", error: "Choose a course from the list." };
+      ws.getCell(`D${r}`).dataValidation = { type: "list", allowBlank: true, formulae: [`Venues!$A$2:$A$${VENUE_CITIES.length + 2}`], showErrorMessage: true, errorTitle: "Venue", error: "Choose a venue from the list, or Online." };
+      ws.getCell(`G${r}`).dataValidation = { type: "list", allowBlank: true, formulae: ["Lists!$A$2:$A$5"] };
+      ws.getCell(`J${r}`).dataValidation = { type: "list", allowBlank: true, formulae: ["Lists!$B$2:$B$7"] };
+      for (const c of ["B", "C"]) ws.getCell(`${c}${r}`).numFmt = "d mmm yyyy";
+      ws.getCell(`E${r}`).numFmt = "#,##0";
+    }
+    wb.views = [{ activeTab: 0 }];
+    await xlSave(wb, "Afrimetrica-course-dates-template.xlsx");
+  }
+  function importPanel() {
+    const im = S.importRes;
+    const head = `<section class="card" aria-labelledby="impH"><h2 id="impH">Import from a spreadsheet</h2>
+      <p class="muted">Add many dates at once from Excel or a CSV file. Fill in the template (it has lists of the courses and venues), then choose the file here. Every row is checked and you see the result before anything is published.</p>
+      <div class="row wrap"><button class="btn" data-act="impTemplate">Download the template (Excel)</button><label class="btn file-btn" for="sd-file">Choose a spreadsheet…<input type="file" id="sd-file" accept=".xlsx,.csv" class="sr-only"></label></div>`;
+    if (!im) return head + "</section>";
+    if (im.error) return head + `<div class="errs" role="alert"><b>${esc(im.file)}:</b> ${esc(im.error)}</div></section>`;
+    const ready = im.rows.filter((r) => r.value && !r.duplicate), bad = im.rows.filter((r) => !r.value), dup = im.rows.filter((r) => r.value && r.duplicate);
+    if (im.done) return head + `<div class="imp-done" role="status"><b>Imported ${im.done.ok} date${im.done.ok === 1 ? "" : "s"} from ${esc(im.file)}.</b>${im.done.failed.length ? ` ${im.done.failed.length} could not be saved: ${im.done.failed.map(([r, m]) => `row ${r} (${esc(m)})`).join("; ")}.` : ""} They are on the website now.</div><div><button class="btn small" data-act="impClear">Done</button></div></section>`;
+    return head + `<p role="status" class="imp-sum"><b>${esc(im.file)}:</b> ${ready.length} ready to import · ${bad.length} with problems · ${dup.length} already in the schedule or repeated</p>
+      <div class="table-wrap" tabindex="0"><table class="imp-table"><caption class="sr-only">Rows in ${esc(im.file)}</caption><thead><tr><th scope="col">Row</th><th scope="col">Course</th><th scope="col">Dates</th><th scope="col">Venue</th><th scope="col">Fee</th><th scope="col">Status</th><th scope="col">Result</th></tr></thead><tbody>
+      ${im.rows.map((r) => { const v = r.value; return `<tr class="${!v ? "imp-bad" : r.duplicate ? "imp-dup" : "imp-ok"}"><td class="n">${r.row}</td><td>${v ? esc(v.title) : ""}</td><td class="n">${v ? esc(dateRange(v)) + (v.startTime ? `<br><span class="hint">${esc(v.startTime)}${v.endTime ? "–" + esc(v.endTime) : ""}</span>` : "") : ""}</td><td>${v ? esc(v.format === "online" ? "Live online" : v.city + (v.country && v.country !== v.city ? ", " + v.country : "")) : ""}</td><td class="n">${v ? esc(v.fee === null ? "On request" : "US$" + int(v.fee)) : ""}</td><td>${v ? esc((SCHED_STATUS.find(([k]) => k === v.status) || ["", v.status])[1]) : ""}</td>
+        <td>${!v ? `<b class="imp-tag bad">Not imported</b><ul class="imp-errs">${r.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : r.duplicate ? `<b class="imp-tag dup">Skipped</b> <span class="hint">${esc(r.duplicate)}</span>` : `<b class="imp-tag ok">Ready</b>${r.notes.length ? ` <span class="hint">${esc(r.notes.join("; "))}</span>` : ""}`}</td></tr>`; }).join("")}</tbody></table></div>
+      <div class="row wrap">${ready.length ? `<button class="btn primary" data-act="impRun">Import ${ready.length} date${ready.length === 1 ? "" : "s"}</button>` : ""}<button class="btn ghost" data-act="impClear">Cancel</button></div>
+      ${bad.length ? '<p class="hint">Rows with problems are not imported. Fix them in your spreadsheet and choose the file again; dates already imported are skipped, not doubled.</p>' : ""}</section>`;
+  }
+  async function importRun() {
+    const im = S.importRes; if (!im || !im.rows) return; const ready = im.rows.filter((r) => r.value && !r.duplicate); const failed = []; let ok = 0;
+    const btn = $('[data-act="impRun"]'); if (btn) { btn.disabled = true; btn.textContent = "Importing…"; }
+    for (const [i, r] of ready.entries()) {
+      const { title, ...x } = r.value; x.id = newId("sd");
+      try { await backend.putSchedule(x); ok++; } catch (e) { failed.push([r.row, (e && e.message) || "error"]); }
+      if (btn && i % 5 === 4) btn.textContent = `Importing… ${i + 1} of ${ready.length}`;
+    }
+    im.done = { ok, failed }; if (API) await refreshServer().catch(() => {}); else if (typeof syncDemo === "function" && demo) syncDemo();
+    render(); const s = $(".imp-done"); if (s) { s.tabIndex = -1; s.focus(); }
+  }
   function datesAdmin() {
     const all = (S.schedule || []).slice().sort((a, b) => a.start.localeCompare(b.start)), today = todayISO();
     const shown = S.datesPast ? all : all.filter((x) => (x.end || x.start) >= today && x.status !== "cancelled");
@@ -6132,7 +6279,7 @@ ${richSummary(st, rows)}`;
     const row = (x) => { const c = schedCourse(x.courseId), past = (x.end || x.start) < today;
       return `<tr><td><b>${esc(c ? c.title : x.courseId)}</b>${c ? "" : ' <span class="pill flag">Course not found</span>'}</td><td class="n">${esc(fmtDay(x.start))}${x.end && x.end !== x.start ? " – " + esc(fmtDay(x.end)) : ""}${past ? ' <span class="hint">(past)</span>' : ""}</td><td>${esc(schedVenue(x))}</td><td class="n">${esc(schedFee(x))}</td><td class="n">${x.seats ? int(x.seats) : "–"}</td><td>${esc((SCHED_STATUS.find(([k]) => k === x.status) || ["", x.status])[1])}</td>
         <td><div class="row wrap" style="gap:6px"><button class="btn small" data-act="dateEdit" data-id="${esc(x.id)}">Edit<span class="sr-only"> ${esc(c ? c.title : "")} ${esc(x.start)}</span></button><button class="btn small" data-act="dateCopy" data-id="${esc(x.id)}">Copy</button>${S.confirmDel === "d:" + x.id ? `<button class="btn small danger" data-act="dateDel" data-id="${esc(x.id)}">Confirm delete</button>` : `<button class="btn small ghost" data-act="dateAskDel" data-id="${esc(x.id)}">Delete</button>`}</div></td></tr>`; };
-    return `<section class="card"><h2>${e.id ? "Edit course date" : "Add a course date"}</h2>
+    return `${importPanel()}<section class="card"><h2>${e.id ? "Edit course date" : "Add a course date"}</h2>
       <p class="hint">Course content stays on the course. Here you set when and where it runs. Past dates disappear from the website by themselves; a course with no dates shows "Request dates and fees".</p>
       <form id="dateForm" class="stack" novalidate>
         <label for="sd-course">Course<select id="sd-course" required><option value="">Choose a course…</option>${groups.map(([name, list]) => `<optgroup label="${esc(name)}">${list.map(opt).join("")}</optgroup>`).join("")}${own.length ? `<optgroup label="Courses added in Admin">${own.map(opt).join("")}</optgroup>` : ""}</select></label>
@@ -6500,6 +6647,9 @@ ${richSummary(st, rows)}`;
       case "closeCourse": S.courseOpen = null; S.regFor = null; go("training"); break;
       case "peopleFilter": S.peopleFilter = b.dataset.v; render(); break;
       case "introDefault": saveIntro(""); break;
+      case "impTemplate": importTemplate().catch(() => toast("The template couldn't be made here.")); break;
+      case "impClear": S.importRes = null; render(); { const h = $("#impH"); if (h) { h.tabIndex = -1; h.focus(); } } break;
+      case "impRun": importRun(); break;
       case "calMonthGo": if (b.dataset.m) { S.calMonth = b.dataset.m; $("#calList").innerHTML = calResults(); const h = $("#cal-month-h"); if (h) { h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); } } break;
       case "calReset": S.calFilter = blankFilter(); S.calMonth = ""; render(); break;
       case "calIcs": case "calIcsAll": case "calPdf": {
