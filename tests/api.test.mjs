@@ -939,8 +939,8 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
     const block = src.slice(src.indexOf("  const CITY_PHOTOS = {"), src.indexOf("  };", src.indexOf("  const CITY_PHOTOS = {")));
     const photos = [...block.matchAll(/"([a-z-]+)": \{ file: "([^"]+)", alt: "([^"]+)", by: "([^"]+)", licence: "([^"]+)", licenceUrl: "([^"]+)", source: "([^"]+)"/g)];
     const reg = readFileSync(new URL("../docs/imagery.md", import.meta.url), "utf8"), served = await Promise.all(photos.map(async ([, , f]) => (await fetch(base + "/photos/" + f)).status === 200 && (await fetch(base + "/photos/" + f.replace(".webp", "-640.webp"))).status === 200));
-    check("every city photo is served in two sizes, has alt text, a creator, an open licence (CC0, CC BY, CC BY-SA) and its Commons page, and is in the rights register",
-      photos.length === 19 && served.every(Boolean) && photos.every(([, , f, alt, by, lic, url, srcUrl]) => alt.length > 15 && by && /^(CC0|CC BY(-SA)? \d\.\d)$/.test(lic) && /^https:\/\/creativecommons\.org\//.test(url) && /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(srcUrl) && reg.includes("`" + f + "`")));
+    check("every city photo is served in two sizes, has alt text, a creator, an open licence (CC0, public domain, CC BY, CC BY-SA) and its Commons page, and is in the rights register",
+      photos.length === 33 && served.every(Boolean) && photos.every(([, , f, alt, by, lic, url, srcUrl]) => alt.length > 15 && by && /^(CC0|Public domain|CC BY(-SA)? \d\.\d)$/.test(lic) && /^https:\/\/creativecommons\.org\//.test(url) && /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(srcUrl) && reg.includes("`" + f + "`")));
     const page = await (await fetch(base + "/training/venues/cape-town")).text();
     check("city pages credit the photographer and licence, and note the photo was changed", src.includes('Photo: ${esc(photo.by)}') && src.includes('${photo.changes || "Cropped and resized"}'));
   }
