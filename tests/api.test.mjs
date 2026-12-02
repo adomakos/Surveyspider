@@ -935,6 +935,15 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
     check("the account menu's links are readable (dark text on the white menu)", /\.acct-pop a\.btn, \.acct-pop a\.btn\.ghost \{ color: var\(--ink\)/.test(src));
     check("phone header controls are at least 44 px", src.includes("header .menu-btn { min-width: 44px; min-height: 44px;"));
   }
+  { // city photos: each has its two files, a credit, an open licence and a line in the image rights register
+    const block = src.slice(src.indexOf("  const CITY_PHOTOS = {"), src.indexOf("  };", src.indexOf("  const CITY_PHOTOS = {")));
+    const photos = [...block.matchAll(/"([a-z-]+)": \{ file: "([^"]+)", alt: "([^"]+)", by: "([^"]+)", licence: "([^"]+)", licenceUrl: "([^"]+)", source: "([^"]+)"/g)];
+    const reg = readFileSync(new URL("../docs/imagery.md", import.meta.url), "utf8"), served = await Promise.all(photos.map(async ([, , f]) => (await fetch(base + "/photos/" + f)).status === 200 && (await fetch(base + "/photos/" + f.replace(".webp", "-640.webp"))).status === 200));
+    check("every city photo is served in two sizes, has alt text, a creator, an open licence (CC0, CC BY, CC BY-SA) and its Commons page, and is in the rights register",
+      photos.length === 19 && served.every(Boolean) && photos.every(([, , f, alt, by, lic, url, srcUrl]) => alt.length > 15 && by && /^(CC0|CC BY(-SA)? \d\.\d)$/.test(lic) && /^https:\/\/creativecommons\.org\//.test(url) && /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(srcUrl) && reg.includes("`" + f + "`")));
+    const page = await (await fetch(base + "/training/venues/cape-town")).text();
+    check("city pages credit the photographer and licence, and note the photo was changed", src.includes('Photo: ${esc(photo.by)}') && src.includes('${photo.changes || "Cropped and resized"}'));
+  }
   const { sampleSchedule } = await import("../scripts/seed-sample-schedule.mjs"), smp = sampleSchedule(new Date("2027-01-01T00:00:00Z"));
   check("the sample seed has 24 dates for 6 courses in 4 venues within six months, all marked as sample data", smp.length === 24 && new Set(smp.map((s) => s.courseId)).size === 6 && new Set(smp.map((s) => s.city || "online")).size === 4 && smp.every((s) => s.sample && s.start > "2027-01-01" && s.end < "2027-07-01"));
   check("the sample seed refuses to run on the live server", /RENDER \|\| process\.env\.NODE_ENV === "production"/.test(readFileSync(new URL("../scripts/seed-sample-schedule.mjs", import.meta.url), "utf8")) && /!\(x\.sample && process\.env\.RENDER\)/.test(readFileSync(new URL("../server.mjs", import.meta.url), "utf8")));
