@@ -173,8 +173,9 @@ function areaVenuePage(pathname) {
   const v = areaVenues(areaPath).get(m[2]); if (!v) return null;
   const name = area.h1, where = v.slug === "online" ? "live online" : `in ${v.city}`, place = v.slug === "online" ? "live online with a trainer" : `in ${v.city}${v.country && v.country !== v.city ? ", " + v.country : ""}`;
   const fmt = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-  return { path: pathname, h1: `${name} courses ${where}`, title: `${name} courses ${where} | Afrimetrica`, crumbs: [["Training", "/training"], [name, areaPath]],
-    description: `${v.dates.length} scheduled dates for ${name} courses ${place}, from ${fmt(v.dates[0].start)}. Register, or ask about in-house training.` };
+  const courses = / courses$/i.test(name) ? name.replace(/ courses$/i, " courses") : `${name} courses`; // "Sector-Specific Courses" → "Sector-Specific courses", not "… Courses courses"
+  return { path: pathname, h1: `${courses} ${where}`, title: `${courses} ${where} | Afrimetrica`, crumbs: [["Training", "/training"], [name, areaPath]],
+    description: `${v.dates.length} scheduled dates for ${courses} ${place}, from ${fmt(v.dates[0].start)}. Register, or ask about in-house training.` };
 }
 const areaVenuePaths = () => [...KEY_PATH].filter(([k]) => k.startsWith("area/")).flatMap(([, p]) => [...areaVenues(p).keys()].map((k) => `${p}/${k}`));
 // An intro edited in Admin → Page intros replaces the description of its subject-area or subject page.

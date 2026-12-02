@@ -736,6 +736,8 @@ a.venue:hover, .venue-btn:hover { box-shadow: inset 0 0 0 1px var(--gold); }
   .m-cta .btn { flex: 1; justify-content: center; } .m-cta span { font-size: 0.85rem; color: var(--muted); white-space: nowrap; } main:has(.m-cta) + #foot, body.has-mcta #foot { padding-bottom: 84px; } }
 .acct-menu summary { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.28); color: #fff; }
 .acct-pop { color: var(--ink); }
+.acct-pop a.btn, .acct-pop a.btn.ghost { color: var(--ink); border-color: var(--line); background: transparent; }
+.acct-pop a.btn:hover, .acct-pop a.btn:focus-visible { background: var(--bg); }
 @media (max-width: 560px) { .brand img.logo-header { height: 40px; } }
 
 /* full-width layout: content grows with the window (up to 1440px) and photos and colour bands run edge to edge */
@@ -1004,6 +1006,7 @@ h2.cal-month:focus { outline: none; } h2.cal-month:focus-visible { outline: 3px 
 a.tr-mega-h, span.tr-mega-h { font-weight: 700; font-size: .88rem; line-height: 1.3; color: var(--navy-band); }
 /* Phones: every control at least 44 px tall (final QA, training pack) */
 @media (max-width: 760px) {
+  header .brand { min-height: 44px; } header .menu-btn { min-width: 44px; min-height: 44px; justify-content: center; } header .btn { min-height: 44px; display: inline-flex; align-items: center; }
   #main .btn, #main select, #main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]), #main .sub-jump a, #main .page-toc .linkbtn, #main .bk-delegate .linkbtn, #main .course-side .linkbtn { min-height: 44px; }
   #main .btn, #main .sub-jump a, #main .page-toc .linkbtn, #main .bk-delegate .linkbtn, #main .course-side .linkbtn { display: inline-flex; align-items: center; }
   #main .btn { justify-content: center; }
@@ -4943,6 +4946,8 @@ ${richSummary(st, rows)}`;
   // least AREA_VENUE_MIN upcoming dates of the area's courses are scheduled there (the server applies the same rule).
   const blankFilter = () => ({ q: "", group: "", sub: "", venue: "", format: "", days: "", month: "", fee: "", fresh: "" });
   const AREA_VENUE_MIN = 3;
+  // "Finance, Investment and Banking courses", but "Sector-Specific courses" (that area's name already ends in Courses)
+  const areaCoursesName = (name, word = "courses") => (/ courses$/i.test(name) ? name.replace(/ courses$/i, " " + word) : `${name} ${word}`);
   const venueSlug = (x) => (x.format === "online" ? "online" : slug(x.city || ""));
   const pageIntro = (key, fallback) => (S.pageText && S.pageText[key] && S.pageText[key].intro) || fallback;
   const areaIntroDefault = (g) => { const [, name, subs] = groupOf(g), n = groupCourses(g).length; return `Practical courses in ${name} for managers and professionals: ${subs.length} subject${subs.length === 1 ? "" : "s"} and ${n} course${n === 1 ? "" : "s"}, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.`; };
@@ -4980,24 +4985,24 @@ ${richSummary(st, rows)}`;
   }
   function trArea(g) {
     const [, name, subs] = groupOf(g), ids = groupCourses(g).map((c) => c.id), venues = areaVenueList(g);
-    return `${crumbs(["", name])}<div class="page-head" data-area-courses="${esc(ids.join(","))}" data-page-key="area/${g}" data-title="${esc(`${name} training courses | Afrimetrica`)}"><div><span class="eyebrow gold">Subject area</span><h1>${esc(name)}</h1><p class="lede-sm" style="max-width:70ch">${esc(pageIntro("area/" + g, areaIntroDefault(g)))}</p></div></div>
+    return `${crumbs(["", name])}<div class="page-head" data-area-courses="${esc(ids.join(","))}" data-page-key="area/${g}" data-title="${esc(`${areaCoursesName(name, "training courses")} | Afrimetrica`)}"><div><span class="eyebrow gold">Subject area</span><h1>${esc(name)}</h1><p class="lede-sm" style="max-width:70ch">${esc(pageIntro("area/" + g, areaIntroDefault(g)))}</p></div></div>
       <nav class="sub-jump" aria-label="Subjects in ${esc(name)}">${subs.map((k) => `<a href="#training/${subjectPub(k)}">${esc(catName(k))} <span class="hint">${subCount(k)}</span></a>`).join("")}</nav>
-      ${venues.length ? `<section class="stack" aria-labelledby="avH"><h2 id="avH">Where these courses run next</h2><nav class="sub-jump" aria-label="Venues with scheduled ${esc(name)} courses">${venues.map((v) => `<a href="#training/${areaSlug(g)}/${v.slug}">${esc(v.label)} <span class="hint">${v.dates.length} dates</span></a>`).join("")}</nav></section>` : ""}
-      <section class="stack" aria-labelledby="cfH"><h2 id="cfH">Courses in ${esc(name)}</h2>${presetFilters({ sub: true, venue: true })}<div id="catList" class="stack">${finderResults()}</div></section>
+      ${venues.length ? `<section class="stack" aria-labelledby="avH"><h2 id="avH">Where these courses run next</h2><nav class="sub-jump" aria-label="Venues with scheduled ${esc(areaCoursesName(name))}">${venues.map((v) => `<a href="#training/${areaSlug(g)}/${v.slug}">${esc(v.label)} <span class="hint">${v.dates.length} dates</span></a>`).join("")}</nav></section>` : ""}
+      <section class="stack" aria-labelledby="cfH"><h2 id="cfH">${/ courses$/i.test(name) ? esc(areaCoursesName(name)) : "Courses in " + esc(name)}</h2>${presetFilters({ sub: true, venue: true })}<div id="catList" class="stack">${finderResults()}</div></section>
       ${trainingFaq(name)}
-      ${askBlock(`Ask about ${name} training`, "")}`;
+      ${askBlock(`Ask about ${areaCoursesName(name, "training")}`, "")}`;
   }
   function trAreaVenue(g, vs) {
     const [, name] = groupOf(g), all = areaVenueList(g), v = all.find((x) => x.slug === vs);
     if (!v) return null;
     const where = vs === "online" ? "live online" : `in ${v.city}`, byCourse = new Map();
     for (const x of v.dates) { const c = schedCourse(x.courseId); if (!byCourse.has(c.id)) byCourse.set(c.id, { c, x, dates: [] }); byCourse.get(c.id).dates.push(x); }
-    return `${crumbs([`#training/${areaSlug(g)}`, name], ["", vs === "online" ? "Live online" : v.city])}<div class="page-head"><div><span class="eyebrow gold">${esc(name)}</span><h1>${esc(name)} courses ${esc(where)}</h1>
-        <p class="lede-sm" style="max-width:70ch">${v.dates.length} scheduled dates for ${esc(name)} courses ${vs === "online" ? "live online with a trainer" : "in " + esc(v.place)}, starting ${esc(fmtDay(v.dates[0].start))}. Register for a date, or ask us to run any of these courses in-house.</p></div></div>
+    return `${crumbs([`#training/${areaSlug(g)}`, name], ["", vs === "online" ? "Live online" : v.city])}<div class="page-head"><div><span class="eyebrow gold">${esc(name)}</span><h1>${esc(areaCoursesName(name))} ${esc(where)}</h1>
+        <p class="lede-sm" style="max-width:70ch">${v.dates.length} scheduled dates for ${esc(areaCoursesName(name))} ${vs === "online" ? "live online with a trainer" : "in " + esc(v.place)}, starting ${esc(fmtDay(v.dates[0].start))}. Register for a date, or ask us to run any of these courses in-house.</p></div></div>
       <section class="stack" aria-labelledby="avlH"><h2 id="avlH">Scheduled courses</h2><p class="hint" role="status">${byCourse.size} course${byCourse.size === 1 ? "" : "s"} · ${v.dates.length} dates</p>${finderTable([...byCourse.values()])}</section>
-      <section class="stack" aria-labelledby="avoH"><h2 id="avoH">More ${esc(name)} courses</h2><nav class="sub-jump" aria-label="Other venues and all courses"><a href="#training/${areaSlug(g)}">All ${esc(name)} courses</a>${all.filter((x) => x.slug !== vs).map((x) => `<a href="#training/${areaSlug(g)}/${x.slug}">${esc(x.label)} <span class="hint">${x.dates.length} dates</span></a>`).join("")}</nav></section>
+      <section class="stack" aria-labelledby="avoH"><h2 id="avoH">More ${esc(areaCoursesName(name))}</h2><nav class="sub-jump" aria-label="Other venues and all courses"><a href="#training/${areaSlug(g)}">All ${esc(areaCoursesName(name))}</a>${all.filter((x) => x.slug !== vs).map((x) => `<a href="#training/${areaSlug(g)}/${x.slug}">${esc(x.label)} <span class="hint">${x.dates.length} dates</span></a>`).join("")}</nav></section>
       ${trainingFaq(name)}
-      ${askBlock(`Ask about ${name} training ${where}`, `Preferred venue: ${v.label}\nCourse: \nNumber of delegates: `)}`;
+      ${askBlock(`Ask about ${areaCoursesName(name, "training")} ${where}`, `Preferred venue: ${v.label}\nCourse: \nNumber of delegates: `)}`;
   }
   function trSubject(k) {
     const areas = groupsOfSubject(k);
@@ -5033,7 +5038,7 @@ ${richSummary(st, rows)}`;
   }
   function trVenue(s) {
     const [country, cities] = countryOf(s);
-    return `${crumbs(["#training/venues", "Training venues"], ["", country])}<div class="page-head"><div><span class="eyebrow gold">Training venue</span><h1>Training courses in ${esc(inCountry(country))}</h1><p class="muted" style="max-width:70ch">Every course in our catalogue can run as a classroom course in ${esc(cities.join(", ").replace(/, ([^,]*)$/, " and $1"))}, or in-house at your organisation in ${esc(inCountry(country))}. Choose a city to see its dates, or ask us for dates and fees.</p></div></div>
+    return `${crumbs(["#training/venues", "Training venues"], ["", country])}<div class="page-head" data-title="${esc(`Training venues in ${inCountry(country)}: ${cities.join(", ")} | Afrimetrica`)}"><div><span class="eyebrow gold">Training venue</span><h1>Training courses in ${esc(inCountry(country))}</h1><p class="muted" style="max-width:70ch">Every course in our catalogue can run as a classroom course in ${esc(cities.join(", ").replace(/, ([^,]*)$/, " and $1"))}, or in-house at your organisation in ${esc(inCountry(country))}. Choose a city to see its dates, or ask us for dates and fees.</p></div></div>
       <div class="venue-grid">${cities.map((c) => { const n = upcomingDates().filter((x) => venueKey(x) === (c === country ? c : `${c}, ${country}`)).length; return `<a class="venue" href="#training/venues/${slug(c)}"><b>${esc(c)}</b><span>${n ? `${n} upcoming date${n === 1 ? "" : "s"}` : "Dates on request"} →</span></a>`; }).join("")}</div>
       <section class="stack"><h2>Browse by subject area</h2>${areaCards()}</section>
       ${askBlock(`Ask about training in ${inCountry(country)}`, `Preferred venue: ${cities[0]}, ${country}\nCourse: \nNumber of delegates: `)}`;
@@ -5423,7 +5428,7 @@ ${richSummary(st, rows)}`;
     if (part === "venues" && !arg) return trVenues();
     if (part === "sectors") return trSectors();
     if (part === "area" && groupOf(arg)) {
-      if (arg2) { if (API && !S.dataReady) return `<div class="empty"><p class="muted">Loading course dates…</p></div>`; const r = trAreaVenue(arg, arg2); if (r) return r; notFound = true; }
+      if (arg2) { if (API && !S.dataReady) return `<div class="empty"><p class="muted">Loading course dates…</p></div>`; const r = trAreaVenue(arg, arg2); if (r) { notFound = false; return r; } notFound = true; }
       return trArea(arg);
     }
     if (part === "subject" && SUBJECTS[arg]) return trSubject(arg);

@@ -923,6 +923,18 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
       && !f.value && f.errors.some((x) => /already over/.test(x)) && !g.value && g.errors.some((x) => /end date is before/.test(x)) && g.errors.some((x) => /finishing time is before/.test(x)));
     check("spreadsheet import: a file without the right columns is refused with a clear message", /No header row/.test(parseScheduleRows([["a", "b"], ["1", "2"]], ctx).error) && /Missing column: Venue/.test(parseScheduleRows([["Course", "Start date"], ["fi-credit", "2027-03-01"]], ctx).error));
   }
+  { // site test fixes (December 2026)
+    const pages = JSON.parse(readFileSync(new URL("../public/pages.json", import.meta.url), "utf8")), titles = pages.filter((x) => !x.canonical).map((x) => x.title);
+    check("every page has its own title (no two pages share one)", new Set(titles).size === titles.length);
+    const sector = pages.find((x) => x.key === "area/sector"); const ids = sector.courses.slice(0, 3);
+    for (const [i, id] of ids.entries()) await Boss.call("PUT", "/api/schedule/st" + i, { ...good, courseId: id, start: iso(60 + i * 7), end: iso(62 + i * 7) });
+    const h = await (await fetch(base + sector.path + "/accra")).text();
+    check("a subject area whose name ends in 'Courses' doesn't say 'courses' twice", h.includes("<title>Sector-Specific courses in Accra | Afrimetrica</title>") && !/Courses courses/.test(h));
+    for (const i of [0, 1, 2]) await Boss.call("DELETE", "/api/schedule/st" + i);
+    check("subject area × city pages clear the 'not found' message once the dates load", src.includes("const r = trAreaVenue(arg, arg2); if (r) { notFound = false; return r; } notFound = true;"));
+    check("the account menu's links are readable (dark text on the white menu)", /\.acct-pop a\.btn, \.acct-pop a\.btn\.ghost \{ color: var\(--ink\)/.test(src));
+    check("phone header controls are at least 44 px", src.includes("header .menu-btn { min-width: 44px; min-height: 44px;"));
+  }
   const { sampleSchedule } = await import("../scripts/seed-sample-schedule.mjs"), smp = sampleSchedule(new Date("2027-01-01T00:00:00Z"));
   check("the sample seed has 24 dates for 6 courses in 4 venues within six months, all marked as sample data", smp.length === 24 && new Set(smp.map((s) => s.courseId)).size === 6 && new Set(smp.map((s) => s.city || "online")).size === 4 && smp.every((s) => s.sample && s.start > "2027-01-01" && s.end < "2027-07-01"));
   check("the sample seed refuses to run on the live server", /RENDER \|\| process\.env\.NODE_ENV === "production"/.test(readFileSync(new URL("../scripts/seed-sample-schedule.mjs", import.meta.url), "utf8")) && /!\(x\.sample && process\.env\.RENDER\)/.test(readFileSync(new URL("../server.mjs", import.meta.url), "utf8")));
