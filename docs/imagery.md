@@ -158,3 +158,4 @@ Openly licensed photos from Wikimedia Commons, one per city, chosen by eye: each
 | --- | --- | --- |
 | `office-team.webp` (+ `-640`) | Home, About, Contact, Executive Education (intro, side, practice), Data & Intelligence (intro, side), Research & Evaluation, Strategy & Advisory (practice, Research & Advisory side) | Afrimetrica's own image, confirmed by the owner. Shows colleagues at work; not presented as Afrimetrica staff and no alt text names anyone |
 | `boats-sunset.webp` | Home, About, Contact | Afrimetrica's own photo, confirmed by the owner. The original is small (340×600), used as it is at the owner's request |
+| `palm-beach.webp` (+ `-640`) | Home, About, Contact | Afrimetrica's own photo, supplied by the owner (727×447) and added at their request |
