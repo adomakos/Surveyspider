@@ -3769,6 +3769,8 @@ ${richSummary(st, rows)}`;
     district: ["p08-generated-business-district.webp", "Illustrative modern business district with palm trees", "center 50%", "AI illustration (placement guide P08), used at the owner's request", true],
     digital: ["p09-digital-survey-tools.webp", "Professional using survey tools on a laptop, tablet and phone", "center 40%", "AI illustration (placement guide P09)", true],
     execGroup: ["p10-executive-group-portrait.webp", "Illustrative group of professionals in business dress", "center 30%", "AI illustration (placement guide P10), used at the owner's request; not Afrimetrica staff", true],
+    officeTeam: ["office-team.webp", "Four colleagues in business dress review work together on laptops around a desk", "center 40%", "Afrimetrica's own image (owner's confirmation, 3 December 2026)", true],
+    boatsSunset: ["boats-sunset.webp", "Painted fishing canoes moored in a harbour at sunset", "center 45%", "Afrimetrica's own photo (owner's confirmation, 3 December 2026); small original, used at the owner's request"],
     homeAI: ["home.webp", "A team around a laptop discussing research results, with charts and a map of Africa on a screen behind them", "center 30%", "AI-generated: illustrative only", true],
     trainingAI: ["training.webp", "A trainer points to charts and a map of Africa on a screen while participants at a table listen and take notes", "center 35%", "AI-generated: illustrative only", true],
     surveysAI: ["surveys.webp", "An interviewer with a tablet talks with a smiling market trader at her stall", "center 35%", "AI-generated: illustrative only", true],
@@ -3783,19 +3785,19 @@ ${richSummary(st, rows)}`;
   // Afrimetrica Surveys and the logo (owner's decision, November 2026: photos whose licence wasn't confirmed were
   // removed). P10 (AI group portrait) never appears beside people's profiles.
   const SLIDE_SETS = {
-    hero: ["hero", "homeAI", "trainingAI", "surveysAI", "analyticsAI", "consultancyAI", "district"],
-    about: ["homeAI", "consultancyAI", "district", "fieldworkAI"],
-    contact: ["district", "homeAI", "consultancyAI"],
+    hero: ["hero", "homeAI", "trainingAI", "surveysAI", "analyticsAI", "consultancyAI", "district", "officeTeam", "boatsSunset"],
+    about: ["homeAI", "consultancyAI", "district", "fieldworkAI", "officeTeam", "boatsSunset"],
+    contact: ["district", "homeAI", "consultancyAI", "officeTeam", "boatsSunset"],
     venues: ["district", "trainingAI", "execEd"],
-    trainingIntro: ["execEd", "trainingAI"],
-    trainingSide: ["trainingAI", "consultancyAI", "execEd"],
-    execEd: ["execEd", "trainingAI"],
-    dataIntel: ["dataIntel", "analyticsAI", "digital"],
-    dataIntelSide: ["analyticsAI", "digital", "homeAI"],
-    research: ["research", "surveysAI", "fieldworkAI"],
+    trainingIntro: ["execEd", "trainingAI", "officeTeam"],
+    trainingSide: ["trainingAI", "consultancyAI", "execEd", "officeTeam"],
+    execEd: ["execEd", "trainingAI", "officeTeam"],
+    dataIntel: ["dataIntel", "analyticsAI", "digital", "officeTeam"],
+    dataIntelSide: ["analyticsAI", "digital", "homeAI", "officeTeam"],
+    research: ["research", "surveysAI", "fieldworkAI", "officeTeam"],
     fieldwork: ["fieldworkAI", "research", "surveysAI"],
-    consultancySide: ["consultancyAI", "advisory", "research"],
-    advisory: ["advisory", "consultancyAI", "execGroup"],
+    consultancySide: ["consultancyAI", "advisory", "research", "officeTeam"],
+    advisory: ["advisory", "consultancyAI", "execGroup", "officeTeam"],
     shotBuilder: ["shotBuilder", "shotResults", "digital"],
     surveysShots: ["shotResults", "shotBuilder"],
     // Our approach: AI illustrations following an assignment (planning, fieldwork, interviews, analysis, reporting).
@@ -3981,7 +3983,7 @@ ${richSummary(st, rows)}`;
         <ul class="hero-who" aria-label="Who we work with"><li>Governments</li><li>Development partners</li><li>Universities</li><li>NGOs</li><li>Companies</li></ul>
         <div class="hero-ctas"><a class="btn primary big" href="#contact">Discuss a project</a><a class="btn big" href="#training/finder">Browse ${CATALOGUE.length} courses</a></div>
       </div>
-      ${stillPhoto("hero", "hero-photo")}
+      ${slideshow("hero", "hero-photo")}
     </section>
     <section class="stack">
       <div class="section-head"><span class="eyebrow gold">What We Do</span><h2 class="h2xl">Five business units, one firm</h2></div>

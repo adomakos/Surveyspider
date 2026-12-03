@@ -151,3 +151,10 @@ Openly licensed photos from Wikimedia Commons, one per city, chosen by eye: each
 | Mbabane | `city-mbabane.webp` (+ `-640`) | Mbabane (6035476964).jpg | Athena Lao | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Commons page](https://commons.wikimedia.org/wiki/File:Mbabane_(6035476964).jpg) |
 | Maseru | `city-maseru.webp` (+ `-640`) | Maseru night.jpg | Galak76 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Maseru_night.jpg) |
 | Juba | `city-juba.webp` (+ `-640`) | Juba (8184843425).jpg | Flavio Alagia | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) | [Commons page](https://commons.wikimedia.org/wiki/File:Juba_(8184843425).jpg) |
+
+## Added 3 December 2026 (owner's request)
+
+| File | Shown in slideshows | Source / rights |
+| --- | --- | --- |
+| `office-team.webp` (+ `-640`) | Home, About, Contact, Executive Education (intro, side, practice), Data & Intelligence (intro, side), Research & Evaluation, Strategy & Advisory (practice, Research & Advisory side) | Afrimetrica's own image, confirmed by the owner. Shows colleagues at work; not presented as Afrimetrica staff and no alt text names anyone |
+| `boats-sunset.webp` | Home, About, Contact | Afrimetrica's own photo, confirmed by the owner. The original is small (340×600), used as it is at the owner's request |
