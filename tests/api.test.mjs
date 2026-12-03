@@ -360,7 +360,7 @@ check("at most 3 acknowledgements per address per day", acks.length === 3);
 check("only administrators can change contact details", (await A.call("PUT", "/api/settings", { email: "x@example.com" })).status === 403);
 check("administrators can set contact details", (await Boss.call("PUT", "/api/settings", { email: "info@afrimetrica.test", phone: "+233 30 000 0000", linkedin: "javascript:alert(1)" })).status === 200);
 const st1 = (await C.call("GET", "/api/data")).json.settings;
-check("contact details are public and unsafe links are dropped", st1.email === "info@afrimetrica.test" && !st1.linkedin);
+check("contact details are public and unsafe links are dropped", st1.email === "info@afrimetrica.test" && st1.linkedin === "https://www.linkedin.com/company/afrimetrica/");
 
 // --- share links: anyone with a live survey's link can answer without an account ---
 {
@@ -943,6 +943,11 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
       photos.length === 33 && served.every(Boolean) && photos.every(([, , f, alt, by, lic, url, srcUrl]) => alt.length > 15 && by && /^(CC0|Public domain|CC BY(-SA)? \d\.\d)$/.test(lic) && /^https:\/\/creativecommons\.org\//.test(url) && /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(srcUrl) && reg.includes("`" + f + "`")));
     const page = await (await fetch(base + "/training/venues/cape-town")).text();
     check("city pages credit the photographer and licence, and note the photo was changed", src.includes('Photo: ${esc(photo.by)}') && src.includes('${photo.changes || "Cropped and resized"}'));
+  }
+  { // LinkedIn company page: default link in the footer, contact page and Our people; organisation data names it
+    const home = await (await fetch(base + "/")).text(), data = (await browser("6").call("GET", "/api/data")).json;
+    check("the LinkedIn company page is linked by default (footer, contact, Our people) and named in the organisation data", data.settings.linkedin === "https://www.linkedin.com/company/afrimetrica/" && home.includes('"sameAs":["https://www.linkedin.com/company/afrimetrica/"]')
+      && src.includes('const LINKEDIN_DEFAULT = "https://www.linkedin.com/company/afrimetrica/";') && src.includes("${liLink()}") && src.includes("See our people on LinkedIn") && src.includes('item("LinkedIn", `<a href="${esc(linkedinUrl())}"'));
   }
   const { sampleSchedule } = await import("../scripts/seed-sample-schedule.mjs"), smp = sampleSchedule(new Date("2027-01-01T00:00:00Z"));
   check("the sample seed has 24 dates for 6 courses in 4 venues within six months, all marked as sample data", smp.length === 24 && new Set(smp.map((s) => s.courseId)).size === 6 && new Set(smp.map((s) => s.city || "online")).size === 4 && smp.every((s) => s.sample && s.start > "2027-01-01" && s.end < "2027-07-01"));

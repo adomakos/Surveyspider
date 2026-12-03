@@ -43,7 +43,8 @@ const EMAIL_FROM = process.env.EMAIL_FROM || "Afrimetrica <onboarding@resend.dev
 const RESET_MINUTES = 60;
 // The public contact address. Admin > Settings can override it; this is what shows until then.
 const CONTACT_EMAIL = (process.env.CONTACT_EMAIL || "info@afrimetrica.com").trim();
-const publicSettings = () => ({ ...(db.settings || {}), email: (db.settings && db.settings.email) || CONTACT_EMAIL });
+const LINKEDIN_DEFAULT = "https://www.linkedin.com/company/afrimetrica/";
+const publicSettings = () => ({ ...(db.settings || {}), email: (db.settings && db.settings.email) || CONTACT_EMAIL, linkedin: (db.settings && db.settings.linkedin) || LINKEDIN_DEFAULT });
 // Online payments are not connected. Until PAYMENTS=on, responses record no reward and the site shows no prices.
 const PAYMENTS = process.env.PAYMENTS === "on";
 // Share-link limits per connection (IP address) per hour. Offices, campuses and mobile networks put many people
@@ -203,7 +204,7 @@ function closestHub(sp) {
 function pageHtml(info, base, known) {
   const url = base + info.path, title = info.title || DEFAULT_TITLE;
   const desc = shorten(info.description && info.description !== DEFAULT_DESC ? info.description : info.h1 && info.path !== "/" ? `${info.h1}. ${DEFAULT_DESC}` : DEFAULT_DESC);
-  const org = { "@type": "Organization", name: "Afrimetrica", url: base + "/", logo: base + "/photos/logo-full.webp", description: DEFAULT_DESC, email: (db.settings && db.settings.email) || CONTACT_EMAIL, contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: (db.settings && db.settings.email) || CONTACT_EMAIL } };
+  const org = { "@type": "Organization", name: "Afrimetrica", url: base + "/", sameAs: [publicSettings().linkedin], logo: base + "/photos/logo-full.webp", description: DEFAULT_DESC, email: (db.settings && db.settings.email) || CONTACT_EMAIL, contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: (db.settings && db.settings.email) || CONTACT_EMAIL } };
   const ld = info.path === "/" ? { "@context": "https://schema.org", "@graph": [org, { "@type": "WebSite", name: "Afrimetrica", url: base + "/" }] }
     : (info.key || "").startsWith("course/") ? { "@context": "https://schema.org", "@type": "Course", name: info.h1 || title, description: desc, url, provider: org, ...courseInstances(info.key.slice(7)) } : null;
   const crumbs = breadcrumbLd(info, base);
