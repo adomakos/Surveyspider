@@ -3813,10 +3813,10 @@ ${richSummary(st, rows)}`;
   const SIDE_SET = { trainingExec: "trainingSide", venuesCity: "venues", analyticsTeam: "dataIntelSide", coWorkshop: "consultancySide", research: "fieldwork" };
   // AI illustrations carry no caption (owner's decision); screenshots say they show sample data.
   const slideNote = (k) => (PHOTO[k][3].startsWith("Screenshot") ? "Afrimetrica Surveys, shown with sample data" : "");
-  // Each slideshow keeps its own position and its own Play button. They start paused for everyone, so nothing moves
-  // while people read (reduceMotion is kept for other animations).
+  // Each slideshow keeps its own position and its own Pause/Play button. They play by themselves (every 5 seconds), except for
+  // visitors who ask their device for reduced motion; they also hold still while the pointer is over them or a control in them has focus.
   const reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const slideState = {}, slideSt = (name) => slideState[name] || (slideState[name] = { i: 0, paused: true }); // no automatic rotation: visitors press Play
+  const slideState = {}, slideSt = (name) => slideState[name] || (slideState[name] = { i: 0, paused: reduceMotion }); // automatic unless reduced motion is on
   let slideView = "";
   const slideshow = (name, cls = "intro-photo", first = true) => {
     const order = SLIDE_SETS[name], st = slideSt(name);
@@ -3850,7 +3850,7 @@ ${richSummary(st, rows)}`;
     box.querySelectorAll(".slide-dot").forEach((d, j) => (j === st.i ? d.setAttribute("aria-current", "true") : d.removeAttribute("aria-current")));
     box.querySelector(".slide-note").textContent = slideNote(order[st.i]);
   }
-  setInterval(() => { if (document.hidden) return; document.querySelectorAll(".slideshow").forEach((box) => { const st = slideSt(box.dataset.show); if (!st.paused) showSlide(box.dataset.show, st.i + 1); }); }, 5000);
+  setInterval(() => { if (document.hidden) return; document.querySelectorAll(".slideshow").forEach((box) => { const st = slideSt(box.dataset.show); if (!st.paused && !box.matches(":hover") && !box.contains(document.activeElement)) showSlide(box.dataset.show, st.i + 1); }); }, 5000);
   new MutationObserver(() => { if (document.querySelector(".slideshow img[data-src]")) setTimeout(() => document.querySelectorAll(".slideshow").forEach((box) => loadSlide(box, slideSt(box.dataset.show).i + 1)), 2500); }).observe(document.getElementById("main"), { childList: true });
   // A page introduction with its image: text on the left, image on the right; text first on small screens.
   // Pages with a set in SLIDE_SETS get a slideshow.
