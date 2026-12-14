@@ -31,7 +31,7 @@ while (queue.length) {
     h1: document.querySelector("#main h1")?.textContent.replace(/\s+/g, " ").trim() || "",
     links: [...document.querySelectorAll('a[href^="#"], a[href^="/"]')].map((a) => a.getAttribute("href")),
     // The page's main content as rendered, so the server can send it in the HTML (search engines see it without running scripts).
-    html: (() => { const m = document.querySelector("#main").cloneNode(true); m.querySelectorAll("script, template").forEach((x) => x.remove()); return m.innerHTML.replace(/\s+\n/g, "\n"); })(),
+    html: (() => { const m = document.querySelector("#main").cloneNode(true); m.querySelectorAll("script, template").forEach((x) => x.remove()); m.querySelectorAll("select").forEach((x) => x.remove()); /* filter menus: the same long lists on many pages, and useless without scripts */ return m.innerHTML.replace(/\s+\n/g, "\n"); })(),
     courses: [...new Set([...document.querySelectorAll('#main a[href*="training/courses/"]')].map((a) => a.getAttribute("href").replace(/^#/, "/")))],
     // A subject area lists every course id it holds, so the server can tell which subject-area × venue pages have dates.
     areaCourses: document.querySelector("#main [data-area-courses]")?.dataset.areaCourses || "",

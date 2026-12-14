@@ -76,7 +76,7 @@ const sitemap = await fetch(base + "/sitemap.xml"), smIndex = await sitemap.text
 const smParts = await Promise.all(["courses", "categories", "venues", "pages"].map(async (s) => { const r = await fetch(base + `/sitemaps/${s}.xml`); return [s, r.status, await r.text()]; }));
 const smText = smParts.map(([, , x]) => x).join("\n");
 check("sitemap.xml is an index of the courses, categories, venues and pages sitemaps", ["courses", "categories", "venues", "pages"].every((s) => smIndex.includes(`<loc>https://surveyspider.test/sitemaps/${s}.xml</loc>`)) && smParts.every(([, st, x]) => st === 200 && x.includes("<urlset"))
-  && /\/training\/courses\//.test(smParts[0][2]) && !/\/training\/courses\//.test(smParts[1][2]) && smParts[1][2].includes("/training/finance-investment-and-banking</loc>") && smParts[2][2].includes("/training/venues/accra</loc>") && smParts[2][2].includes("/training/online-courses</loc>") && smParts[3][2].includes("<loc>https://surveyspider.test/</loc>"));
+  && /\/training\/courses\//.test(smParts[0][2]) && !/\/training\/courses\//.test(smParts[1][2]) && smParts[1][2].includes("/training/finance-investment-and-banking</loc>") && !smParts[2][2].includes("/training/venues/accra</loc>") && smParts[2][2].includes("/training/online-courses</loc>") && smParts[3][2].includes("<loc>https://surveyspider.test/</loc>"));
 check("sitemap.xml lists every public page at its real address", sitemap.status === 200 && /xml/.test(sitemap.headers.get("content-type")) && smText.includes("<loc>https://surveyspider.test/</loc>") && smText.includes("<loc>https://surveyspider.test/training/venue/ghana</loc>") && (smText.match(/<loc>/g) || []).length > 200 && !/<loc>https:\/\/surveyspider\.test\/(studies|create|results|account|admin|signin)[/<]/.test(smText));
 check("the Bing ownership code is in the page", homeHtml.includes('<meta name="msvalidate.01" content="ABCDEF0123456789ABCDEF0123456789">'));
 check("the home page has its canonical address, social preview and organisation details", homeHtml.includes('<link rel="canonical" href="https://surveyspider.test/">') && homeHtml.includes('property="og:image" content="https://surveyspider.test/social.jpg"') && /"@type":"Organization"/.test(homeHtml));
@@ -752,6 +752,25 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
     await Boss.call("PUT", "/api/schedule/tm3", { ...good, start: iso(80), end: iso(84), format: "online", city: "", startTime: "08:30", tz: "Mars/Olympus" });
     check("classroom dates use the venue's own time zone; an unknown online time zone falls back to Accra", _store().schedule.tm2.tz === "" && _store().schedule.tm3.tz === "Africa/Accra");
     for (const id of ["tm1", "tm2", "tm3"]) await Boss.call("DELETE", "/api/schedule/" + id);
+    // City pages without their own content are near-copies: open, but noindex and out of the sitemap until they have dates or a text.
+    const cityState = async (c) => { const h = await (await fetch(base + "/training/venues/" + c)).text(), sm = await (await fetch(base + "/sitemaps/venues.xml")).text();
+      return { noindex: h.includes('<meta name="robots" content="noindex, follow">'), listed: sm.includes(`/training/venues/${c}</loc>`) }; };
+    const thin = await cityState("tamale");
+    check("a city page with no dates and no text of its own is noindex and left out of the sitemap", thin.noindex && !thin.listed);
+    await Boss.call("PUT", "/api/schedule/cityA", { ...good, city: "Tamale", country: "Ghana" });
+    const dated = await cityState("tamale");
+    await Boss.call("PUT", "/api/schedule/cityA", { ...good, city: "Tamale", country: "Ghana", status: "cancelled" });
+    const cancelled = await cityState("tamale");
+    await Boss.call("PUT", "/api/schedule/cityA", { ...good, city: "Tamale", country: "Ghana", start: iso(-20), end: iso(-16) });
+    const past = await cityState("tamale");
+    await Boss.call("DELETE", "/api/schedule/cityA");
+    await Boss.call("PUT", "/api/schedule/cityB", { ...good, format: "online", city: "" });
+    const online = await cityState("tamale"); await Boss.call("DELETE", "/api/schedule/cityB");
+    check("an upcoming classroom date makes the city page indexable and lists it; cancelled, past and online dates don't", !dated.noindex && dated.listed && cancelled.noindex && !cancelled.listed && past.noindex && !past.listed && online.noindex && !online.listed);
+    const putIntro = (key, intro) => Boss.call("PUT", "/api/pagetext", { key, intro });
+    await putIntro("venues/tamale", "Synthetic test text."); const texted = await cityState("tamale"); await putIntro("venues/tamale", "");
+    check("a 'why train here' text written in Page intros also makes the city page indexable", !texted.noindex && texted.listed && (await cityState("tamale")).noindex);
+    check("the live online page and country pages stay listed without dates", (await (await fetch(base + "/sitemaps/venues.xml")).text()).includes("/training/online-courses</loc>") && !/noindex/.test(await (await fetch(base + "/training/online-courses")).text()) && (await (await fetch(base + "/sitemaps/venues.xml")).text()).includes("/training/venue/ghana</loc>"));
     const put = (key, intro = "Synthetic test text.") => Boss.call("PUT", "/api/pagetext", { key, intro });
     check("venue pages take a 'why train here' text and venue and travel notes; the online page takes its intro and four sections",
       (await put("venues/accra")).status === 200 && (await put("venues/accra/travel")).status === 200 && (await put("online")).status === 200 && (await put("online/platform")).status === 200 && (await put("online/attendance")).status === 200);

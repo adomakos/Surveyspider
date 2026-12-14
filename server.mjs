@@ -179,6 +179,15 @@ function areaVenuePage(pathname) {
     description: `${v.dates.length} scheduled dates for ${courses} ${place}, from ${fmt(v.dates[0].start)}. Register, or ask about in-house training.` };
 }
 const areaVenuePaths = () => [...KEY_PATH].filter(([k]) => k.startsWith("area/")).flatMap(([, p]) => [...areaVenues(p).keys()].map((k) => `${p}/${k}`));
+// City pages (/training/venues/<city>) differ from each other only in the city's name until they have something of their own:
+// upcoming classroom dates in that city, or a "why train here" text written in Admin → Page intros. Until then they stay open
+// for visitors but are kept out of the sitemap and marked noindex, so search engines don't treat them as copies of each other.
+function cityListed(key) {
+  const slug = key.slice(7), own = db.pagetext && db.pagetext[key]; if (own && own.intro) return true;
+  const today = todayIso();
+  return Object.values(db.schedule || {}).some((x) => !(x.sample && process.env.RENDER) && x.status !== "cancelled" && x.format !== "online" && (x.end || x.start) >= today && venueSlug(x) === slug);
+}
+const thinCity = (p) => !!p && /^venues\/[a-z0-9-]+$/.test(p.key || "") && !cityListed(p.key);
 // An intro edited in Admin → Page intros replaces the description of its subject-area or subject page.
 const withPageText = (info) => { const x = info && info.key && db.pagetext && db.pagetext[info.key]; return x && x.intro ? { ...info, description: x.intro } : info; };
 // Course pages: the description says when and where the next date is, from the live course dates.
@@ -1343,7 +1352,7 @@ export const server = http.createServer(async (req, res) => {
     // Sitemaps: an index and four lists, built on each request from the page list and the live course dates, so
     // subject-area × venue pages appear and disappear as dates change. Course pages carry the date their dates changed.
     if (req.method === "GET" && (url.pathname === "/sitemap.xml" || /^\/sitemaps\/(courses|categories|venues|pages)\.xml$/.test(url.pathname))) {
-      const b = baseUrl(req), pages = [...PAGES.values()].filter((p) => !p.canonical), group = (p) => { const k = p.key || ""; return k.startsWith("course/") ? "courses" : k.startsWith("area/") || k.startsWith("subject/") ? "categories" : k.startsWith("venues/") || k === "online" || p.path.startsWith("/training/venue") ? "venues" : "pages"; };
+      const b = baseUrl(req), pages = [...PAGES.values()].filter((p) => !p.canonical && !thinCity(p)), group = (p) => { const k = p.key || ""; return k.startsWith("course/") ? "courses" : k.startsWith("area/") || k.startsWith("subject/") ? "categories" : k.startsWith("venues/") || k === "online" || p.path.startsWith("/training/venue") ? "venues" : "pages"; };
       const lastmod = (p) => { if (!(p.key || "").startsWith("course/")) return ""; const ts = Object.values(db.schedule || {}).filter((x) => x.courseId === p.key.slice(7) && !(x.sample && process.env.RENDER)).map((x) => x.updatedAt || x.createdAt || 0); const m = ts.length ? Math.max(...ts) : 0; return m ? `<lastmod>${new Date(m).toISOString().slice(0, 10)}</lastmod>` : ""; };
       res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300" });
       if (url.pathname === "/sitemap.xml") return res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["courses", "categories", "venues", "pages"].map((s) => `<sitemap><loc>${attr(b)}/sitemaps/${s}.xml</loc></sitemap>`).join("\n")}\n</sitemapindex>\n`);
@@ -1396,7 +1405,7 @@ export const server = http.createServer(async (req, res) => {
       // ...and filtered views of the subject area, subject, city and ways-to-learn pages: canonical is the page itself.
       const filters = url.pathname.startsWith("/training/") ? ["q", "area", "subject", "venue", "format", "month", "days", "fee"].filter((k) => url.searchParams.get(k)).length : 0;
       const hub = filters > 2 && (url.pathname === "/training/finder" || url.pathname === "/training/calendar") ? closestHub(url.searchParams) : null;
-      return sendPage(req, res, known ? 200 : 404, pageHtml(known ? { ...withNextDate(withPageText(PAGES.get(url.pathname))), ...(filters > 2 ? { noindex: true, ...(hub ? { canonical: hub } : {}) } : {}) } : { path: url.pathname }, baseUrl(req), known));
+      return sendPage(req, res, known ? 200 : 404, pageHtml(known ? { ...withNextDate(withPageText(PAGES.get(url.pathname))), ...(filters > 2 ? { noindex: true, ...(hub ? { canonical: hub } : {}) } : {}), ...(thinCity(PAGES.get(url.pathname)) ? { noindex: true } : {}) } : { path: url.pathname }, baseUrl(req), known));
     }
     // Anything else a browser asks for gets the site with a "page not found" message (still a 404).
     if (req.method === "GET" && !/\.[a-z0-9]{2,5}$/i.test(url.pathname) && !url.pathname.startsWith("/api/")) { res.writeHead(404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(pageHtml({ path: url.pathname }, baseUrl(req), false)); }
