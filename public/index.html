@@ -3707,9 +3707,9 @@ ${richSummary(st, rows)}`;
     if (S.admTab === "plans") return head + plansAdmin();
     return head + `
       <section class="kpis">${PAYMENTS ? kpi(money(gmv * FEE), "Fee revenue earned") + kpi(money(gmv), "Paid to participants") + kpi(money(booked), "Fees on live studies if they fill") : ""}${kpi(int(researchers), "Researchers")}${kpi(int(participants), "Participants")}</section>
-      <section class="card"><div class="qmeta"><h2>All studies</h2><span class="hint">Average pay ${money(meanH)}/hour · test responses excluded</span></div>
-        ${S.studies.length ? `<div class="table-wrap" tabindex="0"><table><thead><tr><th>Study</th><th>Status</th><th>Responses</th><th>Reward</th><th>Per hour</th><th>Fee earned</th></tr></thead><tbody>
-        ${[...S.studies].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).map((s) => { const ap = approved.filter((r) => r.studyId === s.id); return `<tr><td>${esc(s.title || "Untitled")}</td><td><span class="pill${s.status === "live" ? " live" : ""}">${s.status}</span></td><td class="n">${int(usedSlots(s.id))} / ${int(s.target)}</td><td class="n">${money(s.reward)}</td><td class="n${hourly(s) < MIN_HOURLY ? " warn" : ""}">${money(hourly(s))}</td><td class="n">${money(ap.reduce((a, r) => a + r.reward, 0) * FEE)}</td></tr>`; }).join("")}
+      <section class="card"><div class="qmeta"><h2>All studies</h2><span class="hint">${PAYMENTS ? `Average pay ${money(meanH)}/hour · ` : ""}test responses excluded</span></div>
+        ${S.studies.length ? `<div class="table-wrap" tabindex="0"><table><thead><tr><th>Study</th><th>Status</th><th>Responses</th>${PAYMENTS ? "<th>Reward</th><th>Per hour</th><th>Fee earned</th>" : ""}</tr></thead><tbody>
+        ${[...S.studies].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).map((s) => { const ap = approved.filter((r) => r.studyId === s.id); return `<tr><td>${esc(s.title || "Untitled")}</td><td><span class="pill${s.status === "live" ? " live" : ""}">${s.status}</span></td><td class="n">${int(usedSlots(s.id))} / ${int(s.target)}</td>${PAYMENTS ? `<td class="n">${money(s.reward)}</td><td class="n${hourly(s) < MIN_HOURLY ? " warn" : ""}">${money(hourly(s))}</td><td class="n">${money(ap.reduce((a, r) => a + r.reward, 0) * FEE)}</td>` : ""}</tr>`; }).join("")}
         </tbody></table></div>` : `<p class="muted">No studies yet.</p>`}
       </section>`;
   }
