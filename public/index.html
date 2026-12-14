@@ -1,4 +1,4 @@
-<title>Afrimetrica — Data, Research, Advisory and Executive Education</title>
+<title>Rigelco Analytics — Data, Research, Advisory and Executive Education</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/montserrat-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -11,7 +11,7 @@
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/inter-latin-500-normal.woff2) format("woff2"); }
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/inter-latin-600-normal.woff2) format("woff2"); }
 
-/* Layout: Afrimetrica navy-and-gold app shell. Sticky top bar (logo + workspaces), one working column (max 1180px); builder, analysis and pricing split into a main column plus a side rail that stacks on phones. */
+/* Layout: Rigelco Analytics navy-and-gold app shell. Sticky top bar (logo + workspaces), one working column (max 1180px); builder, analysis and pricing split into a main column plus a side rail that stacks on phones. */
 :root {
   --bg: #f5f6f9;
   --surface: #ffffff;
@@ -483,7 +483,7 @@ footer { max-width: 1180px; margin: 0 auto; padding-block: 0 40px; color: var(--
   .brand .wm small { display: none; }
   .brand .wm b { font-size: 1.05rem; }
 }
-/* Afrimetrica: survey sub-navigation, institution pages, Academy, Insights */
+/* Rigelco Analytics: survey sub-navigation, institution pages, Academy, Insights */
 .subnav { background: var(--bg); border-bottom: 1px solid var(--line); }
 .subnav-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding-block: 6px; min-width: 0; }
 .subnav-label { font-family: var(--font-display); font-weight: 700; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-ink); white-space: nowrap; }
@@ -1031,8 +1031,8 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
 <a class="skip" href="#main">Skip to main content</a>
 <header class="topbar gutter">
   <div class="topbar-inner">
-    <a class="brand" href="#home" aria-label="Afrimetrica home">
-      <img class="logo-header" src="/photos/logo-header.webp" width="211" height="52" alt="Afrimetrica: Data, Research, Advisory, Executive Education">
+    <a class="brand" href="#home" aria-label="Rigelco Analytics home">
+      <img class="logo-header" src="/photos/logo-header.webp" width="275" height="52" alt="Rigelco Analytics: Data, Research, Advisory, Executive Education">
     </a>
     <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="tabs"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
     <nav class="tabs" id="tabs" aria-label="Main"><a href="/about">About Us</a><a href="/practices">What We Do</a><a href="/training">Executive Education</a><a href="/surveys">Surveys</a><a href="/resources">Insights</a><a href="/contact">Contact</a></nav>
@@ -1040,10 +1040,10 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   </div>
   <div id="navDrop" class="nav-drop" hidden></div>
 </header>
-<nav class="subnav gutter" id="subnav" aria-label="Afrimetrica Surveys" hidden></nav>
+<nav class="subnav gutter" id="subnav" aria-label="Rigelco Surveys" hidden></nav>
 <div class="gutter"><div class="banner" id="banner" hidden></div></div>
 <main class="gutter" id="main"></main>
-<footer class="gutter" id="foot"><div class="foot-inner"><div><b>Afrimetrica</b> · Data. Research. Advisory. Executive Education.<br><span class="hint"><a href="/about">About Us</a> · <a href="/practices">What We Do</a> · <a href="/training">Executive Education</a> · <a href="/surveys">Surveys</a> · <a href="/resources">Insights</a> · <a href="/contact">Contact</a> · <a href="https://www.linkedin.com/company/afrimetrica/" target="_blank" rel="noopener">LinkedIn</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Terms of use</a></span><br>Contact: info@afrimetrica.com</div></div></footer>
+<footer class="gutter" id="foot"><div class="foot-inner"><div><b>Rigelco Analytics</b> · Data. Research. Advisory. Executive Education.<br><span class="hint"><a href="/about">About Us</a> · <a href="/practices">What We Do</a> · <a href="/training">Executive Education</a> · <a href="/surveys">Surveys</a> · <a href="/resources">Insights</a> · <a href="/contact">Contact</a> · <a href="https://www.linkedin.com/company/afrimetrica/" target="_blank" rel="noopener">LinkedIn</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Terms of use</a></span><br>Contact: info@afrimetrica.com</div></div></footer>
 <noscript><style>@media (max-width: 720px) { .tabs { display: flex !important; flex-wrap: wrap; order: 3; flex: 1 0 100%; } .tabs a { padding: 10px 12px; min-height: 44px; } .menu-btn { display: none !important; } }</style><div class="gutter"><p class="hint" style="margin:8px auto;max-width:1180px">Forms and survey tools need JavaScript. You can email us at info@afrimetrica.com.</p></div></noscript>
 <div id="toast" role="status" hidden></div>
 
@@ -1087,7 +1087,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   }
   const typeLabel = (q) => { if (q.type !== "rating") return QTYPES[q.type] || q.type; const s = scaleOf(q); return `Rating ${s.min}–${s.max}`; };
   const ATTN = { id: "attn", type: "single", text: "To show you are reading carefully, please choose \"Purple\".", options: ["Red", "Green", "Purple", "Blue"], required: true };
-  // navigation lives in the Afrimetrica module (TOPNAV, SURVEY_NAV, ROUTES)
+  // navigation lives in the Rigelco Analytics module (TOPNAV, SURVEY_NAV, ROUTES)
 
   const TEMPLATES = {
     cx: { group: "research", name: "Customer satisfaction", blurb: "Measure satisfaction and find what to fix first.", title: "Online shopping satisfaction", description: "A short survey about your experience shopping online. There are no right or wrong answers.", minutes: 5, reward: 1.0, target: 150, occupations: [],
@@ -1111,7 +1111,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const money = (n) => "$" + (+n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const int = (n) => (+n || 0).toLocaleString("en-US");
-  // Afrimetrica's LinkedIn company page; Admin > Contact details can set another address.
+  // Rigelco Analytics' LinkedIn company page; Admin > Contact details can set another address.
   const LINKEDIN_DEFAULT = "https://www.linkedin.com/company/afrimetrica/";
   const linkedinUrl = () => (S.settings && /^https:\/\//.test(S.settings.linkedin || "") ? S.settings.linkedin : LINKEDIN_DEFAULT);
   const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
@@ -1279,7 +1279,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   });
   function startOffline() {
     API = true; S.mode = "live"; DL = browserDL; S.offline = true;
-    S.notice = "We can't reach Afrimetrica right now. Check your connection; we'll keep trying, and you can keep reading.";
+    S.notice = "We can't reach Rigelco Analytics right now. Check your connection; we'll keep trying, and you can keep reading.";
     render();
     const t = setInterval(async () => {
       try { const me = await api("GET", "/api/me"); if (me && me.uid) { clearInterval(t); S.offline = false; S.notice = ""; await startServer(me); toast("Connected again."); } } catch (e) {}
@@ -1384,14 +1384,14 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   }
   const GOOGLE_G = `<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
   function viewSignin() {
-    if (!API) return `<div class="empty"><h2>You're already signed in</h2><p class="muted">On claude.ai, Afrimetrica uses your Claude account. Separate sign-in is used on the Afrimetrica website.</p></div>`;
+    if (!API) return `<div class="empty"><h2>You're already signed in</h2><p class="muted">On claude.ai, Rigelco Analytics uses your Claude account. Separate sign-in is used on the Rigelco Analytics website.</p></div>`;
     if (S.authMode === "forgot") return `<div class="auth-wrap"><section class="card auth-card"><span class="eyebrow gold">Forgot password</span><h1>Reset your password</h1>
       <p class="muted">Enter the email address for your account and we'll send you a link to choose a new password.</p>
       <form id="forgotForm" class="stack" novalidate><label for="fp-email">Email<input id="fp-email" type="email" autocomplete="email" maxlength="160" value="${esc(S.forgotEmail || "")}" required></label><div id="authErr"></div>
       <button class="btn primary big" type="submit" style="align-self:stretch;justify-content:center">Send reset link</button></form>
       <p class="hint"><button type="button" class="linkbtn" data-act="authMode" data-m="signin">Back to sign in</button></p></section></div>`;
     if (S.authMode === "forgotSent") return `<div class="auth-wrap"><section class="card auth-card"><span class="eyebrow gold">Check your email</span><h1>We've sent you a link</h1>
-      <p class="muted">If there's an Afrimetrica account for <b>${esc(S.forgotEmail || "that address")}</b>, an email with a reset link is on its way. The link works for 60 minutes and can be used once.</p>
+      <p class="muted">If there's an Rigelco Analytics account for <b>${esc(S.forgotEmail || "that address")}</b>, an email with a reset link is on its way. The link works for 60 minutes and can be used once.</p>
       <p class="hint">Nothing after a few minutes? Check your spam or junk folder, or <button type="button" class="linkbtn" data-act="authMode" data-m="forgot">send another link</button>.</p>
       <div><button class="btn" data-act="authMode" data-m="signin">Back to sign in</button></div></section></div>`;
     if (S.authMode === "reset") return `<div class="auth-wrap"><section class="card auth-card"><span class="eyebrow gold">New password</span><h1>Choose a new password</h1>
@@ -1406,7 +1406,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     const up = S.authMode === "signup";
     return `<div class="auth-wrap"><section class="card auth-card">
       <span class="eyebrow gold">${up ? "Free account" : "Welcome back"}</span>
-      <h1>${up ? "Create your account" : "Sign in to Afrimetrica"}</h1>
+      <h1>${up ? "Create your account" : "Sign in to Rigelco Analytics"}</h1>
       <p class="muted">${up ? (PAYMENTS ? "Build and launch surveys, take part and get paid, and see your results on any device." : "Build and launch surveys, take part in studies, and see your results on any device.") : "Pick up where you left off, on any device."}</p>
       ${S.authCfg.google ? `<a class="btn google" href="/auth/google?next=${encodeURIComponent(S.returnTo || "studies")}">${GOOGLE_G}<span>Continue with Google</span></a><div class="or"><span>or with your email</span></div>` : ""}
       ${S.authError ? `<div class="errs" role="alert">${esc(S.authError)}</div>` : ""}
@@ -1419,7 +1419,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
         <div id="authErr"></div>
         <button class="btn primary big" type="submit" style="align-self:stretch;justify-content:center">${up ? "Create account" : "Sign in"}</button>
       </form>
-      <p class="hint">${up ? `Already have an account? <button type="button" class="linkbtn" data-act="authMode" data-m="signin">Sign in</button>` : `New to Afrimetrica? <button type="button" class="linkbtn" data-act="authMode" data-m="signup">Create a free account</button>`}</p>
+      <p class="hint">${up ? `Already have an account? <button type="button" class="linkbtn" data-act="authMode" data-m="signin">Sign in</button>` : `New to Rigelco Analytics? <button type="button" class="linkbtn" data-act="authMode" data-m="signup">Create a free account</button>`}</p>
     </section></div>`;
   }
   async function submitAuth() {
@@ -1430,7 +1430,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     try {
       await api("POST", up ? "/api/auth/signup" : "/api/auth/login", { email, password, name });
       S.authError = ""; S.authMode = "signin"; await reloadMe();
-      toast(up ? (unverified() ? `Account created. Check ${email} for a link to confirm your address.` : "Account created. Welcome to Afrimetrica!") : "Signed in.");
+      toast(up ? (unverified() ? `Account created. Check ${email} for a link to confirm your address.` : "Account created. Welcome to Rigelco Analytics!") : "Signed in.");
       go(S.returnTo || "studies");
     } catch (e) { btn.disabled = false; $("#authErr").innerHTML = `<div class="errs" role="alert">${esc((e && e.message) || "Couldn't sign in. Please try again.")}</div>`; }
   }
@@ -1504,9 +1504,9 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   // Pages listed under each main menu item when the pointer rests on it (or it gets keyboard focus).
   function navDropGroups(k) {
     const L = (href, label) => [href, label];
-    if (k === "about") return [["About Afrimetrica", ABOUT_MENU.map(([x, l]) => L(`#about${x ? "/" + x : ""}`, l))]];
+    if (k === "about") return [["About Rigelco Analytics", ABOUT_MENU.map(([x, l]) => L(`#about${x ? "/" + x : ""}`, l))]];
     if (k === "training") return [["Explore", [L("#training", "Training home"), L("#training/new-courses", "New courses"), L("#training/finder", "Course finder"), L("#training/venues", "Training venues"), L("#training/sectors", "Training sectors"), L("#training/certificates", "Certificates")]], ["Ways to learn", [L("#training/calendar", "Training calendar"), L("#training/classroom-courses", "Classroom courses"), L("#training/online-courses", "Live online courses"), L("#training/in-house-training", "In-house training"), L("#training/3-day-courses", "3-day courses"), L("#training/5-day-courses", "5-day courses")]], ["Subject areas", GROUPS.filter(([g]) => g !== "sector").map(([g, n]) => L(`#training/${areaSlug(g)}`, n))]];
-    if (k === "surveys") return [["Afrimetrica Surveys", SURVEY_NAV.map(([x, l]) => L(`#${x}`, l))]];
+    if (k === "surveys") return [["Rigelco Surveys", SURVEY_NAV.map(([x, l]) => L(`#${x}`, l))]];
     if (k === "analytics") return [["Services", AN_SERVICES.map((x) => L(`#analytics/service/${x.id}`, x.name))], ["Sectors", AN_SECTORS.map((x) => L(`#analytics/sector/${x.id}`, x.name))], ["More", [L("#analytics", "Overview"), L("#analytics/tools", "Tools we use"), L("#analytics/how-we-work", "How we work"), L("#analytics/data-security", "Data security"), L("#analytics/request", "Request analysis")]]];
     if (k === "consultancy") return [["Services", CO_SERVICES.map((x) => L(`#consultancy/service/${x.id}`, x.name))], ["Sectors", CO_SECTORS.map((x) => L(`#consultancy/sector/${x.id}`, x.name))], ["More", [L("#consultancy", "Overview"), L("#consultancy/approach", "Our approach"), L("#paper-survey", "Fieldwork quote"), L("#consultancy/work-with-us", "Work with us"), L("#consultancy/request", "Request a proposal")]]];
     if (k === "practices") return [["What We Do", [L("#practices", "Overview"), ...PRACTICES.filter((x) => !OWN_SECTION[x.id]).map((x) => L(`#practices/${x.id}`, x.name))]], ["Services", [L("#practices/data-intelligence", "Data analysis services"), L("#consultancy", "Research and advisory services"), L("#paper-survey", "Fieldwork quote")]]];
@@ -1546,7 +1546,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     if (sectionNav) { sub.hidden = false; sub.innerHTML = sectionNav(); sub.setAttribute("aria-label", `${(sub.querySelector(".subnav-label") || {}).textContent || "Section"} pages`); }
     else {
     sub.hidden = !inSurveys;
-    sub.innerHTML = inSurveys ? `<div class="subnav-inner"><span class="subnav-label">Afrimetrica Surveys</span><div class="subnav-links">${SURVEY_NAV.map(([k, v]) => `<a href="#${k}"${navOn === k ? ' aria-current="page"' : ""}>${v}${k === "panel" && avail ? `<span class="count">${avail}</span>` : ""}</a>`).join("")}</div></div>` : "";
+    sub.innerHTML = inSurveys ? `<div class="subnav-inner"><span class="subnav-label">Rigelco Surveys</span><div class="subnav-links">${SURVEY_NAV.map(([k, v]) => `<a href="#${k}"${navOn === k ? ' aria-current="page"' : ""}>${v}${k === "panel" && avail ? `<span class="count">${avail}</span>` : ""}</a>`).join("")}</div></div>` : "";
     }
     const b = $("#banner");
     const msg = S.notice || (S.mode === "demo" ? "Demo mode: everything you create is saved in this browser only. Open the published page while signed in to claude.ai to share data with other people." : "") || (S.stale ? "Can't reach the saved data yet. What you see may be out of date." : "");
@@ -1556,10 +1556,10 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     // Contact details come from Admin → Settings, so the footer shows only what the owner has confirmed.
     const liLink = (label = "LinkedIn") => `<a href="${esc(linkedinUrl())}" target="_blank" rel="noopener">${label}</a>`;
     const footContact = () => { const c = S.settings || {}, bits = [c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "", c.phone ? esc(c.phone) : ""].filter(Boolean); return bits.length ? `<span class="hint">Contact: ${bits.join(" · ")}</span><br>` : ""; };
-    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-full.webp" width="216" height="72" loading="lazy" decoding="async" alt="Afrimetrica: Data, Research, Advisory, Executive Education"><br><b>Afrimetrica</b> · Data. Research. Advisory. Executive Education.<br><span class="hint">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.</span><br><span class="hint">${PRACTICES.map((x) => `<a href="${unitHref(x)}">${esc(x.name)}</a>`).join(" · ")}</span><br>${footContact()}<span class="hint"><a href="#about/team">Our people</a> · <a href="#resources">Insights</a> · <a href="#surveys/help">Survey help</a> · <a href="#contact">Contact</a> · ${liLink()} · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Afrimetrica Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "Survey answers are stored on Afrimetrica's server and shown only to the survey's owner and, if they share it, their team." : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
+    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-full.webp" width="290" height="60" loading="lazy" decoding="async" alt="Rigelco Analytics: Data, Research, Advisory, Executive Education"><br><b>Rigelco Analytics</b> · Data. Research. Advisory. Executive Education.<br><span class="hint">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.</span><br><span class="hint">${PRACTICES.map((x) => `<a href="${unitHref(x)}">${esc(x.name)}</a>`).join(" · ")}</span><br>${footContact()}<span class="hint"><a href="#about/team">Our people</a> · <a href="#resources">Insights</a> · <a href="#surveys/help">Survey help</a> · <a href="#contact">Contact</a> · ${liLink()} · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Rigelco Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "Survey answers are stored on Rigelco Analytics' server and shown only to the survey's owner and, if they share it, their team." : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
   }
   // Each page gets its own browser-tab title and description (used when people bookmark or share it).
-  const SITE_TITLE = "Afrimetrica — Data, Research, Advisory and Executive Education";
+  const SITE_TITLE = "Rigelco Analytics — Data, Research, Advisory and Executive Education";
   const SITE_DESC = "An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.";
   // A description made only from what is on the page: its opening line; for course lists whose opening line is just
   // a count ("3 courses, in the classroom..."), the course names; for pages without an opening line, the first paragraph.
@@ -1578,7 +1578,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   function setPageMeta() {
     const h1 = $("#main h1"), lead = $("#main .page-head p, #main .intro-lead, #main .lede, #main .lede-sm");
     const heading = h1 ? h1.textContent.replace(/\s+/g, " ").trim() : "", tpl = $("#main [data-title]");
-    document.title = tpl ? tpl.dataset.title : S.view === "home" || !heading ? SITE_TITLE : `${heading} | Afrimetrica`;
+    document.title = tpl ? tpl.dataset.title : S.view === "home" || !heading ? SITE_TITLE : `${heading} | Rigelco Analytics`;
     let m = document.querySelector('meta[name="description"]');
     if (!m) { m = document.createElement("meta"); m.name = "description"; document.head.appendChild(m); }
     m.content = pageDescription(heading, lead) || SITE_DESC;
@@ -1682,8 +1682,8 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), Math.max(6000, String(m).length * 90) + (/could not|couldn't|check your|try again|error|failed/i.test(m) ? 4000 : 0)); }
   const loading = () => (S.mode === "loading" ? `<div class="empty"><p class="muted">Loading studies…</p></div>` : "");
 
-  // ---------- SURVEYS OVERVIEW (Afrimetrica Surveys home) ----------
-  // Help for Afrimetrica Surveys. Every answer describes what the platform does today; keep it in step with the code.
+  // ---------- SURVEYS OVERVIEW (Rigelco Surveys home) ----------
+  // Help for Rigelco Surveys. Every answer describes what the platform does today; keep it in step with the code.
   const HELP = [
     ["Creating a survey", [
       ["What are the ways to start a survey?", "Describe what you want to learn and let the AI draft it, upload a questionnaire you already have, start from a ready-made template, or build it question by question. You can edit every question afterwards."],
@@ -1709,7 +1709,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
       ["Who sees my answers?", "Only the person or organisation that created the survey. They see your four profile answers next to your responses, never your name or email address."]]],
     ["Your account, privacy and cost", [
       ["What does it cost?", "Every survey feature is free while we launch. Paid plans will come later; you will be told before any charge applies and nothing is charged without your agreement."],
-      ["Who can see the answers to my survey?", "Only you, and your team if you share the survey with them. Afrimetrica's administrators see counts and dates, never the answers."],
+      ["Who can see the answers to my survey?", "Only you, and your team if you share the survey with them. Rigelco Analytics' administrators see counts and dates, never the answers."],
       ["How do I work on surveys with colleagues?", "Open My Account, start a team and invite colleagues by email. In My Surveys, choose Share with team on any survey: everyone in the team can then edit it, see its answers and analyse the results. Team administrators can invite and remove people."],
       ["How do I download or delete my data?", "Open My Account and go to Your data. You can download everything tied to your account, or delete the account and all its surveys and answers. Deletion can't be undone."],
       ["Why can't I use the AI features?", "Sign in and confirm your email address first. Each person can make a limited number of AI requests per hour; if you reach the limit, try again later."]]],
@@ -1720,7 +1720,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     return groups.length ? groups.map(([g, items]) => `<section class="card"><h2>${esc(g)}</h2>${items.map(([a, b]) => `<details class="faq"${q ? " open" : ""}><summary>${esc(a)}</summary><p>${esc(b)}</p></details>`).join("")}</section>`).join("") : `<div class="empty"><h2>Nothing matches "${esc(S.helpQ)}"</h2><p class="muted">Try a shorter word, or ask us directly.</p></div>`;
   }
   function viewHelp() {
-    return `<div class="page-head"><div><span class="eyebrow gold">Afrimetrica Surveys · Help</span><h1>Help and answers</h1><p class="muted" style="max-width:62ch">How to create, share and analyse surveys, take part in studies, and look after your data.</p></div></div>
+    return `<div class="page-head"><div><span class="eyebrow gold">Rigelco Surveys · Help</span><h1>Help and answers</h1><p class="muted" style="max-width:62ch">How to create, share and analyse surveys, take part in studies, and look after your data.</p></div></div>
       <label for="helpQ" class="stack" style="gap:6px;max-width:420px">Search the help<input id="helpQ" type="search" value="${esc(S.helpQ || "")}" placeholder="e.g. upload, share, delete" autocomplete="off"></label>
       <div id="helpList" class="stack" aria-live="polite">${helpList()}</div>
       <section class="card"><h2>Still need help?</h2><p class="muted">Send us a message and we'll reply within two working days.</p><a class="btn primary" href="#contact" style="align-self:flex-start">Contact us</a></section>`;
@@ -1735,9 +1735,9 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     return `
     <section class="hero2">
       <div>
-        <span class="eyebrow gold">Digital Solutions · Afrimetrica Surveys</span>
+        <span class="eyebrow gold">Digital Solutions · Rigelco Surveys</span>
         <h1>Survey tools for <span class="gold-text">reliable evidence.</span></h1>
-        <p class="lede">Afrimetrica Surveys is our platform for designing questionnaires, collecting responses online or face to face, and analysing results with built-in statistics. AI assistance helps draft and check questions and summarise findings from your own data.</p>
+        <p class="lede">Rigelco Surveys is our platform for designing questionnaires, collecting responses online or face to face, and analysing results with built-in statistics. AI assistance helps draft and check questions and summarise findings from your own data.</p>
         ${SAMPLE ? `        <form class="ai-box" id="heroForm">
           <label for="heroGoal">What do you want to find out?</label>
           <textarea id="heroGoal" rows="2" maxlength="800" placeholder="e.g. Why are managers not finishing our leadership course, and what would help them?">${esc(S.gen.goal || "")}</textarea>
@@ -1774,7 +1774,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     <section class="split">
       <div class="stack">
         <div class="section-head"><span class="eyebrow gold">Analytics</span><h2 class="h2xl">From answers to decisions</h2></div>
-        <p class="muted">Most survey tools stop at charts. Afrimetrica Surveys tells you what the numbers mean and what to do next.</p>
+        <p class="muted">Most survey tools stop at charts. Rigelco Surveys tells you what the numbers mean and what to do next.</p>
         <a class="btn primary" href="#results" style="align-self:flex-start">Open Analyse</a>
       </div>
       <ul class="ticks">
@@ -1926,7 +1926,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     setGenStatus(n > 20 ? `Planning a ${n}-question survey in sections… this can take one to two minutes.` : "Writing your survey… this usually takes 20–40 seconds.");
     aiCtl = new AbortController();
     if (n > 20) return generateLongSurvey(goal, aud, n);
-    const prompt = `You are an expert survey designer for Afrimetrica Surveys, part of Afrimetrica, a research methods and analytics organisation.
+    const prompt = `You are an expert survey designer for Rigelco Surveys, part of Rigelco Analytics, a research methods and analytics organisation.
 Write an online survey for this goal: ${goal}
 Who will answer: ${aud || "a general adult audience"}
 Write about ${n} questions.
@@ -1950,7 +1950,7 @@ ${GEN_RULES(n)}
   async function generateLongSurvey(goal, aud, n) {
     try {
       const k = Math.max(3, Math.min(6, Math.round(n / 10)));
-      const plan = await SAMPLE.json(`You are an expert survey designer for Afrimetrica Surveys, part of Afrimetrica, a research methods and analytics organisation.
+      const plan = await SAMPLE.json(`You are an expert survey designer for Rigelco Surveys, part of Rigelco Analytics, a research methods and analytics organisation.
 Plan an online survey of about ${n} questions for this goal: ${goal}
 Who will answer: ${aud || "a general adult audience"}
 Split it into ${k} sections that follow a sensible order (easy, general topics first; sensitive ones later). Do not plan a demographics section: the platform already collects age, gender, country and occupation.
@@ -1966,7 +1966,7 @@ Reply with only JSON in this shape:
       const outline = secs.map((s, i) => `${i + 1}. ${s.title}: ${s.focus || ""}`).join("\n");
       const parts = await Promise.all(secs.map((s, i) => {
         const m = Math.max(2, Math.round(((Math.max(1, Math.round(+s.questions) || 0)) / total) * n));
-        return SAMPLE.json(`You are an expert survey designer for Afrimetrica Surveys. You are writing one section of a longer online survey.
+        return SAMPLE.json(`You are an expert survey designer for Rigelco Surveys. You are writing one section of a longer online survey.
 Survey goal: ${goal}
 Who will answer: ${aud || "a general adult audience"}
 All sections, in order (write only section ${i + 1}; don't repeat what other sections cover):
@@ -2176,7 +2176,7 @@ Reply with only a JSON array: [{"q": question number, "issue": "one short senten
     const st = studyById(S.resultsId); if (!st || !SAMPLE || !q.trim()) return;
     const rows = currentRows(st);
     S.ask = { q, a: "", busy: true }; render();
-    const prompt = `You are a senior research analyst at Afrimetrica. Answer the client's question using only the survey data below.
+    const prompt = `You are a senior research analyst at Rigelco Analytics. Answer the client's question using only the survey data below.
 Be specific and quote numbers. If the data cannot answer it, say so and suggest what to ask in a future survey. Plain English, under 220 words, short paragraphs or "-" bullets, no markdown headings.
 
 Question: ${q}
@@ -2246,7 +2246,7 @@ ${dataSummary(st, rows)}`;
     const rows = currentRows(st);
     S.aiBusy = st.id; render();
     aiCtl = new AbortController();
-    const prompt = `You are a senior research analyst at Afrimetrica writing for a busy client. Using only the survey data below, write an insight report.
+    const prompt = `You are a senior research analyst at Rigelco Analytics writing for a busy client. Using only the survey data below, write an insight report.
 Reply with only JSON in this shape:
 {"headline": "one sentence, the single most important finding", "summary": "3-4 sentence executive summary with numbers", "findings": [{"title": "short", "detail": "1-2 sentences with numbers"}], "themes": [{"theme": "short name", "share": "e.g. about 40% of comments", "quote": "a short paraphrase or quote"}], "recommendations": [{"action": "specific action", "why": "the evidence", "priority": "high" | "medium" | "low"}], "caveats": ["limits such as small groups or sample size"]}
 Give 4-6 findings, up to 5 themes (only if there are open-text answers), and 3-5 recommendations. Each recommendation should say how to measure whether it worked. Plain English. Do not invent data. Never describe a group of fewer than ${MIN_GROUP} people.
@@ -2386,7 +2386,7 @@ ${richSummary(st, rows)}`;
     const c = $("#costBox");
     if (c) c.innerHTML = `<h2>Cost to run</h2>
       <div class="cost-row"><span>Participant rewards (${int(d.target)} × ${money(d.reward)})</span><span>${money(pay)}</span></div>
-      <div class="cost-row"><span>Afrimetrica fee (${Math.round(FEE * 100)}%)</span><span>${money(fee)}</span></div>
+      <div class="cost-row"><span>Rigelco Analytics fee (${Math.round(FEE * 100)}%)</span><span>${money(fee)}</span></div>
       <div class="cost-total"><span>Total</span><b>${money(pay + fee)}</b></div>`;
   }
   function problems(d) {
@@ -2449,7 +2449,7 @@ ${richSummary(st, rows)}`;
   // browser). Link responses are free and don't use the paid panel's places; the owner can close the link at any time.
   const surveyLink = (s) => location.origin + "/s/" + encodeURIComponent(s.id);
   function sharePanel(s) {
-    if (!API) return `<div class="share-panel"><p class="muted">Share links work on the live site, where responses are stored on Afrimetrica's server.</p></div>`;
+    if (!API) return `<div class="share-panel"><p class="muted">Share links work on the live site, where responses are stored on Rigelco Analytics' server.</p></div>`;
     if (!(s.link && s.link.on)) return `<div class="share-panel stack"><h3>Share a link to this survey</h3><p class="muted">Create a link you can send to your own customers, staff or members. Anyone with the link can answer without an account, once per device. Link responses are free and don't use your paid places.</p><div><button class="btn primary" data-act="linkOn" data-id="${s.id}">Create share link</button></div></div>`;
     const url = surveyLink(s), msg = `Please take a few minutes to answer this survey: ${s.title}`;
     const enc = encodeURIComponent, out = (href, label) => `<a class="btn small" href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
@@ -2465,7 +2465,7 @@ ${richSummary(st, rows)}`;
     if (!API) return `<div class="empty"><h2>Survey links work on the live site</h2></div>`;
     if (!P.loaded && !P.loading) { P.loading = true; api("GET", "/api/public/" + encodeURIComponent(P.id)).then((j) => Object.assign(P, { loaded: true, loading: false, survey: j.survey, done: j.done, t: j.t, start: Date.now() })).catch((e) => Object.assign(P, { loaded: true, loading: false, error: e.message || "We couldn't open this survey." })).then(render); }
     if (!P.loaded) return loading();
-    const brand = `<p class="hint respond-brand">Survey hosted on Afrimetrica Surveys</p>`;
+    const brand = `<p class="hint respond-brand">Survey hosted on Rigelco Surveys</p>`;
     if (P.error) return `<div class="take"><div class="empty"><h1>Survey not available</h1><p class="muted">${esc(P.error)}</p></div>${brand}</div>`;
     const st = P.survey;
     if (P.sent || P.done) return `<div class="take"><div class="card done"><span class="eyebrow">${esc(st.title)}</span><h1>Thank you</h1><p class="muted">${P.sent ? "Your answers were sent." : "You have already answered this survey from this device."} You can close this page.</p></div>${brand}</div>`;
@@ -2475,7 +2475,7 @@ ${richSummary(st, rows)}`;
       <form id="respondForm" class="stack" novalidate>
         ${qList(qs)}
         <fieldset class="card"><legend>Your consent</legend><label class="inline" for="respondConsent"><input type="checkbox" id="respondConsent" name="consent" required> I agree to take part. My answers will be shared with the person or organisation that created this survey.</label>
-        <p class="hint">Afrimetrica stores the answers for the survey's owner and doesn't use them for anything else. Please don't include names or contact details unless the survey asks for them. See our <a href="#privacy">privacy notice</a>.</p></fieldset>
+        <p class="hint">Rigelco Analytics stores the answers for the survey's owner and doesn't use them for anything else. Please don't include names or contact details unless the survey asks for them. See our <a href="#privacy">privacy notice</a>.</p></fieldset>
         <div class="hp" aria-hidden="true"><label for="respondWebsite">Leave this empty<input id="respondWebsite" name="website" tabindex="-1" autocomplete="off"></label></div>
         <div id="respondErr"></div>
         <button class="btn primary big" type="submit">Submit answers</button>
@@ -2768,7 +2768,7 @@ ${richSummary(st, rows)}`;
       </tbody></table></div></section>`;
   }
   function publishCard(st, n) {
-    if (st.library) return `<section class="card"><h2>In the insights library</h2><p class="headline">${esc(st.library.headline)}</p><p class="hint">Published ${fmtDate(st.library.publishedAt)}. Anyone using Afrimetrica can see the charts, but not individual responses.</p><button class="btn small ghost" data-act="unpublish">Remove from library</button></section>`;
+    if (st.library) return `<section class="card"><h2>In the insights library</h2><p class="headline">${esc(st.library.headline)}</p><p class="hint">Published ${fmtDate(st.library.publishedAt)}. Anyone using Rigelco Analytics can see the charts, but not individual responses.</p><button class="btn small ghost" data-act="unpublish">Remove from library</button></section>`;
     return `<section class="card"><h2>Share your findings</h2><p class="hint">Publish the charts for this study to the insights library. Individual text answers stay private.</p>
       <label for="headline">Headline finding<textarea id="headline" rows="2" maxlength="200" placeholder="e.g. 6 in 10 shoppers have had a late delivery this year"></textarea></label>
       <button class="btn" data-act="publish" ${n ? "" : "disabled"}>Publish to library</button>${n ? "" : `<p class="hint">You need at least one approved response first.</p>`}</section>`;
@@ -2791,7 +2791,7 @@ ${richSummary(st, rows)}`;
     const any = S.studies.some((s) => s.library);
     return `<div class="lib-grid">
         ${any ? "" : "<!--"}<div class="stack">
-          <label for="libSearch">Search findings published with Afrimetrica Surveys<input id="libSearch" type="search" value="${esc(S.libQuery)}" placeholder="e.g. shopping, students, pricing"></label>
+          <label for="libSearch">Search findings published with Rigelco Surveys<input id="libSearch" type="search" value="${esc(S.libQuery)}" placeholder="e.g. shopping, students, pricing"></label>
           <div id="libList" class="stack">${libList()}</div>
         </div>${any ? "" : "-->"}
         <div class="stack lib-side">
@@ -3087,7 +3087,7 @@ ${richSummary(st, rows)}`;
     c.msgs.push({ role: "user", content: q.trim() }); c.busy = true; S.anTab = "analyst"; render();
     const box = () => $("#chatMsgs"), paint = () => { const el = box(); if (el) { el.innerHTML = msgsHtml(c); el.scrollTop = el.scrollHeight; } };
     paint();
-    const intro = `You are the AI Research Analyst inside Afrimetrica Surveys. You help a client understand their own survey results and decide what to do.
+    const intro = `You are the AI Research Analyst inside Rigelco Surveys. You help a client understand their own survey results and decide what to do.
 Rules: use only the survey data below. Quote numbers (counts, percentages, averages). If the data can't answer, say so plainly and suggest a question to add to a future survey. Never invent figures. Warn when a group is small (under 10 people) and never describe a group under ${MIN_GROUP} people. Correlation is not causation. Plain English, under 250 words, "-" bullets allowed, no markdown headings or tables. Do not try to identify individual participants.
 
 Survey data:
@@ -3242,12 +3242,12 @@ ${richSummary(st, rows)}`;
   const colL = (n) => { let s = ""; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
   const xlStr = (v) => String(v).replace(/"/g, '""').replace(/[~*?]/g, "~$&");
   const sheetName = (t) => String(t).replace(/[\\\/\?\*\[\]:]/g, " ").slice(0, 31);
-  async function xlBook() { await loadScript(EXCELJS); const wb = new window.ExcelJS.Workbook(); wb.creator = "Afrimetrica"; wb.created = new Date(); return wb; }
+  async function xlBook() { await loadScript(EXCELJS); const wb = new window.ExcelJS.Workbook(); wb.creator = "Rigelco Analytics"; wb.created = new Date(); return wb; }
   function xlSheet(wb, name, title, sub) {
     const ws = wb.addWorksheet(sheetName(name), { views: [{ showGridLines: false }], properties: { tabColor: { argb: XL.gold } }, pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
     if (title) {
       const r = ws.addRow([title]); r.font = { bold: true, size: 16, color: { argb: XL.navy } }; r.height = 24;
-      const s = ws.addRow([sub || `Afrimetrica Surveys · exported ${new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`]); s.font = { italic: true, size: 9, color: { argb: XL.muted } };
+      const s = ws.addRow([sub || `Rigelco Surveys · exported ${new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`]); s.font = { italic: true, size: 9, color: { argb: XL.muted } };
       ws.addRow([]);
     }
     return ws;
@@ -3348,7 +3348,7 @@ ${richSummary(st, rows)}`;
       const wb = await xlBook();
       const N = rows.length, last = N + 1;
       // Summary first (filled at the end so it can link to other sheets)
-      const sum = xlSheet(wb, "Summary", st.title, `Afrimetrica Surveys analysis · ${filterDesc()} · exported ${new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`);
+      const sum = xlSheet(wb, "Summary", st.title, `Rigelco Surveys analysis · ${filterDesc()} · exported ${new Date().toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}`);
       // Responses
       const rs = wb.addWorksheet("Responses", { views: [{ state: "frozen", ySplit: 1, xSplit: 1 }], properties: { tabColor: { argb: XL.navy } }, pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
       const head = ["Response ID", "Submitted", "Status", "Quality score", "Minutes taken", "Age", "Age group", "Gender", "Country", "Occupation"];
@@ -3575,7 +3575,7 @@ ${richSummary(st, rows)}`;
       <div class="table-wrap" tabindex="0"><table class="quote-table"><thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Amount</th></tr></thead><tbody>
       ${groups.map((g) => `<tr class="qgroup"><td colspan="4">${esc(g)}</td></tr>` + q.lines.filter((l) => l.group === g).map((l) => `<tr><td>${esc(l.label)}</td><td class="n">${int(l.qty)}</td><td class="n">${usd(l.unit)}</td><td class="n">${usd(l.amount)}</td></tr>`).join("")).join("")}
       <tr class="qtotal"><td colspan="3">Total</td><td class="n">${usd(q.total)}</td></tr></tbody></table></div>
-      ${PAYMENTS && F.method === "questionnaire" ? `<p class="callout">Running the same survey online with the Afrimetrica Surveys panel would cost about <b>${usd0(online)}</b>. Face-to-face reaches people who aren't online, can't read well, or need an interviewer to explain questions.</p>` : ""}
+      ${PAYMENTS && F.method === "questionnaire" ? `<p class="callout">Running the same survey online with the Rigelco Surveys panel would cost about <b>${usd0(online)}</b>. Face-to-face reaches people who aren't online, can't read well, or need an interviewer to explain questions.</p>` : ""}
       <details><summary>What this price assumes</summary><ul class="steps">
         <li>${q.mins} minutes per ${F.method === "fgd" ? "group" : "interview"}${+F.minutes > 0 ? " (your figure)" : sv ? ` (estimated from ${q.qn} questions)` : ""}.</li>
         <li>${esc(F.country)} fieldwork at ${q.tier === "A" ? "high-cost" : q.tier === "B" ? "middle" : "standard"} market rates, ${esc(SETTING[F.setting][0].toLowerCase())}.</li>
@@ -3651,7 +3651,7 @@ ${richSummary(st, rows)}`;
     const q = f2fQuote(F, sv); xlBusy(true);
     try {
       const wb = await xlBook();
-      const ws = xlSheet(wb, "Quote", `Fieldwork quote ${S.f2f.ref || ""}`, `Afrimetrica · ${F2F_METHODS[F.method]} · ${new Date().toLocaleDateString("en-US", { dateStyle: "medium" })} · valid 30 days · US dollars`);
+      const ws = xlSheet(wb, "Quote", `Fieldwork quote ${S.f2f.ref || ""}`, `Rigelco Analytics · ${F2F_METHODS[F.method]} · ${new Date().toLocaleDateString("en-US", { dateStyle: "medium" })} · valid 30 days · US dollars`);
       xlRows(ws, [["Survey", sv ? sv.title : "Not uploaded"], ["Method", F2F_METHODS[F.method]], ["Country and setting", `${F.country}, ${SETTING[F.setting][0].toLowerCase()}`], ["Audience", AUDIENCE[F.audience][0]], ["Minutes per " + (F.method === "fgd" ? "group" : "interview"), q.mins], ["Estimated timeline", `About ${q.weeks} week${q.weeks > 1 ? "s" : ""} (${q.fieldDays} day${q.fieldDays > 1 ? "s" : ""} of fieldwork)`]], (r) => (r.getCell(1).font = { bold: true, color: { argb: XL.navy } }));
       ws.addRow([]);
       xlHead(ws.addRow(["Item", "Group", "Qty", "Unit price", "Amount"]));
@@ -3714,7 +3714,7 @@ ${richSummary(st, rows)}`;
       </section>`;
   }
 
-  // ================= AFRIMETRICA: institution pages, Academy, enquiries, account, admin =================
+  // ================= RIGELCO ANALYTICS: institution pages, Academy, enquiries, account, admin =================
   // Main menu. Analytics and Consultancy pages keep their addresses and sit under Practices (Data & Intelligence,
   // Research & Evaluation, Strategy & Advisory); Training is the Executive Education practice; Resources is Insights.
   const TOPNAV = [["about", "About Us"], ["practices", "What We Do"], ["training", "Executive Education"], ["surveys", "Surveys"], ["resources", "Insights"], ["contact", "Contact"]];
@@ -3737,7 +3737,7 @@ ${richSummary(st, rows)}`;
   const nextMonths = (n = 12) => { const d = new Date(); return Array.from({ length: n }, (_, i) => { const x = new Date(d.getFullYear(), d.getMonth() + i, 15); const v = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}`; return [v, monthName(v)]; }); };
   const dateRange = (x) => `${fmtDay(x.start)}${x.end && x.end !== x.start ? " – " + fmtDay(x.end) : ""}`;
   const schedStatusPill = (x) => (x.status === "guaranteed" ? ' <span class="pill live">Guaranteed</span>' : x.status === "full" ? ' <span class="pill flag">Full</span>' : "");
-  // Real accreditations and client proof only: these stay empty until Afrimetrica has them, and their sections are hidden.
+  // Real accreditations and client proof only: these stay empty until Rigelco Analytics has them, and their sections are hidden.
   const ACCREDITATIONS = []; // { name, logo, url, credits }
   const TESTIMONIALS = [];   // { quote, name, role, organisation } with the person's permission
   const CLIENT_LOGOS = [];   // { name, logo } with the client's permission
@@ -3757,7 +3757,7 @@ ${richSummary(st, rows)}`;
   }
   const myEnrol = (cid, sid) => S.enrollments.find((e) => e.userId === S.uid && e.courseId === cid && (sid === undefined || (e.sessionId || "") === sid) && e.status !== "cancelled");
   const sentenceBlocks = (t) => String(t || "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join("");
-  // Images on the public pages. None shows Afrimetrica staff, clients, participants or projects, and no alt text names anyone.
+  // Images on the public pages. None shows Rigelco Analytics staff, clients, participants or projects, and no alt text names anyone.
   // [file, alt text, crop position, rights status, has a 640px copy]. Rights status is for the team (docs/imagery.md);
   // entries marked "AI illustration" are not captioned on the page (owner's decision) and must never be presented as real people or projects.
   const PHOTO = {
@@ -3768,22 +3768,22 @@ ${richSummary(st, rows)}`;
     advisory: ["p06-strategic-advisory.webp", "Consultant presenting to colleagues around a meeting table", "center 40%", "AI illustration (placement guide P06): fallback until R06 is licensed", true],
     district: ["p08-generated-business-district.webp", "Illustrative modern business district with palm trees", "center 50%", "AI illustration (placement guide P08), used at the owner's request", true],
     digital: ["p09-digital-survey-tools.webp", "Professional using survey tools on a laptop, tablet and phone", "center 40%", "AI illustration (placement guide P09)", true],
-    execGroup: ["p10-executive-group-portrait.webp", "Illustrative group of professionals in business dress", "center 30%", "AI illustration (placement guide P10), used at the owner's request; not Afrimetrica staff", true],
-    officeTeam: ["office-team.webp", "Four colleagues in business dress review work together on laptops around a desk", "center 40%", "Afrimetrica's own image (owner's confirmation, 3 December 2026)", true],
-    boatsSunset: ["boats-sunset.webp", "Painted fishing canoes moored in a harbour at sunset", "center 45%", "Afrimetrica's own photo (owner's confirmation, 3 December 2026); small original, used at the owner's request"],
-    palmBeach: ["palm-beach.webp", "Coconut palms leaning over a quiet sandy beach and lagoon under a blue sky", "center 55%", "Afrimetrica's own photo (owner's request, 3 December 2026)", true],
+    execGroup: ["p10-executive-group-portrait.webp", "Illustrative group of professionals in business dress", "center 30%", "AI illustration (placement guide P10), used at the owner's request; not Rigelco Analytics staff", true],
+    officeTeam: ["office-team.webp", "Four colleagues in business dress review work together on laptops around a desk", "center 40%", "Rigelco Analytics' own image (owner's confirmation, 3 December 2026)", true],
+    boatsSunset: ["boats-sunset.webp", "Painted fishing canoes moored in a harbour at sunset", "center 45%", "Rigelco Analytics' own photo (owner's confirmation, 3 December 2026); small original, used at the owner's request"],
+    palmBeach: ["palm-beach.webp", "Coconut palms leaning over a quiet sandy beach and lagoon under a blue sky", "center 55%", "Rigelco Analytics' own photo (owner's request, 3 December 2026)", true],
     homeAI: ["home.webp", "A team around a laptop discussing research results, with charts and a map of Africa on a screen behind them", "center 30%", "AI-generated: illustrative only", true],
     trainingAI: ["training.webp", "A trainer points to charts and a map of Africa on a screen while participants at a table listen and take notes", "center 35%", "AI-generated: illustrative only", true],
     surveysAI: ["surveys.webp", "An interviewer with a tablet talks with a smiling market trader at her stall", "center 35%", "AI-generated: illustrative only", true],
     consultancyAI: ["consultancy.webp", "A consultant presents to a group around a meeting table, with a map of Africa and charts on a screen and printed reports on the table", "center 35%", "AI-generated: illustrative only", true],
     analyticsAI: ["analytics.webp", "Three analysts look at a laptop together, with a dashboard of charts on the wall behind them", "center 8%", "AI-generated: illustrative only", true],
     fieldworkAI: ["fieldwork-team.webp", "A field team with a tablet and clipboards talks with women in a village, beside thatched houses", "center 40%", "AI-generated: illustrative only", true],
-    shotBuilder: ["screen-builder.webp", "Screenshot of the Afrimetrica Surveys questionnaire builder, showing a sample questionnaire", "top left", "Screenshot of Afrimetrica Surveys with sample data", true],
-    shotResults: ["screen-results.webp", "Screenshot of Afrimetrica Surveys results, with charts for a sample survey", "top left", "Screenshot of Afrimetrica Surveys with sample data", true],
+    shotBuilder: ["screen-builder.webp", "Screenshot of the Rigelco Surveys questionnaire builder, showing a sample questionnaire", "top left", "Screenshot of Rigelco Surveys with sample data", true],
+    shotResults: ["screen-results.webp", "Screenshot of Rigelco Surveys results, with charts for a sample survey", "top left", "Screenshot of Rigelco Surveys with sample data", true],
   };
   // Every picture on the public pages is a slideshow. Each set lists its photos in order; the first is that
   // section's own picture. Only images with no third-party rights are used: AI illustrations, screenshots of
-  // Afrimetrica Surveys and the logo (owner's decision, November 2026: photos whose licence wasn't confirmed were
+  // Rigelco Surveys and the logo (owner's decision, November 2026: photos whose licence wasn't confirmed were
   // removed). P10 (AI group portrait) never appears beside people's profiles.
   const SLIDE_SETS = {
     hero: ["hero", "homeAI", "trainingAI", "surveysAI", "analyticsAI", "consultancyAI", "district", "officeTeam", "boatsSunset", "palmBeach"],
@@ -3812,7 +3812,7 @@ ${richSummary(st, rows)}`;
   // The slideshow that stands in for each photo placed beside a section.
   const SIDE_SET = { trainingExec: "trainingSide", venuesCity: "venues", analyticsTeam: "dataIntelSide", coWorkshop: "consultancySide", research: "fieldwork" };
   // AI illustrations carry no caption (owner's decision); screenshots say they show sample data.
-  const slideNote = (k) => (PHOTO[k][3].startsWith("Screenshot") ? "Afrimetrica Surveys, shown with sample data" : "");
+  const slideNote = (k) => (PHOTO[k][3].startsWith("Screenshot") ? "Rigelco Surveys, shown with sample data" : "");
   // Each slideshow keeps its own position and its own Pause/Play button. They play by themselves (every 5 seconds), except for
   // visitors who ask their device for reduced motion; they also hold still while the pointer is over them or a control in them has focus.
   const reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -3868,7 +3868,7 @@ ${richSummary(st, rows)}`;
   const TRAINING_SERVICES = ["A public short course", "An in-house workshop for my organisation", "Online learning", "Something else"];
   const COURSE_TPL = [
     { title: "Research Design Fundamentals", level: "Introductory", format: "In person", duration: "2 days", summary: "Plan a sound study, from a clear research question to a workable analysis plan.", description: "This course takes delegates through the decisions that shape a credible study: framing research questions, choosing a design, defining variables, planning sampling and data collection, and writing an analysis plan before any data is collected.\n\nSessions combine short explanations with group work on delegates' own projects.", outcomes: ["Write focused research questions and objectives", "Choose an appropriate study design", "Plan sampling, data collection and analysis", "Recognise common threats to validity"], audience: "Postgraduate students, early-career researchers and programme staff starting a study." },
-    { title: "Questionnaire Design and Survey Methods", level: "Introductory", format: "Hybrid", duration: "2 days", summary: "Write questions people can answer accurately and run a survey that produces usable data.", description: "Participants learn how to turn objectives into measurable questions, write clear and neutral wording, choose answer formats and scales, structure a questionnaire, and pilot it. The course also covers sampling basics, online and face-to-face collection, and data quality checks.\n\nParticipants build and test a questionnaire in Afrimetrica Surveys during the course.", outcomes: ["Translate objectives into measurable questions", "Avoid leading, double-barrelled and vague questions", "Choose suitable scales, including Likert scales", "Pilot a questionnaire and check data quality"], audience: "Anyone who designs or commissions surveys." },
+    { title: "Questionnaire Design and Survey Methods", level: "Introductory", format: "Hybrid", duration: "2 days", summary: "Write questions people can answer accurately and run a survey that produces usable data.", description: "Participants learn how to turn objectives into measurable questions, write clear and neutral wording, choose answer formats and scales, structure a questionnaire, and pilot it. The course also covers sampling basics, online and face-to-face collection, and data quality checks.\n\nParticipants build and test a questionnaire in Rigelco Surveys during the course.", outcomes: ["Translate objectives into measurable questions", "Avoid leading, double-barrelled and vague questions", "Choose suitable scales, including Likert scales", "Pilot a questionnaire and check data quality"], audience: "Anyone who designs or commissions surveys." },
     { title: "Sampling and Sample Size", level: "Intermediate", format: "Online", duration: "1 day", summary: "Choose a sampling approach and calculate how many responses you really need.", description: "The course covers probability and non-probability sampling, stratification and clustering, sampling frames, margin of error and confidence, sample size for subgroups, and adjusting for response rates and design effects.", outcomes: ["Choose an appropriate sampling strategy", "Calculate sample sizes for common designs", "Account for non-response and design effects", "Explain sampling limitations honestly in reports"], audience: "Researchers, evaluators and analysts planning surveys." },
     { title: "Quantitative Data Analysis with SPSS, Stata or R", level: "Intermediate", format: "In person", duration: "3 days", summary: "Clean, analyse and interpret survey and research data with a statistical package.", description: "Hands-on sessions cover data cleaning, descriptive statistics, cross-tabulation and chi-square tests, t-tests and ANOVA, correlation and linear regression, and an introduction to logistic regression. Participants work with real datasets and learn to report results clearly.", outcomes: ["Prepare and clean a dataset for analysis", "Choose and run appropriate statistical tests", "Interpret and report results correctly", "Produce tables and charts for reports"], audience: "Researchers and analysts with basic statistics knowledge." },
     { title: "Qualitative Research and Thematic Analysis", level: "Intermediate", format: "In person", duration: "2 days", summary: "Plan interviews and focus groups and analyse what people say rigorously.", description: "The course covers qualitative designs, interview and focus group guides, facilitation, transcription, coding and thematic analysis, and how to report qualitative findings credibly.", outcomes: ["Design interview and focus group guides", "Facilitate discussions that produce rich data", "Code transcripts and develop themes", "Report qualitative findings with appropriate evidence"], audience: "Researchers, evaluators and students using qualitative methods." },
@@ -3882,7 +3882,7 @@ ${richSummary(st, rows)}`;
       ["Keep the wording neutral", "Avoid phrases that suggest the ‘right’ answer, such as “Don't you agree that…” or “How much did you enjoy…”. Ask “How would you rate…” instead."],
       ["Make answer options complete and distinct", "Options should not overlap (18–25 and 25–35 both include 25) and should cover every likely answer. Add “Other” or “Not sure” where people may not fit."],
       ["Use words your respondents use", "Replace jargon and acronyms with everyday language, and define any term that must stay technical. Translate and back-translate for each language you use."],
-      ["Pilot before you launch", "Ask five to ten people from your target group to answer the questionnaire and tell you what was unclear. Afrimetrica Surveys' AI question checker can also flag problem wording."]] },
+      ["Pilot before you launch", "Ask five to ten people from your target group to answer the questionnaire and tell you what was unclear. Rigelco Surveys' AI question checker can also flag problem wording."]] },
     { id: "sample", title: "How many responses do you need?", minutes: 5, summary: "Margin of error in plain language, with common sample sizes.", sections: [
       ["Start with the precision you need", "A margin of error of ±5% means a result of 60% could really be anywhere from 55% to 65%. Smaller margins need many more responses."],
       ["Common sample sizes (95% confidence, large population)", "__SAMPLE_TABLE__"],
@@ -4017,20 +4017,20 @@ ${richSummary(st, rows)}`;
   const ABOUT_MENU = [["", "Overview"], ["team", "Our people"], ["approach", "Our approach"], ["certificates", "About our certificates"]];
   const ACCOUNT_MENU = [["", "Overview"], ["courses", "My courses"], ["surveys", "My surveys"], ["enquiries", "My enquiries"], ["profile", "My profile"]];
   const accNav = () => `<div class="subnav-inner"><span class="subnav-label">My Account</span><div class="subnav-links">${subLinks("account", ACCOUNT_MENU, S.acc || "")}<a href="#panel"${S.view === "panel" ? ' aria-current="page"' : ""}>Take surveys</a>${S.isOwner ? `<a href="#business">Admin area</a>` : ""}</div></div>`;
-  const abNav = () => `<div class="subnav-inner"><span class="subnav-label">About Afrimetrica</span><div class="subnav-links">${subLinks("about", ABOUT_MENU, S.ab || "")}</div></div>`;
+  const abNav = () => `<div class="subnav-inner"><span class="subnav-label">About Rigelco Analytics</span><div class="subnav-links">${subLinks("about", ABOUT_MENU, S.ab || "")}</div></div>`;
   const abCrumbs = (label) => `<nav class="crumbs" aria-label="Breadcrumb"><a href="#about">About Us</a> › <span>${esc(label)}</span></nav>`;
   const AB_MISSION = "To help governments, businesses, development institutions and civil society organisations make better decisions and deliver results, by providing reliable data, credible research and practical advice, and by building their people's skills.";
   const AB_VISION = "An Africa where every organisation, government and NGO has the data, evidence and skilled people it needs to make good decisions and deliver results.";
   const AB_VALUES = [["Rigour", "Methods and advice that are sound, transparent and honestly reported."], ["Practicality", "Training and solutions that work in real organisations, field conditions and budgets."], ["Evidence-led leadership", "Helping leaders use data and evidence to set priorities and make decisions."], ["Ethics and data protection", "Respect for participants, informed consent and careful handling of personal data."], ["Building capacity", "Leaving people and organisations more skilled, and more independent, than we found them."]];
   const abValues = () => `<ul class="ticks small">${AB_VALUES.map(([t, d]) => `<li><div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join("")}</ul>`;
   function abOverview() {
-    return `<div class="intro-media"><div class="stack"><div class="page-head"><div><span class="eyebrow gold">About Afrimetrica</span><h1>An independent, Africa-focused professional services firm</h1><p class="muted" style="max-width:70ch">Afrimetrica is an independent, multidisciplinary professional services firm specialising in data intelligence, research, strategic advisory and executive education, supported by digital solutions.</p></div></div>
+    return `<div class="intro-media"><div class="stack"><div class="page-head"><div><span class="eyebrow gold">About Rigelco Analytics</span><h1>An independent, Africa-focused professional services firm</h1><p class="muted" style="max-width:70ch">Rigelco Analytics is an independent, multidisciplinary professional services firm specialising in data intelligence, research, strategic advisory and executive education, supported by digital solutions.</p></div></div>
       <section class="prose stack" style="gap:12px"><p>We work with governments, businesses, development institutions and civil society organisations to generate credible evidence, solve complex problems, strengthen institutional capabilities and enable better decisions across Africa.</p><p>Through our five business units and our network of researchers, analysts, advisers and executive faculty, we combine analytical rigour, practical tools and knowledge of the contexts our clients work in.</p></section></div>${slideshow("about", "intro-photo")}</div>
       
       <section class="stack" aria-labelledby="abPrH"><h2 id="abPrH">What We Do</h2>${practiceCards()}</section>
       <div class="split"><section class="card statement" aria-labelledby="abMiH"><span class="eyebrow gold" id="abMiH">Our mission</span><p>${esc(AB_MISSION)}</p></section><section class="card statement" aria-labelledby="abViH"><span class="eyebrow gold" id="abViH">Our vision</span><p>${esc(AB_VISION)}</p></section></div>
       <section class="card"><h2>What we stand for</h2>${abValues()}</section>
-      <div class="area-grid">${ABOUT_MENU.slice(1).map(([k, label]) => `<a class="card area-card" href="#about/${k}"><b>${esc(label)}</b><span class="hint">${esc({ team: "The specialists behind Afrimetrica", approach: "How we run assignments, check quality and protect data", organisation: "Our five business units and how they fit together", mission: "Why we exist and what we stand for", vision: "The future we are working towards", certificates: "What our certificates of completion mean" }[k])}</span></a>`).join("")}</div>`;
+      <div class="area-grid">${ABOUT_MENU.slice(1).map(([k, label]) => `<a class="card area-card" href="#about/${k}"><b>${esc(label)}</b><span class="hint">${esc({ team: "The specialists behind Rigelco Analytics", approach: "How we run assignments, check quality and protect data", organisation: "Our five business units and how they fit together", mission: "Why we exist and what we stand for", vision: "The future we are working towards", certificates: "What our certificates of completion mean" }[k])}</span></a>`).join("")}</div>`;
   }
   function abMission() {
     return `${abCrumbs("Our mission")}${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">Our mission</span><h1>Why we exist</h1></div></div>
@@ -4040,14 +4040,14 @@ ${richSummary(st, rows)}`;
   function abVision() {
     return `${abCrumbs("Our vision")}${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">Our vision</span><h1>The future we are working towards</h1></div></div>
       <section class="card statement"><p>${esc(AB_VISION)}</p></section>
-      <section class="card"><h2>How we get there</h2><ul class="ticks small"><li><div><b>Data</b><span>Reliable analysis and intelligence through our Data &amp; Intelligence business unit.</span></div></li><li><div><b>Evidence</b><span>Credible research, surveys and evaluations through our Research &amp; Evaluation business unit.</span></div></li><li><div><b>Advice</b><span>Evidence-based policy, strategy and investment advice through our Strategy &amp; Advisory business unit.</span></div></li><li><div><b>Skills</b><span>Practical programmes for leaders and teams through our Executive Education business unit.</span></div></li><li><div><b>Tools</b><span>Survey and data tools through our Digital Solutions business unit.</span></div></li><li><div><b>Knowledge</b><span>Free guides and resources for everyone through Afrimetrica Insights.</span></div></li></ul></section></div>`, "vision")}`;
+      <section class="card"><h2>How we get there</h2><ul class="ticks small"><li><div><b>Data</b><span>Reliable analysis and intelligence through our Data &amp; Intelligence business unit.</span></div></li><li><div><b>Evidence</b><span>Credible research, surveys and evaluations through our Research &amp; Evaluation business unit.</span></div></li><li><div><b>Advice</b><span>Evidence-based policy, strategy and investment advice through our Strategy &amp; Advisory business unit.</span></div></li><li><div><b>Skills</b><span>Practical programmes for leaders and teams through our Executive Education business unit.</span></div></li><li><div><b>Tools</b><span>Survey and data tools through our Digital Solutions business unit.</span></div></li><li><div><b>Knowledge</b><span>Free guides and resources for everyone through Rigelco Analytics Insights.</span></div></li></ul></section></div>`, "vision")}`;
   }
   // ================= OUR PEOPLE: profile data (the site's content model for people) =================
-  // Wording and photos are supplied and approved by Afrimetrica; photos are shown in black and white.
+  // Wording and photos are supplied and approved by Rigelco Analytics; photos are shown in black and white.
   // Fields:
-  //   title        the title Afrimetrica has confirmed (shown as is; see docs/people-mapping.md for proposed changes)
+  //   title        the title Rigelco Analytics has confirmed (shown as is; see docs/people-mapping.md for proposed changes)
   //   group        leadership | directors | professional | fellows | network (the section the person appears in)
-  //   affiliation  permanent (employed by Afrimetrica) | project (engaged project by project) | visiting (visiting faculty/fellow)
+  //   affiliation  permanent (employed by Rigelco Analytics) | project (engaged project by project) | visiting (visiting faculty/fellow)
   //   practices    confirmed practice ids only (data-intelligence, research-evaluation, strategy-advisory,
   //                executive-education, digital-solutions); leave empty until confirmed. Drives the practice filter.
   //   photo        file in public/photos ("" shows initials)
@@ -4055,45 +4055,45 @@ ${richSummary(st, rows)}`;
   // Equity arrangements are never shown.
   const PEOPLE = [
     { id: "veselina-stoyanova", name: "Veselina Stoyanova, PhD", title: "Corporate Strategy", group: "network", affiliation: "project", practices: [], photo: "team-veselina-stoyanova.webp",
-      bio: "Veselina Stoyanova, PhD, is a corporate strategy expert at Afrimetrica and Associate Professor at the University of Birmingham. She specialises in strategic transformation, organisational capabilities, sustainability, stakeholder engagement and international business. Her expertise combines academic research with practical consulting to help organisations navigate complexity, strengthen competitiveness and deliver sustainable growth." },
+      bio: "Veselina Stoyanova, PhD, is a corporate strategy expert at Rigelco Analytics and Associate Professor at the University of Birmingham. She specialises in strategic transformation, organisational capabilities, sustainability, stakeholder engagement and international business. Her expertise combines academic research with practical consulting to help organisations navigate complexity, strengthen competitiveness and deliver sustainable growth." },
     { id: "hayford-amegbe", name: "Hayford Amegbe, PhD", title: "Marketing Analytics", group: "network", affiliation: "project", practices: [], photo: "team-hayford-amegbe.webp",
-      bio: "Hayford Amegbe, PhD, is a marketing analytics expert at Afrimetrica and Associate Professor at Rabat Business School. He specialises in customer loyalty and satisfaction, branding, technology adoption, social media, SMEs and entrepreneurship. He holds a PhD in Marketing from Durban University of Technology, South Africa, and an MBA from Maastricht School of Management, and his research has been published in international journals including Technological Forecasting and Social Change and the International Journal of Bank Marketing." },
+      bio: "Hayford Amegbe, PhD, is a marketing analytics expert at Rigelco Analytics and Associate Professor at Rabat Business School. He specialises in customer loyalty and satisfaction, branding, technology adoption, social media, SMEs and entrepreneurship. He holds a PhD in Marketing from Durban University of Technology, South Africa, and an MBA from Maastricht School of Management, and his research has been published in international journals including Technological Forecasting and Social Change and the International Journal of Bank Marketing." },
     { id: "samuel-adomako", name: "Samuel Adomako, PhD", title: "Data Analytics & Insights", group: "network", affiliation: "project", practices: [], photo: "team-samuel-adomako.webp",
-      bio: "Samuel Adomako, PhD, is a data analytics and insights expert at Afrimetrica and Professor of Entrepreneurship and Innovation at Birmingham Business School, University of Birmingham. His research on entrepreneurship, innovation and sustainability in African and emerging economies has over 11,200 citations, and he was recognised among the world's top 2% of scientists in 2022–2026. He holds a PhD in Entrepreneurship and Innovation from Warwick Business School, University of Warwick, UK." },
+      bio: "Samuel Adomako, PhD, is a data analytics and insights expert at Rigelco Analytics and Professor of Entrepreneurship and Innovation at Birmingham Business School, University of Birmingham. His research on entrepreneurship, innovation and sustainability in African and emerging economies has over 11,200 citations, and he was recognised among the world's top 2% of scientists in 2022–2026. He holds a PhD in Entrepreneurship and Innovation from Warwick Business School, University of Warwick, UK." },
     { id: "irene-chu", name: "Irene Chu, PhD", title: "Corporate ESG & Sustainability", group: "network", affiliation: "project", practices: [], photo: "team-irene-chu.webp",
-      bio: "Irene Chu, PhD, is a corporate ESG and sustainability expert at Afrimetrica, where she advises and trains corporate clients on ESG, sustainability and ethics. She is Senior Lecturer in International Management at Newcastle University Business School and Associate Editor of Business Strategy and the Environment, and her research appears in journals including the Journal of Business Ethics." },
+      bio: "Irene Chu, PhD, is a corporate ESG and sustainability expert at Rigelco Analytics, where she advises and trains corporate clients on ESG, sustainability and ethics. She is Senior Lecturer in International Management at Newcastle University Business School and Associate Editor of Business Strategy and the Environment, and her research appears in journals including the Journal of Business Ethics." },
     { id: "mujtaba-ahsan", name: "Mujtaba Ahsan, PhD", title: "AI & Data Science", group: "network", affiliation: "project", practices: [], photo: "team-mujtaba-ahsan.webp",
-      bio: "Mujtaba Ahsan, PhD, is an AI and data science expert at Afrimetrica and Professor of Management at the Fowler College of Business, San Diego State University. His research on entrepreneurship, international business and innovation appears in journals including the Academy of Management Review and Entrepreneurship Theory and Practice. He holds a PhD in Management from the University of Wisconsin-Milwaukee." },
+      bio: "Mujtaba Ahsan, PhD, is an AI and data science expert at Rigelco Analytics and Professor of Management at the Fowler College of Business, San Diego State University. His research on entrepreneurship, international business and innovation appears in journals including the Academy of Management Review and Entrepreneurship Theory and Practice. He holds a PhD in Management from the University of Wisconsin-Milwaukee." },
     { id: "stephen-kehinde-medase", name: "Stephen Kehinde Medase, PhD", title: "Market Intelligence", group: "network", affiliation: "project", practices: [], photo: "team-stephen-kehinde-medase.webp",
-      bio: "Stephen Kehinde Medase, PhD, is a market intelligence expert at Afrimetrica and Senior Research Associate at the University of Johannesburg. He holds an MSc and PhD from Friedrich Schiller University Jena, Germany, and researches entrepreneurship, innovation and firm growth, publishing in journals including the Journal of Innovation & Knowledge." },
+      bio: "Stephen Kehinde Medase, PhD, is a market intelligence expert at Rigelco Analytics and Senior Research Associate at the University of Johannesburg. He holds an MSc and PhD from Friedrich Schiller University Jena, Germany, and researches entrepreneurship, innovation and firm growth, publishing in journals including the Journal of Innovation & Knowledge." },
     { id: "nadia-zahoor", name: "Nadia Zahoor, PhD", title: "Global Strategy in Emerging Markets", group: "network", affiliation: "project", practices: [], photo: "team-nadia-zahoor.webp",
-      bio: "Nadia Zahoor, PhD, is a global strategy and emerging markets expert at Afrimetrica and Associate Professor at KFUPM Business School, Saudi Arabia. Her research on digitalisation, innovation, sustainability and SME internationalisation appears in journals including the Journal of World Business. She holds a PhD from the University of Huddersfield, UK." },
+      bio: "Nadia Zahoor, PhD, is a global strategy and emerging markets expert at Rigelco Analytics and Associate Professor at KFUPM Business School, Saudi Arabia. Her research on digitalisation, innovation, sustainability and SME internationalisation appears in journals including the Journal of World Business. She holds a PhD from the University of Huddersfield, UK." },
     { id: "george-obeng-dankwah", name: "George Obeng Dankwah, PhD", title: "Emerging Market Strategy", group: "network", affiliation: "project", practices: [], photo: "team-george-obeng-dankwah.webp",
-      bio: "George Obeng Dankwah, PhD, is an emerging market strategy expert at Afrimetrica and a UK-based academic and business strategy lecturer. A Fellow of the Higher Education Academy (FHEA), he specialises in Bottom of the Pyramid strategy, and his research focuses on business strategy, emerging markets, sustainability, corporate social responsibility and entrepreneurship. He holds a PhD from Aston Business School and is the founder of Supreme Property Group Ltd, UK." },
+      bio: "George Obeng Dankwah, PhD, is an emerging market strategy expert at Rigelco Analytics and a UK-based academic and business strategy lecturer. A Fellow of the Higher Education Academy (FHEA), he specialises in Bottom of the Pyramid strategy, and his research focuses on business strategy, emerging markets, sustainability, corporate social responsibility and entrepreneurship. He holds a PhD from Aston Business School and is the founder of Supreme Property Group Ltd, UK." },
     { id: "roshan-boojihawon", name: "Dev K. (Roshan) Boojihawon, PhD", title: "Corporate Sustainability & Governance", group: "network", affiliation: "project", practices: [], photo: "team-roshan-boojihawon.webp",
-      bio: "Roshan Boojihawon, PhD, is a corporate sustainability and governance expert at Afrimetrica and Associate Professor of Strategy and International Business at Birmingham Business School. His research on net-zero strategy, responsible leadership and global value-chain governance appears in journals including the Journal of World Business and Business Strategy and the Environment." },
+      bio: "Roshan Boojihawon, PhD, is a corporate sustainability and governance expert at Rigelco Analytics and Associate Professor of Strategy and International Business at Birmingham Business School. His research on net-zero strategy, responsible leadership and global value-chain governance appears in journals including the Journal of World Business and Business Strategy and the Environment." },
   ];
-  // Leadership roles in the partner-led model (titles approved by Afrimetrica, 28 November 2026). Each shows as a role
+  // Leadership roles in the partner-led model (titles approved by Rigelco Analytics, 28 November 2026). Each shows as a role
   // card until a name is added (then a full profile). SHOW_VACANT_ROLES = false hides roles without a confirmed name.
   const SHOW_VACANT_ROLES = true;
   const LEADERSHIP = [
     { role: "Managing Partner", abbr: "MP", group: "leadership", name: "", photo: "", bio: "", practices: [] },
     { role: "Partner, Data & Intelligence", abbr: "D&I", group: "leadership", name: "Emmanuel Amoah, MBA, FCCA", photo: "team-emmanuel-amoah.webp",
-      bio: "Emmanuel Amoah, MBA, FCCA, is Partner, Data & Intelligence at Afrimetrica. He brings more than 20 years' commercial experience with multinational companies, including Coca-Cola Beverages Africa and Promasidor. He helps companies turn market data into route-to-market strategy and has trained more than 1,000 delegates in route-to-market strategy and market surveys.", practices: ["data-intelligence"] },
+      bio: "Emmanuel Amoah, MBA, FCCA, is Partner, Data & Intelligence at Rigelco Analytics. He brings more than 20 years' commercial experience with multinational companies, including Coca-Cola Beverages Africa and Promasidor. He helps companies turn market data into route-to-market strategy and has trained more than 1,000 delegates in route-to-market strategy and market surveys.", practices: ["data-intelligence"] },
     { role: "Partner, Research & Evaluation", abbr: "R&E", group: "leadership", name: "", photo: "", bio: "", practices: ["research-evaluation"] },
     { role: "Partner, Strategy & Advisory", abbr: "S&A", group: "leadership", name: "Nana Yaw Kesse, MBA, MCIM, MCIMG", photo: "team-nana-yaw-kesse.webp",
-      bio: "Nana Yaw Kesse, MBA, MCIM, MCIMG, is Partner, Strategy & Advisory at Afrimetrica. He brings over 15 years' marketing communications leadership in Ghanaian banking, as Marketing Communications Manager at GCB Bank, Head of Communications and Public Relations at Capital Bank Ghana, and Head of Marketing and Corporate Affairs at First Capital Plus. His expertise spans brand strategy, stakeholder communication, marketing campaign management and corporate affairs, helping organisations build consistent, visible and trusted brands across every channel.", practices: ["strategy-advisory"] },
+      bio: "Nana Yaw Kesse, MBA, MCIM, MCIMG, is Partner, Strategy & Advisory at Rigelco Analytics. He brings over 15 years' marketing communications leadership in Ghanaian banking, as Marketing Communications Manager at GCB Bank, Head of Communications and Public Relations at Capital Bank Ghana, and Head of Marketing and Corporate Affairs at First Capital Plus. His expertise spans brand strategy, stakeholder communication, marketing campaign management and corporate affairs, helping organisations build consistent, visible and trusted brands across every channel.", practices: ["strategy-advisory"] },
     { role: "Director, Executive Education", abbr: "EE", group: "directors", name: "", photo: "", bio: "", practices: ["executive-education"] },
     { role: "Director, Digital Solutions", abbr: "DS", group: "directors", name: "", photo: "", bio: "", practices: ["digital-solutions"] },
   ];
   const PEOPLE_GROUPS = [
-    ["leadership", "Leadership & Partners", "Afrimetrica is led by partners who combine senior commercial, analytical and advisory experience across African markets. Each partner heads one of our business units, setting its direction and quality standards and staying closely involved in client work. Together they ensure every engagement is independent, rigorous and focused on decisions that matter."],
+    ["leadership", "Leadership & Partners", "Rigelco Analytics is led by partners who combine senior commercial, analytical and advisory experience across African markets. Each partner heads one of our business units, setting its direction and quality standards and staying closely involved in client work. Together they ensure every engagement is independent, rigorous and focused on decisions that matter."],
     ["directors", "Business Unit Directors", "The directors who lead Executive Education and Digital Solutions."],
-    ["professional", "Professional Team", "Researchers, economists, data scientists, consultants and analysts employed by Afrimetrica."],
+    ["professional", "Professional Team", "Researchers, economists, data scientists, consultants and analysts employed by Rigelco Analytics."],
     ["fellows", "Fellows & Faculty", "Research fellows and visiting faculty who contribute to our research and programmes."],
-    ["network", "Expert Network", "Specialists and academics who work with Afrimetrica on a project basis."],
+    ["network", "Expert Network", "Specialists and academics who work with Rigelco Analytics on a project basis."],
   ];
-  const AFFILIATION = { permanent: "Afrimetrica staff", project: "Project-based expert", visiting: "Visiting faculty" };
+  const AFFILIATION = { permanent: "Rigelco Analytics staff", project: "Project-based expert", visiting: "Visiting faculty" };
   // Without a photo yet, a profile shows the person's initials.
   const initials = (n) => n.split(",")[0].split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   const personName = (n) => n.split(",")[0];
@@ -4120,13 +4120,13 @@ ${richSummary(st, rows)}`;
     const f = used.some((x) => x.id === S.peopleFilter) ? S.peopleFilter : "";
     const shown = f ? all.filter((t) => (t.practices || []).includes(f)) : all;
     const filter = used.length >= 2 ? `<div class="row wrap people-filter" role="group" aria-label="Filter by business unit"><button type="button" class="btn small${f ? "" : " primary"}" data-act="peopleFilter" data-v="" aria-pressed="${!f}">Everyone</button>${used.map((x) => `<button type="button" class="btn small${f === x.id ? " primary" : ""}" data-act="peopleFilter" data-v="${x.id}" aria-pressed="${f === x.id}">${esc(x.name)}</button>`).join("")}</div>` : "";
-    return `${abCrumbs("Our people")}<div class="page-head"><div><span class="eyebrow gold">Our people</span><h1>Our people</h1><p class="muted" style="max-width:70ch">The specialists who deliver Afrimetrica's research, analysis, advice and teaching, supported by an expert network of specialists and field staff across Africa.</p><p><a class="btn small" href="${esc(linkedinUrl().replace(/\/?$/, "/") + "people/")}" target="_blank" rel="noopener">See our people on LinkedIn</a></p></div></div>
+    return `${abCrumbs("Our people")}<div class="page-head"><div><span class="eyebrow gold">Our people</span><h1>Our people</h1><p class="muted" style="max-width:70ch">The specialists who deliver Rigelco Analytics' research, analysis, advice and teaching, supported by an expert network of specialists and field staff across Africa.</p><p><a class="btn small" href="${esc(linkedinUrl().replace(/\/?$/, "/") + "people/")}" target="_blank" rel="noopener">See our people on LinkedIn</a></p></div></div>
       ${filter}
       ${PEOPLE_GROUPS.map(([g, title, intro]) => { const list = shown.filter((t) => (t.group || "network") === g); if (g === "directors" && !f) return ""; return list.length ? `<section class="stack" aria-labelledby="pg-${g}"><div class="section-head"><h2 id="pg-${g}">${esc(title)}</h2><p class="muted">${esc(intro)}</p></div>${f ? `<div class="${list.some((t) => t.name) ? "team-grid" : "leader-grid"}">${list.map(personOrRole).join("")}</div>` : orgLayout(g, list, shown)}</section>` : ""; }).join("")}
       <section class="card"><h2>Join us</h2><p class="muted">We work with independent researchers, analysts, advisers, trainers, enumerators and field supervisors.</p><div class="row wrap"><a class="btn primary" href="#consultancy/work-with-us">Join our expert network</a><a class="btn" href="#contact/careers">Careers</a></div></section>`;
   }
   function abOrganisation() {
-    return `${abCrumbs("How we're organised")}${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">How we're organised</span><h1>One firm, five business units</h1><p class="muted" style="max-width:70ch">Afrimetrica operates as a single firm organised into five business units. Each business unit focuses on one way of helping clients make better decisions, and the business units work together on larger assignments.</p></div></div>
+    return `${abCrumbs("How we're organised")}${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">How we're organised</span><h1>One firm, five business units</h1><p class="muted" style="max-width:70ch">Rigelco Analytics operates as a single firm organised into five business units. Each business unit focuses on one way of helping clients make better decisions, and the business units work together on larger assignments.</p></div></div>
       <section class="card"><div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Area</th><th scope="col">What it covers</th></tr></thead><tbody>${PRACTICES.map((x) => `<tr><th scope="row" style="text-transform:none;letter-spacing:0;font-family:var(--font-body);font-size:.95rem;font-weight:600"><a href="#practices/${x.id}">${esc(x.name)}</a></th><td>${esc(x.short)}</td></tr>`).join("")}<tr><th scope="row" style="text-transform:none;letter-spacing:0;font-family:var(--font-body);font-size:.95rem;font-weight:600"><a href="#resources">Insights</a></th><td>Free guides, tools and resources for better research.</td></tr></tbody></table></div></section></div>`, "organisation")}`;
   }
   function abApproach() {
@@ -4135,8 +4135,8 @@ ${richSummary(st, rows)}`;
   function abCertificates() {
     return `${abCrumbs("About our certificates")}${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">About our certificates</span><h1>Certificates of completion</h1></div></div>
       <div class="stack">
-        <section class="card"><h2>What they confirm</h2><p class="muted">Afrimetrica Executive Education issues certificates of completion. They confirm that a delegate attended and completed a course, and show the course title, its length, the dates and the venue (or "live online").</p></section>
-        <section class="card"><h2>What they are not</h2><p class="muted">They are not accredited academic or professional qualifications, and we don't claim endorsement by any professional body. If your professional body asks you to log training hours, you can usually record an Afrimetrica course as CPD yourself; check your body's own rules.</p></section>
+        <section class="card"><h2>What they confirm</h2><p class="muted">Rigelco Executive Education issues certificates of completion. They confirm that a delegate attended and completed a course, and show the course title, its length, the dates and the venue (or "live online").</p></section>
+        <section class="card"><h2>What they are not</h2><p class="muted">They are not accredited academic or professional qualifications, and we don't claim endorsement by any professional body. If your professional body asks you to log training hours, you can usually record an Rigelco Analytics course as CPD yourself; check your body's own rules.</p></section>
       </div>
       <p><a class="btn primary" href="#training/finder">Find a course</a></p></div>`, "certificates")}`;
   }
@@ -4156,7 +4156,7 @@ ${richSummary(st, rows)}`;
       ${mine ? `<span class="pill live" style="align-self:flex-start">${mine.status === "interest" ? "Interest registered" : "You're registered"}</span>` : ""}
       <div><button class="btn primary" data-act="openCourse" data-id="${esc(c.id)}">${s ? "Details and registration" : "Details"}</button></div></article>`;
   }
-  // ---- Afrimetrica Executive Education course catalogue (public courses, live online and in-house) ----
+  // ---- Rigelco Executive Education course catalogue (public courses, live online and in-house) ----
   // Dates and fees are not listed here: they are set per venue and quoted on request, or published by an
   // administrator as dated courses (S.courses), which appear on the Training page with registration.
   // Subjects, grouped into subject areas (a subject can sit in more than one area, as on most course sites).
@@ -4708,7 +4708,7 @@ ${richSummary(st, rows)}`;
     ["Your own challenges", "Short, focused input opens each session, with time to apply the ideas to delegates' own organisations, questions and data. Each delegate leaves with a personal action plan."],
   ];
   // What every delegate takes away (true of every course; nothing course-specific is claimed).
-  const TAKEAWAYS = [["A personal action plan", "Your next steps for applying the course at work, agreed before you leave."], ["Course materials", "Slides, templates and exercise files that are yours to keep."], ["A certificate of completion", "From Afrimetrica Executive Education, for delegates who attend and complete the course. It is not an accredited academic qualification."]];
+  const TAKEAWAYS = [["A personal action plan", "Your next steps for applying the course at work, agreed before you leave."], ["Course materials", "Slides, templates and exercise files that are yours to keep."], ["A certificate of completion", "From Rigelco Executive Education, for delegates who attend and complete the course. It is not an accredited academic qualification."]];
   const teachingMethods = () => `<p class="muted">${esc(TEACH_INTRO)}</p>
             <ul class="ticks small">${TEACH_POINTS.map(([h, d]) => `<li><div><b>${esc(h)}</b><span>${esc(d)}</span></div></li>`).join("")}</ul>`;
   const daysLabel = (c) => (c.days < 1 ? "Half day" : c.days === 1 ? "1 day" : `${c.days} days`);
@@ -4850,7 +4850,7 @@ ${richSummary(st, rows)}`;
   const subOptions = () => { const f = S.catFilter, subs = f.group ? groupOf(f.group)[2] : Object.keys(SUBJECTS).sort((a, b) => catName(a).localeCompare(catName(b))); return `<option value="">All subjects</option>${subs.map((k) => `<option value="${k}"${k === f.sub ? " selected" : ""}>${esc(catName(k))}</option>`).join("")}`; };
   function trFinder() {
     const f = S.catFilter, opt = (list, v) => list.map((x) => `<option${x === v ? " selected" : ""}>${esc(x)}</option>`).join("");
-    return `${crumbs(["", "Course finder"])}<div class="page-head" data-title="${esc(`Course finder: search ${CATALOGUE.length} training courses | Afrimetrica`)}"><div><span class="eyebrow gold">Course finder</span><h1>Find a course</h1><p class="muted">Search ${CATALOGUE.length} courses by keyword, subject, venue, month, format, length and fee.</p></div></div>
+    return `${crumbs(["", "Course finder"])}<div class="page-head" data-title="${esc(`Course finder: search ${CATALOGUE.length} training courses | Rigelco Analytics`)}"><div><span class="eyebrow gold">Course finder</span><h1>Find a course</h1><p class="muted">Search ${CATALOGUE.length} courses by keyword, subject, venue, month, format, length and fee.</p></div></div>
       <section class="card cat-search" aria-label="Filters"><div class="finder-grid">
         <label for="catQ">Keyword<input id="catQ" type="search" value="${esc(f.q)}" placeholder="e.g. strategy, SPSS, procurement"></label>
         <label for="catGroup">Subject area<select id="catGroup"><option value="">All subject areas</option>${GROUPS.map(([k, n]) => `<option value="${k}"${k === f.group ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
@@ -4913,7 +4913,7 @@ ${richSummary(st, rows)}`;
           <nav aria-label="Venues"><h3>Venues</h3><ul>${VENUES.map(([country]) => `<li><a href="#training/venue/${slug(country)}">${esc(country)}</a></li>`).join("")}</ul></nav>
           <nav aria-label="Ways to learn"><h3>Ways to learn</h3><ul><li><a href="#training/calendar">Training calendar</a></li><li><a href="#training/finder">Course finder</a></li><li><a href="#training/new-courses">New courses</a></li><li><a href="#training/classroom-courses">Classroom courses</a></li><li><a href="#training/online-courses">Live online courses</a></li><li><a href="#training/in-house-training">In-house training</a></li><li><a href="#training/3-day-courses">3-day courses</a></li><li><a href="#training/5-day-courses">5-day courses</a></li><li><a href="#training/certificates">Certificates</a></li></ul>
             <h3>Contact</h3><p class="hint">${esc((S.settings && S.settings.email) || "info@afrimetrica.com")}${S.settings && S.settings.phone ? "<br>" + esc(S.settings.phone) : ""}</p></nav>
-          <div class="dir-news">${enquiryForm("mailing", { title: "New dates by email", intro: "Hear about new courses and dates. You can unsubscribe at any time.", messageLabel: "Interests", message: "Please add me to the Afrimetrica training mailing list.\nInterests: " })}</div>
+          <div class="dir-news">${enquiryForm("mailing", { title: "New dates by email", intro: "Hear about new courses and dates. You can unsubscribe at any time.", messageLabel: "Interests", message: "Please add me to the Rigelco Analytics training mailing list.\nInterests: " })}</div>
         </div></section>`;
   }
   // Training calendar (training pack, Prompt 8): every upcoming date, month by month, one month per page so it stays
@@ -4971,7 +4971,7 @@ ${richSummary(st, rows)}`;
   function trCalendar() {
     if (!S.calFilter) readCalUrl();
     const f = S.calFilter, opt = (list, v) => list.map((x) => `<option${x === v ? " selected" : ""}>${esc(x)}</option>`).join("");
-    return `${crumbs(["", "Training calendar"])}<div class="page-head" data-title="Training calendar: course dates by month | Afrimetrica"><div><span class="eyebrow gold">Training calendar</span><h1>Training calendar</h1><p class="muted" style="max-width:70ch">Every scheduled course date, month by month. Dates and times are in each venue's local time. Any course can also run on other dates, live online or in-house.</p></div></div>
+    return `${crumbs(["", "Training calendar"])}<div class="page-head" data-title="Training calendar: course dates by month | Rigelco Analytics"><div><span class="eyebrow gold">Training calendar</span><h1>Training calendar</h1><p class="muted" style="max-width:70ch">Every scheduled course date, month by month. Dates and times are in each venue's local time. Any course can also run on other dates, live online or in-house.</p></div></div>
       <section class="card cat-search" aria-label="Filters"><div class="finder-grid">
         <label for="calQ">Keyword<input id="calQ" type="search" value="${esc(f.q)}" placeholder="e.g. strategy, SPSS, procurement"></label>
         <label for="calGroup">Subject area<select id="calGroup"><option value="">All subject areas</option>${GROUPS.map(([k, n]) => `<option value="${k}"${k === f.group ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>
@@ -5022,13 +5022,13 @@ ${richSummary(st, rows)}`;
       ["Can I take a course live online?", "Yes. Every course can run live online with a trainer, in short daily sessions you can join from anywhere. Scheduled online dates appear in the list above."],
       ["What if no dates are listed for the course I want?", "Open the course and ask for dates and fees, telling us the venue or format you'd like. We'll reply with the options."],
       ["How do I register?", `Choose a date and press Register, or send an enquiry from the course page or to ${em}. We reply by email to confirm your place and the next steps.`],
-      ["What certificate will I receive?", "Delegates who attend and complete a course receive an Afrimetrica Executive Education certificate of completion. It is not an accredited academic qualification."],
+      ["What certificate will I receive?", "Delegates who attend and complete a course receive an Rigelco Executive Education certificate of completion. It is not an accredited academic qualification."],
     ];
     return `<section class="card" aria-labelledby="faqH"><h2 id="faqH">Questions about ${esc(scope)}</h2>${qa.map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>`;
   }
   function trArea(g) {
     const [, name, subs] = groupOf(g), ids = groupCourses(g).map((c) => c.id), venues = areaVenueList(g);
-    return `${crumbs(["", name])}<div class="page-head" data-area-courses="${esc(ids.join(","))}" data-page-key="area/${g}" data-title="${esc(`${areaCoursesName(name, "training courses")} | Afrimetrica`)}"><div><span class="eyebrow gold">Subject area</span><h1>${esc(name)}</h1><p class="lede-sm" style="max-width:70ch">${esc(pageIntro("area/" + g, areaIntroDefault(g)))}</p></div></div>
+    return `${crumbs(["", name])}<div class="page-head" data-area-courses="${esc(ids.join(","))}" data-page-key="area/${g}" data-title="${esc(`${areaCoursesName(name, "training courses")} | Rigelco Analytics`)}"><div><span class="eyebrow gold">Subject area</span><h1>${esc(name)}</h1><p class="lede-sm" style="max-width:70ch">${esc(pageIntro("area/" + g, areaIntroDefault(g)))}</p></div></div>
       <nav class="sub-jump" aria-label="Subjects in ${esc(name)}">${subs.map((k) => `<a href="#training/${subjectPub(k)}">${esc(catName(k))} <span class="hint">${subCount(k)}</span></a>`).join("")}</nav>
       ${venues.length ? `<section class="stack" aria-labelledby="avH"><h2 id="avH">Where these courses run next</h2><nav class="sub-jump" aria-label="Venues with scheduled ${esc(areaCoursesName(name))}">${venues.map((v) => `<a href="#training/${areaSlug(g)}/${v.slug}">${esc(v.label)} <span class="hint">${v.dates.length} dates</span></a>`).join("")}</nav></section>` : ""}
       <section class="stack" aria-labelledby="cfH"><h2 id="cfH">${/ courses$/i.test(name) ? esc(areaCoursesName(name)) : "Courses in " + esc(name)}</h2>${presetFilters({ sub: true, venue: true })}<div id="catList" class="stack">${finderResults()}</div></section>
@@ -5050,7 +5050,7 @@ ${richSummary(st, rows)}`;
   function trSubject(k) {
     const areas = groupsOfSubject(k);
     const [g, gname] = areas[0] || ["", ""];
-    return `${crumbs(...(g ? [[`#training/${areaSlug(g)}`, gname]] : []), ["", catName(k)])}<div class="page-head" data-page-key="subject/${k}" data-title="${esc(`${catName(k)} training courses | Afrimetrica`)}"><div><span class="eyebrow gold">${esc(areas.map(([, n]) => n).join(" · "))}</span><h1>${esc(catName(k))} training courses</h1><p class="lede-sm" style="max-width:70ch">${esc(pageIntro("subject/" + k, subjectIntroDefault(k)))}</p></div></div>
+    return `${crumbs(...(g ? [[`#training/${areaSlug(g)}`, gname]] : []), ["", catName(k)])}<div class="page-head" data-page-key="subject/${k}" data-title="${esc(`${catName(k)} training courses | Rigelco Analytics`)}"><div><span class="eyebrow gold">${esc(areas.map(([, n]) => n).join(" · "))}</span><h1>${esc(catName(k))} training courses</h1><p class="lede-sm" style="max-width:70ch">${esc(pageIntro("subject/" + k, subjectIntroDefault(k)))}</p></div></div>
       ${g ? `<nav class="sub-jump" aria-label="Subjects in ${esc(gname)}">${groupOf(g)[2].map((x) => `<a href="#training/${subjectPub(x)}"${x === k ? ' aria-current="page"' : ""}>${esc(catName(x))} <span class="hint">${subCount(x)}</span></a>`).join("")}</nav>` : ""}
       <section class="stack" aria-labelledby="cfH"><h2 id="cfH">Courses in ${esc(catName(k))}</h2>${presetFilters({ venue: true })}<div id="catList" class="stack">${finderResults()}</div></section>
       ${trainingFaq(catName(k))}
@@ -5081,7 +5081,7 @@ ${richSummary(st, rows)}`;
   }
   function trVenue(s) {
     const [country, cities] = countryOf(s);
-    return `${crumbs(["#training/venues", "Training venues"], ["", country])}<div class="page-head" data-title="${esc(`Training venues in ${inCountry(country)}: ${cities.join(", ")} | Afrimetrica`)}"><div><span class="eyebrow gold">Training venue</span><h1>Training courses in ${esc(inCountry(country))}</h1><p class="muted" style="max-width:70ch">Every course in our catalogue can run as a classroom course in ${esc(cities.join(", ").replace(/, ([^,]*)$/, " and $1"))}, or in-house at your organisation in ${esc(inCountry(country))}. Choose a city to see its dates, or ask us for dates and fees.</p></div></div>
+    return `${crumbs(["#training/venues", "Training venues"], ["", country])}<div class="page-head" data-title="${esc(`Training venues in ${inCountry(country)}: ${cities.join(", ")} | Rigelco Analytics`)}"><div><span class="eyebrow gold">Training venue</span><h1>Training courses in ${esc(inCountry(country))}</h1><p class="muted" style="max-width:70ch">Every course in our catalogue can run as a classroom course in ${esc(cities.join(", ").replace(/, ([^,]*)$/, " and $1"))}, or in-house at your organisation in ${esc(inCountry(country))}. Choose a city to see its dates, or ask us for dates and fees.</p></div></div>
       <div class="venue-grid">${cities.map((c) => { const n = upcomingDates().filter((x) => venueKey(x) === (c === country ? c : `${c}, ${country}`)).length; return `<a class="venue" href="#training/venues/${slug(c)}"><b>${esc(c)}</b><span>${n ? `${n} upcoming date${n === 1 ? "" : "s"}` : "Dates on request"} →</span></a>`; }).join("")}</div>
       <section class="stack"><h2>Browse by subject area</h2>${areaCards()}</section>
       ${askBlock(`Ask about training in ${inCountry(country)}`, `Preferred venue: ${cities[0]}, ${country}\nCourse: \nNumber of delegates: `)}`;
@@ -5095,7 +5095,7 @@ ${richSummary(st, rows)}`;
     const why = pageIntro("venues/" + v.slug, `Classroom courses in ${v.city} bring together managers and professionals from across the region. Any course in our catalogue can run here on the dates listed below, on dates you request, or in-house at your organisation.`);
     const travel = pageIntro("venues/" + v.slug + "/travel", "");
     return `${crumbs(["#training/venues", "Training venues"], [`#training/venue/${slug(v.country)}`, v.country], ["", v.city])}
-      <div class="city-hero${photo ? " has-photo" : ""}" data-page-key="venues/${v.slug}" data-title="${esc(`Training courses in ${v.city}${v.city !== v.country ? ", " + v.country : ""} | Afrimetrica`)}">${photo ? `<img src="/photos/${esc(photo.file)}" srcset="/photos/${esc(photo.file.replace(".webp", "-640.webp"))} 640w, /photos/${esc(photo.file)} 1600w" sizes="(max-width: 760px) 100vw, 1200px" alt="${esc(photo.alt)}" width="1600" height="900" fetchpriority="high">` : ""}<div class="city-hero-text"><span class="eyebrow gold">${esc(v.country)}</span><h1>Training courses in ${esc(v.city)}</h1>
+      <div class="city-hero${photo ? " has-photo" : ""}" data-page-key="venues/${v.slug}" data-title="${esc(`Training courses in ${v.city}${v.city !== v.country ? ", " + v.country : ""} | Rigelco Analytics`)}">${photo ? `<img src="/photos/${esc(photo.file)}" srcset="/photos/${esc(photo.file.replace(".webp", "-640.webp"))} 640w, /photos/${esc(photo.file)} 1600w" sizes="(max-width: 760px) 100vw, 1200px" alt="${esc(photo.alt)}" width="1600" height="900" fetchpriority="high">` : ""}<div class="city-hero-text"><span class="eyebrow gold">${esc(v.country)}</span><h1>Training courses in ${esc(v.city)}</h1>
         <p class="city-meta">${dates.length ? `${dates.length} upcoming date${dates.length === 1 ? "" : "s"}` : "Dates on request"} · Local time: ${esc(zoneLabel(v.tz))}</p></div></div>
       ${photo ? `<p class="hint photo-credit">Photo: ${esc(photo.by)}, <a href="${esc(photo.licenceUrl)}" rel="license noopener" target="_blank">${esc(photo.licence)}</a>, via <a href="${esc(photo.source)}" rel="noopener" target="_blank">Wikimedia Commons</a>${photo.edited ? `. ${photo.changes || "Cropped and resized"}` : ""}.</p>` : ""}
       <div class="split">
@@ -5113,12 +5113,12 @@ ${richSummary(st, rows)}`;
     ["platform", "Platform", "Courses are taught live by a trainer over video conference. We send the joining link and any setup instructions by email before the course starts."],
     ["timetable", "Timetable", "Each course is taught in short live sessions on consecutive days. The start and finishing times of each session are shown with its dates below."],
     ["materials", "Materials", "Course materials, templates and exercise files are shared electronically and are yours to keep."],
-    ["attendance", "Attendance and your certificate", "Delegates who attend and complete the course receive an Afrimetrica Executive Education certificate of completion. It is not an accredited academic qualification."],
+    ["attendance", "Attendance and your certificate", "Delegates who attend and complete the course receive an Rigelco Executive Education certificate of completion. It is not an accredited academic qualification."],
   ];
   function trOnline() {
     const dates = upcomingDates().filter((x) => x.format === "online"); let me = ""; try { me = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
     const intro = pageIntro("online", "Any of our courses can be taken live online: the same course and the same trainers, in short live sessions you join from your office or home, wherever you are.");
-    return `${crumbs(["#training/venues", "Training venues"], ["", "Live online"])}<div class="page-head" data-page-key="online" data-title="Live online courses with a trainer | Afrimetrica"><div><span class="eyebrow gold">Live online</span><h1>Live online courses</h1><p class="lede-sm" style="max-width:70ch">${esc(intro)}</p></div></div>
+    return `${crumbs(["#training/venues", "Training venues"], ["", "Live online"])}<div class="page-head" data-page-key="online" data-title="Live online courses with a trainer | Rigelco Analytics"><div><span class="eyebrow gold">Live online</span><h1>Live online courses</h1><p class="lede-sm" style="max-width:70ch">${esc(intro)}</p></div></div>
       <ul class="hub-points" aria-label="Why choose live online courses">${[["From anywhere", "Join from your office or home, with no travel or hotel costs."], ["Live, not recorded", "A trainer teaches each session live, with time for questions, group work and feedback."], ["The same course", "The same content, cases and certificate of completion as the classroom course."]].map(([b, d]) => `<li class="card"><b>${esc(b)}</b><span class="muted">${esc(d)}</span></li>`).join("")}</ul>
       <section class="stack" aria-labelledby="howH"><h2 id="howH">How live online courses work</h2><div class="area-grid online-how">
         ${ONLINE_SECTIONS.map(([k, h, d]) => `<section class="card"><h3>${esc(h)}</h3><p class="muted">${esc(pageIntro("online/" + k, d))}</p></section>`).join("")}
@@ -5162,7 +5162,7 @@ ${richSummary(st, rows)}`;
   };
   function trHub(key) {
     const h = HUBS[key];
-    return `${crumbs(["", h.h1])}<div class="page-head" data-page-key="${key}" data-title="${esc(`${h.h1} | Afrimetrica Executive Education`)}"><div><span class="eyebrow gold">${esc(h.eyebrow)}</span><h1>${esc(h.h1)}</h1><p class="lede-sm" style="max-width:70ch">${esc(pageIntro(key, h.intro))}</p></div></div>
+    return `${crumbs(["", h.h1])}<div class="page-head" data-page-key="${key}" data-title="${esc(`${h.h1} | Rigelco Executive Education`)}"><div><span class="eyebrow gold">${esc(h.eyebrow)}</span><h1>${esc(h.h1)}</h1><p class="lede-sm" style="max-width:70ch">${esc(pageIntro(key, h.intro))}</p></div></div>
       <ul class="hub-points" aria-label="Why choose ${esc(h.h1.toLowerCase())}">${h.points.map(([b, d]) => `<li class="card"><b>${esc(b)}</b><span class="muted">${esc(d)}</span></li>`).join("")}</ul>
       <section class="stack" aria-labelledby="cfH"><h2 id="cfH">${esc(h.h1)}</h2>${presetFilters({ group: true, sub: true, venue: h.preset.format !== "In-house", ...h.hide })}<div id="catList" class="stack">${finderResults()}</div></section>
       <nav class="sub-jump" aria-label="Other ways to learn">${[...Object.entries(HUBS).filter(([k]) => k !== key).map(([k, x]) => [`#training/${k}`, x.h1]), ["#training/online-courses", "Live online courses"], ["#training/calendar", "Training calendar"]].map(([href, l]) => `<a href="${href}">${esc(l)}</a>`).join("")}</nav>
@@ -5170,10 +5170,10 @@ ${richSummary(st, rows)}`;
   }
 
   function trCertificates() {
-    return `${crumbs(["", "Certificates"])}<div class="page-head"><div><span class="eyebrow gold">Certificates</span><h1>Certificates of completion</h1><p class="muted" style="max-width:70ch">Every delegate who attends and completes an Afrimetrica Executive Education course receives a certificate of completion.</p></div></div>
+    return `${crumbs(["", "Certificates"])}<div class="page-head"><div><span class="eyebrow gold">Certificates</span><h1>Certificates of completion</h1><p class="muted" style="max-width:70ch">Every delegate who attends and completes an Rigelco Executive Education course receives a certificate of completion.</p></div></div>
       <div class="split">
         <section class="card"><h2>What the certificate shows</h2><ul class="ticks small"><li><div><span>The delegate's name</span></div></li><li><div><span>The course title and its length</span></div></li><li><div><span>The dates and the venue, or "live online"</span></div></li><li><div><span>That the delegate attended and completed the course</span></div></li></ul></section>
-        <section class="card"><h2>What it is not</h2><p class="muted">Our certificates confirm attendance and completion. They are not accredited academic or professional qualifications, and we don't claim endorsement by any professional body.</p><h3>Continuing professional development</h3><p class="muted">If your professional body asks you to log training hours, you can usually record an Afrimetrica course as CPD yourself. Check your body's own rules.</p></section>
+        <section class="card"><h2>What it is not</h2><p class="muted">Our certificates confirm attendance and completion. They are not accredited academic or professional qualifications, and we don't claim endorsement by any professional body.</p><h3>Continuing professional development</h3><p class="muted">If your professional body asks you to log training hours, you can usually record an Rigelco Analytics course as CPD yourself. Check your body's own rules.</p></section>
       </div>
       <p><a class="btn primary" href="#training/finder">Find a course</a></p>`;
   }
@@ -5282,7 +5282,7 @@ ${richSummary(st, rows)}`;
   }
   async function downloadBrochure(c) {
     if (!DL) { toast("Downloads aren't available in this view."); return; }
-    try { await DL.save({ filename: `Afrimetrica-${c.id}-brochure.pdf`, data: new Blob([coursePdf(c, upcomingDates(c.id))], { type: "application/pdf" }) }); toast("Brochure saved."); } catch (err) { if (!err || err.code !== "declined") toast("The brochure could not be saved here."); }
+    try { await DL.save({ filename: `Rigelco-${c.id}-brochure.pdf`, data: new Blob([coursePdf(c, upcomingDates(c.id))], { type: "application/pdf" }) }); toast("Brochure saved."); } catch (err) { if (!err || err.code !== "declined") toast("The brochure could not be saved here."); }
   }
   async function submitBrochure(form) {
     const c = catCourse(form.dataset.c); if (!c) return; const v = (k) => (($("#bro-" + k) || {}).value || "").trim();
@@ -5321,7 +5321,7 @@ ${richSummary(st, rows)}`;
     const related = [...CATALOGUE.filter((x) => x.cat === c.cat && x.id !== c.id), ...CATALOGUE.filter((x) => x.cat !== c.cat && x.id !== c.id && g && groupOf(g)[2].includes(x.cat))].slice(0, 4);
     const regBtn = (x, cls = "btn small primary") => (x.status === "full" ? '<span class="hint">Full</span>' : `<button class="${cls}" data-act="dateRegister" data-id="${esc(x.id)}">Register<span class="sr-only"> for ${esc(dateRange(x))}, ${esc(schedVenue(x))}</span></button>`);
     return `${crumbs(...(g ? [[`#training/${areaSlug(g)}`, gname]] : []), [`#training/${subjectPub(c.cat)}`, catName(c.cat)], ["", c.title])}
-      <div class="page-head" data-page-key="course/${esc(c.id)}" data-title="${esc(`${c.title} | ${c.days >= 1 ? c.days + "-day" : daysLabel(c)} course | Afrimetrica`)}"><div><span class="eyebrow gold">${esc(catName(c.cat))}</span><h1>${esc(c.title)}</h1><p class="lede-sm" style="max-width:70ch;margin:6px 0 10px">${esc(c.summary)}</p>
+      <div class="page-head" data-page-key="course/${esc(c.id)}" data-title="${esc(`${c.title} | ${c.days >= 1 ? c.days + "-day" : daysLabel(c)} course | Rigelco Analytics`)}"><div><span class="eyebrow gold">${esc(catName(c.cat))}</span><h1>${esc(c.title)}</h1><p class="lede-sm" style="max-width:70ch;margin:6px 0 10px">${esc(c.summary)}</p>
         <div class="row wrap" style="gap:6px"><span class="pill">${daysLabel(c)}</span><span class="pill">${esc(c.level)}</span>${CAT_FORMATS.map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</div></div></div>
       <nav class="page-toc" aria-label="On this page">${secs.map(([id, l]) => `<button type="button" class="linkbtn" data-act="jump" data-to="${id}">${l}</button>`).join("")}</nav>
       <div class="cat-detail course-layout">
@@ -5339,7 +5339,7 @@ ${richSummary(st, rows)}`;
           <section class="card" id="c-method" aria-labelledby="c-method-h"><h2 id="c-method-h">How the course is taught</h2>${teachingMethods()}
             <p class="muted">Software courses are taught hands-on: bring a laptop, or ask us about equipment.</p></section>
           <section class="card" id="c-outcomes" aria-labelledby="c-outcomes-h"><h2 id="c-outcomes-h">What you take away</h2><ul class="ticks small">${TAKEAWAYS.map(([h, d]) => `<li><div><b>${esc(h)}</b><span>${esc(d)}</span></div></li>`).join("")}</ul></section>
-          <section class="card" id="c-certificate" aria-labelledby="c-certificate-h"><h2 id="c-certificate-h">Certificate</h2><p class="muted">Delegates who attend and complete the course receive an Afrimetrica Executive Education certificate of completion. It is not an accredited academic qualification. <a href="#training/certificates">About our certificates</a>.</p></section>
+          <section class="card" id="c-certificate" aria-labelledby="c-certificate-h"><h2 id="c-certificate-h">Certificate</h2><p class="muted">Delegates who attend and complete the course receive an Rigelco Executive Education certificate of completion. It is not an accredited academic qualification. <a href="#training/certificates">About our certificates</a>.</p></section>
         </div>
         <aside class="stack course-side" aria-label="Book this course">
           <section class="card">${nx ? `<span class="eyebrow gold">Next date</span><p class="side-date"><b>${esc(dateRange(nx))}</b>${nx.startTime ? `<span>${esc(schedTime(nx))}</span>` : ""}<span>${esc(schedVenue(nx))}</span><span class="side-fee">${esc(schedFee(nx))}</span></p>${regBtn(nx, "btn primary")}${dates.length > 1 ? `<button class="linkbtn" data-act="jump" data-to="c-dates">All ${dates.length} dates</button>` : ""}`
@@ -5372,19 +5372,19 @@ ${richSummary(st, rows)}`;
     const para = (s, { size = 10.5, bold = false, color = ink, indent = 0, after = 6, lead = 1.38 } = {}) => { for (const l of wrap(s, size, bold, W - 2 * M - indent)) { need(size * lead); y -= size * lead; textAt(l, M + indent, y, size, bold, color); } y -= after; };
     const heading = (s) => { need(40); y -= 10; para(s, { size: 13, bold: true, color: navy, after: 0 }); y -= 5; ops.push(`${gold} RG 1.2 w ${M} ${y.toFixed(1)} m ${M + 36} ${y.toFixed(1)} l S`); y -= 8; };
     const bullet = (s, b) => { const lines = wrap((b ? b + ": " : "") + s, 10.5, false, W - 2 * M - 14); need(14.5); lines.forEach((l, i) => { need(14.5); y -= 14.5; if (i === 0) textAt("•", M + 2, y, 10.5, false, gold); textAt(l, M + 14, y, 10.5, false, ink); }); y -= 3; };
-    const banner = () => { newPage(); ops.push(`${navy} rg 0 ${H - 92} ${W} 92 re f`, `${gold} rg 0 ${H - 96} ${W} 4 re f`); textAt("Afrimetrica", M, H - 50, 22, true, "1 1 1"); textAt("EXECUTIVE EDUCATION", M, H - 70, 9, true, "0.95 0.82 0.49"); y = H - 130; };
+    const banner = () => { newPage(); ops.push(`${navy} rg 0 ${H - 92} ${W} 92 re f`, `${gold} rg 0 ${H - 96} ${W} 4 re f`); textAt("Rigelco Analytics", M, H - 50, 22, true, "1 1 1"); textAt("EXECUTIVE EDUCATION", M, H - 70, 9, true, "0.95 0.82 0.49"); y = H - 130; };
     const keep = (h) => need(h);
     // assemble: catalog, page tree, two fonts, then a page and a content stream per page; footers added here
     function finish(title) {
       pages.push(ops); ops = [];
       const objs = [], add = (s) => (objs.push(s), objs.length);
       const cat = add(""), tree = add(""), f1 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"), f2 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
-      const kids = pages.map((po, i) => { const body = [...po, `BT /F1 8 Tf ${muted} rg ${M} 30 Td (${enc(`Afrimetrica Executive Education · www.afrimetrica.com · Page ${i + 1} of ${pages.length}`)}) Tj ET`].join("\n");
+      const kids = pages.map((po, i) => { const body = [...po, `BT /F1 8 Tf ${muted} rg ${M} 30 Td (${enc(`Rigelco Executive Education · www.afrimetrica.com · Page ${i + 1} of ${pages.length}`)}) Tj ET`].join("\n");
         const cs = add(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`); return add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${cs} 0 R >>`); });
       objs[cat - 1] = `<< /Type /Catalog /Pages ${tree} 0 R >>`; objs[tree - 1] = `<< /Type /Pages /Kids [${kids.map((k) => k + " 0 R").join(" ")}] /Count ${kids.length} >>`;
       let out = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"; const offs = [];
       objs.forEach((o, i) => { offs.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
-      const xref = out.length; out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offs.map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size ${objs.length + 1} /Root ${cat} 0 R /Info << /Title (${enc(title)}) /Producer (Afrimetrica) >> >>\nstartxref\n${xref}\n%%EOF\n`;
+      const xref = out.length; out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${offs.map((o) => String(o).padStart(10, "0") + " 00000 n \n").join("")}trailer\n<< /Size ${objs.length + 1} /Root ${cat} 0 R /Info << /Title (${enc(title)}) /Producer (Rigelco Analytics) >> >>\nstartxref\n${xref}\n%%EOF\n`;
       return Uint8Array.from(out, (ch) => ch.charCodeAt(0) & 255);
     }
     return { para, heading, bullet, banner, keep, finish, navy, ink, muted };
@@ -5406,7 +5406,7 @@ ${richSummary(st, rows)}`;
     d.heading("Book or ask a question");
     d.para(`Course pages and registration: www.afrimetrica.com/training/calendar`); d.para(`Email: ${(S.settings && S.settings.email) || "info@afrimetrica.com"}`);
     d.para(`Calendar created ${fmtDay(todayISO())}. Dates and fees can change; the website always has the latest.`, { size: 8.5, color: d.muted });
-    return d.finish("Training calendar | Afrimetrica Executive Education");
+    return d.finish("Training calendar | Rigelco Executive Education");
   }
   function coursePdf(c, dates) {
     const d = pdfDoc(), { para, heading, bullet } = d, muted = d.muted, navy = d.navy, ink = d.ink;
@@ -5426,7 +5426,7 @@ ${richSummary(st, rows)}`;
     heading("Book or ask a question");
     para(`Course page: www.afrimetrica.com/training/courses/${courseSlug(c.id)}`); para(`Email: ${(S.settings && S.settings.email) || "info@afrimetrica.com"}${S.settings && S.settings.phone ? "  ·  Phone: " + S.settings.phone : ""}`);
     para(`Brochure created ${fmtDay(todayISO())}. Dates and fees can change; the course page always has the latest.`, { size: 8.5, color: muted });
-    return d.finish(c.title + " | Afrimetrica Executive Education");
+    return d.finish(c.title + " | Rigelco Executive Education");
   }
   // iCalendar (.ics) for course dates. Dates without times are all-day events (DTEND is the day after the last day);
   // dates with times repeat daily for the length of the course, converted to UTC from the venue's (or online) time zone.
@@ -5438,7 +5438,7 @@ ${richSummary(st, rows)}`;
     const span = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 864e5) + 1;
     // lines longer than 75 octets are folded (RFC 5545 3.1)
     const fold = (line) => { const out = []; let cur = "", n = 0; for (const ch of line) { const b = new TextEncoder().encode(ch).length; if (n + b > (out.length ? 74 : 75)) { out.push(cur); cur = ""; n = 0; } cur += ch; n += b; } out.push(cur); return out.join("\r\n "); };
-    const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Afrimetrica//Training calendar//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Afrimetrica training"];
+    const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rigelco Analytics//Training calendar//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Rigelco Analytics training"];
     for (const e of events) {
       L.push("BEGIN:VEVENT", `UID:${e.uid}`, `DTSTAMP:${utc(now)}`);
       if (e.startTime) {
@@ -5490,7 +5490,7 @@ ${richSummary(st, rows)}`;
       return `<li class="ses"><div><b>${esc(fmtDay(s.start))}${s.end && s.end !== s.start ? ` – ${esc(fmtDay(s.end))}` : ""}</b><span class="hint">${esc(s.location || c.format || "")} · ${fee(s.fee, s.currency)} · ${left === null ? "Places available" : left ? `${left} seat${left === 1 ? "" : "s"} left` : "Full"}</span></div>
         ${mine ? `<span class="pill live">Registered</span>` : past ? `<span class="hint">Finished</span>` : left === 0 ? `<span class="hint">Full</span>` : `<button class="btn small primary" data-act="regStart" data-c="${esc(c.id)}" data-s="${esc(s.id)}">Register</button>`}</li>`; };
     return `<div><button class="btn small ghost" data-act="closeCourse">← All courses</button></div>
-      <div class="page-head"><div><span class="eyebrow gold">Afrimetrica Executive Education</span><h1>${esc(c.title)}</h1><div class="row wrap" style="gap:6px">${[c.level, c.format, c.duration].filter(Boolean).map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</div></div></div>
+      <div class="page-head"><div><span class="eyebrow gold">Rigelco Executive Education</span><h1>${esc(c.title)}</h1><div class="row wrap" style="gap:6px">${[c.level, c.format, c.duration].filter(Boolean).map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</div></div></div>
       <div class="results-grid">
         <div class="stack">
           <section class="card prose"><p class="lede-sm">${esc(c.summary)}</p>${sentenceBlocks(c.description)}</section>
@@ -5582,7 +5582,7 @@ ${richSummary(st, rows)}`;
   const AN_TOOLS = [
     ["SPSS", "Statistical analysis and survey tables"], ["Stata", "Survey, econometric and evaluation analysis"], ["R", "Statistics, modelling and reproducible reports"],
     ["Python", "Data processing, automation and machine learning"], ["Power BI", "Interactive dashboards and business intelligence"], ["Excel", "Tables, models and dashboards your team can maintain"],
-    ["NVivo", "Qualitative coding and analysis"], ["KoboToolbox and ODK", "Mobile data collection and monitoring"], ["Afrimetrica Surveys", "Online surveys with built-in analysis"],
+    ["NVivo", "Qualitative coding and analysis"], ["KoboToolbox and ODK", "Mobile data collection and monitoring"], ["Rigelco Surveys", "Online surveys with built-in analysis"],
   ];
   const anService = (id) => AN_SERVICES.find((x) => x.id === id);
   const anSector = (id) => AN_SECTORS.find((x) => x.id === id);
@@ -5606,7 +5606,7 @@ ${richSummary(st, rows)}`;
       <div class="feature">${sidePhoto("analyticsTeam")}<section class="stack" aria-labelledby="anSecH"><div class="section-head"><span class="eyebrow gold">Sectors</span><h2 id="anSecH" class="h2xl">Analysis for your sector</h2></div><nav class="sub-jump" aria-label="Sectors">${AN_SECTORS.map((x) => `<a href="#analytics/sector/${x.id}">${esc(x.name)}</a>`).join("")}</nav></section></div>
       <div class="split">${anForm("Request an analysis", "")}
         <section class="card"><h2>How we work</h2>${anSteps}<p class="link-row"><a href="#analytics/how-we-work">More about how we work</a> · <a href="#analytics/data-security">How we protect your data</a></p>
-          <h3>Collecting data with Afrimetrica Surveys?</h3><p class="muted">Every survey you run on Afrimetrica Surveys comes with built-in analysis: charts, group comparisons, key drivers, statistical tests, AI insight reports and Excel exports.</p><a class="btn" href="#results" style="align-self:flex-start">Open Analyze</a></section>
+          <h3>Collecting data with Rigelco Surveys?</h3><p class="muted">Every survey you run on Rigelco Surveys comes with built-in analysis: charts, group comparisons, key drivers, statistical tests, AI insight reports and Excel exports.</p><a class="btn" href="#results" style="align-self:flex-start">Open Analyze</a></section>
       </div>`;
   }
   function anServicePage(x) {
@@ -5616,7 +5616,7 @@ ${richSummary(st, rows)}`;
         <section class="card"><h2>Questions we help you answer</h2><ul class="ticks small">${x.questions.map((q) => `<li><div><span>${esc(q)}</span></div></li>`).join("")}</ul><h3>Methods</h3><p class="muted">${esc(x.methods)}</p></section>
         <section class="card"><h2>What you receive</h2><ul class="ticks small">${x.deliverables.map((q) => `<li><div><span>${esc(q)}</span></div></li>`).join("")}</ul><h3>How it works</h3>${anSteps}</section>
       </div>
-      ${courses.length ? `<section class="card"><h2>Build these skills in your own team</h2><p class="muted">Related Afrimetrica Executive Education courses, in the classroom, live online or in-house.</p>${courseLines(courses)}</section>` : ""}
+      ${courses.length ? `<section class="card"><h2>Build these skills in your own team</h2><p class="muted">Related Rigelco Executive Education courses, in the classroom, live online or in-house.</p>${courseLines(courses)}</section>` : ""}
       <div id="anEnquiry">${anForm(`Ask about ${lcFirst(x.name)}`, `Service: ${x.name}\nOur data: \nOur questions: `)}</div>`;
   }
   function anSectorPage(x) {
@@ -5628,7 +5628,7 @@ ${richSummary(st, rows)}`;
   function anTools() {
     return `${anCrumbs(["", "Tools we use"])}<div class="page-head"><div><span class="eyebrow gold">Tools</span><h1>Tools we use</h1><p class="muted" style="max-width:70ch">We work in the software that suits your data and your team, and hand over files your staff can open, check and reuse.</p></div></div>
       <div class="area-grid">${AN_TOOLS.map(([t, d]) => `<div class="card area-card"><b>${esc(t)}</b><span class="hint">${esc(d)}</span></div>`).join("")}</div>
-      <section class="card"><h2>Want your team to use these tools?</h2><p class="muted">Afrimetrica Executive Education runs hands-on courses in SPSS, Stata, R, Python, Power BI, Excel and NVivo.</p><a class="btn primary" href="#training/research-monitoring-and-evaluation" style="align-self:flex-start">See training courses</a></section>`;
+      <section class="card"><h2>Want your team to use these tools?</h2><p class="muted">Rigelco Executive Education runs hands-on courses in SPSS, Stata, R, Python, Power BI, Excel and NVivo.</p><a class="btn primary" href="#training/research-monitoring-and-evaluation" style="align-self:flex-start">See training courses</a></section>`;
   }
   function anHowWeWork() {
     return `${anCrumbs(["", "How we work"])}<div class="page-head"><div><span class="eyebrow gold">How we work</span><h1>From your questions to clear answers</h1></div></div>
@@ -5756,7 +5756,7 @@ ${richSummary(st, rows)}`;
   function coWorkWithUs() {
     return `${coCrumbs(["", "Work with us"])}<div class="page-head"><div><span class="eyebrow gold">Work with us</span><h1>Join our expert network</h1><p class="muted" style="max-width:70ch">We work with independent consultants, researchers, trainers, data analysts, enumerators and field supervisors across Africa. Tell us about your skills and where you work.</p></div></div>
       <div class="split">${enquiryForm("contact", { key: "contact-network", title: "Tell us about yourself", intro: "Share your expertise, languages and locations. We'll keep your details on file and contact you when a suitable assignment comes up.", messageLabel: "Your skills, experience and locations", placeholder: "e.g. M&E consultant, 8 years' experience, based in Kampala; English and Luganda; available for evaluations in East Africa.", message: "I'd like to join the expert network.\nRole (consultant, trainer, analyst, enumerator, supervisor): \nExperience: \nLocation and languages: " })}
-        <section class="card"><h2>Who we look for</h2><ul class="ticks small"><li><div><span>Researchers and evaluators</span></div></li><li><div><span>Trainers for Afrimetrica Executive Education courses</span></div></li><li><div><span>Data analysts and statisticians</span></div></li><li><div><span>Enumerators, supervisors and field coordinators</span></div></li><li><div><span>Sector specialists, such as health, education, agriculture and finance</span></div></li></ul><p class="hint">Please don't send CVs or ID documents yet. We'll ask for them when there's a suitable assignment.</p></section>
+        <section class="card"><h2>Who we look for</h2><ul class="ticks small"><li><div><span>Researchers and evaluators</span></div></li><li><div><span>Trainers for Rigelco Executive Education courses</span></div></li><li><div><span>Data analysts and statisticians</span></div></li><li><div><span>Enumerators, supervisors and field coordinators</span></div></li><li><div><span>Sector specialists, such as health, education, agriculture and finance</span></div></li></ul><p class="hint">Please don't send CVs or ID documents yet. We'll ask for them when there's a suitable assignment.</p></section>
       </div>`;
   }
   function coRequest() {
@@ -5790,7 +5790,7 @@ ${richSummary(st, rows)}`;
       more: [["#consultancy/approach", "Our approach"], ["#training/leadership-strategy-and-governance", "Executive programmes in leadership and strategy"]] },
     { id: "executive-education", name: "Executive Education", short: "Executive programmes, professional training and in-house capacity building, in the classroom, live online or at your premises.",
       problem: "Teams need practical skills in data, research, leadership and management that they can apply at work straight away." },
-    { id: "digital-solutions", name: "Digital Solutions", short: "The Afrimetrica Surveys platform: questionnaire building, online and face-to-face data collection, and built-in analysis.",
+    { id: "digital-solutions", name: "Digital Solutions", short: "The Rigelco Surveys platform: questionnaire building, online and face-to-face data collection, and built-in analysis.",
       problem: "Collecting and analysing data should not require several tools, specialist software or weeks of manual work." },
   ];
   const practice = (id) => PRACTICES.find((x) => x.id === id);
@@ -5823,7 +5823,7 @@ ${richSummary(st, rows)}`;
       ctas: [["Find a course", "#training/finder"], ["Go to Executive Education", "#training"]] },
     "digital-solutions": {
       lead: "Collecting and analysing data should not require several tools, specialist software or weeks of manual work.",
-      paras: ["Afrimetrica Surveys brings questionnaire building, data collection and analysis together in one platform. Build a questionnaire online or upload one from Word, PDF or Excel, then collect responses online, through our participant panel or face to face with our field teams.",
+      paras: ["Rigelco Surveys brings questionnaire building, data collection and analysis together in one platform. Build a questionnaire online or upload one from Word, PDF or Excel, then collect responses online, through our participant panel or face to face with our field teams.",
         "Built-in analysis covers charts, group comparisons, statistical tests and Excel exports, with AI-assisted question checks and insight reports grounded in your own responses. Answers are visible only to the survey's owner."],
       points: ["One tool from questionnaire to results", "Online and face-to-face data collection", "Clear plans and prices"],
       ctas: [["Create a survey", "#create"], ["See plans and prices", "#pricing"]] },
@@ -5849,7 +5849,7 @@ ${richSummary(st, rows)}`;
   const practiceCards = () => `<div class="practice-grid">${PRACTICES.map((x, i) => `<a class="card practice-card" href="${unitHref(x)}"><span class="practice-num" aria-hidden="true">0${i + 1}</span><b>${esc(x.name)}</b><span class="hint">${esc(x.short)}</span></a>`).join("")}</div>`;
   const tickList = (items) => `<ul class="ticks small">${items.map((q) => `<li><div><span>${esc(q)}</span></div></li>`).join("")}</ul>`;
   function prOverview() {
-    return `<div class="page-head"><div><span class="eyebrow gold">What We Do</span><h1>Five business units, one firm</h1><p class="muted" style="max-width:70ch">Afrimetrica brings data, research, advice and learning together. Each business unit has its own specialists and methods, and they work together on larger assignments, from collecting the evidence to acting on it.</p></div></div>
+    return `<div class="page-head"><div><span class="eyebrow gold">What We Do</span><h1>Five business units, one firm</h1><p class="muted" style="max-width:70ch">Rigelco Analytics brings data, research, advice and learning together. Each business unit has its own specialists and methods, and they work together on larger assignments, from collecting the evidence to acting on it.</p></div></div>
       ${practiceCards()}
       <section class="stack" aria-labelledby="flowH"><div class="section-head"><span class="eyebrow gold">How the business units work together</span><h2 id="flowH" class="h2xl">From evidence to decisions</h2></div>
         <ol class="flow">${[["Collect", "Research & Evaluation designs studies and gathers data; Digital Solutions provides the survey platform.", ["research-evaluation", "digital-solutions"]], ["Analyse", "Data & Intelligence turns data into reliable, clearly explained evidence.", ["data-intelligence"]], ["Advise", "Strategy & Advisory helps leaders decide and act on the evidence.", ["strategy-advisory"]], ["Build capability", "Executive Education develops the skills to sustain the work.", ["executive-education"]]].map(([t, d, ids]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span><span class="flow-links">${ids.map((id) => `<a href="${unitHref(practice(id))}">${esc(practice(id).name)}</a>`).join(" · ")}</span></li>`).join("")}</ol>
@@ -5868,7 +5868,7 @@ ${richSummary(st, rows)}`;
         <section class="card"><h2>Typical deliverables</h2>${tickList(deliver)}</section>
         <section class="card"><h2>Sectors</h2><nav class="sub-jump" aria-label="${esc(x.name)} sectors">${sectors.map(([href, n]) => `<a href="${href}">${esc(n)}</a>`).join("")}</nav>${x.more.length ? `<h3>More</h3><ul class="ticks small">${x.more.map(([href, l]) => `<li><div><a href="${href}">${esc(l)}</a></div></li>`).join("")}</ul>` : ""}</section>
       </div>
-      ${x.id === "data-intelligence" ? `<div class="feature">${sidePhoto("analyticsTeam")}<section class="card"><h2>How we work</h2>${anSteps}<p class="link-row"><a href="#analytics/how-we-work">More about how we work</a> · <a href="#analytics/data-security">How we protect your data</a></p><h3>Collecting data with Afrimetrica Surveys?</h3><p class="muted">Every survey run on Afrimetrica Surveys includes built-in analysis: charts, group comparisons, key drivers, statistical tests, AI-assisted reports and Excel exports.</p><a class="btn" href="#results" style="align-self:flex-start">Open Analyse</a></section></div>` : `<section class="card"><h2>How we work</h2>${coPhases}<p class="link-row"><a href="#about/approach">More about our approach</a></p></section>`}
+      ${x.id === "data-intelligence" ? `<div class="feature">${sidePhoto("analyticsTeam")}<section class="card"><h2>How we work</h2>${anSteps}<p class="link-row"><a href="#analytics/how-we-work">More about how we work</a> · <a href="#analytics/data-security">How we protect your data</a></p><h3>Collecting data with Rigelco Surveys?</h3><p class="muted">Every survey run on Rigelco Surveys includes built-in analysis: charts, group comparisons, key drivers, statistical tests, AI-assisted reports and Excel exports.</p><a class="btn" href="#results" style="align-self:flex-start">Open Analyse</a></section></div>` : `<section class="card"><h2>How we work</h2>${coPhases}<p class="link-row"><a href="#about/approach">More about our approach</a></p></section>`}
       <section class="stack" aria-labelledby="prInsH"><div class="section-head"><span class="eyebrow gold">Insights</span><h2 id="prInsH">Related guides</h2></div><div class="stack" style="gap:10px">${(x.guides || []).map((id) => GUIDES.find((g) => g.id === id)).filter(Boolean).map((g) => `<a class="card guide-link" href="#resources/articles/${g.id}"><b>${esc(g.title)}</b><span class="hint">${esc(g.summary)} · ${g.minutes} min read</span></a>`).join("")}</div></section>
       <div id="prEnquiry">${form}</div>`;
   }
@@ -5886,9 +5886,9 @@ ${richSummary(st, rows)}`;
     return `${prCrumbs(x.name)}${introMedia(practiceIntro(x), PRACTICE_PHOTO[x.id])}
       <div class="split">
         <section class="card"><h2>Available now</h2>${tickList(["Build questionnaires online, or upload them from Word, PDF or Excel", "Collect responses online, through our participant panel, or face to face with our field teams", "Built-in analysis: charts, group comparisons, statistical tests and Excel exports", "AI-assisted question checks and insight reports, grounded in your own responses", "Clear plans and prices, with answers visible only to the survey's owner"])}</section>
-        <section class="card"><h2>Start here</h2><ul class="ticks small"><li><div><a href="#surveys">Afrimetrica Surveys overview</a></div></li><li><div><a href="#create">Create a survey</a></div></li><li><div><a href="#import">Upload a questionnaire</a></div></li><li><div><a href="#paper-survey">Price face-to-face fieldwork</a></div></li><li><div><a href="#pricing">Plans and prices</a></div></li></ul></section>
+        <section class="card"><h2>Start here</h2><ul class="ticks small"><li><div><a href="#surveys">Rigelco Surveys overview</a></div></li><li><div><a href="#create">Create a survey</a></div></li><li><div><a href="#import">Upload a questionnaire</a></div></li><li><div><a href="#paper-survey">Price face-to-face fieldwork</a></div></li><li><div><a href="#pricing">Plans and prices</a></div></li></ul></section>
       </div>
-      <div class="row wrap"><a class="btn primary" href="#surveys">Go to Afrimetrica Surveys</a><a class="btn" href="#contact">Ask about a digital project</a></div>`;
+      <div class="row wrap"><a class="btn primary" href="#surveys">Go to Rigelco Surveys</a><a class="btn" href="#contact">Ask about a digital project</a></div>`;
   }
   function viewPractices() {
     const x = practice((S.pr || "").split("/")[0]);
@@ -5922,7 +5922,7 @@ ${richSummary(st, rows)}`;
         ${enquiryForm("contact", { key: "contact-feedback", title: "Share your feedback", messageLabel: "Your feedback", message: "Course or project: \nYour feedback: \nMay we publish this with your name and organisation? (yes / no / first name only): " })}</div>`;
   }
   function resPress() {
-    return `${resCrumbs("Press releases")}${pageHead("Press releases", "Press releases and news", "Announcements about Afrimetrica, new programmes and published research.")}
+    return `${resCrumbs("Press releases")}${pageHead("Press releases", "Press releases and news", "Announcements about Rigelco Analytics, new programmes and published research.")}
       <div class="split"><section class="card"><h2>No press releases yet</h2><p class="muted">Our announcements will be published here.</p></section>
         ${enquiryForm("contact", { key: "contact-media", title: "Media enquiries", subject: true, messageLabel: "Your enquiry", message: "Media enquiry\nPublication or outlet: \nDeadline: \nQuestion: " })}</div>`;
   }
@@ -5939,12 +5939,12 @@ ${richSummary(st, rows)}`;
   }
   const printBar = (back) => `<div class="row wrap no-print"><a class="btn small ghost" href="${back}">← Catalogues and brochures</a><button class="btn small primary" data-act="printPage">Print or save as PDF</button></div>`;
   function resTrainingCatalogue() {
-    return `${printBar("#resources/catalogues")}<article class="printable"><header class="print-head"><span class="eyebrow gold">Afrimetrica Executive Education</span><h1>Training course catalogue</h1><p class="muted">Executive education and professional training. Every course runs in the classroom in our venues across Africa and in selected cities in Europe, North America and Asia, live online or in-house. Ask us for dates and fees. Delegates receive a certificate of completion (not an accredited qualification).</p></header>
+    return `${printBar("#resources/catalogues")}<article class="printable"><header class="print-head"><span class="eyebrow gold">Rigelco Executive Education</span><h1>Training course catalogue</h1><p class="muted">Executive education and professional training. Every course runs in the classroom in our venues across Africa and in selected cities in Europe, North America and Asia, live online or in-house. Ask us for dates and fees. Delegates receive a certificate of completion (not an accredited qualification).</p></header>
       ${GROUPS.map(([g, name, subs]) => { const list = CATALOGUE.filter((c) => subs.includes(c.cat)); return `<section class="print-group"><h2>${esc(name)}</h2><div class="table-wrap" tabindex="0"><table class="print-table"><thead><tr><th>Course</th><th>Subject</th><th>Days</th><th>Level</th></tr></thead><tbody>${list.map((c) => `<tr><td>${esc(c.title)}</td><td>${esc(catName(c.cat))}</td><td class="n">${c.days < 1 ? "½" : c.days}</td><td>${esc(c.level)}</td></tr>`).join("")}</tbody></table></div></section>`; }).join("")}
       <p class="hint">Venues: ${esc(VENUES.map(([country, cities]) => `${country} (${cities.join(", ")})`).join("; "))}.</p></article>`;
   }
   function resServicesBrochure() {
-    return `${printBar("#resources/catalogues")}<article class="printable"><header class="print-head"><span class="eyebrow gold">Afrimetrica</span><h1>Data, research and advisory services</h1><p class="muted">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.</p></header>
+    return `${printBar("#resources/catalogues")}<article class="printable"><header class="print-head"><span class="eyebrow gold">Rigelco Analytics</span><h1>Data, research and advisory services</h1><p class="muted">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.</p></header>
       <section class="print-group"><h2>Analytics</h2>${AN_SERVICES.map((x) => `<h3>${esc(x.name)}</h3><p>${esc(x.summary)}</p>`).join("")}</section>
       <section class="print-group"><h2>Consultancy</h2>${CO_SERVICES.map((x) => `<h3>${esc(x.name)}</h3><p>${esc(x.summary)}</p>`).join("")}</section></article>`;
   }
@@ -5954,13 +5954,13 @@ ${richSummary(st, rows)}`;
         <section class="card"><h2>Good to know</h2><ul class="ticks small"><li><div><span>Ask as early as you can: hotels near popular venues fill up.</span></div></li><li><div><span>Tell us about any accessibility or dietary needs.</span></div></li><li><div><span>For in-house courses, the training takes place at your premises.</span></div></li></ul><a class="btn" href="#training/venues" style="align-self:flex-start">See training venues</a></section></div>`;
   }
   function ctCareers() {
-    return `${ctCrumbs("Careers")}${pageHead("Careers", "Careers at Afrimetrica", "We're building a team of researchers, analysts, trainers and field staff across Africa.")}
+    return `${ctCrumbs("Careers")}${pageHead("Careers", "Careers at Rigelco Analytics", "We're building a team of researchers, analysts, trainers and field staff across Africa.")}
       <div class="split"><section class="card"><h2>Current vacancies</h2><p class="muted">There are no advertised vacancies at the moment. When there are, they will be listed here.</p></section>
         <section class="card"><h2>Join our expert network</h2><p class="muted">We regularly work with independent consultants, trainers, data analysts, enumerators and field supervisors. Join our expert network and we'll contact you when a suitable assignment comes up.</p><a class="btn primary" href="#consultancy/work-with-us" style="align-self:flex-start">Join our expert network</a></section></div>`;
   }
   function ctMailing() {
-    return `${ctCrumbs("Mailing list")}${pageHead("Mailing list", "Join our mailing list", "Hear about new courses, course dates, free guides and events. We'll only email you about Afrimetrica, and you can ask to be removed at any time.")}
-      <div class="split">${enquiryForm("mailing", { title: "Sign up", messageLabel: "Your interests", message: "Please add me to the Afrimetrica mailing list.\nInterests (training, analytics, consultancy, research guides): \nCountry: " })}
+    return `${ctCrumbs("Mailing list")}${pageHead("Mailing list", "Join our mailing list", "Hear about new courses, course dates, free guides and events. We'll only email you about Rigelco Analytics, and you can ask to be removed at any time.")}
+      <div class="split">${enquiryForm("mailing", { title: "Sign up", messageLabel: "Your interests", message: "Please add me to the Rigelco Analytics mailing list.\nInterests (training, analytics, consultancy, research guides): \nCountry: " })}
         <section class="card"><h2>What you'll receive</h2><ul class="ticks small"><li><div><span>New courses and dates in your region</span></div></li><li><div><span>New guides and resources</span></div></li><li><div><span>Occasional news about our work</span></div></li></ul></section></div>`;
   }
   // ---- Privacy notice and terms of use (#privacy, #terms). Drafted for legal review: keep them accurate
@@ -5971,7 +5971,7 @@ ${richSummary(st, rows)}`;
       ${sections.map(([h, body], i) => `<section id="legal-${i}"><h2>${esc(h)}</h2>${body}</section>`).join("")}</article>`;
   const ul = (items) => `<ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
   function viewPrivacy() {
-    return legalPage("Privacy notice", "How we use your personal data", "This notice explains what personal data Afrimetrica collects through this website, why, who we share it with and your rights. Afrimetrica is operated by Regelco International Ltd, a company registered in Ghana, which is responsible for your data (the data controller).", [
+    return legalPage("Privacy notice", "How we use your personal data", "This notice explains what personal data Rigelco Analytics collects through this website, why, who we share it with and your rights. Rigelco Analytics is operated by Regelco International Ltd, a company registered in Ghana, which is responsible for your data (the data controller).", [
       ["What we collect", ul([
         "<b>Your account:</b> name, email address, a protected (hashed) version of your password, or your Google account identifier if you sign in with Google.",
         "<b>Enquiries and requests:</b> what you send us through our forms, such as your name, email, phone number, organisation and message, including course, in-house training, analysis, consultancy, fieldwork, hotel and mailing-list requests, questions about courses and brochure downloads. With each one we also record the page you sent it from, the website that referred you (its address only) and any campaign tags in the link you followed (such as utm_source), so we can see which pages and campaigns bring enquiries.",
@@ -6002,14 +6002,14 @@ ${richSummary(st, rows)}`;
     ]);
   }
   function viewTerms() {
-    return legalPage("Terms of use", "Terms of use", "These terms apply when you use the Afrimetrica website and its services. Afrimetrica is operated by Regelco International Ltd, a company registered in Ghana. By using the website or creating an account, you agree to them.", [
+    return legalPage("Terms of use", "Terms of use", "These terms apply when you use the Rigelco Analytics website and its services. Rigelco Analytics is operated by Regelco International Ltd, a company registered in Ghana. By using the website or creating an account, you agree to them.", [
       ["Your account", ul(["Give accurate information and keep your password safe.", "You are responsible for what happens under your account.", "We may suspend accounts that misuse the website or break these terms."])],
       ["Training courses", ul(["Course details, dates, fees and payment terms are confirmed in writing when you book. Fees shown or quoted are not final until we confirm them.", "Delegates who attend and complete a course receive a certificate of completion. It confirms attendance and completion; it is not an accredited academic or professional qualification.", "We may change or cancel a course date. If we do, we will offer another date or a refund of fees paid for that date."])],
       ["Analytics and consultancy", `<p>Analysis and consultancy work is carried out under a written proposal or agreement, which sets out the scope, timeline, price and how your data will be handled. That agreement takes priority over these terms.</p>`],
-      ["Afrimetrica Surveys", ul(["If you create a survey, you are responsible for its content, for having a lawful reason to collect the answers, and for telling participants how their answers will be used.", "Don't ask for more personal data than you need, and never use surveys to collect passwords, payment details or data about children without proper safeguards.", "Participant rewards and the platform fee are shown before you publish a survey.", "If you take surveys, answer honestly; responses that fail quality checks may be rejected."])],
+      ["Rigelco Surveys", ul(["If you create a survey, you are responsible for its content, for having a lawful reason to collect the answers, and for telling participants how their answers will be used.", "Don't ask for more personal data than you need, and never use surveys to collect passwords, payment details or data about children without proper safeguards.", "Participant rewards and the platform fee are shown before you publish a survey.", "If you take surveys, answer honestly; responses that fail quality checks may be rejected."])],
       ["AI features", `<p>Some features use artificial intelligence to draft questions, read questionnaires or summarise results. AI output can be incomplete or wrong. Check it before you rely on it, and don't treat it as professional advice.</p>`],
       ["Acceptable use", ul(["Don't use the website for anything unlawful, harmful or misleading.", "Don't try to access accounts or data that aren't yours, or to disrupt the website.", "Don't upload content you don't have the right to use."])],
-      ["Our content", `<p>The website's text, guides, course outlines and design belong to Afrimetrica or its licensors. You may use our free guides and templates for your own work; please credit Afrimetrica when you share them.</p>`],
+      ["Our content", `<p>The website's text, guides, course outlines and design belong to Rigelco Analytics or its licensors. You may use our free guides and templates for your own work; please credit Rigelco Analytics when you share them.</p>`],
       ["Liability", `<p>We provide the website with reasonable care and skill, but we can't promise it will always be available or error-free. To the extent the law allows, we are not liable for indirect losses, or for decisions made on the basis of information on the website. Nothing in these terms limits liability that cannot be limited by law.</p>`],
       ["Changes and law", `<p>We may update these terms and will show the date at the top. These terms are governed by the laws of Ghana. Questions? <a href="#contact">Contact us</a>.</p>`],
     ]);
@@ -6023,7 +6023,7 @@ ${richSummary(st, rows)}`;
     if (part === "videos") return resVideos();
     if (part === "catalogues") return arg === "training" ? resTrainingCatalogue() : arg === "services" ? resServicesBrochure() : resCatalogues();
     const tpl = Object.entries(TEMPLATES);
-    return `${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">Afrimetrica Insights</span><h1>Insights for better research</h1><p class="muted" style="max-width:66ch">Free guides, a sample size calculator, ready-made survey templates, published findings and links to open data.</p></div></div><div class="stack" style="gap:8px"><h2 class="h-small">On this page</h2><div class="row wrap">${[["Sample size calculator", "sampleCalc"], ["Survey templates", "resTemplates"], [S.studies.some((s) => s.library) ? "Published findings and open data" : "Open data and academic papers", "resLibrary"]].map(([l, id], n) => `<button class="btn${n ? "" : " primary"}" data-act="scrollToId" data-t="${id}">${l}</button>`).join("")}</div></div>
+    return `${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">Rigelco Analytics Insights</span><h1>Insights for better research</h1><p class="muted" style="max-width:66ch">Free guides, a sample size calculator, ready-made survey templates, published findings and links to open data.</p></div></div><div class="stack" style="gap:8px"><h2 class="h-small">On this page</h2><div class="row wrap">${[["Sample size calculator", "sampleCalc"], ["Survey templates", "resTemplates"], [S.studies.some((s) => s.library) ? "Published findings and open data" : "Open data and academic papers", "resLibrary"]].map(([l, id], n) => `<button class="btn${n ? "" : " primary"}" data-act="scrollToId" data-t="${id}">${l}</button>`).join("")}</div></div>
       <section class="stack" id="resGuides" style="gap:10px"><h2 class="h-small">Guides</h2>${GUIDES.map((g) => `<a class="card guide-link" href="#resources/articles/${g.id}"><b>${esc(g.title)}</b><span class="hint">${esc(g.summary)} · ${g.minutes} min read</span></a>`).join("")}</section></div>`, "insights")}
       <section class="card" id="sampleCalc"><div><h2>Sample size calculator</h2><p class="muted">How many completed responses you need for a given margin of error.</p></div>
         <div class="grid4"><label for="sc-conf">Confidence<select id="sc-conf"><option value="1.645">90%</option><option value="1.96" selected>95%</option><option value="2.576">99%</option></select></label>
@@ -6031,8 +6031,8 @@ ${richSummary(st, rows)}`;
         <label for="sc-pop">Population (blank = large)<input id="sc-pop" type="number" min="1" step="1" placeholder="e.g. 3000"></label>
         <label for="sc-rr">Expected response rate (%)<input id="sc-rr" type="number" min="1" max="100" step="1" value="100"></label></div>
         <div class="calc-out" id="sc-out" aria-live="polite">${calcSample()}</div></section>
-      <section class="stack" id="resTemplates"><h2>Survey templates</h2><p class="muted">Download as Excel to adapt offline, or open directly in Afrimetrica Surveys.</p>
-        <div class="course-grid">${tpl.map(([k, t]) => `<article class="card"><h3>${esc(t.name)}</h3><p class="muted">${esc(t.blurb)}</p><span class="hint">${t.questions.length} questions</span><div class="row wrap"><button class="btn small" data-act="tplXl" data-key="${k}">Download Excel</button><button class="btn small ghost" data-act="tpl" data-key="${k}">Use in Afrimetrica Surveys</button></div></article>`).join("")}</div></section>
+      <section class="stack" id="resTemplates"><h2>Survey templates</h2><p class="muted">Download as Excel to adapt offline, or open directly in Rigelco Surveys.</p>
+        <div class="course-grid">${tpl.map(([k, t]) => `<article class="card"><h3>${esc(t.name)}</h3><p class="muted">${esc(t.blurb)}</p><span class="hint">${t.questions.length} questions</span><div class="row wrap"><button class="btn small" data-act="tplXl" data-key="${k}">Download Excel</button><button class="btn small ghost" data-act="tpl" data-key="${k}">Use in Rigelco Surveys</button></div></article>`).join("")}</div></section>
       <section class="stack" id="resLibrary"><h2>${S.studies.some((s) => s.library) ? "Published findings and open data" : "Open data and academic papers"}</h2>${libraryBody()}</section>`;
   }
   function calcSample() {
@@ -6044,7 +6044,7 @@ ${richSummary(st, rows)}`;
   function guideView(g) {
     const table = `<div class="table-wrap" tabindex="0"><table><thead><tr><th>Margin of error</th><th>Responses needed</th></tr></thead><tbody>${[10, 5, 3, 2].map((m) => `<tr><td>±${m}%</td><td class="n">${int(sampleN(1.96, m / 100, 0))}</td></tr>`).join("")}</tbody></table></div>`;
     return `<div><a class="btn small ghost" href="#resources">← Articles and guides</a></div>
-      <article class="card prose guide"><span class="eyebrow gold">Afrimetrica Insights · ${g.minutes} min read</span><h1>${esc(g.title)}</h1><p class="lede-sm">${esc(g.summary)}</p>
+      <article class="card prose guide"><span class="eyebrow gold">Rigelco Analytics Insights · ${g.minutes} min read</span><h1>${esc(g.title)}</h1><p class="lede-sm">${esc(g.summary)}</p>
         ${g.sections.map(([h, p]) => `<h2>${esc(h)}</h2>${p === "__SAMPLE_TABLE__" ? table + `<p class="hint">For a yes/no style result, assuming a 50% split, which gives the largest (safest) number.</p>` : `<p>${esc(p)}</p>`}`).join("")}
         <div class="row wrap" style="margin-top:8px"><a class="btn primary" href="#create">Build a survey</a><a class="btn" href="#training">See our courses</a></div></article>`;
   }
@@ -6055,7 +6055,7 @@ ${richSummary(st, rows)}`;
     if (part === "mailing-list") return ctMailing();
     const st = S.settings || {}, wa = String(st.whatsapp || "").replace(/[^\d]/g, "");
     const item = (label, val) => `<div class="contact-item"><span class="hint">${label}</span>${val}</div>`;
-    const details = [st.email ? item("Email", `<span class="row wrap" style="gap:8px"><b class="sel">${esc(st.email)}</b><button class="btn small ghost" data-act="copyText" data-v="${esc(st.email)}">Copy</button></span>`) : "", st.phone ? item("Phone", `<b class="sel">${esc(st.phone)}</b>`) : "", wa ? item("WhatsApp", `<a href="https://wa.me/${wa}" target="_blank" rel="noopener">Message us on WhatsApp</a>`) : "", st.address ? item("Office", `<span class="sel" style="white-space:pre-line">${esc(st.address)}</span>`) : "", st.hours ? item("Hours", esc(st.hours)) : "", item("LinkedIn", `<a href="${esc(linkedinUrl())}" target="_blank" rel="noopener">Follow Afrimetrica on LinkedIn</a>`)].join("");
+    const details = [st.email ? item("Email", `<span class="row wrap" style="gap:8px"><b class="sel">${esc(st.email)}</b><button class="btn small ghost" data-act="copyText" data-v="${esc(st.email)}">Copy</button></span>`) : "", st.phone ? item("Phone", `<b class="sel">${esc(st.phone)}</b>`) : "", wa ? item("WhatsApp", `<a href="https://wa.me/${wa}" target="_blank" rel="noopener">Message us on WhatsApp</a>`) : "", st.address ? item("Office", `<span class="sel" style="white-space:pre-line">${esc(st.address)}</span>`) : "", st.hours ? item("Hours", esc(st.hours)) : "", item("LinkedIn", `<a href="${esc(linkedinUrl())}" target="_blank" rel="noopener">Follow Rigelco Analytics on LinkedIn</a>`)].join("");
     return `${introMedia(`<div class="page-head"><div><span class="eyebrow gold">Contact</span><h1>Contact us</h1><p class="muted" style="max-width:66ch">Tell us about your question, project or programme. We reply to every enquiry within two working days and, where it helps, arrange a call to agree the scope.</p></div></div>`, "contact")}
       <div class="split">
         ${enquiryForm("contact", { key: "contact-contact", title: "Send us a message", subject: true, messageLabel: "Your message" })}
@@ -6065,14 +6065,14 @@ ${richSummary(st, rows)}`;
   }
   function viewAccount() {
     if (!API && S.mode !== "demo" && S.mode !== "live") return loading();
-    if (API && !S.user) return `<div class="page-head"><div><span class="eyebrow gold">My Account</span><h1>Your Afrimetrica account</h1></div></div>` + signInPrompt("Sign in to see your account", "One account for courses, surveys and enquiries. It's free.");
+    if (API && !S.user) return `<div class="page-head"><div><span class="eyebrow gold">My Account</span><h1>Your Rigelco Analytics account</h1></div></div>` + signInPrompt("Sign in to see your account", "One account for courses, surveys and enquiries. It's free.");
     const u = S.user || { name: "", email: "" };
     const st = { registered: "Registered", interest: "Interest registered", confirmed: "Confirmed", attended: "Attended", completed: "Completed", cancelled: "Cancelled", new: "Received", contacted: "We've been in touch", in_progress: "In progress", won: "Agreed", closed: "Closed" };
     const enr = S.enrollments.filter((e) => e.userId === S.uid).sort((a, b) => b.createdAt - a.createdAt);
     const enq = S.enquiries.filter((e) => e.requesterId === S.uid).sort((a, b) => b.createdAt - a.createdAt);
     const fw = S.fieldwork.filter((f) => f.requesterId === S.uid);
     const mine = myStudies();
-    const sec = { courses: `<section class="card"><div class="qmeta"><h2>My courses</h2><a class="btn small" href="#training">Browse courses</a></div>${myCourses()}`, surveys: `<section class="card"><div class="qmeta"><h2>My surveys</h2><a class="btn small" href="#studies">Open My surveys</a></div><p class="muted">${mine.length ? `${mine.length} survey${mine.length === 1 ? "" : "s"}: ${mine.filter((x) => x.status === "live").length} live, ${mine.filter((x) => x.status === "draft").length} draft.` : "You haven't created a survey yet."}</p><div class="row wrap"><a class="btn small primary" href="#create">Create a survey</a><a class="btn small" href="#panel">Take surveys</a></div></section>`, enquiries: `<section class="card"><h2>My enquiries</h2>${enq.length || fw.length ? `<div class="table-wrap" tabindex="0"><table><thead><tr><th>Date</th><th>About</th><th>Status</th></tr></thead><tbody>${enq.map((e) => `<tr><td class="n">${fmtDate(e.createdAt)}</td><td>${esc({ analytics: "Data analysis", consultancy: "Consultancy", contact: "General", training: "Training" }[e.type] || e.type)}${e.details && e.details.service ? ` · ${esc(e.details.service)}` : ""}</td><td><span class="pill">${st[e.status] || e.status}</span></td></tr>`).join("")}${fw.map((f) => `<tr><td class="n">${fmtDate(f.createdAt)}</td><td>Paper survey fieldwork · ${esc(f.ref || "")}</td><td><span class="pill">${esc({ new: "Received", contacted: "We've been in touch", quoted: "Final quote sent", won: "Agreed", lost: "Closed" }[f.status] || f.status)}</span></td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">No enquiries yet. Ask us about <a href="#consultancy">consultancy</a>, <a href="#practices/data-intelligence">analysis</a> or <a href="#training">training</a>.</p>`}</section>`, profile: `<section class="card"><h2>Profile</h2>${API ? `<dl class="kv"><dt>Name</dt><dd>${esc(u.name || "—")}</dd><dt>Email</dt><dd>${esc(u.email)}</dd><dt>Sign-in</dt><dd>${u.google ? "Google" : "Email and password"}</dd><dt>Email</dt><dd>${unverified() ? `<span class="warn">Not confirmed</span> <button class="linkbtn" data-act="resendVerifyAcct">Send link again</button>` : "Confirmed"}</dd></dl><div><button class="btn small ghost" data-act="signout">Sign out</button></div>` : `<p class="muted">On claude.ai, Afrimetrica uses your Claude account.</p>`}</section>`, participant: `<section class="card"><h2>Participant profile</h2><p class="muted">${S.profile ? `${esc(S.profile.age)} · ${esc(S.profile.gender)} · ${esc(S.profile.country)} · ${esc(S.profile.occupation)}` : "Set up a short profile to take part in surveys."}</p><a class="btn small" href="#panel" style="align-self:flex-start">${S.profile ? "Studies and earnings" : "Set up profile"}</a></section>` };
+    const sec = { courses: `<section class="card"><div class="qmeta"><h2>My courses</h2><a class="btn small" href="#training">Browse courses</a></div>${myCourses()}`, surveys: `<section class="card"><div class="qmeta"><h2>My surveys</h2><a class="btn small" href="#studies">Open My surveys</a></div><p class="muted">${mine.length ? `${mine.length} survey${mine.length === 1 ? "" : "s"}: ${mine.filter((x) => x.status === "live").length} live, ${mine.filter((x) => x.status === "draft").length} draft.` : "You haven't created a survey yet."}</p><div class="row wrap"><a class="btn small primary" href="#create">Create a survey</a><a class="btn small" href="#panel">Take surveys</a></div></section>`, enquiries: `<section class="card"><h2>My enquiries</h2>${enq.length || fw.length ? `<div class="table-wrap" tabindex="0"><table><thead><tr><th>Date</th><th>About</th><th>Status</th></tr></thead><tbody>${enq.map((e) => `<tr><td class="n">${fmtDate(e.createdAt)}</td><td>${esc({ analytics: "Data analysis", consultancy: "Consultancy", contact: "General", training: "Training" }[e.type] || e.type)}${e.details && e.details.service ? ` · ${esc(e.details.service)}` : ""}</td><td><span class="pill">${st[e.status] || e.status}</span></td></tr>`).join("")}${fw.map((f) => `<tr><td class="n">${fmtDate(f.createdAt)}</td><td>Paper survey fieldwork · ${esc(f.ref || "")}</td><td><span class="pill">${esc({ new: "Received", contacted: "We've been in touch", quoted: "Final quote sent", won: "Agreed", lost: "Closed" }[f.status] || f.status)}</span></td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">No enquiries yet. Ask us about <a href="#consultancy">consultancy</a>, <a href="#practices/data-intelligence">analysis</a> or <a href="#training">training</a>.</p>`}</section>`, profile: `<section class="card"><h2>Profile</h2>${API ? `<dl class="kv"><dt>Name</dt><dd>${esc(u.name || "—")}</dd><dt>Email</dt><dd>${esc(u.email)}</dd><dt>Sign-in</dt><dd>${u.google ? "Google" : "Email and password"}</dd><dt>Email</dt><dd>${unverified() ? `<span class="warn">Not confirmed</span> <button class="linkbtn" data-act="resendVerifyAcct">Send link again</button>` : "Confirmed"}</dd></dl><div><button class="btn small ghost" data-act="signout">Sign out</button></div>` : `<p class="muted">On claude.ai, Rigelco Analytics uses your Claude account.</p>`}</section>`, participant: `<section class="card"><h2>Participant profile</h2><p class="muted">${S.profile ? `${esc(S.profile.age)} · ${esc(S.profile.gender)} · ${esc(S.profile.country)} · ${esc(S.profile.occupation)}` : "Set up a short profile to take part in surveys."}</p><a class="btn small" href="#panel" style="align-self:flex-start">${S.profile ? "Studies and earnings" : "Set up profile"}</a></section>` };
     // Your data: a copy of everything tied to the account, and permanent deletion (confirmed with the password,
     // or for Google-only accounts by typing the email address).
     if (API) sec.team = myTeamCard() + planCard(); else sec.team = "";
@@ -6288,7 +6288,7 @@ ${richSummary(st, rows)}`;
       ws.getCell(`E${r}`).numFmt = "#,##0";
     }
     wb.views = [{ activeTab: 0 }];
-    await xlSave(wb, "Afrimetrica-course-dates-template.xlsx");
+    await xlSave(wb, "Rigelco-course-dates-template.xlsx");
   }
   function importPanel() {
     const im = S.importRes;
@@ -6441,7 +6441,7 @@ ${richSummary(st, rows)}`;
   // Email notifications: where enquiries are sent, the last result, and a test send (Resend's error says why an email was refused).
   function mailHint(err) {
     const e = String(err || "").toLowerCase();
-    if (/not verified|verify a domain|domain is not|testing emails to your own/.test(e)) return "Resend is refusing the sending address. In Resend → Domains, add and verify afrimetrica.com, then in Render → Environment set EMAIL_FROM to an address on it, for example Afrimetrica <noreply@afrimetrica.com>.";
+    if (/not verified|verify a domain|domain is not|testing emails to your own/.test(e)) return "Resend is refusing the sending address. In Resend → Domains, add and verify afrimetrica.com, then in Render → Environment set EMAIL_FROM to an address on it, for example Rigelco Analytics <noreply@afrimetrica.com>.";
     if (/401|403|api key|unauthori[sz]ed|invalid_api/.test(e)) return "Resend didn't accept the API key. Create a new key in Resend → API Keys and paste it into RESEND_API_KEY in Render → Environment.";
     if (/429|rate|quota|limit/.test(e)) return "Resend's sending limit was reached. Check your plan and usage in Resend.";
     return "";
@@ -6726,8 +6726,8 @@ ${richSummary(st, rows)}`;
         const list = b.dataset.act === "calIcs" ? (S.schedule || []).filter((x) => x.id === b.dataset.id) : calRows(); if (!list.length) break;
         if (!DL) { toast("Downloads aren't available in this view."); break; }
         const one = b.dataset.act === "calIcs" ? schedCourse(list[0].courseId) : null;
-        const file = b.dataset.act === "calPdf" ? { filename: "Afrimetrica-training-calendar.pdf", data: new Blob([calendarPdf(list, calFilterText())], { type: "application/pdf" }) }
-          : { filename: one ? `Afrimetrica-${one.id}-${list[0].start}.ics` : "Afrimetrica-training-calendar.ics", data: new Blob([icsFor(list)], { type: "text/calendar;charset=utf-8" }) };
+        const file = b.dataset.act === "calPdf" ? { filename: "Rigelco-training-calendar.pdf", data: new Blob([calendarPdf(list, calFilterText())], { type: "application/pdf" }) }
+          : { filename: one ? `Rigelco-${one.id}-${list[0].start}.ics` : "Rigelco-training-calendar.ics", data: new Blob([icsFor(list)], { type: "text/calendar;charset=utf-8" }) };
         try { await DL.save(file); toast(b.dataset.act === "calPdf" ? "Calendar saved." : "Calendar file saved: open it to add the date" + (list.length > 1 ? "s" : "") + " to your calendar."); } catch (err) { if (!err || err.code !== "declined") toast("The file could not be saved here."); }
         break; }
       case "jump": { const el = document.getElementById(b.dataset.to); if (el) { el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); const h = el.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } } break; }
@@ -6861,8 +6861,8 @@ ${richSummary(st, rows)}`;
 
   function viewImport() {
     const im = S.imp;
-    const tips = `<section class="card"><h2>How it works</h2><ol class="steps"><li>Upload your questionnaire, or paste the text.</li><li>Afrimetrica Surveys finds each question, its answer options and the question type.</li><li>Check the preview, then open it in the study builder to set pay and audience.</li></ol>
-      <h3>For the best result</h3><ul class="steps"><li>Number your questions (1. 2. 3.) or end them with a question mark.</li><li>Put each answer option on its own line, or as a bullet or a), b), c).</li><li>Write "select all that apply" for checkbox questions.</li><li>Excel: one question per row. A file downloaded from Afrimetrica (the Questions sheet) comes back exactly, with types and options.</li><li>Scanned PDFs (photos of paper) have no text to read. Use the Word file instead.</li></ul></section>`;
+    const tips = `<section class="card"><h2>How it works</h2><ol class="steps"><li>Upload your questionnaire, or paste the text.</li><li>Rigelco Surveys finds each question, its answer options and the question type.</li><li>Check the preview, then open it in the study builder to set pay and audience.</li></ol>
+      <h3>For the best result</h3><ul class="steps"><li>Number your questions (1. 2. 3.) or end them with a question mark.</li><li>Put each answer option on its own line, or as a bullet or a), b), c).</li><li>Write "select all that apply" for checkbox questions.</li><li>Excel: one question per row. A file downloaded from Rigelco Analytics (the Questions sheet) comes back exactly, with types and options.</li><li>Scanned PDFs (photos of paper) have no text to read. Use the Word file instead.</li></ul></section>`;
     let body = "";
     if (im.status === "reading") body = `<div class="status"><span class="spin" aria-hidden="true"></span><span>Reading ${esc(im.file)}…</span></div>`;
     else if (im.status === "ai") body = `<div class="status"><span class="spin" aria-hidden="true"></span><span>Claude is reading ${esc(im.file)}. This can take up to a minute.</span><button class="btn small" data-act="impStop">Stop</button></div>`;
@@ -6878,12 +6878,12 @@ ${richSummary(st, rows)}`;
       <details><summary>Or paste the questions as text</summary>
         <div class="stack" style="margin-top:10px"><label for="impText" class="sr-only">Paste your questions as text</label><textarea id="impText" rows="8" placeholder="1. How often do you shop online?&#10;a) Daily&#10;b) Weekly&#10;c) Monthly&#10;&#10;2. What would make you shop online more?"></textarea><div><button class="btn" data-act="impPaste">Read pasted text</button></div></div>
       </details>`;
-    return `<div class="page-head"><div><span class="eyebrow">Upload survey</span><h1>Turn a Word, PDF or Excel file into a live survey</h1><p class="muted" style="max-width:62ch">No retyping. Upload the questionnaire you already have and Afrimetrica Surveys builds the survey for you. Your file is read in your browser and is not stored.</p></div></div>
+    return `<div class="page-head"><div><span class="eyebrow">Upload survey</span><h1>Turn a Word, PDF or Excel file into a live survey</h1><p class="muted" style="max-width:62ch">No retyping. Upload the questionnaire you already have and Rigelco Surveys builds the survey for you. Your file is read in your browser and is not stored.</p></div></div>
       <div class="import-grid"><div class="stack">${im.status === "ready" ? body : upload + body}</div><aside class="stack">${tips}</aside></div>`;
   }
   function importPreview(im) {
     const n = im.questions.length;
-    const head = `<div class="qmeta"><div><span class="eyebrow">${im.method === "ai" ? "Read by Claude" : im.method === "excel" ? "Imported from an Afrimetrica Excel file" : "Read automatically"}</span><h2>Found ${n} question${n === 1 ? "" : "s"} in ${esc(im.file)}</h2></div></div>`;
+    const head = `<div class="qmeta"><div><span class="eyebrow">${im.method === "ai" ? "Read by Claude" : im.method === "excel" ? "Imported from an Rigelco Analytics Excel file" : "Read automatically"}</span><h2>Found ${n} question${n === 1 ? "" : "s"} in ${esc(im.file)}</h2></div></div>`;
     const actions = `<div class="row wrap">${n ? `<button class="btn primary" data-act="impOpen">Open in study builder</button>` : ""}${SAMPLE && im.method !== "ai" ? `<button class="btn" data-act="impAI">Read again with AI</button>` : ""}<button class="btn ghost" data-act="impReset">Upload a different file</button></div>`;
     if (!n) return `<section class="card">${head}<p class="muted">No questions were recognised. Check that the questions are numbered or end with a question mark${SAMPLE ? ", or let Claude read the file" : ""}.</p>${actions}</section>`;
     return `<section class="card">${head}
@@ -7499,7 +7499,7 @@ ${im.text.slice(0, 60000)}
     const c = window.claude;
     if (!c || typeof c.use !== "function") {
       if (/^https?:$/.test(location.protocol)) {
-        // Pages from Afrimetrica's own server carry a marker: there, a failed first request means a bad connection, so
+        // Pages from Rigelco Analytics' own server carry a marker: there, a failed first request means a bad connection, so
         // we retry and then say so, instead of switching to the in-browser demo.
         const own = !!document.querySelector('meta[name="afrimetrica-server"]');
         for (const wait of own ? [0, 1500, 4000] : [0]) {

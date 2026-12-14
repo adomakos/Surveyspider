@@ -39,7 +39,7 @@ process.env.GOOGLE_TOKEN_URL = `http://127.0.0.1:${fakeGoogle.address().port}/to
 delete process.env.ANTHROPIC_API_KEY;
 process.env.RESEND_API_KEY = "test-resend-key";
 process.env.RESEND_API_URL = `http://127.0.0.1:${fakeResend.address().port}/emails`;
-process.env.EMAIL_FROM = "Afrimetrica <hello@afrimetrica.test>";
+process.env.EMAIL_FROM = "Rigelco Analytics <hello@afrimetrica.test>";
 process.env.PUBLIC_URL = "https://surveyspider.test";
 process.env.LINK_MIN_SECONDS = "1";
 process.env.LINK_RESPONSES_PER_IP_SURVEY_HOUR = "15";
@@ -69,7 +69,7 @@ async function confirmLatest(addr) { await wait(150); return (await browser("z")
 const study = { id: "s1", title: "Test survey", status: "live", target: 2, reward: 1, minutes: 5, questions: [{ id: "q1", type: "single", text: "Pick", options: ["A", "B"], required: true }], screen: { minAge: 18, maxAge: 99, countries: [], occupations: [] } };
 
 const A = browser("a"), B = browser("b"), C = browser("c");
-const page = await fetch(base + "/"); check("home page is served", page.status === 200 && (await page.text()).includes("Afrimetrica"));
+const page = await fetch(base + "/"); check("home page is served", page.status === 200 && (await page.text()).includes("Rigelco Analytics"));
 const homeHtml = await (await fetch(base + "/")).text();
 check("the Google ownership code is in the page (pasted whole tag is accepted)", homeHtml.includes('<meta name="google-site-verification" content="abcDEF123_-xyz456">'));
 const robots = await fetch(base + "/robots.txt"), robotsText = await robots.text();
@@ -84,7 +84,7 @@ check("sitemap.xml lists every public page at its real address", sitemap.status 
 check("the Bing ownership code is in the page", homeHtml.includes('<meta name="msvalidate.01" content="ABCDEF0123456789ABCDEF0123456789">'));
 check("the home page has its canonical address, social preview and organisation details", homeHtml.includes('<link rel="canonical" href="https://surveyspider.test/">') && homeHtml.includes('property="og:image" content="https://surveyspider.test/social.jpg"') && /"@type":"Organization"/.test(homeHtml));
 const aboutPage = await fetch(base + "/about"), aboutHtml = await aboutPage.text();
-check("public pages have real addresses with their own title and description", aboutPage.status === 200 && /<title>An independent, Africa-focused professional services firm \| Afrimetrica<\/title>/.test(aboutHtml) && aboutHtml.includes('<link rel="canonical" href="https://surveyspider.test/about">') && !aboutHtml.includes(`<meta name="description" content="Data, research and executive training, survey tools`));
+check("public pages have real addresses with their own title and description", aboutPage.status === 200 && /<title>An independent, Africa-focused professional services firm \| Rigelco Analytics<\/title>/.test(aboutHtml) && aboutHtml.includes('<link rel="canonical" href="https://surveyspider.test/about">') && !aboutHtml.includes(`<meta name="description" content="Data, research and executive training, survey tools`));
 const coursePath = smText.match(/<loc>https:\/\/surveyspider\.test(\/training\/courses\/[a-z0-9-]+)<\/loc>/)[1];
 const courseHtml = await (await fetch(base + coursePath)).text();
 check("course pages describe the course for search engines", /"@type":"Course"/.test(courseHtml) && /"provider":\{"@type":"Organization"/.test(courseHtml));
@@ -99,7 +99,7 @@ check("pages without real content yet are left out of the sitemap", !/case-studi
   check("pages load their script and styles as long-cached files, not inline", !!js && !!css && jr.status === 200 && /immutable/.test(jr.headers.get("cache-control")) && /javascript/.test(jr.headers.get("content-type")) && cr.status === 200 && /text\/css/.test(cr.headers.get("content-type")) && h1.length < 60000 && !/<script>/.test(h1));
   check("an unchanged page answers 304 to a browser that has it", (await fetch(base + "/about", { headers: { "If-None-Match": r1.headers.get("etag") } })).status === 304 && !!r1.headers.get("etag"));
   check("unknown asset names are not served", (await fetch(base + "/app.0000000000000000.js")).status === 404);
-  check("pages say they come from Afrimetrica's own server (no demo mode on a bad connection)", h1.includes('<meta name="afrimetrica-server" content="1">'));
+  check("pages say they come from Rigelco Analytics' own server (no demo mode on a bad connection)", h1.includes('<meta name="afrimetrica-server" content="1">'));
   check("menu and footer links are in the HTML for browsers without JavaScript", /<nav class="tabs" id="tabs" aria-label="Main"><a href="\/about">About Us<\/a>/.test(h1) && /<footer class="gutter" id="foot"><div class="foot-inner">/.test(h1));
 }
 check("descriptions are kept to search-result length", [homeHtml, aboutHtml, courseHtml].every((h) => (h.match(/<meta name="description" content="([^"]*)"/) || [, "x".repeat(999)])[1].length <= 170));
@@ -115,10 +115,10 @@ for (const id of ["data-intelligence", "research-evaluation", "strategy-advisory
   const r = await fetch(base + "/practices/" + id), h = await r.text();
   check(`practice page /practices/${id} is served, listed and canonical`, r.status === 200 && h.includes(`<link rel="canonical" href="https://surveyspider.test/practices/${id}">`) && smText.includes(`<loc>https://surveyspider.test/practices/${id}</loc>`));
 }
-check("the home page uses the new positioning", /<title>Afrimetrica — Data, Research, Advisory and Executive Education<\/title>/.test(homeHtml) && homeHtml.includes('<meta name="description" content="Research and evaluation, data analysis, strategy advice and executive education for governments, development partners, universities, NGOs and companies.'));
+check("the home page uses the new positioning", /<title>Rigelco Analytics — Data, Research, Advisory and Executive Education<\/title>/.test(homeHtml) && homeHtml.includes('<meta name="description" content="Research and evaluation, data analysis, strategy advice and executive education for governments, development partners, universities, NGOs and companies.'));
 const pageSrc = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
 check("the main menu has What We Do, Executive Education and Insights", pageSrc.includes('["practices", "What We Do"], ["training", "Executive Education"]') && pageSrc.includes('["resources", "Insights"]'));
-check("old unit names are gone from the pages", !/Afrimetrica (Consulting|Analytics|Academy)|Knowledge Hub/.test(pageSrc));
+check("old unit names are gone from the pages", !/Rigelco Analytics (Consulting|Analytics|Academy)|Knowledge Hub/.test(pageSrc));
 check("the approach page under Research & Advisory points to About", (await (await fetch(base + "/consultancy/approach")).text()).includes('<link rel="canonical" href="https://surveyspider.test/about/approach">'));
 check("the certificates page under About points search engines to the Executive Education one", (await (await fetch(base + "/about/certificates")).text()).includes('<link rel="canonical" href="https://surveyspider.test/training/certificates">') && !smText.includes("<loc>https://surveyspider.test/about/certificates</loc>"));
 for (const [from, to] of [["/analytics", "/practices/data-intelligence"], ["/analytics/", "/practices/data-intelligence"], ["/resources/articles", "/resources"], ["/resources/case-studies", "/resources"], ["/resources/videos", "/resources"], ["/about/mission", "/about"], ["/about/vision", "/about"], ["/about/organisation", "/about"], ["/resources/testimonials", "/resources"], ["/analytics/service/mel", "/consultancy/service/mel"], ["/consultancy/service/evaluations", "/consultancy/service/mel"], ["/practices/executive-education", "/training"], ["/practices/digital-solutions", "/surveys"]]) {
@@ -284,7 +284,7 @@ const Boss = browser("d"); await Boss.call("POST", "/api/auth/signup", { email: 
 check("administrators can see that enquiry emails are switched on", (await Boss.call("GET", "/api/me")).json.notify === true);
 {
   const mt = await Boss.call("POST", "/api/mailtest", {}), sentTo = mt.json && mt.json.results ? mt.json.results.map((r) => r.ok && r.to).filter(Boolean) : [];
-  check("administrators can send a test email to every address that gets enquiry notifications", mt.status === 200 && sentTo.includes("boss@example.com") && sentTo.includes("info@afrimetrica.com") && emails.some((e) => e.to[0] === "boss@example.com" && /Test email from the Afrimetrica website/.test(e.subject)));
+  check("administrators can send a test email to every address that gets enquiry notifications", mt.status === 200 && sentTo.includes("boss@example.com") && sentTo.includes("info@afrimetrica.com") && emails.some((e) => e.to[0] === "boss@example.com" && /Test email from the Rigelco Analytics website/.test(e.subject)));
   const me1 = (await Boss.call("GET", "/api/me")).json.mail;
   check("administrators see where notifications go, the sending address and the last successful send", me1 && me1.configured === true && me1.to.includes("boss@example.com") && /onboarding@resend\.dev|@/.test(me1.from) && me1.lastOkAt > 0 && !(me1.lastErrorAt > me1.lastOkAt));
   check("nobody else can send a test email or see the email status", (await browser("7").call("POST", "/api/mailtest", {})).status === 403 && (await browser("7").call("GET", "/api/me")).json.mail === undefined);
@@ -296,7 +296,7 @@ check("administrators can see that enquiry emails are switched on", (await Boss.
 check("other people don't see the email notification setting", (await A.call("GET", "/api/me")).json.notify === undefined);
 check("emails in ADMIN_EMAILS are owners automatically", (await Boss.call("GET", "/api/me")).json.isAdmin === true && (await Boss.call("PATCH", "/api/fieldwork/fw1", { status: "won" })).status === 200);
 
-// --- Afrimetrica Academy: courses and registrations ---
+// --- Rigelco Analytics Academy: courses and registrations ---
 const course = { id: "c1", title: "Questionnaire Design", status: "draft", level: "Introductory", format: "Online", duration: "2 days", summary: "Write better questions.", description: "Long text.", outcomes: ["One", "Two"], audience: "Everyone", certificate: true,
   sessions: [{ id: "cs1", start: "2099-03-01", end: "2099-03-02", location: "Accra", seats: 1, fee: 150, currency: "GHS" }, { id: "cs2", start: "2099-04-01", location: "Zoom", seats: 0, fee: 0, currency: "USD" }] };
 check("only administrators can create courses", (await A.call("PUT", "/api/courses/c1", course)).status === 403);
@@ -388,7 +388,7 @@ check("contact details are public and unsafe links are dropped", st1.email === "
   const pub = await anon(1, "GET", "/api/public/s9");
   check("an open link shows the survey's questions but not its owner or settings", pub.status === 200 && pub.json.survey.title === "Link <survey>" && pub.json.survey.questions.length === 2 && !JSON.stringify(pub.json).includes(meA.uid) && pub.json.survey.reward === undefined && pub.json.done === false);
   const sp = await fetch(base + "/s/s9"), spHtml = await sp.text();
-  check("the link's page opens, isn't indexed, and previews the survey's title safely", sp.status === 200 && /noindex/.test(sp.headers.get("x-robots-tag") || "") && spHtml.includes("<title>Link &lt;survey&gt; | Afrimetrica Surveys</title>") && !spHtml.includes("Link <survey>"));
+  check("the link's page opens, isn't indexed, and previews the survey's title safely", sp.status === 200 && /noindex/.test(sp.headers.get("x-robots-tag") || "") && spHtml.includes("<title>Link &lt;survey&gt; | Rigelco Surveys</title>") && !spHtml.includes("Link <survey>"));
   check("an unknown survey link is not found", (await anon(1, "GET", "/api/public/nope")).status === 404 && (await fetch(base + "/s/nope")).status === 404);
   // Each respondent's page gets a signed form token when it opens; answers must come back with it, after a moment.
   const T = {}; for (const n of [1, 2, 4, 5, 6]) T[n] = (await anon(n, "GET", "/api/public/s9")).json.t;
@@ -452,7 +452,7 @@ await wait(200);
 const mail = emails[emails.length - 1];
 const link = mail && (mail.text.match(/https:\/\/\S+/) || [])[0];
 const token = link && new URL(link).searchParams.get("reset");
-check("reset email goes to the account, from the configured sender", mail && mail.to[0] === "rita@example.com" && mail.from === "Afrimetrica <hello@afrimetrica.test>" && /Reset your Afrimetrica password/.test(mail.subject));
+check("reset email goes to the account, from the configured sender", mail && mail.to[0] === "rita@example.com" && mail.from === "Rigelco Analytics <hello@afrimetrica.test>" && /Reset your Rigelco Analytics password/.test(mail.subject));
 check("reset link points at the real site, never the request's Host", link && link.startsWith("https://surveyspider.test/?reset=") && /#signin$/.test(link) && mail.html.includes("Hi Rita"));
 check("forged Host headers can't redirect the link", (await C.call("POST", "/api/auth/forgot", { email: "rita@example.com" }, { "X-Forwarded-Host": "evil.example" })).status === 200 && (await wait(200), emails[emails.length - 1].text.includes("https://surveyspider.test/")));
 const fresh = new URL(emails[emails.length - 1].text.match(/https:\/\/\S+/)[0]).searchParams.get("reset");
@@ -493,7 +493,7 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
   check("no 'prototype' wording reaches visitors", !/in this prototype/i.test(page));
   check("the admin sign-in doesn't name the host or its settings", !/Render dashboard|Environment → ADMIN_CODE/.test(page));
   const help = await fetch(base + "/surveys/help");
-  check("the survey help page opens and is listed for search engines", help.status === 200 && (await help.text()).includes("<title>Help and answers | Afrimetrica</title>"));
+  check("the survey help page opens and is listed for search engines", help.status === 200 && (await help.text()).includes("<title>Help and answers | Rigelco Analytics</title>"));
   const srv = readFileSync(new URL("../server.mjs", import.meta.url), "utf8");
   check("the help page's figures match the code (5,000 link responses, groups under 3 hidden, up to 60 AI questions)",
     /const LINK_CAP = 5000;/.test(srv) && page.includes("up to 5,000 responses per survey") && /const MIN_GROUP = 3;/.test(page) && page.includes("fewer than 3 people") && page.includes('[60, "About 60 questions"]'));
@@ -648,16 +648,16 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
   check("FQA-04: the learner gets a confirmation of their course registration", reg.status === 200 && !!lm && /2099-03-01 to 2099-03-02, Accra/.test(lm.text));
   // FQA-09: admin courses have their own address
   const bk = await fetch(base0 + "/training/booking/cq1");
-  check("FQA-09: a published course added in the admin area has its own address", bk.status === 200 && (await bk.text()).includes("<title>QA Course | Afrimetrica Executive Education</title>"));
+  check("FQA-09: a published course added in the admin area has its own address", bk.status === 200 && (await bk.text()).includes("<title>QA Course | Rigelco Executive Education</title>"));
   check("FQA-09: an unknown or unpublished course address is not found", (await fetch(base0 + "/training/booking/nope")).status === 404);
   // FQA-05: mailing list
   const MA = browser("77".repeat(24));
-  const ms = await MA.call("PUT", "/api/enquiries/mq1", { type: "mailing", contact: { name: "Mia", email: "mia@example.com" }, message: "Please add me to the Afrimetrica mailing list." });
+  const ms = await MA.call("PUT", "/api/enquiries/mq1", { type: "mailing", contact: { name: "Mia", email: "mia@example.com" }, message: "Please add me to the Rigelco Analytics mailing list." });
   await wait(200);
   const mm = lastMail("mia@example.com", /mailing list/);
   const ulink = mm && mm.text.match(/https?:\/\/\S*unsubscribe\S*/);
   check("FQA-05: mailing-list sign-ups are stored as subscriptions with consent time", ms.status === 200 && _store().enquiries.mq1.type === "mailing" && _store().enquiries.mq1.status === "subscribed" && !!_store().enquiries.mq1.consentAt);
-  check("FQA-05: the confirmation says you've joined and how to leave", !!mm && /joining the Afrimetrica mailing list/.test(mm.text) && !!ulink && !/two working days/.test(mm.text));
+  check("FQA-05: the confirmation says you've joined and how to leave", !!mm && /joining the Rigelco Analytics mailing list/.test(mm.text) && !!ulink && !/two working days/.test(mm.text));
   const u = new URL(ulink[0]);
   check("FQA-05: a tampered unsubscribe link does nothing", (await fetch(base0 + "/unsubscribe?id=mq1&t=000000000000000000000000")).status === 400 && _store().enquiries.mq1.status === "subscribed");
   check("FQA-05: the unsubscribe link takes you off the list", (await fetch(base0 + u.pathname + u.search)).status === 200 && _store().enquiries.mq1.status === "unsubscribed");
@@ -737,7 +737,7 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
     await Boss.call("PUT", "/api/schedule/av2", { ...good, courseId: "fi-budgeting", start: iso(50), end: iso(54) });
     const av = await get("/training/finance-investment-and-banking/accra");
     check("with three upcoming dates the page exists, with its own title, description and breadcrumbs, and is in the sitemap",
-      av.status === 200 && av.html.includes("<title>Finance, Investment and Banking courses in Accra | Afrimetrica</title>") && /<meta name="description" content="3 scheduled dates for Finance, Investment and Banking courses in Accra, Ghana, from /.test(av.html)
+      av.status === 200 && av.html.includes("<title>Finance, Investment and Banking courses in Accra | Rigelco Analytics</title>") && /<meta name="description" content="3 scheduled dates for Finance, Investment and Banking courses in Accra, Ghana, from /.test(av.html)
       && av.html.includes('"name":"Finance, Investment and Banking","item":"https://surveyspider.test/training/finance-investment-and-banking"') && (await (await fetch(base + "/sitemaps/categories.xml")).text()).includes("<loc>https://surveyspider.test/training/finance-investment-and-banking/accra</loc>"));
     check("other venues, unknown areas and live online stay absent until they have three dates", (await get("/training/finance-investment-and-banking/nairobi")).status === 404 && (await get("/training/no-such-area/accra")).status === 404 && (await get("/training/finance-investment-and-banking/online")).status === 404);
     for (const id of ["av1", "av2"]) await Boss.call("DELETE", "/api/schedule/" + id);
@@ -890,13 +890,13 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
     await Boss.call("PUT", "/api/schedule/u1", { ...good, start: iso(33), end: iso(37) });
     const ch = await (await fetch(base + FI)).text();
     check("course pages: title template, the next date in the description, and breadcrumbs for search engines that match the visible trail",
-      ch.includes("<title>Credit Analysis Techniques for the Banking Industry | 5-day course | Afrimetrica</title>") && /<meta name="description" content="Next date: [0-9]{1,2} [A-Z][a-z]{2} [0-9]{4}, Accra\. /.test(ch)
+      ch.includes("<title>Credit Analysis Techniques for the Banking Industry | 5-day course | Rigelco Analytics</title>") && /<meta name="description" content="Next date: [0-9]{1,2} [A-Z][a-z]{2} [0-9]{4}, Accra\. /.test(ch)
       && ch.includes(`{"@type":"ListItem","position":2,"name":"Training","item":"https://surveyspider.test/training"}`) && ch.includes(`"name":"Finance, Investment and Banking","item":"https://surveyspider.test${FA}"}`) && ch.includes(`"position":5,"name":"Credit Analysis Techniques for the Banking Industry"`));
     const smc = await (await fetch(base + "/sitemaps/courses.xml")).text();
     check("the courses sitemap marks when a course's dates last changed", new RegExp(`<loc>https://surveyspider.test${FI}</loc><lastmod>\\d{4}-\\d{2}-\\d{2}</lastmod>`).test(smc));
     await Boss.call("DELETE", "/api/schedule/u1");
     const titled = pages.filter((x) => /^\/training\//.test(x.path) && x.key);
-    check("every training page has a title from its page-type template and a description", titled.every((x) => / \| Afrimetrica( Executive Education)?$/.test(x.title) && (x.description || "").length > 40));
+    check("every training page has a title from its page-type template and a description", titled.every((x) => / \| Rigelco (Analytics|Executive Education)$/.test(x.title) && (x.description || "").length > 40));
     check("the training mega-menu lists each subject area with its subjects, plus the ways to learn", src.includes('<div class="tr-mega">') && src.includes('<a class="tr-mega-h" href="#training/${areaSlug(g)}">') && src.includes('href="#training/${subjectPub(k)}"') && src.includes('<li><a href="#training/in-house-training">In-house training</a></li>'));
   }
   { // final QA: confirmation emails for the training forms (through the fake email server)
@@ -935,7 +935,7 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
       venues: ["Accra, Ghana", "Kumasi, Ghana", "Nairobi, Kenya", "London, United Kingdom", "Singapore"], tz: ["Africa/Accra", "Africa/Lagos", "Africa/Johannesburg", "Africa/Nairobi", "Europe/London", "UTC"],
       existing: [{ courseId: "fi-credit", start: "2027-03-01", format: "classroom", city: "Accra", status: "open" }], today: "2026-12-02" };
     const H = ["Course", "Start date", "End date (optional)", "Venue (city, or Online)", "Fee in US dollars (blank = on request)", "Seats (optional)", "Status", "Starts at (optional)", "Finishes at (optional)", "Time zone (online dates only)", "Notes (optional)"];
-    const res = parseScheduleRows([["Afrimetrica"], H,
+    const res = parseScheduleRows([["Rigelco Analytics"], H,
       ["credit analysis techniques for the banking industry", new Date(Date.UTC(2027, 1, 8)), "", "Accra", "US$2,650", "20", "Guaranteed", "9:00", "4:30pm", "", "Hotel to be confirmed"],
       ["Leading Through Resilience and Agility", 46454, "", "online", "1,950", "", "", 0.375, 0.6875, "Nairobi", ""],
       ["fi-credit", "15/03/2027", "19/03/2027", "Nairobi, Kenya", "", "", "open", "", "", "", ""],
@@ -962,7 +962,7 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
     const sector = pages.find((x) => x.key === "area/sector"); const ids = sector.courses.slice(0, 3);
     for (const [i, id] of ids.entries()) await Boss.call("PUT", "/api/schedule/st" + i, { ...good, courseId: id, start: iso(60 + i * 7), end: iso(62 + i * 7) });
     const h = await (await fetch(base + sector.path + "/accra")).text();
-    check("a subject area whose name ends in 'Courses' doesn't say 'courses' twice", h.includes("<title>Sector-Specific courses in Accra | Afrimetrica</title>") && !/Courses courses/.test(h));
+    check("a subject area whose name ends in 'Courses' doesn't say 'courses' twice", h.includes("<title>Sector-Specific courses in Accra | Rigelco Analytics</title>") && !/Courses courses/.test(h));
     for (const i of [0, 1, 2]) await Boss.call("DELETE", "/api/schedule/st" + i);
     check("subject area × city pages clear the 'not found' message once the dates load", src.includes("const r = trAreaVenue(arg, arg2); if (r) { notFound = false; return r; } notFound = true;"));
     check("the account menu's links are readable (dark text on the white menu)", /\.acct-pop a\.btn, \.acct-pop a\.btn\.ghost \{ color: var\(--ink\)/.test(src));

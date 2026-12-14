@@ -1,6 +1,6 @@
-# Afrimetrica — working notes for Claude
+# Rigelco Analytics (formerly Afrimetrica) — working notes for Claude
 
-Afrimetrica (Centre for Research Methods and Analytics, operated by Regelco International Ltd, Ghana) runs training (Academy), survey software (Surveys), data analysis (Analytics), consultancy (Consulting) and a Knowledge Hub.
+Rigelco Analytics (formerly Afrimetrica; Centre for Research Methods and Analytics, operated by Regelco International Ltd, Ghana) runs training (Academy), survey software (Surveys), data analysis (Analytics), consultancy (Consulting) and a Knowledge Hub.
 
 ## Current phase
 Phase 1: a single Node.js service (`server.mjs`) plus a single-page front end (`public/index.html`), deployed on Render (service name `surveyspider`, auto-deploys from `main`). Phase 2 (Next.js, TypeScript, PostgreSQL, Prisma) is planned in `docs/phase-2-prompts.md`. Do not start Phase 2 unless asked.
@@ -14,7 +14,7 @@ Phase 1: a single Node.js service (`server.mjs`) plus a single-page front end (`
 - No secrets in the repo. API keys go in Render → Environment only.
 - Never claim courses are accredited: certificates are "certificates of completion".
 - Do not deploy with real respondent data until the privacy and security checks in `docs/security.md` are done.
-- The brand is not legally cleared. `www.afrimetrica.com` points to the Render service (afrimetrica.com forwards to it), and `PUBLIC_URL` is set to it in `render.yaml`; it turns on a site-wide redirect, so only change it to an address that already reaches Render.
+- Brand: Rigelco Analytics (renamed from Afrimetrica in December 2026 because another firm uses that name); products are "Rigelco Surveys" and "Rigelco Executive Education". The site still lives at afrimetrica.com and info@afrimetrica.com until the new domain is bought; the LinkedIn address is unchanged. The new name is not yet legally cleared either. `www.afrimetrica.com` points to the Render service (afrimetrica.com forwards to it), and `PUBLIC_URL` is set to it in `render.yaml`; it turns on a site-wide redirect, so only change it to an address that already reaches Render.
 
 ## Layout
 - `public/index.html`: hash-routed SPA. `TOPNAV`, `SURVEY_NAV`, `ROUTES` define navigation. Three storage backends behind `backend.*`: own server (`API`), claude.ai artifact database (`DB`), demo (`localStorage`).

@@ -1,19 +1,19 @@
 [
  {
   "path": "/",
-  "title": "Afrimetrica — Data, Research, Advisory and Executive Education",
+  "title": "Rigelco Analytics — Data, Research, Advisory and Executive Education",
   "description": "Research and evaluation, data analysis, strategy advice and executive education for governments, development partners, universities, NGOs and companies.",
   "h1": "Evidence, analysis and skills for better decisions in Africa."
  },
  {
   "path": "/about",
-  "title": "An independent, Africa-focused professional services firm | Afrimetrica",
-  "description": "Afrimetrica is an independent, multidisciplinary professional services firm specialising in data intelligence, research, strategic advisory and executive education, supported by digital solutions.",
+  "title": "An independent, Africa-focused professional services firm | Rigelco Analytics",
+  "description": "Rigelco Analytics is an independent, multidisciplinary professional services firm specialising in data intelligence, research, strategic advisory and executive education, supported by digital solutions.",
   "h1": "An independent, Africa-focused professional services firm"
  },
  {
   "path": "/about/approach",
-  "title": "Independent, rigorous and practical | Afrimetrica",
+  "title": "Independent, rigorous and practical | Rigelco Analytics",
   "description": "Every assignment follows the same disciplined path, adapted to your questions, budget and context.",
   "h1": "Independent, rigorous and practical",
   "crumbs": [
@@ -25,8 +25,8 @@
  },
  {
   "path": "/about/certificates",
-  "title": "Certificates of completion | Afrimetrica",
-  "description": "Certificates of completion: Afrimetrica Executive Education issues certificates of completion. They confirm that a delegate attended and completed a course, and show the course title, its length, the dates and the venue (or \"live online\").",
+  "title": "Certificates of completion | Rigelco Analytics",
+  "description": "Certificates of completion: Rigelco Executive Education issues certificates of completion. They confirm that a delegate attended and completed a course, and show the course title, its length, the dates and the venue (or \"live online\").",
   "h1": "Certificates of completion",
   "crumbs": [
    [
@@ -38,8 +38,8 @@
  },
  {
   "path": "/about/team",
-  "title": "Our people | Afrimetrica",
-  "description": "The specialists who deliver Afrimetrica's research, analysis, advice and teaching, supported by an expert network of specialists and field staff across Africa.",
+  "title": "Our people | Rigelco Analytics",
+  "description": "The specialists who deliver Rigelco Analytics' research, analysis, advice and teaching, supported by an expert network of specialists and field staff across Africa.",
   "h1": "Our people",
   "crumbs": [
    [
@@ -50,7 +50,7 @@
  },
  {
   "path": "/analytics/data-security",
-  "title": "How we protect your data | Afrimetrica",
+  "title": "How we protect your data | Rigelco Analytics",
   "description": "Your data stays yours. We handle it carefully and in line with data protection law, including Ghana's Data Protection Act, 2012 (Act 843).",
   "h1": "How we protect your data",
   "crumbs": [
@@ -66,7 +66,7 @@
  },
  {
   "path": "/analytics/how-we-work",
-  "title": "From your questions to clear answers | Afrimetrica",
+  "title": "From your questions to clear answers | Rigelco Analytics",
   "description": "From your questions to clear answers: A fixed-price project for a specific question or report.",
   "h1": "From your questions to clear answers",
   "crumbs": [
@@ -82,7 +82,7 @@
  },
  {
   "path": "/analytics/request",
-  "title": "Tell us about your data | Afrimetrica",
+  "title": "Tell us about your data | Rigelco Analytics",
   "description": "Describe your data and what you need to know. We'll reply with an approach, a timeline and a quote. Please don't attach or paste the data itself yet.",
   "h1": "Tell us about your data",
   "crumbs": [
@@ -98,7 +98,7 @@
  },
  {
   "path": "/analytics/sector/agriculture",
-  "title": "Data analysis for agriculture and food security | Afrimetrica",
+  "title": "Data analysis for agriculture and food security | Rigelco Analytics",
   "description": "Evidence on production, markets and household welfare.",
   "h1": "Data analysis for agriculture and food security",
   "crumbs": [
@@ -114,7 +114,7 @@
  },
  {
   "path": "/analytics/sector/consumer",
-  "title": "Data analysis for retail, consumer goods and telecoms | Afrimetrica",
+  "title": "Data analysis for retail, consumer goods and telecoms | Rigelco Analytics",
   "description": "Customer and market insight to grow sales and loyalty.",
   "h1": "Data analysis for retail, consumer goods and telecoms",
   "crumbs": [
@@ -130,7 +130,7 @@
  },
  {
   "path": "/analytics/sector/education",
-  "title": "Data analysis for education | Afrimetrica",
+  "title": "Data analysis for education | Rigelco Analytics",
   "description": "Evidence on learning, access and school performance.",
   "h1": "Data analysis for education",
   "crumbs": [
@@ -146,7 +146,7 @@
  },
  {
   "path": "/analytics/sector/energy",
-  "title": "Data analysis for energy and utilities | Afrimetrica",
+  "title": "Data analysis for energy and utilities | Rigelco Analytics",
   "description": "Data for planning, operations and customers.",
   "h1": "Data analysis for energy and utilities",
   "crumbs": [
@@ -162,7 +162,7 @@
  },
  {
   "path": "/analytics/sector/finance",
-  "title": "Data analysis for banking and financial services | Afrimetrica",
+  "title": "Data analysis for banking and financial services | Rigelco Analytics",
   "description": "Analytics for customers, risk and growth.",
   "h1": "Data analysis for banking and financial services",
   "crumbs": [
@@ -178,7 +178,7 @@
  },
  {
   "path": "/analytics/sector/government",
-  "title": "Data analysis for government and the public sector | Afrimetrica",
+  "title": "Data analysis for government and the public sector | Rigelco Analytics",
   "description": "Evidence for policy, planning and public services.",
   "h1": "Data analysis for government and the public sector",
   "crumbs": [
@@ -194,7 +194,7 @@
  },
  {
   "path": "/analytics/sector/health",
-  "title": "Data analysis for health | Afrimetrica",
+  "title": "Data analysis for health | Rigelco Analytics",
   "description": "Data for better health services and programmes.",
   "h1": "Data analysis for health",
   "crumbs": [
@@ -210,7 +210,7 @@
  },
  {
   "path": "/analytics/sector/ngos",
-  "title": "Data analysis for NGOs and development partners | Afrimetrica",
+  "title": "Data analysis for NGOs and development partners | Rigelco Analytics",
   "description": "Analysis that shows results to funders and helps programmes improve.",
   "h1": "Data analysis for NGOs and development partners",
   "crumbs": [
@@ -226,7 +226,7 @@
  },
  {
   "path": "/analytics/service/dashboards",
-  "title": "Dashboards and business intelligence | Afrimetrica",
+  "title": "Dashboards and business intelligence | Rigelco Analytics",
   "description": "Interactive dashboards that keep leaders and teams up to date with the numbers that matter.",
   "h1": "Dashboards and business intelligence",
   "crumbs": [
@@ -242,7 +242,7 @@
  },
  {
   "path": "/analytics/service/data",
-  "title": "Data management and cleaning | Afrimetrica",
+  "title": "Data management and cleaning | Rigelco Analytics",
   "description": "Make messy data analysis-ready: entry, cleaning, coding, merging and documentation.",
   "h1": "Data management and cleaning",
   "crumbs": [
@@ -258,7 +258,7 @@
  },
  {
   "path": "/analytics/service/market",
-  "title": "Market and customer analytics | Afrimetrica",
+  "title": "Market and customer analytics | Rigelco Analytics",
   "description": "Understand customers and markets: satisfaction, segments, demand and competitors.",
   "h1": "Market and customer analytics",
   "crumbs": [
@@ -274,7 +274,7 @@
  },
  {
   "path": "/analytics/service/predictive",
-  "title": "Predictive analytics, machine learning and AI | Afrimetrica",
+  "title": "Predictive analytics, machine learning and AI | Rigelco Analytics",
   "description": "Use your data to forecast, classify and spot risk early, with models you can understand and check.",
   "h1": "Predictive analytics, machine learning and AI",
   "crumbs": [
@@ -290,7 +290,7 @@
  },
  {
   "path": "/analytics/service/qualitative",
-  "title": "Qualitative and text analysis | Afrimetrica",
+  "title": "Qualitative and text analysis | Rigelco Analytics",
   "description": "Make sense of interviews, focus groups and written answers, systematically and transparently.",
   "h1": "Qualitative and text analysis",
   "crumbs": [
@@ -306,7 +306,7 @@
  },
  {
   "path": "/analytics/service/statistics",
-  "title": "Statistical analysis and modelling | Afrimetrica",
+  "title": "Statistical analysis and modelling | Rigelco Analytics",
   "description": "Rigorous analysis that answers your questions with the right tests and models, written up so non-specialists can act on it.",
   "h1": "Statistical analysis and modelling",
   "crumbs": [
@@ -322,7 +322,7 @@
  },
  {
   "path": "/analytics/service/survey",
-  "title": "Survey data analysis and weighting | Afrimetrica",
+  "title": "Survey data analysis and weighting | Rigelco Analytics",
   "description": "Turn survey responses into reliable estimates for your population, with the right weights and margins of error.",
   "h1": "Survey data analysis and weighting",
   "crumbs": [
@@ -338,7 +338,7 @@
  },
  {
   "path": "/analytics/tools",
-  "title": "Tools we use | Afrimetrica",
+  "title": "Tools we use | Rigelco Analytics",
   "description": "We work in the software that suits your data and your team, and hand over files your staff can open, check and reuse.",
   "h1": "Tools we use",
   "crumbs": [
@@ -354,13 +354,13 @@
  },
  {
   "path": "/consultancy",
-  "title": "Research, evaluation and advisory services | Afrimetrica",
+  "title": "Research, evaluation and advisory services | Rigelco Analytics",
   "description": "From a single questionnaire review to a full multi-site study or a new strategic plan, we design, run and report work that stands up to scrutiny, for governments, businesses, development institutions and civil society organisations.",
   "h1": "Research, evaluation and advisory services"
  },
  {
   "path": "/consultancy/approach",
-  "title": "Independent, rigorous and practical | Afrimetrica",
+  "title": "Independent, rigorous and practical | Rigelco Analytics",
   "description": "Every assignment follows the same disciplined path, adapted to your questions, budget and context.",
   "h1": "Independent, rigorous and practical",
   "crumbs": [
@@ -377,7 +377,7 @@
  },
  {
   "path": "/consultancy/request",
-  "title": "Tell us about your project | Afrimetrica",
+  "title": "Tell us about your project | Rigelco Analytics",
   "description": "Share your objectives, locations and timeline, and any terms of reference. We'll reply within two working days to arrange a call, then send a proposal and budget.",
   "h1": "Tell us about your project",
   "crumbs": [
@@ -393,7 +393,7 @@
  },
  {
   "path": "/consultancy/sector/agriculture",
-  "title": "Research and advisory for agriculture and food security | Afrimetrica",
+  "title": "Research and advisory for agriculture and food security | Rigelco Analytics",
   "description": "Studies that support farmers, markets and food security programmes.",
   "h1": "Research and advisory for agriculture and food security",
   "crumbs": [
@@ -409,7 +409,7 @@
  },
  {
   "path": "/consultancy/sector/development",
-  "title": "Research and advisory for NGOs and development partners | Afrimetrica",
+  "title": "Research and advisory for NGOs and development partners | Rigelco Analytics",
   "description": "Independent research and evaluation for donor-funded programmes.",
   "h1": "Research and advisory for NGOs and development partners",
   "crumbs": [
@@ -425,7 +425,7 @@
  },
  {
   "path": "/consultancy/sector/education",
-  "title": "Research and advisory for education | Afrimetrica",
+  "title": "Research and advisory for education | Rigelco Analytics",
   "description": "Evidence on access, learning and school performance.",
   "h1": "Research and advisory for education",
   "crumbs": [
@@ -441,7 +441,7 @@
  },
  {
   "path": "/consultancy/sector/finance",
-  "title": "Research and advisory for banking and financial services | Afrimetrica",
+  "title": "Research and advisory for banking and financial services | Rigelco Analytics",
   "description": "Research for financial inclusion, products and customers.",
   "h1": "Research and advisory for banking and financial services",
   "crumbs": [
@@ -457,7 +457,7 @@
  },
  {
   "path": "/consultancy/sector/government",
-  "title": "Research and advisory for government and the public sector | Afrimetrica",
+  "title": "Research and advisory for government and the public sector | Rigelco Analytics",
   "description": "Evidence and advice for ministries, agencies and local government.",
   "h1": "Research and advisory for government and the public sector",
   "crumbs": [
@@ -473,7 +473,7 @@
  },
  {
   "path": "/consultancy/sector/health",
-  "title": "Research and advisory for health | Afrimetrica",
+  "title": "Research and advisory for health | Rigelco Analytics",
   "description": "Research and evaluation for health programmes and services.",
   "h1": "Research and advisory for health",
   "crumbs": [
@@ -489,7 +489,7 @@
  },
  {
   "path": "/consultancy/sector/private",
-  "title": "Research and advisory for private sector and investors | Afrimetrica",
+  "title": "Research and advisory for private sector and investors | Rigelco Analytics",
   "description": "Evidence to grow, invest and manage risk.",
   "h1": "Research and advisory for private sector and investors",
   "crumbs": [
@@ -505,7 +505,7 @@
  },
  {
   "path": "/consultancy/sector/research",
-  "title": "Research and advisory for universities and research institutes | Afrimetrica",
+  "title": "Research and advisory for universities and research institutes | Rigelco Analytics",
   "description": "Methods support and fieldwork for academic research.",
   "h1": "Research and advisory for universities and research institutes",
   "crumbs": [
@@ -521,7 +521,7 @@
  },
  {
   "path": "/consultancy/service/design",
-  "title": "Research design and methodology | Afrimetrica",
+  "title": "Research design and methodology | Rigelco Analytics",
   "description": "Study designs, sampling plans, protocols and data collection tools tailored to your questions and budget.",
   "h1": "Research design and methodology",
   "crumbs": [
@@ -537,7 +537,7 @@
  },
  {
   "path": "/consultancy/service/feasibility",
-  "title": "Feasibility, market and baseline studies | Afrimetrica",
+  "title": "Feasibility, market and baseline studies | Rigelco Analytics",
   "description": "Evidence to decide whether, where and how to invest or intervene.",
   "h1": "Feasibility, market and baseline studies",
   "crumbs": [
@@ -553,7 +553,7 @@
  },
  {
   "path": "/consultancy/service/fieldwork",
-  "title": "Surveys and fieldwork | Afrimetrica",
+  "title": "Surveys and fieldwork | Rigelco Analytics",
   "description": "Online, telephone and face-to-face data collection with trained field teams and quality checks.",
   "h1": "Surveys and fieldwork",
   "crumbs": [
@@ -569,7 +569,7 @@
  },
  {
   "path": "/consultancy/service/mel",
-  "title": "Monitoring and evaluation | Afrimetrica",
+  "title": "Monitoring and evaluation | Rigelco Analytics",
   "description": "M&E frameworks, independent evaluations and impact analysis: what a programme is achieving, for whom, and why.",
   "h1": "Monitoring and evaluation",
   "crumbs": [
@@ -585,7 +585,7 @@
  },
  {
   "path": "/consultancy/service/policy",
-  "title": "Policy research and analysis | Afrimetrica",
+  "title": "Policy research and analysis | Rigelco Analytics",
   "description": "Rigorous, accessible evidence for policy makers and public institutions.",
   "h1": "Policy research and analysis",
   "crumbs": [
@@ -601,7 +601,7 @@
  },
  {
   "path": "/consultancy/service/reports",
-  "title": "Commissioned studies, writing and review | Afrimetrica",
+  "title": "Commissioned studies, writing and review | Rigelco Analytics",
   "description": "End-to-end studies and expert support with proposals, reports and questionnaires.",
   "h1": "Commissioned studies, writing and review",
   "crumbs": [
@@ -617,7 +617,7 @@
  },
  {
   "path": "/consultancy/service/strategy",
-  "title": "Strategy and organisational development | Afrimetrica",
+  "title": "Strategy and organisational development | Rigelco Analytics",
   "description": "Strategic plans, capacity assessments and organisational reviews grounded in evidence.",
   "h1": "Strategy and organisational development",
   "crumbs": [
@@ -633,7 +633,7 @@
  },
  {
   "path": "/consultancy/work-with-us",
-  "title": "Join our expert network | Afrimetrica",
+  "title": "Join our expert network | Rigelco Analytics",
   "description": "We work with independent consultants, researchers, trainers, data analysts, enumerators and field supervisors across Africa. Tell us about your skills and where you work.",
   "h1": "Join our expert network",
   "crumbs": [
@@ -649,15 +649,15 @@
  },
  {
   "path": "/contact",
-  "title": "Contact us | Afrimetrica",
+  "title": "Contact us | Rigelco Analytics",
   "description": "Tell us about your question, project or programme. We reply to every enquiry within two working days and, where it helps, arrange a call to agree the scope.",
   "h1": "Contact us"
  },
  {
   "path": "/contact/careers",
-  "title": "Careers at Afrimetrica | Afrimetrica",
+  "title": "Careers at Rigelco Analytics | Rigelco Analytics",
   "description": "We're building a team of researchers, analysts, trainers and field staff across Africa.",
-  "h1": "Careers at Afrimetrica",
+  "h1": "Careers at Rigelco Analytics",
   "crumbs": [
    [
     "Contact",
@@ -667,7 +667,7 @@
  },
  {
   "path": "/contact/hotel",
-  "title": "Accommodation for your course | Afrimetrica",
+  "title": "Accommodation for your course | Rigelco Analytics",
   "description": "Travelling for a classroom course? Tell us your venue, dates and budget, and we'll reply with accommodation options near the venue and help you book.",
   "h1": "Accommodation for your course",
   "crumbs": [
@@ -679,8 +679,8 @@
  },
  {
   "path": "/contact/mailing-list",
-  "title": "Join our mailing list | Afrimetrica",
-  "description": "Hear about new courses, course dates, free guides and events. We'll only email you about Afrimetrica, and you can ask to be removed at any time.",
+  "title": "Join our mailing list | Rigelco Analytics",
+  "description": "Hear about new courses, course dates, free guides and events. We'll only email you about Rigelco Analytics, and you can ask to be removed at any time.",
   "h1": "Join our mailing list",
   "crumbs": [
    [
@@ -691,19 +691,19 @@
  },
  {
   "path": "/paper-survey",
-  "title": "Face-to-face surveys and interviews, priced instantly | Afrimetrica",
+  "title": "Face-to-face surveys and interviews, priced instantly | Rigelco Analytics",
   "description": "Our field teams interview people in person, on paper or tablet, for questionnaires, one-to-one interviews and focus groups. Upload your questionnaire and see the full price in US dollars straight away.",
   "h1": "Face-to-face surveys and interviews, priced instantly"
  },
  {
   "path": "/practices",
-  "title": "Five business units, one firm | Afrimetrica",
-  "description": "Afrimetrica brings data, research, advice and learning together. Each business unit has its own specialists and methods, and they work together on larger assignments, from collecting the evidence to acting on it.",
+  "title": "Five business units, one firm | Rigelco Analytics",
+  "description": "Rigelco Analytics brings data, research, advice and learning together. Each business unit has its own specialists and methods, and they work together on larger assignments, from collecting the evidence to acting on it.",
   "h1": "Five business units, one firm"
  },
  {
   "path": "/practices/data-intelligence",
-  "title": "Data & Intelligence | Afrimetrica",
+  "title": "Data & Intelligence | Rigelco Analytics",
   "description": "Most organisations hold more data than they can use. Records sit in different systems, survey results go unanalysed, and figures arrive too late or too unclear to act on.",
   "h1": "Data & Intelligence",
   "crumbs": [
@@ -715,7 +715,7 @@
  },
  {
   "path": "/practices/research-evaluation",
-  "title": "Research & Evaluation | Afrimetrica",
+  "title": "Research & Evaluation | Rigelco Analytics",
   "description": "Programmes, policies and investments need evidence that stands up to scrutiny: what is happening, for whom, and whether it is working.",
   "h1": "Research & Evaluation",
   "crumbs": [
@@ -727,7 +727,7 @@
  },
  {
   "path": "/practices/strategy-advisory",
-  "title": "Strategy & Advisory | Afrimetrica",
+  "title": "Strategy & Advisory | Rigelco Analytics",
   "description": "Leaders face decisions about policy, strategy, organisation and investment where the stakes are high and the evidence is often incomplete.",
   "h1": "Strategy & Advisory",
   "crumbs": [
@@ -739,49 +739,49 @@
  },
  {
   "path": "/pricing",
-  "title": "Plans for individuals | Afrimetrica",
+  "title": "Plans for individuals | Rigelco Analytics",
   "description": "Prices in US dollars. Free while we launch: every feature is unlocked at no cost until online payment opens. You will be told before any charge applies, and nothing is charged without your agreement.",
   "h1": "Plans for individuals"
  },
  {
   "path": "/privacy",
-  "title": "How we use your personal data | Afrimetrica",
-  "description": "This notice explains what personal data Afrimetrica collects through this website, why, who we share it with and your rights. Afrimetrica is operated by Regelco International Ltd, a company registered in Ghana, which is responsible for your data (the data controller).",
+  "title": "How we use your personal data | Rigelco Analytics",
+  "description": "This notice explains what personal data Rigelco Analytics collects through this website, why, who we share it with and your rights. Rigelco Analytics is operated by Regelco International Ltd, a company registered in Ghana, which is responsible for your data (the data controller).",
   "h1": "How we use your personal data"
  },
  {
   "path": "/resources",
-  "title": "Insights for better research | Afrimetrica",
+  "title": "Insights for better research | Rigelco Analytics",
   "description": "Free guides, a sample size calculator, ready-made survey templates, published findings and links to open data.",
   "h1": "Insights for better research"
  },
  {
   "path": "/resources/articles/me",
-  "title": "Planning monitoring and evaluation | Afrimetrica",
+  "title": "Planning monitoring and evaluation | Rigelco Analytics",
   "description": "From theory of change to indicators, baselines and learning.",
   "h1": "Planning monitoring and evaluation"
  },
  {
   "path": "/resources/articles/questions",
-  "title": "Writing clear survey questions | Afrimetrica",
+  "title": "Writing clear survey questions | Rigelco Analytics",
   "description": "Five habits that make answers more accurate and easier to analyse.",
   "h1": "Writing clear survey questions"
  },
  {
   "path": "/resources/articles/sample",
-  "title": "How many responses do you need? | Afrimetrica",
+  "title": "How many responses do you need? | Rigelco Analytics",
   "description": "Margin of error in plain language, with common sample sizes.",
   "h1": "How many responses do you need?"
  },
  {
   "path": "/resources/articles/scales",
-  "title": "Likert or rating scale? | Afrimetrica",
+  "title": "Likert or rating scale? | Rigelco Analytics",
   "description": "Choosing scales, points and labels, and how to analyse them.",
   "h1": "Likert or rating scale?"
  },
  {
   "path": "/resources/catalogues",
-  "title": "Catalogues and brochures | Afrimetrica",
+  "title": "Catalogues and brochures | Rigelco Analytics",
   "description": "Print or save as PDF to share with colleagues and decision-makers.",
   "h1": "Catalogues and brochures",
   "crumbs": [
@@ -793,20 +793,20 @@
  },
  {
   "path": "/resources/catalogues/services",
-  "title": "Data, research and advisory services | Afrimetrica",
+  "title": "Data, research and advisory services | Rigelco Analytics",
   "description": "Data, research and advisory services: An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.",
   "h1": "Data, research and advisory services"
  },
  {
   "path": "/resources/catalogues/training",
-  "title": "Training course catalogue | Afrimetrica",
+  "title": "Training course catalogue | Rigelco Analytics",
   "description": "Training course catalogue: Executive education and professional training. Every course runs in the classroom in our venues across Africa and in selected cities in Europe, North America and Asia, live online or in-house. Ask us for dates and fees. Delegates receive a certificate of completion (not an",
   "h1": "Training course catalogue"
  },
  {
   "path": "/resources/press",
-  "title": "Press releases and news | Afrimetrica",
-  "description": "Announcements about Afrimetrica, new programmes and published research.",
+  "title": "Press releases and news | Rigelco Analytics",
+  "description": "Announcements about Rigelco Analytics, new programmes and published research.",
   "h1": "Press releases and news",
   "crumbs": [
    [
@@ -817,31 +817,31 @@
  },
  {
   "path": "/surveys",
-  "title": "Survey tools for reliable evidence. | Afrimetrica",
-  "description": "Afrimetrica Surveys is our platform for designing questionnaires, collecting responses online or face to face, and analysing results with built-in statistics. AI assistance helps draft and check questions and summarise findings from your own data.",
+  "title": "Survey tools for reliable evidence. | Rigelco Analytics",
+  "description": "Rigelco Surveys is our platform for designing questionnaires, collecting responses online or face to face, and analysing results with built-in statistics. AI assistance helps draft and check questions and summarise findings from your own data.",
   "h1": "Survey tools for reliable evidence."
  },
  {
   "path": "/surveys/help",
-  "title": "Help and answers | Afrimetrica",
+  "title": "Help and answers | Rigelco Analytics",
   "description": "How to create, share and analyse surveys, take part in studies, and look after your data.",
   "h1": "Help and answers"
  },
  {
   "path": "/terms",
-  "title": "Terms of use | Afrimetrica",
-  "description": "These terms apply when you use the Afrimetrica website and its services. Afrimetrica is operated by Regelco International Ltd, a company registered in Ghana. By using the website or creating an account, you agree to them.",
+  "title": "Terms of use | Rigelco Analytics",
+  "description": "These terms apply when you use the Rigelco Analytics website and its services. Rigelco Analytics is operated by Regelco International Ltd, a company registered in Ghana. By using the website or creating an account, you agree to them.",
   "h1": "Terms of use"
  },
  {
   "path": "/training",
-  "title": "Executive education and professional training | Afrimetrica",
+  "title": "Executive education and professional training | Rigelco Analytics",
   "description": "Practical, case-based courses that help managers in government, development organisations, universities and business across Africa make better decisions and lead their teams.",
   "h1": "Executive education and professional training"
  },
  {
   "path": "/training/3-day-courses",
-  "title": "3-day courses | Afrimetrica Executive Education",
+  "title": "3-day courses | Rigelco Executive Education",
   "description": "Short, focused courses that cover the essentials of one topic in three days.",
   "h1": "3-day courses",
   "key": "3-day-courses",
@@ -854,7 +854,7 @@
  },
  {
   "path": "/training/5-day-courses",
-  "title": "5-day courses | Afrimetrica Executive Education",
+  "title": "5-day courses | Rigelco Executive Education",
   "description": "Courses that take a full working week on one subject, with time to go deeper and practise.",
   "h1": "5-day courses",
   "key": "5-day-courses",
@@ -867,7 +867,7 @@
  },
  {
   "path": "/training/ai-data-and-emerging-technologies",
-  "title": "AI, Data and Emerging Technologies training courses | Afrimetrica",
+  "title": "AI, Data and Emerging Technologies training courses | Rigelco Analytics",
   "description": "Practical courses in AI, Data and Emerging Technologies for managers and professionals: 8 subjects and 12 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "AI, Data and Emerging Technologies",
   "courses": [
@@ -894,7 +894,7 @@
  },
  {
   "path": "/training/ai-data-and-emerging-technologies/ai-applications",
-  "title": "AI Applications training courses | Afrimetrica",
+  "title": "AI Applications training courses | Rigelco Analytics",
   "description": "1 practical course in AI Applications, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "AI Applications training courses",
   "canonical": "/training/courses/applying-ai-in-your-sector",
@@ -912,7 +912,7 @@
  },
  {
   "path": "/training/ai-data-and-emerging-technologies/artificial-intelligence-ai",
-  "title": "Artificial Intelligence (AI) training courses | Afrimetrica",
+  "title": "Artificial Intelligence (AI) training courses | Rigelco Analytics",
   "description": "2 practical courses in Artificial Intelligence (AI), taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Artificial Intelligence (AI) training courses",
   "key": "subject/ai",
@@ -929,7 +929,7 @@
  },
  {
   "path": "/training/ai-data-and-emerging-technologies/cybersecurity",
-  "title": "Cybersecurity training courses | Afrimetrica",
+  "title": "Cybersecurity training courses | Rigelco Analytics",
   "description": "1 practical course in Cybersecurity, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Cybersecurity training courses",
   "canonical": "/training/courses/cybersecurity-essentials-for-organisations",
@@ -947,7 +947,7 @@
  },
  {
   "path": "/training/ai-data-and-emerging-technologies/data-management-and-analytics",
-  "title": "Data Management and Analytics training courses | Afrimetrica",
+  "title": "Data Management and Analytics training courses | Rigelco Analytics",
   "description": "3 practical courses in Data Management and Analytics, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Data Management and Analytics training courses",
   "key": "subject/viz",
@@ -964,7 +964,7 @@
  },
  {
   "path": "/training/ai-data-and-emerging-technologies/digital-transformation",
-  "title": "Digital Transformation training courses | Afrimetrica",
+  "title": "Digital Transformation training courses | Rigelco Analytics",
   "description": "1 practical course in Digital Transformation, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Digital Transformation training courses",
   "canonical": "/training/courses/leading-digital-transformation",
@@ -982,7 +982,7 @@
  },
  {
   "path": "/training/ai-data-and-emerging-technologies/fintech-and-blockchain",
-  "title": "Fintech and Blockchain training courses | Afrimetrica",
+  "title": "Fintech and Blockchain training courses | Rigelco Analytics",
   "description": "1 practical course in Fintech and Blockchain, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Fintech and Blockchain training courses",
   "canonical": "/training/courses/fintech-digital-payments-and-blockchain",
@@ -1000,7 +1000,7 @@
  },
  {
   "path": "/training/ai-data-and-emerging-technologies/future-skills",
-  "title": "Future Skills training courses | Afrimetrica",
+  "title": "Future Skills training courses | Rigelco Analytics",
   "description": "1 practical course in Future Skills, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Future Skills training courses",
   "canonical": "/training/courses/future-skills-for-the-digital-workplace",
@@ -1018,7 +1018,7 @@
  },
  {
   "path": "/training/calendar",
-  "title": "Training calendar: course dates by month | Afrimetrica",
+  "title": "Training calendar: course dates by month | Rigelco Analytics",
   "description": "Every scheduled course date, month by month. Dates and times are in each venue's local time. Any course can also run on other dates, live online or in-house.",
   "h1": "Training calendar",
   "crumbs": [
@@ -1030,8 +1030,8 @@
  },
  {
   "path": "/training/certificates",
-  "title": "Certificates of completion | Afrimetrica",
-  "description": "Every delegate who attends and completes an Afrimetrica Executive Education course receives a certificate of completion.",
+  "title": "Certificates of completion | Rigelco Analytics",
+  "description": "Every delegate who attends and completes an Rigelco Executive Education course receives a certificate of completion.",
   "h1": "Certificates of completion",
   "crumbs": [
    [
@@ -1042,7 +1042,7 @@
  },
  {
   "path": "/training/classroom-courses",
-  "title": "Classroom courses | Afrimetrica Executive Education",
+  "title": "Classroom courses | Rigelco Executive Education",
   "description": "Public courses in cities across Africa and abroad, where you learn alongside managers and professionals from other organisations and countries.",
   "h1": "Classroom courses",
   "key": "classroom-courses",
@@ -1055,7 +1055,7 @@
  },
  {
   "path": "/training/courses/academic-writing-and-publishing",
-  "title": "Academic Writing and Publishing | 5-day course | Afrimetrica",
+  "title": "Academic Writing and Publishing | 5-day course | Rigelco Analytics",
   "description": "Turn research into journal articles and reports, and navigate peer review.",
   "h1": "Academic Writing and Publishing",
   "key": "course/wr-publishing",
@@ -1076,7 +1076,7 @@
  },
  {
   "path": "/training/courses/agribusiness-development",
-  "title": "Agribusiness Development | 5-day course | Afrimetrica",
+  "title": "Agribusiness Development | 5-day course | Rigelco Analytics",
   "description": "Build profitable, resilient agribusinesses and value chains.",
   "h1": "Agribusiness Development",
   "key": "course/sx-agri",
@@ -1097,7 +1097,7 @@
  },
  {
   "path": "/training/courses/ai-for-nursing",
-  "title": "AI for Nursing | 7-day course | Afrimetrica",
+  "title": "AI for Nursing | 7-day course | Rigelco Analytics",
   "description": "Seven half-day sessions on using AI well in nursing: practical uses, case studies, ethics, strategy, leading change and executive readiness.",
   "h1": "AI for Nursing",
   "key": "course/sx-ai-nursing",
@@ -1118,7 +1118,7 @@
  },
  {
   "path": "/training/courses/ai-tools-for-researchers",
-  "title": "AI Tools for Researchers | 3-day course | Afrimetrica",
+  "title": "AI Tools for Researchers | 3-day course | Rigelco Analytics",
   "description": "Use AI assistants responsibly to speed up literature review, survey design, coding and analysis.",
   "h1": "AI Tools for Researchers",
   "key": "course/ai-research",
@@ -1139,7 +1139,7 @@
  },
  {
   "path": "/training/courses/applied-research-design-and-methods",
-  "title": "Applied Research Design and Methods | 5-day course | Afrimetrica",
+  "title": "Applied Research Design and Methods | 5-day course | Rigelco Analytics",
   "description": "Turn a broad question into a sound, feasible study: from problem statement to design, sampling and analysis plan.",
   "h1": "Applied Research Design and Methods",
   "key": "course/rd-applied",
@@ -1160,7 +1160,7 @@
  },
  {
   "path": "/training/courses/applying-ai-in-your-sector",
-  "title": "Applying AI in Your Sector | 3-day course | Afrimetrica",
+  "title": "Applying AI in Your Sector | 3-day course | Rigelco Analytics",
   "description": "Find practical, responsible uses of AI in operations, services and decision-making.",
   "h1": "Applying AI in Your Sector",
   "key": "course/ai-apps",
@@ -1181,7 +1181,7 @@
  },
  {
   "path": "/training/courses/banking-regulation-and-risk",
-  "title": "Banking Regulation and Risk | 5-day course | Afrimetrica",
+  "title": "Banking Regulation and Risk | 5-day course | Rigelco Analytics",
   "description": "Understand capital, liquidity and conduct regulation and how banks manage risk.",
   "h1": "Banking Regulation and Risk",
   "key": "course/fi-banking",
@@ -1202,7 +1202,7 @@
  },
  {
   "path": "/training/courses/business-process-management",
-  "title": "Business Process Management | 3-day course | Afrimetrica",
+  "title": "Business Process Management | 3-day course | Rigelco Analytics",
   "description": "Document, analyse and redesign processes to work faster and better.",
   "h1": "Business Process Management",
   "key": "course/op-bpm",
@@ -1223,7 +1223,7 @@
  },
  {
   "path": "/training/courses/chemical-and-petrochemical-process-operations",
-  "title": "Chemical and Petrochemical Process Operations | 5-day course | Afrimetrica",
+  "title": "Chemical and Petrochemical Process Operations | 5-day course | Rigelco Analytics",
   "description": "Understand and operate chemical and petrochemical processes safely and efficiently.",
   "h1": "Chemical and Petrochemical Process Operations",
   "key": "course/en-chemical",
@@ -1244,7 +1244,7 @@
  },
  {
   "path": "/training/courses/construction-project-management",
-  "title": "Construction Project Management | 5-day course | Afrimetrica",
+  "title": "Construction Project Management | 5-day course | Rigelco Analytics",
   "description": "Manage construction projects from design to handover: cost, time, quality and safety.",
   "h1": "Construction Project Management",
   "key": "course/pp-construction",
@@ -1265,7 +1265,7 @@
  },
  {
   "path": "/training/courses/contract-management",
-  "title": "Contract Management | 5-day course | Afrimetrica",
+  "title": "Contract Management | 5-day course | Rigelco Analytics",
   "description": "Draft, manage and close contracts that deliver value and limit disputes.",
   "h1": "Contract Management",
   "key": "course/pp-contracts",
@@ -1286,7 +1286,7 @@
  },
  {
   "path": "/training/courses/corporate-communication",
-  "title": "Corporate Communication | 3-day course | Afrimetrica",
+  "title": "Corporate Communication | 3-day course | Rigelco Analytics",
   "description": "Plan communication that builds understanding and support inside and outside the organisation.",
   "h1": "Corporate Communication",
   "key": "course/sc-comms",
@@ -1307,7 +1307,7 @@
  },
  {
   "path": "/training/courses/corporate-governance-and-corporate-social-responsibility",
-  "title": "Corporate Governance and Corporate Social Responsibility | 5-day course | Afrimetrica",
+  "title": "Corporate Governance and Corporate Social Responsibility | 5-day course | Rigelco Analytics",
   "description": "Strengthen governance and CSR: directors' duties, shareholder rights, CSR strategy and metrics, disclosure, internal audit, risk and crisis.",
   "h1": "Corporate Governance and Corporate Social Responsibility",
   "key": "course/ls-governance-csr",
@@ -1328,7 +1328,7 @@
  },
  {
   "path": "/training/courses/corporate-governance-compliance-and-risk",
-  "title": "Corporate Governance, Compliance and Risk | 5-day course | Afrimetrica",
+  "title": "Corporate Governance, Compliance and Risk | 5-day course | Rigelco Analytics",
   "description": "Strengthen boards, controls and compliance, and manage risk across the organisation.",
   "h1": "Corporate Governance, Compliance and Risk",
   "key": "course/ls-governance",
@@ -1349,7 +1349,7 @@
  },
  {
   "path": "/training/courses/corrosion-control-and-inspection",
-  "title": "Corrosion Control and Inspection | 5-day course | Afrimetrica",
+  "title": "Corrosion Control and Inspection | 5-day course | Rigelco Analytics",
   "description": "Prevent and detect corrosion to keep plant and pipelines safe.",
   "h1": "Corrosion Control and Inspection",
   "key": "course/en-corrosion",
@@ -1370,7 +1370,7 @@
  },
  {
   "path": "/training/courses/creativity-innovation-and-design-thinking",
-  "title": "Creativity, Innovation and Design Thinking | 3-day course | Afrimetrica",
+  "title": "Creativity, Innovation and Design Thinking | 3-day course | Rigelco Analytics",
   "description": "Generate and test new ideas that solve real problems for customers and organisations.",
   "h1": "Creativity, Innovation and Design Thinking",
   "key": "course/ls-creativity",
@@ -1391,7 +1391,7 @@
  },
  {
   "path": "/training/courses/credit-analysis-techniques-for-the-banking-industry",
-  "title": "Credit Analysis Techniques for the Banking Industry | 5-day course | Afrimetrica",
+  "title": "Credit Analysis Techniques for the Banking Industry | 5-day course | Rigelco Analytics",
   "description": "Assess borrowers with confidence: business and financial risk, cash flow and debt capacity, loan structuring, collateral and problem loans.",
   "h1": "Credit Analysis Techniques for the Banking Industry",
   "key": "course/fi-credit",
@@ -1412,7 +1412,7 @@
  },
  {
   "path": "/training/courses/customer-insight-and-segmentation",
-  "title": "Customer Insight and Segmentation | 3-day course | Afrimetrica",
+  "title": "Customer Insight and Segmentation | 3-day course | Rigelco Analytics",
   "description": "Group customers into meaningful segments and design offers for each.",
   "h1": "Customer Insight and Segmentation",
   "key": "course/mk-segmentation",
@@ -1433,7 +1433,7 @@
  },
  {
   "path": "/training/courses/customer-service-excellence",
-  "title": "Customer Service Excellence | 3-day course | Afrimetrica",
+  "title": "Customer Service Excellence | 3-day course | Rigelco Analytics",
   "description": "Deliver service that keeps customers coming back, and handle complaints well.",
   "h1": "Customer Service Excellence",
   "key": "course/sc-customer",
@@ -1454,7 +1454,7 @@
  },
  {
   "path": "/training/courses/cybersecurity-essentials-for-organisations",
-  "title": "Cybersecurity Essentials for Organisations | 5-day course | Afrimetrica",
+  "title": "Cybersecurity Essentials for Organisations | 5-day course | Rigelco Analytics",
   "description": "Understand cyber threats and put practical controls, policies and response plans in place.",
   "h1": "Cybersecurity Essentials for Organisations",
   "key": "course/ai-cyber",
@@ -1475,7 +1475,7 @@
  },
  {
   "path": "/training/courses/dashboards-with-power-bi",
-  "title": "Dashboards with Power BI | 5-day course | Afrimetrica",
+  "title": "Dashboards with Power BI | 5-day course | Rigelco Analytics",
   "description": "Turn data from many sources into interactive dashboards that decision-makers actually use.",
   "h1": "Dashboards with Power BI",
   "key": "course/vz-powerbi",
@@ -1496,7 +1496,7 @@
  },
  {
   "path": "/training/courses/data-analysis-with-spss",
-  "title": "Data Analysis with SPSS | 5-day course | Afrimetrica",
+  "title": "Data Analysis with SPSS | 5-day course | Rigelco Analytics",
   "description": "Go from raw survey data to tables, charts and statistical tests using SPSS.",
   "h1": "Data Analysis with SPSS",
   "key": "course/st-spss",
@@ -1517,7 +1517,7 @@
  },
  {
   "path": "/training/courses/data-analysis-with-stata",
-  "title": "Data Analysis with Stata | 5-day course | Afrimetrica",
+  "title": "Data Analysis with Stata | 5-day course | Rigelco Analytics",
   "description": "Use Stata for reproducible data management and analysis of survey and programme data.",
   "h1": "Data Analysis with Stata",
   "key": "course/st-stata",
@@ -1538,7 +1538,7 @@
  },
  {
   "path": "/training/courses/data-and-evidence-for-law-enforcement",
-  "title": "Data and Evidence for Law Enforcement | 5-day course | Afrimetrica",
+  "title": "Data and Evidence for Law Enforcement | 5-day course | Rigelco Analytics",
   "description": "Use data, analysis and evaluation to plan policing and community safety.",
   "h1": "Data and Evidence for Law Enforcement",
   "key": "course/sx-policing",
@@ -1559,7 +1559,7 @@
  },
  {
   "path": "/training/courses/data-quality-assessment-for-programmes",
-  "title": "Data Quality Assessment for Programmes | 3-day course | Afrimetrica",
+  "title": "Data Quality Assessment for Programmes | 3-day course | Rigelco Analytics",
   "description": "Check that programme data are valid, reliable, timely and complete, and fix the gaps.",
   "h1": "Data Quality Assessment for Programmes",
   "key": "course/me-dqa",
@@ -1580,7 +1580,7 @@
  },
  {
   "path": "/training/courses/data-science-with-r",
-  "title": "Data Science with R | 5-day course | Afrimetrica",
+  "title": "Data Science with R | 5-day course | Rigelco Analytics",
   "description": "Clean, analyse and visualise data in R with the tidyverse, and produce reproducible reports.",
   "h1": "Data Science with R",
   "key": "course/st-r",
@@ -1601,7 +1601,7 @@
  },
  {
   "path": "/training/courses/electrical-systems-operation-and-safety",
-  "title": "Electrical Systems: Operation and Safety | 5-day course | Afrimetrica",
+  "title": "Electrical Systems: Operation and Safety | 5-day course | Rigelco Analytics",
   "description": "Operate and maintain electrical systems safely and reliably.",
   "h1": "Electrical Systems: Operation and Safety",
   "key": "course/en-electrical",
@@ -1622,7 +1622,7 @@
  },
  {
   "path": "/training/courses/emergency-and-crisis-management",
-  "title": "Emergency and Crisis Management | 5-day course | Afrimetrica",
+  "title": "Emergency and Crisis Management | 5-day course | Rigelco Analytics",
   "description": "Prepare for, respond to and recover from emergencies and crises.",
   "h1": "Emergency and Crisis Management",
   "key": "course/hs-emergency",
@@ -1643,7 +1643,7 @@
  },
  {
   "path": "/training/courses/emotional-intelligence-and-interpersonal-skills",
-  "title": "Emotional Intelligence and Interpersonal Skills | 3-day course | Afrimetrica",
+  "title": "Emotional Intelligence and Interpersonal Skills | 3-day course | Rigelco Analytics",
   "description": "Understand yourself and others to communicate, collaborate and handle conflict better.",
   "h1": "Emotional Intelligence and Interpersonal Skills",
   "key": "course/hr-behavioural",
@@ -1664,7 +1664,7 @@
  },
  {
   "path": "/training/courses/energy-transition-and-renewable-energy",
-  "title": "Energy Transition and Renewable Energy | 3-day course | Afrimetrica",
+  "title": "Energy Transition and Renewable Energy | 3-day course | Rigelco Analytics",
   "description": "Understand the energy transition and plan renewable and efficiency projects.",
   "h1": "Energy Transition and Renewable Energy",
   "key": "course/en-energy",
@@ -1685,7 +1685,7 @@
  },
  {
   "path": "/training/courses/excel-for-data-analysis-and-reporting",
-  "title": "Excel for Data Analysis and Reporting | 3-day course | Afrimetrica",
+  "title": "Excel for Data Analysis and Reporting | 3-day course | Rigelco Analytics",
   "description": "Clean, analyse and present data in Excel with formulas, PivotTables and charts.",
   "h1": "Excel for Data Analysis and Reporting",
   "key": "course/vz-excel",
@@ -1706,7 +1706,7 @@
  },
  {
   "path": "/training/courses/executive-development-programme",
-  "title": "Executive Development Programme | 5-day course | Afrimetrica",
+  "title": "Executive Development Programme | 5-day course | Rigelco Analytics",
   "description": "Strengthen the strategic, financial and people skills senior leaders need to run organisations.",
   "h1": "Executive Development Programme",
   "key": "course/ls-executive",
@@ -1727,7 +1727,7 @@
  },
  {
   "path": "/training/courses/facilities-management",
-  "title": "Facilities Management | 3-day course | Afrimetrica",
+  "title": "Facilities Management | 3-day course | Rigelco Analytics",
   "description": "Manage buildings, services and workplaces safely and cost-effectively.",
   "h1": "Facilities Management",
   "key": "course/en-facilities",
@@ -1748,7 +1748,7 @@
  },
  {
   "path": "/training/courses/fieldwork-management-and-data-quality",
-  "title": "Fieldwork Management and Data Quality | 5-day course | Afrimetrica",
+  "title": "Fieldwork Management and Data Quality | 5-day course | Rigelco Analytics",
   "description": "Plan, staff and supervise fieldwork so that data arrive on time, on budget and of high quality.",
   "h1": "Fieldwork Management and Data Quality",
   "key": "course/fd-management",
@@ -1769,7 +1769,7 @@
  },
  {
   "path": "/training/courses/financial-management-and-budgeting",
-  "title": "Financial Management and Budgeting | 5-day course | Afrimetrica",
+  "title": "Financial Management and Budgeting | 5-day course | Rigelco Analytics",
   "description": "Plan, control and report finances: budgets, cash flow, costs and financial statements.",
   "h1": "Financial Management and Budgeting",
   "key": "course/fi-budgeting",
@@ -1790,7 +1790,7 @@
  },
  {
   "path": "/training/courses/fintech-digital-payments-and-blockchain",
-  "title": "Fintech, Digital Payments and Blockchain | 3-day course | Afrimetrica",
+  "title": "Fintech, Digital Payments and Blockchain | 3-day course | Rigelco Analytics",
   "description": "Understand fintech, mobile money and blockchain, and what they mean for finance in Africa.",
   "h1": "Fintech, Digital Payments and Blockchain",
   "key": "course/ai-fintech",
@@ -1811,7 +1811,7 @@
  },
  {
   "path": "/training/courses/focus-group-facilitation",
-  "title": "Focus Group Facilitation | 3-day course | Afrimetrica",
+  "title": "Focus Group Facilitation | 3-day course | Rigelco Analytics",
   "description": "Moderate focus groups that produce rich, usable insight, including in community settings.",
   "h1": "Focus Group Facilitation",
   "key": "course/ql-fgd",
@@ -1832,7 +1832,7 @@
  },
  {
   "path": "/training/courses/fraud-prevention-detection-and-investigation",
-  "title": "Fraud Prevention, Detection and Investigation | 5-day course | Afrimetrica",
+  "title": "Fraud Prevention, Detection and Investigation | 5-day course | Rigelco Analytics",
   "description": "Prevent, detect and investigate fraud using controls, data analysis and sound procedure.",
   "h1": "Fraud Prevention, Detection and Investigation",
   "key": "course/fi-fraud",
@@ -1853,7 +1853,7 @@
  },
  {
   "path": "/training/courses/from-waste-to-resource-the-circular-economy-in-practice",
-  "title": "From Waste to Resource: The Circular Economy in Practice | 3-day course | Afrimetrica",
+  "title": "From Waste to Resource: The Circular Economy in Practice | 3-day course | Rigelco Analytics",
   "description": "Reduce, manage and dispose of waste responsibly, and find value in it.",
   "h1": "From Waste to Resource: The Circular Economy in Practice",
   "key": "course/hs-waste",
@@ -1874,7 +1874,7 @@
  },
  {
   "path": "/training/courses/future-skills-for-the-digital-workplace",
-  "title": "Future Skills for the Digital Workplace | 3-day course | Afrimetrica",
+  "title": "Future Skills for the Digital Workplace | 3-day course | Rigelco Analytics",
   "description": "Build the digital, analytical and collaboration skills modern workplaces need.",
   "h1": "Future Skills for the Digital Workplace",
   "key": "course/ai-future",
@@ -1895,7 +1895,7 @@
  },
  {
   "path": "/training/courses/health-safety-and-environment-management",
-  "title": "Health, Safety and Environment Management | 5-day course | Afrimetrica",
+  "title": "Health, Safety and Environment Management | 5-day course | Rigelco Analytics",
   "description": "Build a safety management system that prevents harm and meets legal duties.",
   "h1": "Health, Safety and Environment Management",
   "key": "course/hs-hse",
@@ -1916,7 +1916,7 @@
  },
  {
   "path": "/training/courses/healthcare-management",
-  "title": "Healthcare Management | 5-day course | Afrimetrica",
+  "title": "Healthcare Management | 5-day course | Rigelco Analytics",
   "description": "Manage health services for quality, access and efficiency.",
   "h1": "Healthcare Management",
   "key": "course/sx-health",
@@ -1937,7 +1937,7 @@
  },
  {
   "path": "/training/courses/hospitality-and-tourism-management",
-  "title": "Hospitality and Tourism Management | 5-day course | Afrimetrica",
+  "title": "Hospitality and Tourism Management | 5-day course | Rigelco Analytics",
   "description": "Run hospitality and tourism businesses that delight guests and perform financially.",
   "h1": "Hospitality and Tourism Management",
   "key": "course/sc-hospitality",
@@ -1958,7 +1958,7 @@
  },
  {
   "path": "/training/courses/hydrogen-economy-fundamentals",
-  "title": "Hydrogen Economy Fundamentals | 3-day course | Afrimetrica",
+  "title": "Hydrogen Economy Fundamentals | 3-day course | Rigelco Analytics",
   "description": "Understand hydrogen production, uses, costs and the opportunities for Africa.",
   "h1": "Hydrogen Economy Fundamentals",
   "key": "course/en-hydrogen",
@@ -1979,7 +1979,7 @@
  },
  {
   "path": "/training/courses/impact-evaluation-and-field-experiments",
-  "title": "Impact Evaluation and Field Experiments | 5-day course | Afrimetrica",
+  "title": "Impact Evaluation and Field Experiments | 5-day course | Rigelco Analytics",
   "description": "Estimate what difference a programme makes using randomised and quasi-experimental methods.",
   "h1": "Impact Evaluation and Field Experiments",
   "key": "course/rd-experiments",
@@ -2000,7 +2000,7 @@
  },
  {
   "path": "/training/courses/instrumentation-and-process-control",
-  "title": "Instrumentation and Process Control | 5-day course | Afrimetrica",
+  "title": "Instrumentation and Process Control | 5-day course | Rigelco Analytics",
   "description": "Understand measurement, control loops and control systems in process plants.",
   "h1": "Instrumentation and Process Control",
   "key": "course/en-instrumentation",
@@ -2021,7 +2021,7 @@
  },
  {
   "path": "/training/courses/introduction-to-machine-learning-for-analysts",
-  "title": "Introduction to Machine Learning for Analysts | 5-day course | Afrimetrica",
+  "title": "Introduction to Machine Learning for Analysts | 5-day course | Rigelco Analytics",
   "description": "Understand and apply core machine learning methods to prediction and classification problems.",
   "h1": "Introduction to Machine Learning for Analysts",
   "key": "course/ai-ml",
@@ -2042,7 +2042,7 @@
  },
  {
   "path": "/training/courses/joint-ventures-and-strategic-partnerships",
-  "title": "Joint Ventures and Strategic Partnerships | 3-day course | Afrimetrica",
+  "title": "Joint Ventures and Strategic Partnerships | 3-day course | Rigelco Analytics",
   "description": "Structure, negotiate and manage joint ventures and partnerships that work.",
   "h1": "Joint Ventures and Strategic Partnerships",
   "key": "course/fi-jv",
@@ -2063,7 +2063,7 @@
  },
  {
   "path": "/training/courses/leadership-and-people-management",
-  "title": "Leadership and People Management | 5-day course | Afrimetrica",
+  "title": "Leadership and People Management | 5-day course | Rigelco Analytics",
   "description": "Lead teams with clarity: set expectations, coach performance and build a culture that delivers.",
   "h1": "Leadership and People Management",
   "key": "course/ls-leadership",
@@ -2084,7 +2084,7 @@
  },
  {
   "path": "/training/courses/leading-digital-transformation",
-  "title": "Leading Digital Transformation | 5-day course | Afrimetrica",
+  "title": "Leading Digital Transformation | 5-day course | Rigelco Analytics",
   "description": "Plan and lead digital change that improves services and operations, not just technology.",
   "h1": "Leading Digital Transformation",
   "key": "course/ai-digital",
@@ -2105,7 +2105,7 @@
  },
  {
   "path": "/training/courses/learning-and-development-design-and-evaluation",
-  "title": "Learning and Development: Design and Evaluation | 5-day course | Afrimetrica",
+  "title": "Learning and Development: Design and Evaluation | 5-day course | Rigelco Analytics",
   "description": "Identify training needs, design effective learning and evaluate its impact.",
   "h1": "Learning and Development: Design and Evaluation",
   "key": "course/hr-ld",
@@ -2126,7 +2126,7 @@
  },
  {
   "path": "/training/courses/legal-essentials-for-managers",
-  "title": "Legal Essentials for Managers | 3-day course | Afrimetrica",
+  "title": "Legal Essentials for Managers | 3-day course | Rigelco Analytics",
   "description": "Understand the legal issues managers meet in contracts, employment, data and disputes.",
   "h1": "Legal Essentials for Managers",
   "key": "course/pp-legal",
@@ -2147,7 +2147,7 @@
  },
  {
   "path": "/training/courses/maintenance-planning-and-reliability",
-  "title": "Maintenance Planning and Reliability | 5-day course | Afrimetrica",
+  "title": "Maintenance Planning and Reliability | 5-day course | Rigelco Analytics",
   "description": "Plan maintenance that keeps assets reliable and costs under control.",
   "h1": "Maintenance Planning and Reliability",
   "key": "course/en-maintenance",
@@ -2168,7 +2168,7 @@
  },
  {
   "path": "/training/courses/managing-innovation",
-  "title": "Managing Innovation | 5-day course | Afrimetrica",
+  "title": "Managing Innovation | 5-day course | Rigelco Analytics",
   "description": "Lead innovation: what it is, its models and types, the barriers to it, leading the change it brings, and the tools and measures that help it grow.",
   "h1": "Managing Innovation",
   "key": "course/ls-innovation",
@@ -2189,7 +2189,7 @@
  },
  {
   "path": "/training/courses/manufacturing-operations-management",
-  "title": "Manufacturing Operations Management | 5-day course | Afrimetrica",
+  "title": "Manufacturing Operations Management | 5-day course | Rigelco Analytics",
   "description": "Run productive, high-quality manufacturing operations.",
   "h1": "Manufacturing Operations Management",
   "key": "course/en-manufacturing",
@@ -2210,7 +2210,7 @@
  },
  {
   "path": "/training/courses/market-intelligence-and-competitor-analysis-for-africa",
-  "title": "Market Intelligence and Competitor Analysis for Africa | 3-day course | Afrimetrica",
+  "title": "Market Intelligence and Competitor Analysis for Africa | 3-day course | Rigelco Analytics",
   "description": "Gather and analyse information on African markets, competitors and trends to support strategy.",
   "h1": "Market Intelligence and Competitor Analysis for Africa",
   "key": "course/mk-intelligence",
@@ -2231,7 +2231,7 @@
  },
  {
   "path": "/training/courses/market-research-methods",
-  "title": "Market Research Methods | 5-day course | Afrimetrica",
+  "title": "Market Research Methods | 5-day course | Rigelco Analytics",
   "description": "Understand customers and markets with surveys, interviews and secondary data, and act on the findings.",
   "h1": "Market Research Methods",
   "key": "course/mk-research",
@@ -2252,7 +2252,7 @@
  },
  {
   "path": "/training/courses/measurement-scales-and-index-construction",
-  "title": "Measurement Scales and Index Construction | 3-day course | Afrimetrica",
+  "title": "Measurement Scales and Index Construction | 3-day course | Rigelco Analytics",
   "description": "Build and test multi-item scales and composite indices that measure what they claim to.",
   "h1": "Measurement Scales and Index Construction",
   "key": "course/sv-scales",
@@ -2273,7 +2273,7 @@
  },
  {
   "path": "/training/courses/mechanical-equipment-pumps-compressors-and-valves",
-  "title": "Mechanical Equipment: Pumps, Compressors and Valves | 5-day course | Afrimetrica",
+  "title": "Mechanical Equipment: Pumps, Compressors and Valves | 5-day course | Rigelco Analytics",
   "description": "Operate, maintain and troubleshoot rotating and static mechanical equipment.",
   "h1": "Mechanical Equipment: Pumps, Compressors and Valves",
   "key": "course/en-mechanical",
@@ -2294,7 +2294,7 @@
  },
  {
   "path": "/training/courses/mining-operations-and-management",
-  "title": "Mining Operations and Management | 5-day course | Afrimetrica",
+  "title": "Mining Operations and Management | 5-day course | Rigelco Analytics",
   "description": "Plan and manage mining operations safely, efficiently and responsibly.",
   "h1": "Mining Operations and Management",
   "key": "course/en-mining",
@@ -2315,7 +2315,7 @@
  },
  {
   "path": "/training/courses/mixed-methods-research",
-  "title": "Mixed Methods Research | 3-day course | Afrimetrica",
+  "title": "Mixed Methods Research | 3-day course | Rigelco Analytics",
   "description": "Combine numbers and narratives so each strengthens the other, and integrate them in one coherent report.",
   "h1": "Mixed Methods Research",
   "key": "course/rd-mixed",
@@ -2336,7 +2336,7 @@
  },
  {
   "path": "/training/courses/mobile-data-collection-with-kobotoolbox-and-odk",
-  "title": "Mobile Data Collection with KoboToolbox and ODK | 3-day course | Afrimetrica",
+  "title": "Mobile Data Collection with KoboToolbox and ODK | 3-day course | Rigelco Analytics",
   "description": "Build digital forms, collect data on phones and tablets, and monitor quality in real time.",
   "h1": "Mobile Data Collection with KoboToolbox and ODK",
   "key": "course/fd-capi",
@@ -2357,7 +2357,7 @@
  },
  {
   "path": "/training/courses/monitoring-and-evaluation-fundamentals",
-  "title": "Monitoring and Evaluation Fundamentals | 5-day course | Afrimetrica",
+  "title": "Monitoring and Evaluation Fundamentals | 5-day course | Rigelco Analytics",
   "description": "Build an M&E system that tracks progress and shows results to funders and managers.",
   "h1": "Monitoring and Evaluation Fundamentals",
   "key": "course/me-fundamentals",
@@ -2378,7 +2378,7 @@
  },
  {
   "path": "/training/courses/negotiation-and-influencing-skills",
-  "title": "Negotiation and Influencing Skills | 3-day course | Afrimetrica",
+  "title": "Negotiation and Influencing Skills | 3-day course | Rigelco Analytics",
   "description": "Prepare for and conduct negotiations that reach durable agreements and protect relationships.",
   "h1": "Negotiation and Influencing Skills",
   "key": "course/ls-negotiation",
@@ -2399,7 +2399,7 @@
  },
  {
   "path": "/training/courses/office-administration-and-executive-support",
-  "title": "Office Administration and Executive Support | 3-day course | Afrimetrica",
+  "title": "Office Administration and Executive Support | 3-day course | Rigelco Analytics",
   "description": "Run an efficient office: organisation, communication, records and support to executives.",
   "h1": "Office Administration and Executive Support",
   "key": "course/hr-admin",
@@ -2420,7 +2420,7 @@
  },
  {
   "path": "/training/courses/oil-and-gas-industry-fundamentals",
-  "title": "Oil and Gas Industry Fundamentals | 5-day course | Afrimetrica",
+  "title": "Oil and Gas Industry Fundamentals | 5-day course | Rigelco Analytics",
   "description": "Understand the oil and gas value chain from exploration to market.",
   "h1": "Oil and Gas Industry Fundamentals",
   "key": "course/en-oilgas",
@@ -2441,7 +2441,7 @@
  },
  {
   "path": "/training/courses/online-and-mobile-surveys",
-  "title": "Online and Mobile Surveys | 3-day course | Afrimetrica",
+  "title": "Online and Mobile Surveys | 3-day course | Rigelco Analytics",
   "description": "Run online and phone-based surveys that reach the right people and produce clean data.",
   "h1": "Online and Mobile Surveys",
   "key": "course/sv-online",
@@ -2462,7 +2462,7 @@
  },
  {
   "path": "/training/courses/operational-excellence-and-lean",
-  "title": "Operational Excellence and Lean | 5-day course | Afrimetrica",
+  "title": "Operational Excellence and Lean | 5-day course | Rigelco Analytics",
   "description": "Improve efficiency and quality using lean thinking and continuous improvement.",
   "h1": "Operational Excellence and Lean",
   "key": "course/op-excellence",
@@ -2483,7 +2483,7 @@
  },
  {
   "path": "/training/courses/personal-effectiveness-and-productivity",
-  "title": "Personal Effectiveness and Productivity | 3-day course | Afrimetrica",
+  "title": "Personal Effectiveness and Productivity | 3-day course | Rigelco Analytics",
   "description": "Manage time, priorities and energy, and work well with others under pressure.",
   "h1": "Personal Effectiveness and Productivity",
   "key": "course/ls-personal",
@@ -2504,7 +2504,7 @@
  },
  {
   "path": "/training/courses/petroleum-refining-processes",
-  "title": "Petroleum Refining Processes | 5-day course | Afrimetrica",
+  "title": "Petroleum Refining Processes | 5-day course | Rigelco Analytics",
   "description": "Understand refinery processes, economics and operations.",
   "h1": "Petroleum Refining Processes",
   "key": "course/sx-refining",
@@ -2525,7 +2525,7 @@
  },
  {
   "path": "/training/courses/port-and-shipping-management",
-  "title": "Port and Shipping Management | 5-day course | Afrimetrica",
+  "title": "Port and Shipping Management | 5-day course | Rigelco Analytics",
   "description": "Run efficient, safe and competitive ports and shipping operations.",
   "h1": "Port and Shipping Management",
   "key": "course/sx-ports",
@@ -2546,7 +2546,7 @@
  },
  {
   "path": "/training/courses/power-generation-and-utilities-management",
-  "title": "Power Generation and Utilities Management | 5-day course | Afrimetrica",
+  "title": "Power Generation and Utilities Management | 5-day course | Rigelco Analytics",
   "description": "Plan, operate and manage power and utility services reliably and sustainably.",
   "h1": "Power Generation and Utilities Management",
   "key": "course/en-power",
@@ -2567,7 +2567,7 @@
  },
  {
   "path": "/training/courses/procurement-and-supply-chain-management",
-  "title": "Procurement and Supply Chain Management | 5-day course | Afrimetrica",
+  "title": "Procurement and Supply Chain Management | 5-day course | Rigelco Analytics",
   "description": "Buy well and run reliable supply chains: sourcing, tendering, suppliers and logistics.",
   "h1": "Procurement and Supply Chain Management",
   "key": "course/pp-procurement",
@@ -2588,7 +2588,7 @@
  },
  {
   "path": "/training/courses/project-management-essentials",
-  "title": "Project Management Essentials | 5-day course | Afrimetrica",
+  "title": "Project Management Essentials | 5-day course | Rigelco Analytics",
   "description": "Plan, run and close projects on time, on budget and to the agreed quality.",
   "h1": "Project Management Essentials",
   "key": "course/pp-project",
@@ -2609,7 +2609,7 @@
  },
  {
   "path": "/training/courses/public-private-partnerships",
-  "title": "Public-Private Partnerships | 5-day course | Afrimetrica",
+  "title": "Public-Private Partnerships | 5-day course | Rigelco Analytics",
   "description": "Prepare, procure and manage PPP projects that deliver public value.",
   "h1": "Public-Private Partnerships",
   "key": "course/pp-ppp",
@@ -2630,7 +2630,7 @@
  },
  {
   "path": "/training/courses/public-relations-and-media-management",
-  "title": "Public Relations and Media Management | 3-day course | Afrimetrica",
+  "title": "Public Relations and Media Management | 3-day course | Rigelco Analytics",
   "description": "Manage reputation, work with the media and communicate in a crisis.",
   "h1": "Public Relations and Media Management",
   "key": "course/sc-pr",
@@ -2651,7 +2651,7 @@
  },
  {
   "path": "/training/courses/public-sector-management-and-policy",
-  "title": "Public Sector Management and Policy | 5-day course | Afrimetrica",
+  "title": "Public Sector Management and Policy | 5-day course | Rigelco Analytics",
   "description": "Design, deliver and evaluate public policies and services that work.",
   "h1": "Public Sector Management and Policy",
   "key": "course/sx-public",
@@ -2672,7 +2672,7 @@
  },
  {
   "path": "/training/courses/public-sector-strategic-management",
-  "title": "Public Sector Strategic Management | 5-day course | Afrimetrica",
+  "title": "Public Sector Strategic Management | 5-day course | Rigelco Analytics",
   "description": "Transformative strategies for public sector resilience: analyse the environment, build capabilities, choose strategies and measure results.",
   "h1": "Public Sector Strategic Management",
   "key": "course/ls-public-strategy",
@@ -2693,7 +2693,7 @@
  },
  {
   "path": "/training/courses/python-for-data-analysis",
-  "title": "Python for Data Analysis | 5-day course | Afrimetrica",
+  "title": "Python for Data Analysis | 5-day course | Rigelco Analytics",
   "description": "Analyse and visualise data in Python with pandas, and automate repetitive work.",
   "h1": "Python for Data Analysis",
   "key": "course/st-python",
@@ -2714,7 +2714,7 @@
  },
  {
   "path": "/training/courses/qualitative-data-analysis-with-nvivo",
-  "title": "Qualitative Data Analysis with NVivo | 3-day course | Afrimetrica",
+  "title": "Qualitative Data Analysis with NVivo | 3-day course | Rigelco Analytics",
   "description": "Organise, code and query qualitative data in NVivo for faster, more transparent analysis.",
   "h1": "Qualitative Data Analysis with NVivo",
   "key": "course/ql-nvivo",
@@ -2735,7 +2735,7 @@
  },
  {
   "path": "/training/courses/qualitative-research-methods",
-  "title": "Qualitative Research Methods | 5-day course | Afrimetrica",
+  "title": "Qualitative Research Methods | 5-day course | Rigelco Analytics",
   "description": "Plan and run interviews and focus groups, and analyse what people say rigorously.",
   "h1": "Qualitative Research Methods",
   "key": "course/ql-methods",
@@ -2756,7 +2756,7 @@
  },
  {
   "path": "/training/courses/quality-management-and-internal-auditing",
-  "title": "Quality Management and Internal Auditing | 5-day course | Afrimetrica",
+  "title": "Quality Management and Internal Auditing | 5-day course | Rigelco Analytics",
   "description": "Build a quality management system and audit it to drive improvement.",
   "h1": "Quality Management and Internal Auditing",
   "key": "course/op-quality",
@@ -2777,7 +2777,7 @@
  },
  {
   "path": "/training/courses/questionnaire-design-for-reliable-data",
-  "title": "Questionnaire Design for Reliable Data | 3-day course | Afrimetrica",
+  "title": "Questionnaire Design for Reliable Data | 3-day course | Rigelco Analytics",
   "description": "Write questions people understand and answer honestly, and build questionnaires that are easy to analyse.",
   "h1": "Questionnaire Design for Reliable Data",
   "key": "course/sv-questionnaire",
@@ -2798,7 +2798,7 @@
  },
  {
   "path": "/training/courses/real-estate-development-and-property-management",
-  "title": "Real Estate Development and Property Management | 3-day course | Afrimetrica",
+  "title": "Real Estate Development and Property Management | 3-day course | Rigelco Analytics",
   "description": "Plan developments and manage property portfolios for value and occupancy.",
   "h1": "Real Estate Development and Property Management",
   "key": "course/sx-realestate",
@@ -2819,7 +2819,7 @@
  },
  {
   "path": "/training/courses/real-estate-investment-and-finance",
-  "title": "Real Estate Investment and Finance | 3-day course | Afrimetrica",
+  "title": "Real Estate Investment and Finance | 3-day course | Rigelco Analytics",
   "description": "Analyse, finance and manage property investments.",
   "h1": "Real Estate Investment and Finance",
   "key": "course/fi-realestate",
@@ -2840,7 +2840,7 @@
  },
  {
   "path": "/training/courses/regression-and-multivariate-analysis",
-  "title": "Regression and Multivariate Analysis | 5-day course | Afrimetrica",
+  "title": "Regression and Multivariate Analysis | 5-day course | Rigelco Analytics",
   "description": "Model relationships between many variables and explain the results to non-specialists.",
   "h1": "Regression and Multivariate Analysis",
   "key": "course/st-regression",
@@ -2861,7 +2861,7 @@
  },
  {
   "path": "/training/courses/research-data-management",
-  "title": "Research Data Management | 3-day course | Afrimetrica",
+  "title": "Research Data Management | 3-day course | Rigelco Analytics",
   "description": "Organise, document, store and share research data safely and in line with data protection law.",
   "h1": "Research Data Management",
   "key": "course/vz-datamgmt",
@@ -2882,7 +2882,7 @@
  },
  {
   "path": "/training/courses/research-ethics-and-data-protection",
-  "title": "Research Ethics and Data Protection | 3-day course | Afrimetrica",
+  "title": "Research Ethics and Data Protection | 3-day course | Rigelco Analytics",
   "description": "Protect participants and their data, from consent to archiving, and prepare for ethics review.",
   "h1": "Research Ethics and Data Protection",
   "key": "course/wr-ethics",
@@ -2903,7 +2903,7 @@
  },
  {
   "path": "/training/courses/resilient-and-agile-leadership-in-uncertain-times",
-  "title": "Resilient and Agile Leadership in Uncertain Times | 5-day course | Afrimetrica",
+  "title": "Resilient and Agile Leadership in Uncertain Times | 5-day course | Rigelco Analytics",
   "description": "Navigate change and build organisational flexibility: lead with resilience, apply agile methods and manage change in uncertain times.",
   "h1": "Resilient and Agile Leadership in Uncertain Times",
   "key": "course/ls-resilience",
@@ -2924,7 +2924,7 @@
  },
  {
   "path": "/training/courses/results-based-management-and-reporting",
-  "title": "Results-Based Management and Reporting | 3-day course | Afrimetrica",
+  "title": "Results-Based Management and Reporting | 3-day course | Rigelco Analytics",
   "description": "Use evidence to steer programmes and report convincingly to donors and boards.",
   "h1": "Results-Based Management and Reporting",
   "key": "course/me-results",
@@ -2945,7 +2945,7 @@
  },
  {
   "path": "/training/courses/root-cause-analysis-and-problem-solving",
-  "title": "Root Cause Analysis and Problem Solving | 3-day course | Afrimetrica",
+  "title": "Root Cause Analysis and Problem Solving | 3-day course | Rigelco Analytics",
   "description": "Find the real causes of problems and fix them so they don't come back.",
   "h1": "Root Cause Analysis and Problem Solving",
   "key": "course/op-rca",
@@ -2966,7 +2966,7 @@
  },
  {
   "path": "/training/courses/sales-and-marketing-strategy",
-  "title": "Sales and Marketing Strategy | 5-day course | Afrimetrica",
+  "title": "Sales and Marketing Strategy | 5-day course | Rigelco Analytics",
   "description": "Win and keep customers with focused marketing and effective selling.",
   "h1": "Sales and Marketing Strategy",
   "key": "course/sc-sales",
@@ -2987,7 +2987,7 @@
  },
  {
   "path": "/training/courses/sampling-methods-and-sample-size",
-  "title": "Sampling Methods and Sample Size | 3-day course | Afrimetrica",
+  "title": "Sampling Methods and Sample Size | 3-day course | Rigelco Analytics",
   "description": "Choose a sampling design and calculate a defensible sample size for surveys and evaluations.",
   "h1": "Sampling Methods and Sample Size",
   "key": "course/fd-sampling",
@@ -3008,7 +3008,7 @@
  },
  {
   "path": "/training/courses/security-management",
-  "title": "Security Management | 5-day course | Afrimetrica",
+  "title": "Security Management | 5-day course | Rigelco Analytics",
   "description": "Protect people, assets and information with risk-based security management.",
   "h1": "Security Management",
   "key": "course/hs-security",
@@ -3029,7 +3029,7 @@
  },
  {
   "path": "/training/courses/social-insurance-and-pensions-management",
-  "title": "Social Insurance and Pensions Management | 3-day course | Afrimetrica",
+  "title": "Social Insurance and Pensions Management | 3-day course | Rigelco Analytics",
   "description": "Design, administer and finance social insurance and pension schemes.",
   "h1": "Social Insurance and Pensions Management",
   "key": "course/sx-pensions",
@@ -3050,7 +3050,7 @@
  },
  {
   "path": "/training/courses/stakeholder-engagement-and-relations",
-  "title": "Stakeholder Engagement and Relations | 3-day course | Afrimetrica",
+  "title": "Stakeholder Engagement and Relations | 3-day course | Rigelco Analytics",
   "description": "Identify, prioritise and engage the people who can make or break your plans.",
   "h1": "Stakeholder Engagement and Relations",
   "key": "course/ls-stakeholder",
@@ -3071,7 +3071,7 @@
  },
  {
   "path": "/training/courses/strategic-analysis-and-risk-for-national-security",
-  "title": "Strategic Analysis and Risk for National Security | 5-day course | Afrimetrica",
+  "title": "Strategic Analysis and Risk for National Security | 5-day course | Rigelco Analytics",
   "description": "Apply structured analysis to security risks, policy options and resource planning.",
   "h1": "Strategic Analysis and Risk for National Security",
   "key": "course/sx-defence",
@@ -3092,7 +3092,7 @@
  },
  {
   "path": "/training/courses/strategic-human-resource-management",
-  "title": "Strategic Human Resource Management | 5-day course | Afrimetrica",
+  "title": "Strategic Human Resource Management | 5-day course | Rigelco Analytics",
   "description": "Align HR with strategy: workforce planning, talent, performance and reward.",
   "h1": "Strategic Human Resource Management",
   "key": "course/hr-management",
@@ -3113,7 +3113,7 @@
  },
  {
   "path": "/training/courses/strategic-planning-and-execution",
-  "title": "Strategic Planning and Execution | 5-day course | Afrimetrica",
+  "title": "Strategic Planning and Execution | 5-day course | Rigelco Analytics",
   "description": "Set direction, choose priorities and turn strategy into plans, budgets and measurable results.",
   "h1": "Strategic Planning and Execution",
   "key": "course/ls-strategy",
@@ -3134,7 +3134,7 @@
  },
  {
   "path": "/training/courses/strategic-quality-management",
-  "title": "Strategic Quality Management | 5-day course | Afrimetrica",
+  "title": "Strategic Quality Management | 5-day course | Rigelco Analytics",
   "description": "Quality management for unleashing organisational potential: link quality to strategy, plan and run a quality system, and lead lasting improvement.",
   "h1": "Strategic Quality Management",
   "key": "course/op-strategic-quality",
@@ -3155,7 +3155,7 @@
  },
  {
   "path": "/training/courses/sustainability-esg-and-csr",
-  "title": "Sustainability, ESG and CSR | 3-day course | Afrimetrica",
+  "title": "Sustainability, ESG and CSR | 3-day course | Rigelco Analytics",
   "description": "Build an ESG and sustainability strategy and report credible results.",
   "h1": "Sustainability, ESG and CSR",
   "key": "course/ls-sustainability",
@@ -3176,7 +3176,7 @@
  },
  {
   "path": "/training/courses/tax-and-revenue-management",
-  "title": "Tax and Revenue Management | 3-day course | Afrimetrica",
+  "title": "Tax and Revenue Management | 3-day course | Rigelco Analytics",
   "description": "Understand tax principles, compliance and revenue administration.",
   "h1": "Tax and Revenue Management",
   "key": "course/fi-tax",
@@ -3197,7 +3197,7 @@
  },
  {
   "path": "/training/courses/technology-and-operations",
-  "title": "Technology and Operations | 5-day course | Afrimetrica",
+  "title": "Technology and Operations | 5-day course | Rigelco Analytics",
   "description": "Run operations for growth: process analysis, integration across functions and firms, product development, digital operations and alignment with strategy.",
   "h1": "Technology and Operations",
   "key": "course/op-tech-ops",
@@ -3218,7 +3218,7 @@
  },
  {
   "path": "/training/courses/traffic-management-and-road-safety",
-  "title": "Traffic Management and Road Safety | 3-day course | Afrimetrica",
+  "title": "Traffic Management and Road Safety | 3-day course | Rigelco Analytics",
   "description": "Plan traffic systems and road safety measures using data.",
   "h1": "Traffic Management and Road Safety",
   "key": "course/sx-traffic",
@@ -3239,7 +3239,7 @@
  },
  {
   "path": "/training/courses/treasury-and-investment-management",
-  "title": "Treasury and Investment Management | 5-day course | Afrimetrica",
+  "title": "Treasury and Investment Management | 5-day course | Rigelco Analytics",
   "description": "Manage liquidity, funding, investments and financial risk.",
   "h1": "Treasury and Investment Management",
   "key": "course/fi-treasury",
@@ -3260,7 +3260,7 @@
  },
  {
   "path": "/training/courses/urban-planning-and-development",
-  "title": "Urban Planning and Development | 5-day course | Afrimetrica",
+  "title": "Urban Planning and Development | 5-day course | Rigelco Analytics",
   "description": "Plan inclusive, liveable cities using data, policy and community engagement.",
   "h1": "Urban Planning and Development",
   "key": "course/sx-urban",
@@ -3281,7 +3281,7 @@
  },
  {
   "path": "/training/courses/writing-winning-research-proposals",
-  "title": "Writing Winning Research Proposals | 3-day course | Afrimetrica",
+  "title": "Writing Winning Research Proposals | 3-day course | Rigelco Analytics",
   "description": "Write clear, convincing proposals for research grants and commissioned studies.",
   "h1": "Writing Winning Research Proposals",
   "key": "course/wr-proposal",
@@ -3302,7 +3302,7 @@
  },
  {
   "path": "/training/engineering-maintenance-oil-and-gas",
-  "title": "Engineering, Maintenance, Oil and Gas training courses | Afrimetrica",
+  "title": "Engineering, Maintenance, Oil and Gas training courses | Rigelco Analytics",
   "description": "Practical courses in Engineering, Maintenance, Oil and Gas for managers and professionals: 16 subjects and 17 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Engineering, Maintenance, Oil and Gas",
   "courses": [
@@ -3334,7 +3334,7 @@
  },
  {
   "path": "/training/engineering-maintenance-oil-and-gas/chemical-and-petrochemical",
-  "title": "Chemical and Petrochemical training courses | Afrimetrica",
+  "title": "Chemical and Petrochemical training courses | Rigelco Analytics",
   "description": "1 practical course in Chemical and Petrochemical, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Chemical and Petrochemical training courses",
   "canonical": "/training/courses/chemical-and-petrochemical-process-operations",
@@ -3352,7 +3352,7 @@
  },
  {
   "path": "/training/engineering-maintenance-oil-and-gas/corrosion-metallurgy-and-inspection",
-  "title": "Corrosion, Metallurgy and Inspection training courses | Afrimetrica",
+  "title": "Corrosion, Metallurgy and Inspection training courses | Rigelco Analytics",
   "description": "1 practical course in Corrosion, Metallurgy and Inspection, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Corrosion, Metallurgy and Inspection training courses",
   "canonical": "/training/courses/corrosion-control-and-inspection",
@@ -3370,7 +3370,7 @@
  },
  {
   "path": "/training/engineering-maintenance-oil-and-gas/electrical-engineering",
-  "title": "Electrical Engineering training courses | Afrimetrica",
+  "title": "Electrical Engineering training courses | Rigelco Analytics",
   "description": "1 practical course in Electrical Engineering, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Electrical Engineering training courses",
   "canonical": "/training/courses/electrical-systems-operation-and-safety",
@@ -3388,7 +3388,7 @@
  },
  {
   "path": "/training/engineering-maintenance-oil-and-gas/energy",
-  "title": "Energy training courses | Afrimetrica",
+  "title": "Energy training courses | Rigelco Analytics",
   "description": "1 practical course in Energy, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Energy training courses",
   "canonical": "/training/courses/energy-transition-and-renewable-energy",
@@ -3406,7 +3406,7 @@
  },
  {
   "path": "/training/engineering-maintenance-oil-and-gas/facilities-management",
-  "title": "Facilities Management training courses | Afrimetrica",
+  "title": "Facilities Management training courses | Rigelco Analytics",
   "description": "1 practical course in Facilities Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Facilities Management training courses",
   "canonical": "/training/courses/facilities-management",
@@ -3424,7 +3424,7 @@
  },
  {
   "path": "/training/engineering-maintenance-oil-and-gas/hydrogen",
-  "title": "Hydrogen training courses | Afrimetrica",
+  "title": "Hydrogen training courses | Rigelco Analytics",
   "description": "1 practical course in Hydrogen, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Hydrogen training courses",
   "canonical": "/training/courses/hydrogen-economy-fundamentals",
@@ -3442,7 +3442,7 @@
  },
  {
   "path": "/training/engineering-maintenance-oil-and-gas/instrumentation-and-process-control",
-  "title": "Instrumentation and Process Control training courses | Afrimetrica",
+  "title": "Instrumentation and Process Control training courses | Rigelco Analytics",
   "description": "1 practical course in Instrumentation and Process Control, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Instrumentation and Process Control training courses",
   "canonical": "/training/courses/instrumentation-and-process-control",
@@ -3460,7 +3460,7 @@
  },
  {
   "path": "/training/engineering-maintenance-oil-and-gas/maintenance-engineering",
-  "title": "Maintenance Engineering training courses | Afrimetrica",
+  "title": "Maintenance Engineering training courses | Rigelco Analytics",
   "description": "1 practical course in Maintenance Engineering, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Maintenance Engineering training courses",
   "canonical": "/training/courses/maintenance-planning-and-reliability",
@@ -3478,7 +3478,7 @@
  },
  {
   "path": "/training/engineering-maintenance-oil-and-gas/manufacturing",
-  "title": "Manufacturing training courses | Afrimetrica",
+  "title": "Manufacturing training courses | Rigelco Analytics",
   "description": "1 practical course in Manufacturing, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Manufacturing training courses",
   "canonical": "/training/courses/manufacturing-operations-management",
@@ -3496,7 +3496,7 @@
  },
  {
   "path": "/training/engineering-maintenance-oil-and-gas/mechanical-engineering",
-  "title": "Mechanical Engineering training courses | Afrimetrica",
+  "title": "Mechanical Engineering training courses | Rigelco Analytics",
   "description": "1 practical course in Mechanical Engineering, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Mechanical Engineering training courses",
   "canonical": "/training/courses/mechanical-equipment-pumps-compressors-and-valves",
@@ -3514,7 +3514,7 @@
  },
  {
   "path": "/training/engineering-maintenance-oil-and-gas/mining-engineering",
-  "title": "Mining Engineering training courses | Afrimetrica",
+  "title": "Mining Engineering training courses | Rigelco Analytics",
   "description": "1 practical course in Mining Engineering, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Mining Engineering training courses",
   "canonical": "/training/courses/mining-operations-and-management",
@@ -3532,7 +3532,7 @@
  },
  {
   "path": "/training/engineering-maintenance-oil-and-gas/oil-and-gas",
-  "title": "Oil and Gas training courses | Afrimetrica",
+  "title": "Oil and Gas training courses | Rigelco Analytics",
   "description": "1 practical course in Oil and Gas, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Oil and Gas training courses",
   "canonical": "/training/courses/oil-and-gas-industry-fundamentals",
@@ -3550,7 +3550,7 @@
  },
  {
   "path": "/training/engineering-maintenance-oil-and-gas/power-and-utilities",
-  "title": "Power and Utilities training courses | Afrimetrica",
+  "title": "Power and Utilities training courses | Rigelco Analytics",
   "description": "1 practical course in Power and Utilities, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Power and Utilities training courses",
   "canonical": "/training/courses/power-generation-and-utilities-management",
@@ -3568,7 +3568,7 @@
  },
  {
   "path": "/training/finance-investment-and-banking",
-  "title": "Finance, Investment and Banking training courses | Afrimetrica",
+  "title": "Finance, Investment and Banking training courses | Rigelco Analytics",
   "description": "Practical courses in Finance, Investment and Banking for managers and professionals: 8 subjects and 9 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Finance, Investment and Banking",
   "courses": [
@@ -3592,7 +3592,7 @@
  },
  {
   "path": "/training/finance-investment-and-banking/banking-and-financial-regulation",
-  "title": "Banking and Financial Regulation training courses | Afrimetrica",
+  "title": "Banking and Financial Regulation training courses | Rigelco Analytics",
   "description": "2 practical courses in Banking and Financial Regulation, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Banking and Financial Regulation training courses",
   "key": "subject/banking",
@@ -3609,7 +3609,7 @@
  },
  {
   "path": "/training/finance-investment-and-banking/finance-and-budgeting",
-  "title": "Finance and Budgeting training courses | Afrimetrica",
+  "title": "Finance and Budgeting training courses | Rigelco Analytics",
   "description": "1 practical course in Finance and Budgeting, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Finance and Budgeting training courses",
   "canonical": "/training/courses/financial-management-and-budgeting",
@@ -3627,7 +3627,7 @@
  },
  {
   "path": "/training/finance-investment-and-banking/fraud-and-financial-audit",
-  "title": "Fraud and Financial Audit training courses | Afrimetrica",
+  "title": "Fraud and Financial Audit training courses | Rigelco Analytics",
   "description": "1 practical course in Fraud and Financial Audit, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Fraud and Financial Audit training courses",
   "canonical": "/training/courses/fraud-prevention-detection-and-investigation",
@@ -3645,7 +3645,7 @@
  },
  {
   "path": "/training/finance-investment-and-banking/joint-ventures",
-  "title": "Joint Ventures training courses | Afrimetrica",
+  "title": "Joint Ventures training courses | Rigelco Analytics",
   "description": "1 practical course in Joint Ventures, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Joint Ventures training courses",
   "canonical": "/training/courses/joint-ventures-and-strategic-partnerships",
@@ -3663,7 +3663,7 @@
  },
  {
   "path": "/training/finance-investment-and-banking/real-estate-investment-and-finance",
-  "title": "Real Estate Investment and Finance training courses | Afrimetrica",
+  "title": "Real Estate Investment and Finance training courses | Rigelco Analytics",
   "description": "1 practical course in Real Estate Investment and Finance, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Real Estate Investment and Finance training courses",
   "canonical": "/training/courses/real-estate-investment-and-finance",
@@ -3681,7 +3681,7 @@
  },
  {
   "path": "/training/finance-investment-and-banking/tax-and-revenue",
-  "title": "Tax and Revenue training courses | Afrimetrica",
+  "title": "Tax and Revenue training courses | Rigelco Analytics",
   "description": "1 practical course in Tax and Revenue, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Tax and Revenue training courses",
   "canonical": "/training/courses/tax-and-revenue-management",
@@ -3699,7 +3699,7 @@
  },
  {
   "path": "/training/finance-investment-and-banking/treasury-and-investment",
-  "title": "Treasury and Investment training courses | Afrimetrica",
+  "title": "Treasury and Investment training courses | Rigelco Analytics",
   "description": "1 practical course in Treasury and Investment, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Treasury and Investment training courses",
   "canonical": "/training/courses/treasury-and-investment-management",
@@ -3717,7 +3717,7 @@
  },
  {
   "path": "/training/finder",
-  "title": "Course finder: search 107 training courses | Afrimetrica",
+  "title": "Course finder: search 107 training courses | Rigelco Analytics",
   "description": "Search 107 courses by keyword, subject, venue, month, format, length and fee.",
   "h1": "Find a course",
   "crumbs": [
@@ -3729,7 +3729,7 @@
  },
  {
   "path": "/training/hse-emergency-and-security",
-  "title": "HSE, Emergency and Security training courses | Afrimetrica",
+  "title": "HSE, Emergency and Security training courses | Rigelco Analytics",
   "description": "Practical courses in HSE, Emergency and Security for managers and professionals: 6 subjects and 6 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "HSE, Emergency and Security",
   "courses": [
@@ -3750,7 +3750,7 @@
  },
  {
   "path": "/training/hse-emergency-and-security/emergency-and-crisis-management",
-  "title": "Emergency and Crisis Management training courses | Afrimetrica",
+  "title": "Emergency and Crisis Management training courses | Rigelco Analytics",
   "description": "1 practical course in Emergency and Crisis Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Emergency and Crisis Management training courses",
   "canonical": "/training/courses/emergency-and-crisis-management",
@@ -3768,7 +3768,7 @@
  },
  {
   "path": "/training/hse-emergency-and-security/health-safety-and-environment",
-  "title": "Health, Safety and Environment training courses | Afrimetrica",
+  "title": "Health, Safety and Environment training courses | Rigelco Analytics",
   "description": "1 practical course in Health, Safety and Environment, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Health, Safety and Environment training courses",
   "canonical": "/training/courses/health-safety-and-environment-management",
@@ -3786,7 +3786,7 @@
  },
  {
   "path": "/training/hse-emergency-and-security/security-management",
-  "title": "Security Management training courses | Afrimetrica",
+  "title": "Security Management training courses | Rigelco Analytics",
   "description": "1 practical course in Security Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Security Management training courses",
   "canonical": "/training/courses/security-management",
@@ -3804,7 +3804,7 @@
  },
  {
   "path": "/training/hse-emergency-and-security/waste-management",
-  "title": "Waste Management training courses | Afrimetrica",
+  "title": "Waste Management training courses | Rigelco Analytics",
   "description": "1 practical course in Waste Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Waste Management training courses",
   "canonical": "/training/courses/from-waste-to-resource-the-circular-economy-in-practice",
@@ -3822,7 +3822,7 @@
  },
  {
   "path": "/training/in-house-training",
-  "title": "In-house training | Afrimetrica Executive Education",
+  "title": "In-house training | Rigelco Executive Education",
   "description": "Any of our courses, run for your team alone: at your premises or online, on dates that suit you, and adapted to your sector and your own data.",
   "h1": "In-house training",
   "key": "in-house-training",
@@ -3835,7 +3835,7 @@
  },
  {
   "path": "/training/leadership-strategy-and-governance",
-  "title": "Leadership, Strategy and Governance training courses | Afrimetrica",
+  "title": "Leadership, Strategy and Governance training courses | Rigelco Analytics",
   "description": "Practical courses in Leadership, Strategy and Governance for managers and professionals: 9 subjects and 12 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Leadership, Strategy and Governance",
   "courses": [
@@ -3862,7 +3862,7 @@
  },
  {
   "path": "/training/leadership-strategy-and-governance/creativity-and-innovation",
-  "title": "Creativity and Innovation training courses | Afrimetrica",
+  "title": "Creativity and Innovation training courses | Rigelco Analytics",
   "description": "2 practical courses in Creativity and Innovation, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Creativity and Innovation training courses",
   "key": "subject/creativity",
@@ -3879,7 +3879,7 @@
  },
  {
   "path": "/training/leadership-strategy-and-governance/executive-development",
-  "title": "Executive Development training courses | Afrimetrica",
+  "title": "Executive Development training courses | Rigelco Analytics",
   "description": "1 practical course in Executive Development, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Executive Development training courses",
   "canonical": "/training/courses/executive-development-programme",
@@ -3897,7 +3897,7 @@
  },
  {
   "path": "/training/leadership-strategy-and-governance/governance-compliance-and-risk",
-  "title": "Governance, Compliance and Risk training courses | Afrimetrica",
+  "title": "Governance, Compliance and Risk training courses | Rigelco Analytics",
   "description": "2 practical courses in Governance, Compliance and Risk, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Governance, Compliance and Risk training courses",
   "key": "subject/governance",
@@ -3914,7 +3914,7 @@
  },
  {
   "path": "/training/leadership-strategy-and-governance/management-and-leadership",
-  "title": "Management and Leadership training courses | Afrimetrica",
+  "title": "Management and Leadership training courses | Rigelco Analytics",
   "description": "2 practical courses in Management and Leadership, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Management and Leadership training courses",
   "key": "subject/leadership",
@@ -3931,7 +3931,7 @@
  },
  {
   "path": "/training/leadership-strategy-and-governance/negotiation-and-influencing-skills",
-  "title": "Negotiation and Influencing Skills training courses | Afrimetrica",
+  "title": "Negotiation and Influencing Skills training courses | Rigelco Analytics",
   "description": "1 practical course in Negotiation and Influencing Skills, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Negotiation and Influencing Skills training courses",
   "canonical": "/training/courses/negotiation-and-influencing-skills",
@@ -3949,7 +3949,7 @@
  },
  {
   "path": "/training/leadership-strategy-and-governance/personal-effectiveness",
-  "title": "Personal Effectiveness training courses | Afrimetrica",
+  "title": "Personal Effectiveness training courses | Rigelco Analytics",
   "description": "1 practical course in Personal Effectiveness, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Personal Effectiveness training courses",
   "canonical": "/training/courses/personal-effectiveness-and-productivity",
@@ -3967,7 +3967,7 @@
  },
  {
   "path": "/training/leadership-strategy-and-governance/stakeholder-relations",
-  "title": "Stakeholder Relations training courses | Afrimetrica",
+  "title": "Stakeholder Relations training courses | Rigelco Analytics",
   "description": "1 practical course in Stakeholder Relations, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Stakeholder Relations training courses",
   "canonical": "/training/courses/stakeholder-engagement-and-relations",
@@ -3985,7 +3985,7 @@
  },
  {
   "path": "/training/leadership-strategy-and-governance/strategy-and-strategic-planning",
-  "title": "Strategy and Strategic Planning training courses | Afrimetrica",
+  "title": "Strategy and Strategic Planning training courses | Rigelco Analytics",
   "description": "Envision, plan and lead: practical courses that strengthen executives' skills in strategy and strategic planning, so governments, businesses and development institutions can set clear priorities and turn them into results.",
   "h1": "Strategy and Strategic Planning training courses",
   "canonical": "/training/courses/strategic-planning-and-execution",
@@ -4003,7 +4003,7 @@
  },
  {
   "path": "/training/leadership-strategy-and-governance/sustainability-and-csr",
-  "title": "Sustainability and CSR training courses | Afrimetrica",
+  "title": "Sustainability and CSR training courses | Rigelco Analytics",
   "description": "1 practical course in Sustainability and CSR, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Sustainability and CSR training courses",
   "canonical": "/training/courses/sustainability-esg-and-csr",
@@ -4021,7 +4021,7 @@
  },
  {
   "path": "/training/new-courses",
-  "title": "New courses | Afrimetrica Executive Education",
+  "title": "New courses | Rigelco Executive Education",
   "description": "Executive and professional courses recently added to our catalogue. All run in the classroom, live online or in-house.",
   "h1": "New courses",
   "key": "new",
@@ -4034,7 +4034,7 @@
  },
  {
   "path": "/training/online-courses",
-  "title": "Live online courses with a trainer | Afrimetrica",
+  "title": "Live online courses with a trainer | Rigelco Analytics",
   "description": "Any of our courses can be taken live online: the same course and the same trainers, in short live sessions you join from your office or home, wherever you are.",
   "h1": "Live online courses",
   "key": "online",
@@ -4051,7 +4051,7 @@
  },
  {
   "path": "/training/operations-quality-and-auditing",
-  "title": "Operations, Quality and Auditing training courses | Afrimetrica",
+  "title": "Operations, Quality and Auditing training courses | Rigelco Analytics",
   "description": "Practical courses in Operations, Quality and Auditing for managers and professionals: 5 subjects and 8 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Operations, Quality and Auditing",
   "courses": [
@@ -4074,7 +4074,7 @@
  },
  {
   "path": "/training/operations-quality-and-auditing/business-process-management",
-  "title": "Business Process Management training courses | Afrimetrica",
+  "title": "Business Process Management training courses | Rigelco Analytics",
   "description": "1 practical course in Business Process Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Business Process Management training courses",
   "canonical": "/training/courses/business-process-management",
@@ -4092,7 +4092,7 @@
  },
  {
   "path": "/training/operations-quality-and-auditing/operational-excellence",
-  "title": "Operational Excellence training courses | Afrimetrica",
+  "title": "Operational Excellence training courses | Rigelco Analytics",
   "description": "2 practical courses in Operational Excellence, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Operational Excellence training courses",
   "key": "subject/opex",
@@ -4109,7 +4109,7 @@
  },
  {
   "path": "/training/operations-quality-and-auditing/quality-and-audit",
-  "title": "Quality and Audit training courses | Afrimetrica",
+  "title": "Quality and Audit training courses | Rigelco Analytics",
   "description": "2 practical courses in Quality and Audit, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Quality and Audit training courses",
   "key": "subject/quality",
@@ -4126,7 +4126,7 @@
  },
  {
   "path": "/training/operations-quality-and-auditing/root-cause-analysis",
-  "title": "Root Cause Analysis training courses | Afrimetrica",
+  "title": "Root Cause Analysis training courses | Rigelco Analytics",
   "description": "1 practical course in Root Cause Analysis, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Root Cause Analysis training courses",
   "canonical": "/training/courses/root-cause-analysis-and-problem-solving",
@@ -4144,7 +4144,7 @@
  },
  {
   "path": "/training/people-hr-and-talent-management",
-  "title": "People, HR and Talent Management training courses | Afrimetrica",
+  "title": "People, HR and Talent Management training courses | Rigelco Analytics",
   "description": "Practical courses in People, HR and Talent Management for managers and professionals: 5 subjects and 5 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "People, HR and Talent Management",
   "courses": [
@@ -4164,7 +4164,7 @@
  },
  {
   "path": "/training/people-hr-and-talent-management/behavioural-skills",
-  "title": "Behavioural Skills training courses | Afrimetrica",
+  "title": "Behavioural Skills training courses | Rigelco Analytics",
   "description": "1 practical course in Behavioural Skills, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Behavioural Skills training courses",
   "canonical": "/training/courses/emotional-intelligence-and-interpersonal-skills",
@@ -4182,7 +4182,7 @@
  },
  {
   "path": "/training/people-hr-and-talent-management/hr-management",
-  "title": "HR Management training courses | Afrimetrica",
+  "title": "HR Management training courses | Rigelco Analytics",
   "description": "1 practical course in HR Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "HR Management training courses",
   "canonical": "/training/courses/strategic-human-resource-management",
@@ -4200,7 +4200,7 @@
  },
  {
   "path": "/training/people-hr-and-talent-management/learning-and-development",
-  "title": "Learning and Development training courses | Afrimetrica",
+  "title": "Learning and Development training courses | Rigelco Analytics",
   "description": "1 practical course in Learning and Development, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Learning and Development training courses",
   "canonical": "/training/courses/learning-and-development-design-and-evaluation",
@@ -4218,7 +4218,7 @@
  },
  {
   "path": "/training/people-hr-and-talent-management/office-administration",
-  "title": "Office Administration training courses | Afrimetrica",
+  "title": "Office Administration training courses | Rigelco Analytics",
   "description": "1 practical course in Office Administration, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Office Administration training courses",
   "canonical": "/training/courses/office-administration-and-executive-support",
@@ -4236,7 +4236,7 @@
  },
  {
   "path": "/training/pr-sales-and-customer-service",
-  "title": "PR, Sales and Customer Service training courses | Afrimetrica",
+  "title": "PR, Sales and Customer Service training courses | Rigelco Analytics",
   "description": "Practical courses in PR, Sales and Customer Service for managers and professionals: 6 subjects and 6 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "PR, Sales and Customer Service",
   "courses": [
@@ -4257,7 +4257,7 @@
  },
  {
   "path": "/training/pr-sales-and-customer-service/corporate-communication",
-  "title": "Corporate Communication training courses | Afrimetrica",
+  "title": "Corporate Communication training courses | Rigelco Analytics",
   "description": "1 practical course in Corporate Communication, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Corporate Communication training courses",
   "canonical": "/training/courses/corporate-communication",
@@ -4275,7 +4275,7 @@
  },
  {
   "path": "/training/pr-sales-and-customer-service/customer-service",
-  "title": "Customer Service training courses | Afrimetrica",
+  "title": "Customer Service training courses | Rigelco Analytics",
   "description": "1 practical course in Customer Service, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Customer Service training courses",
   "canonical": "/training/courses/customer-service-excellence",
@@ -4293,7 +4293,7 @@
  },
  {
   "path": "/training/pr-sales-and-customer-service/hospitality-and-tourism",
-  "title": "Hospitality and Tourism training courses | Afrimetrica",
+  "title": "Hospitality and Tourism training courses | Rigelco Analytics",
   "description": "1 practical course in Hospitality and Tourism, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Hospitality and Tourism training courses",
   "canonical": "/training/courses/hospitality-and-tourism-management",
@@ -4311,7 +4311,7 @@
  },
  {
   "path": "/training/pr-sales-and-customer-service/public-relations",
-  "title": "Public Relations training courses | Afrimetrica",
+  "title": "Public Relations training courses | Rigelco Analytics",
   "description": "1 practical course in Public Relations, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Public Relations training courses",
   "canonical": "/training/courses/public-relations-and-media-management",
@@ -4329,7 +4329,7 @@
  },
  {
   "path": "/training/pr-sales-and-customer-service/sales-and-marketing",
-  "title": "Sales and Marketing training courses | Afrimetrica",
+  "title": "Sales and Marketing training courses | Rigelco Analytics",
   "description": "1 practical course in Sales and Marketing, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Sales and Marketing training courses",
   "canonical": "/training/courses/sales-and-marketing-strategy",
@@ -4347,7 +4347,7 @@
  },
  {
   "path": "/training/project-procurement-and-contracts",
-  "title": "Project, Procurement and Contracts training courses | Afrimetrica",
+  "title": "Project, Procurement and Contracts training courses | Rigelco Analytics",
   "description": "Practical courses in Project, Procurement and Contracts for managers and professionals: 8 subjects and 8 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Project, Procurement and Contracts",
   "courses": [
@@ -4370,7 +4370,7 @@
  },
  {
   "path": "/training/project-procurement-and-contracts/construction-management",
-  "title": "Construction Management training courses | Afrimetrica",
+  "title": "Construction Management training courses | Rigelco Analytics",
   "description": "1 practical course in Construction Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Construction Management training courses",
   "canonical": "/training/courses/construction-project-management",
@@ -4388,7 +4388,7 @@
  },
  {
   "path": "/training/project-procurement-and-contracts/contracts-management",
-  "title": "Contracts Management training courses | Afrimetrica",
+  "title": "Contracts Management training courses | Rigelco Analytics",
   "description": "1 practical course in Contracts Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Contracts Management training courses",
   "canonical": "/training/courses/contract-management",
@@ -4406,7 +4406,7 @@
  },
  {
   "path": "/training/project-procurement-and-contracts/legal",
-  "title": "Legal training courses | Afrimetrica",
+  "title": "Legal training courses | Rigelco Analytics",
   "description": "1 practical course in Legal, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Legal training courses",
   "canonical": "/training/courses/legal-essentials-for-managers",
@@ -4424,7 +4424,7 @@
  },
  {
   "path": "/training/project-procurement-and-contracts/project-management",
-  "title": "Project Management training courses | Afrimetrica",
+  "title": "Project Management training courses | Rigelco Analytics",
   "description": "1 practical course in Project Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Project Management training courses",
   "canonical": "/training/courses/project-management-essentials",
@@ -4442,7 +4442,7 @@
  },
  {
   "path": "/training/project-procurement-and-contracts/public-private-partnerships",
-  "title": "Public-Private Partnerships training courses | Afrimetrica",
+  "title": "Public-Private Partnerships training courses | Rigelco Analytics",
   "description": "1 practical course in Public-Private Partnerships, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Public-Private Partnerships training courses",
   "canonical": "/training/courses/public-private-partnerships",
@@ -4460,7 +4460,7 @@
  },
  {
   "path": "/training/project-procurement-and-contracts/purchasing-and-supply-chain",
-  "title": "Purchasing and Supply Chain training courses | Afrimetrica",
+  "title": "Purchasing and Supply Chain training courses | Rigelco Analytics",
   "description": "1 practical course in Purchasing and Supply Chain, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Purchasing and Supply Chain training courses",
   "canonical": "/training/courses/procurement-and-supply-chain-management",
@@ -4478,7 +4478,7 @@
  },
  {
   "path": "/training/research-monitoring-and-evaluation",
-  "title": "Research, Monitoring and Evaluation training courses | Afrimetrica",
+  "title": "Research, Monitoring and Evaluation training courses | Rigelco Analytics",
   "description": "Practical courses in Research, Monitoring and Evaluation for managers and professionals: 8 subjects and 26 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Research, Monitoring and Evaluation",
   "courses": [
@@ -4519,7 +4519,7 @@
  },
  {
   "path": "/training/research-monitoring-and-evaluation/market-research-and-business-intelligence",
-  "title": "Market Research and Business Intelligence training courses | Afrimetrica",
+  "title": "Market Research and Business Intelligence training courses | Rigelco Analytics",
   "description": "3 practical courses in Market Research and Business Intelligence, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Market Research and Business Intelligence training courses",
   "key": "subject/market",
@@ -4536,7 +4536,7 @@
  },
  {
   "path": "/training/research-monitoring-and-evaluation/monitoring-evaluation-and-learning",
-  "title": "Monitoring, Evaluation and Learning training courses | Afrimetrica",
+  "title": "Monitoring, Evaluation and Learning training courses | Rigelco Analytics",
   "description": "3 practical courses in Monitoring, Evaluation and Learning, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Monitoring, Evaluation and Learning training courses",
   "key": "subject/mel",
@@ -4553,7 +4553,7 @@
  },
  {
   "path": "/training/research-monitoring-and-evaluation/qualitative-research",
-  "title": "Qualitative Research training courses | Afrimetrica",
+  "title": "Qualitative Research training courses | Rigelco Analytics",
   "description": "3 practical courses in Qualitative Research, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Qualitative Research training courses",
   "key": "subject/qual",
@@ -4570,7 +4570,7 @@
  },
  {
   "path": "/training/research-monitoring-and-evaluation/research-design-and-methods",
-  "title": "Research Design and Methods training courses | Afrimetrica",
+  "title": "Research Design and Methods training courses | Rigelco Analytics",
   "description": "3 practical courses in Research Design and Methods, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Research Design and Methods training courses",
   "key": "subject/design",
@@ -4587,7 +4587,7 @@
  },
  {
   "path": "/training/research-monitoring-and-evaluation/research-ethics-writing-and-publishing",
-  "title": "Research Ethics, Writing and Publishing training courses | Afrimetrica",
+  "title": "Research Ethics, Writing and Publishing training courses | Rigelco Analytics",
   "description": "3 practical courses in Research Ethics, Writing and Publishing, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Research Ethics, Writing and Publishing training courses",
   "key": "subject/writing",
@@ -4604,7 +4604,7 @@
  },
  {
   "path": "/training/research-monitoring-and-evaluation/sampling-fieldwork-and-data-collection",
-  "title": "Sampling, Fieldwork and Data Collection training courses | Afrimetrica",
+  "title": "Sampling, Fieldwork and Data Collection training courses | Rigelco Analytics",
   "description": "3 practical courses in Sampling, Fieldwork and Data Collection, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Sampling, Fieldwork and Data Collection training courses",
   "key": "subject/field",
@@ -4621,7 +4621,7 @@
  },
  {
   "path": "/training/research-monitoring-and-evaluation/statistics-and-data-analysis",
-  "title": "Statistics and Data Analysis training courses | Afrimetrica",
+  "title": "Statistics and Data Analysis training courses | Rigelco Analytics",
   "description": "5 practical courses in Statistics and Data Analysis, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Statistics and Data Analysis training courses",
   "key": "subject/stats",
@@ -4638,7 +4638,7 @@
  },
  {
   "path": "/training/research-monitoring-and-evaluation/survey-and-questionnaire-design",
-  "title": "Survey and Questionnaire Design training courses | Afrimetrica",
+  "title": "Survey and Questionnaire Design training courses | Rigelco Analytics",
   "description": "3 practical courses in Survey and Questionnaire Design, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Survey and Questionnaire Design training courses",
   "key": "subject/survey",
@@ -4655,7 +4655,7 @@
  },
  {
   "path": "/training/sector-specific-courses",
-  "title": "Sector-Specific training courses | Afrimetrica",
+  "title": "Sector-Specific training courses | Rigelco Analytics",
   "description": "Practical courses in Sector-Specific Courses for managers and professionals: 20 subjects and 22 courses, each taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Sector-Specific Courses",
   "courses": [
@@ -4692,7 +4692,7 @@
  },
  {
   "path": "/training/sector-specific-courses/agribusiness-development",
-  "title": "Agribusiness Development training courses | Afrimetrica",
+  "title": "Agribusiness Development training courses | Rigelco Analytics",
   "description": "1 practical course in Agribusiness Development, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Agribusiness Development training courses",
   "canonical": "/training/courses/agribusiness-development",
@@ -4710,7 +4710,7 @@
  },
  {
   "path": "/training/sector-specific-courses/defence-and-national-security",
-  "title": "Defence and National Security training courses | Afrimetrica",
+  "title": "Defence and National Security training courses | Rigelco Analytics",
   "description": "1 practical course in Defence and National Security, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Defence and National Security training courses",
   "canonical": "/training/courses/strategic-analysis-and-risk-for-national-security",
@@ -4728,7 +4728,7 @@
  },
  {
   "path": "/training/sector-specific-courses/healthcare-management",
-  "title": "Healthcare Management training courses | Afrimetrica",
+  "title": "Healthcare Management training courses | Rigelco Analytics",
   "description": "2 practical courses in Healthcare Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Healthcare Management training courses",
   "key": "subject/health",
@@ -4745,7 +4745,7 @@
  },
  {
   "path": "/training/sector-specific-courses/police-and-law-enforcement",
-  "title": "Police and Law Enforcement training courses | Afrimetrica",
+  "title": "Police and Law Enforcement training courses | Rigelco Analytics",
   "description": "1 practical course in Police and Law Enforcement, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Police and Law Enforcement training courses",
   "canonical": "/training/courses/data-and-evidence-for-law-enforcement",
@@ -4763,7 +4763,7 @@
  },
  {
   "path": "/training/sector-specific-courses/public-sector-and-public-affairs",
-  "title": "Public Sector and Public Affairs training courses | Afrimetrica",
+  "title": "Public Sector and Public Affairs training courses | Rigelco Analytics",
   "description": "2 practical courses in Public Sector and Public Affairs, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Public Sector and Public Affairs training courses",
   "key": "subject/public",
@@ -4780,7 +4780,7 @@
  },
  {
   "path": "/training/sector-specific-courses/real-estate",
-  "title": "Real Estate training courses | Afrimetrica",
+  "title": "Real Estate training courses | Rigelco Analytics",
   "description": "1 practical course in Real Estate, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Real Estate training courses",
   "canonical": "/training/courses/real-estate-development-and-property-management",
@@ -4798,7 +4798,7 @@
  },
  {
   "path": "/training/sector-specific-courses/refining",
-  "title": "Refining training courses | Afrimetrica",
+  "title": "Refining training courses | Rigelco Analytics",
   "description": "1 practical course in Refining, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Refining training courses",
   "canonical": "/training/courses/petroleum-refining-processes",
@@ -4816,7 +4816,7 @@
  },
  {
   "path": "/training/sector-specific-courses/ships-and-port-management",
-  "title": "Ships and Port Management training courses | Afrimetrica",
+  "title": "Ships and Port Management training courses | Rigelco Analytics",
   "description": "1 practical course in Ships and Port Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Ships and Port Management training courses",
   "canonical": "/training/courses/port-and-shipping-management",
@@ -4834,7 +4834,7 @@
  },
  {
   "path": "/training/sector-specific-courses/social-insurance-and-retirement",
-  "title": "Social Insurance and Retirement training courses | Afrimetrica",
+  "title": "Social Insurance and Retirement training courses | Rigelco Analytics",
   "description": "1 practical course in Social Insurance and Retirement, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Social Insurance and Retirement training courses",
   "canonical": "/training/courses/social-insurance-and-pensions-management",
@@ -4852,7 +4852,7 @@
  },
  {
   "path": "/training/sector-specific-courses/traffic-management",
-  "title": "Traffic Management training courses | Afrimetrica",
+  "title": "Traffic Management training courses | Rigelco Analytics",
   "description": "1 practical course in Traffic Management, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Traffic Management training courses",
   "canonical": "/training/courses/traffic-management-and-road-safety",
@@ -4870,7 +4870,7 @@
  },
  {
   "path": "/training/sector-specific-courses/urban-planning-and-development",
-  "title": "Urban Planning and Development training courses | Afrimetrica",
+  "title": "Urban Planning and Development training courses | Rigelco Analytics",
   "description": "1 practical course in Urban Planning and Development, taught through real case studies, simulations and role play. Every course can run in the classroom, live online or in-house at your organisation.",
   "h1": "Urban Planning and Development training courses",
   "canonical": "/training/courses/urban-planning-and-development",
@@ -4888,7 +4888,7 @@
  },
  {
   "path": "/training/venue/botswana",
-  "title": "Training venues in Botswana: Gaborone | Afrimetrica",
+  "title": "Training venues in Botswana: Gaborone | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Gaborone, or in-house at your organisation in Botswana. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Botswana",
   "crumbs": [
@@ -4904,7 +4904,7 @@
  },
  {
   "path": "/training/venue/eswatini",
-  "title": "Training venues in Eswatini: Mbabane | Afrimetrica",
+  "title": "Training venues in Eswatini: Mbabane | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Mbabane, or in-house at your organisation in Eswatini. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Eswatini",
   "crumbs": [
@@ -4920,7 +4920,7 @@
  },
  {
   "path": "/training/venue/france",
-  "title": "Training venues in France: Paris | Afrimetrica",
+  "title": "Training venues in France: Paris | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Paris, or in-house at your organisation in France. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in France",
   "crumbs": [
@@ -4936,7 +4936,7 @@
  },
  {
   "path": "/training/venue/ghana",
-  "title": "Training venues in Ghana: Accra, Kumasi, Tamale, Takoradi, Sunyani | Afrimetrica",
+  "title": "Training venues in Ghana: Accra, Kumasi, Tamale, Takoradi, Sunyani | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Accra, Kumasi, Tamale, Takoradi and Sunyani, or in-house at your organisation in Ghana. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Ghana",
   "crumbs": [
@@ -4952,7 +4952,7 @@
  },
  {
   "path": "/training/venue/kenya",
-  "title": "Training venues in Kenya: Nairobi, Mombasa | Afrimetrica",
+  "title": "Training venues in Kenya: Nairobi, Mombasa | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Nairobi and Mombasa, or in-house at your organisation in Kenya. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Kenya",
   "crumbs": [
@@ -4968,7 +4968,7 @@
  },
  {
   "path": "/training/venue/lesotho",
-  "title": "Training venues in Lesotho: Maseru | Afrimetrica",
+  "title": "Training venues in Lesotho: Maseru | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Maseru, or in-house at your organisation in Lesotho. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Lesotho",
   "crumbs": [
@@ -4984,7 +4984,7 @@
  },
  {
   "path": "/training/venue/liberia",
-  "title": "Training venues in Liberia: Monrovia | Afrimetrica",
+  "title": "Training venues in Liberia: Monrovia | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Monrovia, or in-house at your organisation in Liberia. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Liberia",
   "crumbs": [
@@ -5000,7 +5000,7 @@
  },
  {
   "path": "/training/venue/malawi",
-  "title": "Training venues in Malawi: Lilongwe | Afrimetrica",
+  "title": "Training venues in Malawi: Lilongwe | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Lilongwe, or in-house at your organisation in Malawi. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Malawi",
   "crumbs": [
@@ -5016,7 +5016,7 @@
  },
  {
   "path": "/training/venue/mauritius",
-  "title": "Training venues in Mauritius: Port Louis | Afrimetrica",
+  "title": "Training venues in Mauritius: Port Louis | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Port Louis, or in-house at your organisation in Mauritius. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Mauritius",
   "crumbs": [
@@ -5032,7 +5032,7 @@
  },
  {
   "path": "/training/venue/namibia",
-  "title": "Training venues in Namibia: Windhoek | Afrimetrica",
+  "title": "Training venues in Namibia: Windhoek | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Windhoek, or in-house at your organisation in Namibia. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Namibia",
   "crumbs": [
@@ -5048,7 +5048,7 @@
  },
  {
   "path": "/training/venue/netherlands",
-  "title": "Training venues in the Netherlands: Amsterdam | Afrimetrica",
+  "title": "Training venues in the Netherlands: Amsterdam | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Amsterdam, or in-house at your organisation in the Netherlands. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in the Netherlands",
   "crumbs": [
@@ -5064,7 +5064,7 @@
  },
  {
   "path": "/training/venue/nigeria",
-  "title": "Training venues in Nigeria: Lagos, Abuja | Afrimetrica",
+  "title": "Training venues in Nigeria: Lagos, Abuja | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Lagos and Abuja, or in-house at your organisation in Nigeria. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Nigeria",
   "crumbs": [
@@ -5080,7 +5080,7 @@
  },
  {
   "path": "/training/venue/republic-of-ireland",
-  "title": "Training venues in the Republic of Ireland: Dublin | Afrimetrica",
+  "title": "Training venues in the Republic of Ireland: Dublin | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Dublin, or in-house at your organisation in the Republic of Ireland. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in the Republic of Ireland",
   "crumbs": [
@@ -5096,7 +5096,7 @@
  },
  {
   "path": "/training/venue/rwanda",
-  "title": "Training venues in Rwanda: Kigali | Afrimetrica",
+  "title": "Training venues in Rwanda: Kigali | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Kigali, or in-house at your organisation in Rwanda. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Rwanda",
   "crumbs": [
@@ -5112,7 +5112,7 @@
  },
  {
   "path": "/training/venue/sierra-leone",
-  "title": "Training venues in Sierra Leone: Freetown | Afrimetrica",
+  "title": "Training venues in Sierra Leone: Freetown | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Freetown, or in-house at your organisation in Sierra Leone. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Sierra Leone",
   "crumbs": [
@@ -5128,7 +5128,7 @@
  },
  {
   "path": "/training/venue/singapore",
-  "title": "Training venues in Singapore: Singapore | Afrimetrica",
+  "title": "Training venues in Singapore: Singapore | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Singapore, or in-house at your organisation in Singapore. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Singapore",
   "crumbs": [
@@ -5144,7 +5144,7 @@
  },
  {
   "path": "/training/venue/south-africa",
-  "title": "Training venues in South Africa: Johannesburg, Cape Town | Afrimetrica",
+  "title": "Training venues in South Africa: Johannesburg, Cape Town | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Johannesburg and Cape Town, or in-house at your organisation in South Africa. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in South Africa",
   "crumbs": [
@@ -5160,7 +5160,7 @@
  },
  {
   "path": "/training/venue/south-sudan",
-  "title": "Training venues in South Sudan: Juba | Afrimetrica",
+  "title": "Training venues in South Sudan: Juba | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Juba, or in-house at your organisation in South Sudan. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in South Sudan",
   "crumbs": [
@@ -5176,7 +5176,7 @@
  },
  {
   "path": "/training/venue/tanzania",
-  "title": "Training venues in Tanzania: Dar es Salaam, Arusha | Afrimetrica",
+  "title": "Training venues in Tanzania: Dar es Salaam, Arusha | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Dar es Salaam and Arusha, or in-house at your organisation in Tanzania. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Tanzania",
   "crumbs": [
@@ -5192,7 +5192,7 @@
  },
  {
   "path": "/training/venue/the-gambia",
-  "title": "Training venues in The Gambia: Banjul | Afrimetrica",
+  "title": "Training venues in The Gambia: Banjul | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Banjul, or in-house at your organisation in The Gambia. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in The Gambia",
   "crumbs": [
@@ -5208,7 +5208,7 @@
  },
  {
   "path": "/training/venue/uganda",
-  "title": "Training venues in Uganda: Kampala | Afrimetrica",
+  "title": "Training venues in Uganda: Kampala | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Kampala, or in-house at your organisation in Uganda. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Uganda",
   "crumbs": [
@@ -5224,7 +5224,7 @@
  },
  {
   "path": "/training/venue/united-kingdom",
-  "title": "Training venues in the United Kingdom: London, Birmingham, Leeds, Belfast | Afrimetrica",
+  "title": "Training venues in the United Kingdom: London, Birmingham, Leeds, Belfast | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in London, Birmingham, Leeds and Belfast, or in-house at your organisation in the United Kingdom. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in the United Kingdom",
   "crumbs": [
@@ -5240,7 +5240,7 @@
  },
  {
   "path": "/training/venue/united-states",
-  "title": "Training venues in the United States: San Diego, California | Afrimetrica",
+  "title": "Training venues in the United States: San Diego, California | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in San Diego and California, or in-house at your organisation in the United States. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in the United States",
   "crumbs": [
@@ -5256,7 +5256,7 @@
  },
  {
   "path": "/training/venue/zambia",
-  "title": "Training venues in Zambia: Lusaka | Afrimetrica",
+  "title": "Training venues in Zambia: Lusaka | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Lusaka, or in-house at your organisation in Zambia. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Zambia",
   "crumbs": [
@@ -5272,7 +5272,7 @@
  },
  {
   "path": "/training/venue/zimbabwe",
-  "title": "Training venues in Zimbabwe: Harare | Afrimetrica",
+  "title": "Training venues in Zimbabwe: Harare | Rigelco Analytics",
   "description": "Every course in our catalogue can run as a classroom course in Harare, or in-house at your organisation in Zimbabwe. Choose a city to see its dates, or ask us for dates and fees.",
   "h1": "Training courses in Zimbabwe",
   "crumbs": [
@@ -5288,7 +5288,7 @@
  },
  {
   "path": "/training/venues",
-  "title": "Where we train | Afrimetrica",
+  "title": "Where we train | Rigelco Analytics",
   "description": "Classroom courses run in cities across Africa, with further venues in Europe, North America and Asia. Dates are set for each venue: ask for the dates and fees for the course and city you want, learn live online, or bring any course to your own premises.",
   "h1": "Where we train",
   "crumbs": [
@@ -5300,7 +5300,7 @@
  },
  {
   "path": "/training/venues/abuja",
-  "title": "Training courses in Abuja, Nigeria | Afrimetrica",
+  "title": "Training courses in Abuja, Nigeria | Rigelco Analytics",
   "description": "Training courses in Abuja: Dates on request · Local time: Lagos time (GMT+1)",
   "h1": "Training courses in Abuja",
   "key": "venues/abuja",
@@ -5321,7 +5321,7 @@
  },
  {
   "path": "/training/venues/accra",
-  "title": "Training courses in Accra, Ghana | Afrimetrica",
+  "title": "Training courses in Accra, Ghana | Rigelco Analytics",
   "description": "Training courses in Accra: Dates on request · Local time: Accra time (GMT)",
   "h1": "Training courses in Accra",
   "key": "venues/accra",
@@ -5342,7 +5342,7 @@
  },
  {
   "path": "/training/venues/amsterdam",
-  "title": "Training courses in Amsterdam, Netherlands | Afrimetrica",
+  "title": "Training courses in Amsterdam, Netherlands | Rigelco Analytics",
   "description": "Training courses in Amsterdam: Dates on request · Local time: Amsterdam time (GMT+1)",
   "h1": "Training courses in Amsterdam",
   "key": "venues/amsterdam",
@@ -5363,7 +5363,7 @@
  },
  {
   "path": "/training/venues/arusha",
-  "title": "Training courses in Arusha, Tanzania | Afrimetrica",
+  "title": "Training courses in Arusha, Tanzania | Rigelco Analytics",
   "description": "Training courses in Arusha: Dates on request · Local time: Dar es Salaam time (GMT+3)",
   "h1": "Training courses in Arusha",
   "key": "venues/arusha",
@@ -5384,7 +5384,7 @@
  },
  {
   "path": "/training/venues/banjul",
-  "title": "Training courses in Banjul, The Gambia | Afrimetrica",
+  "title": "Training courses in Banjul, The Gambia | Rigelco Analytics",
   "description": "Training courses in Banjul: Dates on request · Local time: Banjul time (GMT)",
   "h1": "Training courses in Banjul",
   "key": "venues/banjul",
@@ -5405,7 +5405,7 @@
  },
  {
   "path": "/training/venues/belfast",
-  "title": "Training courses in Belfast, United Kingdom | Afrimetrica",
+  "title": "Training courses in Belfast, United Kingdom | Rigelco Analytics",
   "description": "Training courses in Belfast: Dates on request · Local time: London time (GMT)",
   "h1": "Training courses in Belfast",
   "key": "venues/belfast",
@@ -5426,7 +5426,7 @@
  },
  {
   "path": "/training/venues/birmingham",
-  "title": "Training courses in Birmingham, United Kingdom | Afrimetrica",
+  "title": "Training courses in Birmingham, United Kingdom | Rigelco Analytics",
   "description": "Training courses in Birmingham: Dates on request · Local time: London time (GMT)",
   "h1": "Training courses in Birmingham",
   "key": "venues/birmingham",
@@ -5447,7 +5447,7 @@
  },
  {
   "path": "/training/venues/cape-town",
-  "title": "Training courses in Cape Town, South Africa | Afrimetrica",
+  "title": "Training courses in Cape Town, South Africa | Rigelco Analytics",
   "description": "Training courses in Cape Town: Dates on request · Local time: Johannesburg time (GMT+2)",
   "h1": "Training courses in Cape Town",
   "key": "venues/cape-town",
@@ -5468,7 +5468,7 @@
  },
  {
   "path": "/training/venues/dar-es-salaam",
-  "title": "Training courses in Dar es Salaam, Tanzania | Afrimetrica",
+  "title": "Training courses in Dar es Salaam, Tanzania | Rigelco Analytics",
   "description": "Training courses in Dar es Salaam: Dates on request · Local time: Dar es Salaam time (GMT+3)",
   "h1": "Training courses in Dar es Salaam",
   "key": "venues/dar-es-salaam",
@@ -5489,7 +5489,7 @@
  },
  {
   "path": "/training/venues/dublin",
-  "title": "Training courses in Dublin, Republic of Ireland | Afrimetrica",
+  "title": "Training courses in Dublin, Republic of Ireland | Rigelco Analytics",
   "description": "Training courses in Dublin: Dates on request · Local time: Dublin time (GMT)",
   "h1": "Training courses in Dublin",
   "key": "venues/dublin",
@@ -5510,7 +5510,7 @@
  },
  {
   "path": "/training/venues/freetown",
-  "title": "Training courses in Freetown, Sierra Leone | Afrimetrica",
+  "title": "Training courses in Freetown, Sierra Leone | Rigelco Analytics",
   "description": "Training courses in Freetown: Dates on request · Local time: Freetown time (GMT)",
   "h1": "Training courses in Freetown",
   "key": "venues/freetown",
@@ -5531,7 +5531,7 @@
  },
  {
   "path": "/training/venues/gaborone",
-  "title": "Training courses in Gaborone, Botswana | Afrimetrica",
+  "title": "Training courses in Gaborone, Botswana | Rigelco Analytics",
   "description": "Training courses in Gaborone: Dates on request · Local time: Gaborone time (GMT+2)",
   "h1": "Training courses in Gaborone",
   "key": "venues/gaborone",
@@ -5552,7 +5552,7 @@
  },
  {
   "path": "/training/venues/harare",
-  "title": "Training courses in Harare, Zimbabwe | Afrimetrica",
+  "title": "Training courses in Harare, Zimbabwe | Rigelco Analytics",
   "description": "Training courses in Harare: Dates on request · Local time: Harare time (GMT+2)",
   "h1": "Training courses in Harare",
   "key": "venues/harare",
@@ -5573,7 +5573,7 @@
  },
  {
   "path": "/training/venues/johannesburg",
-  "title": "Training courses in Johannesburg, South Africa | Afrimetrica",
+  "title": "Training courses in Johannesburg, South Africa | Rigelco Analytics",
   "description": "Training courses in Johannesburg: Dates on request · Local time: Johannesburg time (GMT+2)",
   "h1": "Training courses in Johannesburg",
   "key": "venues/johannesburg",
@@ -5594,7 +5594,7 @@
  },
  {
   "path": "/training/venues/juba",
-  "title": "Training courses in Juba, South Sudan | Afrimetrica",
+  "title": "Training courses in Juba, South Sudan | Rigelco Analytics",
   "description": "Training courses in Juba: Dates on request · Local time: Juba time (GMT+2)",
   "h1": "Training courses in Juba",
   "key": "venues/juba",
@@ -5615,7 +5615,7 @@
  },
  {
   "path": "/training/venues/kampala",
-  "title": "Training courses in Kampala, Uganda | Afrimetrica",
+  "title": "Training courses in Kampala, Uganda | Rigelco Analytics",
   "description": "Training courses in Kampala: Dates on request · Local time: Kampala time (GMT+3)",
   "h1": "Training courses in Kampala",
   "key": "venues/kampala",
@@ -5636,7 +5636,7 @@
  },
  {
   "path": "/training/venues/kigali",
-  "title": "Training courses in Kigali, Rwanda | Afrimetrica",
+  "title": "Training courses in Kigali, Rwanda | Rigelco Analytics",
   "description": "Training courses in Kigali: Dates on request · Local time: Kigali time (GMT+2)",
   "h1": "Training courses in Kigali",
   "key": "venues/kigali",
@@ -5657,7 +5657,7 @@
  },
  {
   "path": "/training/venues/kumasi",
-  "title": "Training courses in Kumasi, Ghana | Afrimetrica",
+  "title": "Training courses in Kumasi, Ghana | Rigelco Analytics",
   "description": "Training courses in Kumasi: Dates on request · Local time: Accra time (GMT)",
   "h1": "Training courses in Kumasi",
   "key": "venues/kumasi",
@@ -5678,7 +5678,7 @@
  },
  {
   "path": "/training/venues/lagos",
-  "title": "Training courses in Lagos, Nigeria | Afrimetrica",
+  "title": "Training courses in Lagos, Nigeria | Rigelco Analytics",
   "description": "Training courses in Lagos: Dates on request · Local time: Lagos time (GMT+1)",
   "h1": "Training courses in Lagos",
   "key": "venues/lagos",
@@ -5699,7 +5699,7 @@
  },
  {
   "path": "/training/venues/leeds",
-  "title": "Training courses in Leeds, United Kingdom | Afrimetrica",
+  "title": "Training courses in Leeds, United Kingdom | Rigelco Analytics",
   "description": "Training courses in Leeds: Dates on request · Local time: London time (GMT)",
   "h1": "Training courses in Leeds",
   "key": "venues/leeds",
@@ -5720,7 +5720,7 @@
  },
  {
   "path": "/training/venues/lilongwe",
-  "title": "Training courses in Lilongwe, Malawi | Afrimetrica",
+  "title": "Training courses in Lilongwe, Malawi | Rigelco Analytics",
   "description": "Training courses in Lilongwe: Dates on request · Local time: Blantyre time (GMT+2)",
   "h1": "Training courses in Lilongwe",
   "key": "venues/lilongwe",
@@ -5741,7 +5741,7 @@
  },
  {
   "path": "/training/venues/london",
-  "title": "Training courses in London, United Kingdom | Afrimetrica",
+  "title": "Training courses in London, United Kingdom | Rigelco Analytics",
   "description": "Training courses in London: Dates on request · Local time: London time (GMT)",
   "h1": "Training courses in London",
   "key": "venues/london",
@@ -5762,7 +5762,7 @@
  },
  {
   "path": "/training/venues/lusaka",
-  "title": "Training courses in Lusaka, Zambia | Afrimetrica",
+  "title": "Training courses in Lusaka, Zambia | Rigelco Analytics",
   "description": "Training courses in Lusaka: Dates on request · Local time: Lusaka time (GMT+2)",
   "h1": "Training courses in Lusaka",
   "key": "venues/lusaka",
@@ -5783,7 +5783,7 @@
  },
  {
   "path": "/training/venues/maseru",
-  "title": "Training courses in Maseru, Lesotho | Afrimetrica",
+  "title": "Training courses in Maseru, Lesotho | Rigelco Analytics",
   "description": "Training courses in Maseru: Dates on request · Local time: Maseru time (GMT+2)",
   "h1": "Training courses in Maseru",
   "key": "venues/maseru",
@@ -5804,7 +5804,7 @@
  },
  {
   "path": "/training/venues/mbabane",
-  "title": "Training courses in Mbabane, Eswatini | Afrimetrica",
+  "title": "Training courses in Mbabane, Eswatini | Rigelco Analytics",
   "description": "Training courses in Mbabane: Dates on request · Local time: Mbabane time (GMT+2)",
   "h1": "Training courses in Mbabane",
   "key": "venues/mbabane",
@@ -5825,7 +5825,7 @@
  },
  {
   "path": "/training/venues/mombasa",
-  "title": "Training courses in Mombasa, Kenya | Afrimetrica",
+  "title": "Training courses in Mombasa, Kenya | Rigelco Analytics",
   "description": "Training courses in Mombasa: Dates on request · Local time: Nairobi time (GMT+3)",
   "h1": "Training courses in Mombasa",
   "key": "venues/mombasa",
@@ -5846,7 +5846,7 @@
  },
  {
   "path": "/training/venues/monrovia",
-  "title": "Training courses in Monrovia, Liberia | Afrimetrica",
+  "title": "Training courses in Monrovia, Liberia | Rigelco Analytics",
   "description": "Training courses in Monrovia: Dates on request · Local time: Monrovia time (GMT)",
   "h1": "Training courses in Monrovia",
   "key": "venues/monrovia",
@@ -5867,7 +5867,7 @@
  },
  {
   "path": "/training/venues/nairobi",
-  "title": "Training courses in Nairobi, Kenya | Afrimetrica",
+  "title": "Training courses in Nairobi, Kenya | Rigelco Analytics",
   "description": "Training courses in Nairobi: Dates on request · Local time: Nairobi time (GMT+3)",
   "h1": "Training courses in Nairobi",
   "key": "venues/nairobi",
@@ -5888,7 +5888,7 @@
  },
  {
   "path": "/training/venues/paris",
-  "title": "Training courses in Paris, France | Afrimetrica",
+  "title": "Training courses in Paris, France | Rigelco Analytics",
   "description": "Training courses in Paris: Dates on request · Local time: Paris time (GMT+1)",
   "h1": "Training courses in Paris",
   "key": "venues/paris",
@@ -5909,7 +5909,7 @@
  },
  {
   "path": "/training/venues/port-louis",
-  "title": "Training courses in Port Louis, Mauritius | Afrimetrica",
+  "title": "Training courses in Port Louis, Mauritius | Rigelco Analytics",
   "description": "Training courses in Port Louis: Dates on request · Local time: Mauritius time (GMT+4)",
   "h1": "Training courses in Port Louis",
   "key": "venues/port-louis",
@@ -5930,7 +5930,7 @@
  },
  {
   "path": "/training/venues/san-diego-california",
-  "title": "Training courses in San Diego, California, United States | Afrimetrica",
+  "title": "Training courses in San Diego, California, United States | Rigelco Analytics",
   "description": "Training courses in San Diego, California: Dates on request · Local time: Los Angeles time (GMT-8)",
   "h1": "Training courses in San Diego, California",
   "key": "venues/san-diego-california",
@@ -5951,7 +5951,7 @@
  },
  {
   "path": "/training/venues/singapore",
-  "title": "Training courses in Singapore | Afrimetrica",
+  "title": "Training courses in Singapore | Rigelco Analytics",
   "description": "Training courses in Singapore: Dates on request · Local time: Singapore time (GMT+8)",
   "h1": "Training courses in Singapore",
   "key": "venues/singapore",
@@ -5972,7 +5972,7 @@
  },
  {
   "path": "/training/venues/sunyani",
-  "title": "Training courses in Sunyani, Ghana | Afrimetrica",
+  "title": "Training courses in Sunyani, Ghana | Rigelco Analytics",
   "description": "Training courses in Sunyani: Dates on request · Local time: Accra time (GMT)",
   "h1": "Training courses in Sunyani",
   "key": "venues/sunyani",
@@ -5993,7 +5993,7 @@
  },
  {
   "path": "/training/venues/takoradi",
-  "title": "Training courses in Takoradi, Ghana | Afrimetrica",
+  "title": "Training courses in Takoradi, Ghana | Rigelco Analytics",
   "description": "Training courses in Takoradi: Dates on request · Local time: Accra time (GMT)",
   "h1": "Training courses in Takoradi",
   "key": "venues/takoradi",
@@ -6014,7 +6014,7 @@
  },
  {
   "path": "/training/venues/tamale",
-  "title": "Training courses in Tamale, Ghana | Afrimetrica",
+  "title": "Training courses in Tamale, Ghana | Rigelco Analytics",
   "description": "Training courses in Tamale: Dates on request · Local time: Accra time (GMT)",
   "h1": "Training courses in Tamale",
   "key": "venues/tamale",
@@ -6035,7 +6035,7 @@
  },
  {
   "path": "/training/venues/windhoek",
-  "title": "Training courses in Windhoek, Namibia | Afrimetrica",
+  "title": "Training courses in Windhoek, Namibia | Rigelco Analytics",
   "description": "Training courses in Windhoek: Dates on request · Local time: Windhoek time (GMT+2)",
   "h1": "Training courses in Windhoek",
   "key": "venues/windhoek",
