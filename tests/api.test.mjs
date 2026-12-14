@@ -22,7 +22,10 @@ const emails = [];
 const fakeResend = http.createServer((req, res) => {
   let body = ""; req.on("data", (c) => (body += c)); req.on("end", () => {
     if (req.headers.authorization !== "Bearer test-resend-key") { res.writeHead(401); return res.end("{}"); }
-    emails.push(JSON.parse(body)); res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify({ id: "em_" + emails.length }));
+    const msg = JSON.parse(body);
+    // An address Resend refuses, as it does while the sending domain isn't verified.
+    if (msg.to[0] === "refused@example.com") { res.writeHead(403, { "Content-Type": "application/json" }); return res.end(JSON.stringify({ statusCode: 403, name: "validation_error", message: "The afrimetrica.com domain is not verified. Please, add and verify your domain." })); }
+    emails.push(msg); res.writeHead(200, { "Content-Type": "application/json" }); res.end(JSON.stringify({ id: "em_" + emails.length }));
   });
 });
 await new Promise((r) => fakeResend.listen(0, r));
@@ -279,6 +282,17 @@ check("admin code unlocks the business view", (await C.call("GET", "/api/me", un
 }
 const Boss = browser("d"); await Boss.call("POST", "/api/auth/signup", { email: "boss@example.com", password: "owner password" }); await confirmLatest("boss@example.com");
 check("administrators can see that enquiry emails are switched on", (await Boss.call("GET", "/api/me")).json.notify === true);
+{
+  const mt = await Boss.call("POST", "/api/mailtest", {}), sentTo = mt.json && mt.json.results ? mt.json.results.map((r) => r.ok && r.to).filter(Boolean) : [];
+  check("administrators can send a test email to every address that gets enquiry notifications", mt.status === 200 && sentTo.includes("boss@example.com") && sentTo.includes("info@afrimetrica.com") && emails.some((e) => e.to[0] === "boss@example.com" && /Test email from the Afrimetrica website/.test(e.subject)));
+  const me1 = (await Boss.call("GET", "/api/me")).json.mail;
+  check("administrators see where notifications go, the sending address and the last successful send", me1 && me1.configured === true && me1.to.includes("boss@example.com") && /onboarding@resend\.dev|@/.test(me1.from) && me1.lastOkAt > 0 && !(me1.lastErrorAt > me1.lastOkAt));
+  check("nobody else can send a test email or see the email status", (await browser("7").call("POST", "/api/mailtest", {})).status === 403 && (await browser("7").call("GET", "/api/me")).json.mail === undefined);
+  await Boss.call("PUT", "/api/settings", { email: "refused@example.com" });
+  const mt2 = await Boss.call("POST", "/api/mailtest", {}), bad = mt2.json.results.find((r) => r.to === "refused@example.com"), me2 = (await Boss.call("GET", "/api/me")).json.mail;
+  check("a refused test email reports Resend's reason, and the failure is kept for the admin area", bad && bad.ok === false && /not verified/.test(bad.error) && mt2.json.results.some((r) => r.to === "boss@example.com" && r.ok) && me2.lastErrorAt > 0 && /not verified/.test(me2.lastError));
+  await Boss.call("PUT", "/api/settings", { email: "" });
+}
 check("other people don't see the email notification setting", (await A.call("GET", "/api/me")).json.notify === undefined);
 check("emails in ADMIN_EMAILS are owners automatically", (await Boss.call("GET", "/api/me")).json.isAdmin === true && (await Boss.call("PATCH", "/api/fieldwork/fw1", { status: "won" })).status === 200);
 

@@ -1205,7 +1205,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     S.profile = d.profile || null; S.stale = false;
     return true;
   }
-  function applyMe(me) { S.plan = me.plan || null; S.team = me.team || null; S.limitsOn = !!me.limitsOn; S.uid = me.uid; S.user = me.user || null; S.isOwner = !!me.isAdmin; S.authCfg = { google: !!me.google, reset: !!me.emailReset, verify: !!me.emailReset }; S.notifyOk = me.notify; S.aiKeyBad = !!me.aiKeyRejected; if (me.ai && !SAMPLE) SAMPLE = serverSample(); if (!me.ai) SAMPLE = null; }
+  function applyMe(me) { S.plan = me.plan || null; S.team = me.team || null; S.limitsOn = !!me.limitsOn; S.uid = me.uid; S.user = me.user || null; S.isOwner = !!me.isAdmin; S.authCfg = { google: !!me.google, reset: !!me.emailReset, verify: !!me.emailReset }; S.notifyOk = me.notify; S.mail = me.mail || null; S.aiKeyBad = !!me.aiKeyRejected; if (me.ai && !SAMPLE) SAMPLE = serverSample(); if (!me.ai) SAMPLE = null; }
   async function reloadMe() { applyMe(await api("GET", "/api/me")); await acceptPendingInvite(); await refreshServer(); }
   // A team invitation link (?invite=…) is kept until the person is signed in, then accepted.
   async function acceptPendingInvite() {
@@ -6436,7 +6436,28 @@ ${richSummary(st, rows)}`;
       <div class="grid2">${inp("email", "Public email", "info@yourdomain.com", "email")}${inp("phone", "Phone", "+233 …", "tel")}${inp("whatsapp", "WhatsApp number", "+233 …", "tel")}${inp("hours", "Office hours", "Mon–Fri, 9:00–17:00 GMT")}</div>
       <label for="st-address">Office address<textarea id="st-address" rows="3" maxlength="400">${esc(st.address || "")}</textarea></label>
       ${inp("linkedin", "LinkedIn page (https://…; leave blank for linkedin.com/company/afrimetrica)", "https://www.linkedin.com/company/afrimetrica/", "url")}
-      <div id="st-err"></div><div><button class="btn primary" type="submit">Save contact details</button></div></form>`;
+      <div id="st-err"></div><div><button class="btn primary" type="submit">Save contact details</button></div></form>${mailAdmin()}`;
+  }
+  // Email notifications: where enquiries are sent, the last result, and a test send (Resend's error says why an email was refused).
+  function mailHint(err) {
+    const e = String(err || "").toLowerCase();
+    if (/not verified|verify a domain|domain is not|testing emails to your own/.test(e)) return "Resend is refusing the sending address. In Resend → Domains, add and verify afrimetrica.com, then in Render → Environment set EMAIL_FROM to an address on it, for example Afrimetrica <noreply@afrimetrica.com>.";
+    if (/401|403|api key|unauthori[sz]ed|invalid_api/.test(e)) return "Resend didn't accept the API key. Create a new key in Resend → API Keys and paste it into RESEND_API_KEY in Render → Environment.";
+    if (/429|rate|quota|limit/.test(e)) return "Resend's sending limit was reached. Check your plan and usage in Resend.";
+    return "";
+  }
+  function mailAdmin() {
+    const m = S.mail; if (!m) return "";
+    const when = (t) => (t ? new Date(t).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "");
+    const failedLast = m.lastErrorAt && m.lastErrorAt > (m.lastOkAt || 0), hint = failedLast ? mailHint(m.lastError) : "";
+    const res = S.mailTest ? `<div class="stack" role="status">${S.mailTest.map((r) => `<p class="${r.ok ? "" : "errs"}">${r.ok ? "✓ Sent to" : "✗ Not sent to"} <b>${esc(r.to)}</b>${r.ok ? ". Check that inbox, and its spam or junk folder." : `: ${esc(r.error || "failed")}`}</p>${!r.ok && mailHint(r.error) ? `<p class="hint">${esc(mailHint(r.error))}</p>` : ""}`).join("")}</div>` : "";
+    return `<section class="card" style="max-width:760px;margin-top:16px" aria-labelledby="mailH"><h2 id="mailH">Email notifications</h2>
+      ${m.configured ? `<p class="muted">New enquiries, registrations and requests are emailed to: <b>${m.to.map(esc).join(", ") || "nobody"}</b>. The public email above and the addresses in ADMIN_EMAILS (Render → Environment) receive them.</p>
+      <p class="hint">Sent from: ${esc(m.from)}</p>
+      <p>${m.lastOkAt ? `Last email sent: ${esc(when(m.lastOkAt))}.` : "No email has been sent successfully since the site last started."}${m.lastErrorAt ? ` Last failure: ${esc(when(m.lastErrorAt))}.` : ""}</p>
+      ${failedLast ? `<div class="notice-warn"><b>The last email wasn't sent.</b> Resend said: ${esc(m.lastError)}${hint ? `<br>${esc(hint)}` : ""}</div>` : ""}
+      <div class="row"><button class="btn" type="button" data-act="mailTest">Send a test email</button></div>${res}`
+      : `<div class="notice-warn">Email sending is off. In Render → surveyspider → Environment, set RESEND_API_KEY.</div>`}</section>`;
   }
   async function saveSettings() {
     const v = (k) => ($("#st-" + k).value || "").trim();
@@ -6593,7 +6614,7 @@ ${richSummary(st, rows)}`;
       } catch (x) { btn.disabled = false; S.delOpen = true; err.innerHTML = `<div class="errs" role="alert">${esc((x && x.message) || "Your account couldn't be deleted. Try again.")}</div>`; }
       return;
     }
-    if (e.target.id === "adminForm") { const v = ($("#adminCode").value || "").trim(); try { localStorage.setItem("ss-admin", v); } catch (_) {} try { const me = await api("GET", "/api/me"); S.isOwner = !!me.isAdmin; if (S.isOwner) { await refreshServer(); toast("Signed in as owner."); } else toast("That code isn't right."); } catch (_) { toast("Couldn't check the code. Try again."); } render(); return; }
+    if (e.target.id === "adminForm") { const v = ($("#adminCode").value || "").trim(); try { localStorage.setItem("ss-admin", v); } catch (_) {} try { const me = await api("GET", "/api/me"); S.isOwner = !!me.isAdmin; S.notifyOk = me.notify; S.mail = me.mail || null; if (S.isOwner) { await refreshServer(); toast("Signed in as owner."); } else toast("That code isn't right."); } catch (_) { toast("Couldn't check the code. Try again."); } render(); return; }
     if (e.target.id === "profileForm") {
       const age = Math.floor(+$("#p-age").value), gender = $("#p-gender").value, country = $("#p-country").value, occupation = $("#p-occ").value;
       const errs = [];
@@ -6739,6 +6760,7 @@ ${richSummary(st, rows)}`;
       case "enrCancel": { const x = S.enrollments.find((e2) => e2.id === id); if (x) await save(() => backend.patchPriv("enrollments", x, "cancelled"), "Registration cancelled."); break; }
       case "tplXl": exportSurveyXlsx(draftFromTemplate(b.dataset.key)); break;
       case "slideGo": showSlide(b.dataset.show, +b.dataset.i); break;
+      case "mailTest": { b.disabled = true; b.textContent = "Sending…"; try { const r = await api("POST", "/api/mailtest", {}); S.mailTest = r.results || []; } catch (x) { S.mailTest = [{ to: "", ok: false, error: (x && x.message) || "The test couldn't be sent." }]; } try { await reloadMe(); } catch (_) {} render(); break; }
       case "slidePause": { const st = slideSt(b.dataset.show); st.paused = !st.paused; b.textContent = st.paused ? "Play" : "Pause"; b.setAttribute("aria-pressed", String(st.paused)); break; }
       case "copyText": try { await navigator.clipboard.writeText(b.dataset.v); toast("Copied."); } catch (_) { toast("Couldn't copy. Select the text instead."); } break;
       case "resendVerifyAcct": resendVerify(b); break;

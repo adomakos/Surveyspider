@@ -512,7 +512,18 @@ function trustedBase(req) {
   const host = String(req.headers.host || "");
   return /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? `http://${host}` : null;
 }
+// The last email result is kept (Admin → Contact details shows it), so a refused or failed email doesn't go unnoticed
+// in the server log. Only the time and Resend's own error message are stored; never the email's contents.
+function mailResult(ok, err) {
+  db.mail = db.mail || {};
+  if (ok) db.mail.lastOkAt = Date.now(); else { db.mail.lastErrorAt = Date.now(); db.mail.lastError = String(err || "").slice(0, 300); }
+  persist();
+}
 async function sendEmail(to, subject, html, text, replyTo) {
+  try { await sendEmailRaw(to, subject, html, text, replyTo); mailResult(true); }
+  catch (e) { mailResult(false, e && e.message); throw e; }
+}
+async function sendEmailRaw(to, subject, html, text, replyTo) {
   const r = await fetch(RESEND_URL, { method: "POST", headers: { Authorization: `Bearer ${RESEND_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ from: EMAIL_FROM, to: [to], subject, html, text, ...(replyTo && EMAIL_RX.test(replyTo) ? { reply_to: replyTo } : {}) }) });
   if (!r.ok) throw new Error(`Resend ${r.status}: ${(await r.text()).slice(0, 300)}`);
 }
@@ -753,9 +764,10 @@ const ENROL_STATUS = ["registered", "interest", "confirmed", "attended", "comple
 // Email the site owners (ADMIN_EMAILS) about new enquiries and registrations, when Resend is configured.
 // New enquiries, requests and registrations go to the public contact address (info@afrimetrica.com unless Admin >
 // Settings sets another) and to everyone in ADMIN_EMAILS. Replying goes straight to the person who wrote.
+const notifyList = () => [...new Set([String(publicSettings().email || "").toLowerCase(), ...ADMIN_EMAILS].filter((x) => EMAIL_RX.test(x)))];
 function notifyAdmins(req, subject, paragraphs, replyTo) {
   const base = trustedBase(req);
-  const to = [...new Set([String(publicSettings().email || "").toLowerCase(), ...ADMIN_EMAILS].filter((x) => EMAIL_RX.test(x)))];
+  const to = notifyList();
   if (!RESEND_KEY || !to.length || !base) return;
   const m = brandEmail({ name: "" }, { paragraphs, button: "Open the admin area", link: `${base}/#business`, footer: replyTo ? "Reply to this email to answer the sender directly." : "Sent by the Afrimetrica website." });
   for (const addr of to) sendEmail(addr, subject, m.html, m.text, replyTo).catch((e) => console.error("Admin notification failed:", e.message));
@@ -885,7 +897,7 @@ async function handleApi(req, res, url) {
   const needUser = () => fail(res, 401, "auth_required", "Sign in or create a free account to continue.");
   const uid = me.uid;
 
-  if (kind === "me" && m === "GET") return send(res, 200, { uid, user: publicUser(me.user), isAdmin: me.isAdmin, ai: aiReady(), aiKeyRejected: !!(me.isAdmin && aiKeyBadAt), google: !!(GOOGLE_ID && GOOGLE_SECRET), emailReset: !!RESEND_KEY, ...(me.user ? planInfo(me.user.id) : {}), notify: me.isAdmin ? !!(RESEND_KEY && ADMIN_EMAILS.length) : undefined });
+  if (kind === "me" && m === "GET") return send(res, 200, { uid, user: publicUser(me.user), isAdmin: me.isAdmin, ai: aiReady(), aiKeyRejected: !!(me.isAdmin && aiKeyBadAt), google: !!(GOOGLE_ID && GOOGLE_SECRET), emailReset: !!RESEND_KEY, ...(me.user ? planInfo(me.user.id) : {}), notify: me.isAdmin ? !!(RESEND_KEY && ADMIN_EMAILS.length) : undefined, mail: me.isAdmin ? { configured: !!RESEND_KEY, from: EMAIL_FROM, to: notifyList(), lastOkAt: (db.mail || {}).lastOkAt || 0, lastErrorAt: (db.mail || {}).lastErrorAt || 0, lastError: (db.mail || {}).lastError || "" } : undefined });
 
   if (kind === "data" && m === "GET") {
     // Pages poll this. If nothing has changed since this visitor's last copy, say so without rebuilding it.
@@ -1192,6 +1204,15 @@ async function handleApi(req, res, url) {
     db.pagetext = db.pagetext || {};
     if (intro) db.pagetext[key] = { intro, updatedAt: Date.now() }; else delete db.pagetext[key];
     persist(); return send(res, 200, { ok: true });
+  }
+  // ---- Administrators: send a test email to every address that receives enquiry notifications ----
+  if (kind === "mailtest" && m === "POST") {
+    if (!me.isAdmin) return fail(res, 403, "invalid_argument", "Only site administrators can send a test email.");
+    if (!RESEND_KEY) return fail(res, 400, "invalid_argument", "Email sending is off: RESEND_API_KEY isn't set.");
+    const base = trustedBase(req) || "", results = [];
+    const mm = brandEmail({ name: "" }, { paragraphs: ["This is a test email from the Afrimetrica website.", "New enquiries, registrations and requests are sent to this address in the same way."], button: "Open the admin area", link: `${base}/#business`, footer: "Sent from Admin → Contact details." });
+    for (const to of notifyList()) { try { await sendEmail(to, "Test email from the Afrimetrica website", mm.html, mm.text); results.push({ to, ok: true }); } catch (e) { results.push({ to, ok: false, error: String((e && e.message) || "failed").slice(0, 300) }); } }
+    return send(res, 200, { from: EMAIL_FROM, results });
   }
   // ---- Site settings shown on the Contact page ----
   if (kind === "settings" && m === "PUT") {
