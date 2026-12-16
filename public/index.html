@@ -714,10 +714,17 @@ a.venue:hover, .venue-btn:hover { box-shadow: inset 0 0 0 1px var(--gold); }
 .side-photo { display: grid; gap: 6px; }
 .side-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-l, 18px); display: block; background: var(--surface); box-shadow: var(--shadow-1, 0 1px 3px rgba(14,29,58,.12)); }
 @media (max-width: 860px) { .feature { grid-template-columns: 1fr; } }
-.foot-logo { display: block; height: 72px; width: auto; border-radius: 8px; margin-bottom: 10px; }
+.foot-logo { display: block; height: 110px; width: auto; border-radius: 8px; margin-bottom: 10px; }
 /* dark navy header with the original logo (the navy matches the logo's own background) */
 .topbar { background: #010e3a; border-bottom: 3px solid var(--gold); color: #fff; }
 .brand img.logo-header { display: block; height: 52px; width: auto; }
+/* the tagline is real text under "Rigelco", so it stays readable at header size */
+.brand-mark { position: relative; display: block; line-height: 0; }
+.brand-tag { position: absolute; left: 31.6%; top: 72%; display: flex; align-items: center; gap: 6px; font: 600 11px/1 var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; color: #fff; white-space: nowrap; }
+.brand-tag i { width: 4px; height: 4px; border-radius: 50%; background: #f2a900; flex: none; }
+@media (max-width: 560px) { .brand-tag { font-size: 9.5px; gap: 5px; letter-spacing: 0.08em; top: 74%; } }
+@media (max-width: 389px) { .brand-tag { font-size: 9px; gap: 4px; letter-spacing: 0.04em; top: 76%; } }
+@media (max-width: 339px) { .brand-tag { display: none; } }
 .tabs a { color: rgba(255, 255, 255, 0.82); }
 .tabs a:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
 .tabs a[aria-current="page"] { color: #fff; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 -2px 0 var(--gold-hi); }
@@ -1020,6 +1027,8 @@ a.tr-mega-h, span.tr-mega-h { font-weight: 700; font-size: .88rem; line-height: 
   .tr-mega-col a { min-height: 44px; display: flex; align-items: center; }
   .slide-dot { width: 44px; height: 44px; } .slide-play { min-height: 44px; padding: 4px 14px; }
 }
+/* narrow phones: ten 44px dots do not fit, and squeezed dots fall below the 24px minimum; keep each at 24px wide (taller for the thumb) */
+@media (max-width: 480px) { .slide-dot { width: 24px; height: 40px; flex: none; } }
 /* Import course dates from a spreadsheet */
 .file-btn { position: relative; cursor: pointer; } .file-btn:focus-within { outline: 3px solid var(--navy-band); outline-offset: 2px; }
 .imp-table td { vertical-align: top; } .imp-errs { margin: 4px 0 0; padding-left: 18px; color: var(--ink); font-size: .88rem; }
@@ -1032,7 +1041,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
 <header class="topbar gutter">
   <div class="topbar-inner">
     <a class="brand" href="#home" aria-label="Rigelco Analytics home">
-      <img class="logo-header" src="/photos/logo-header.webp" width="216" height="52" alt="Rigelco Analytics: Data, Research, Advisory, Executive Education">
+      <span class="brand-mark"><img class="logo-header" src="/photos/logo-header.webp" width="183" height="52" alt="Rigelco: Data. Research. Training."><span class="brand-tag" aria-hidden="true">Data<i></i>Research<i></i>Training</span></span>
     </a>
     <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="tabs"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
     <nav class="tabs" id="tabs" aria-label="Main"><a href="/about">About Us</a><a href="/practices">What We Do</a><a href="/training">Executive Education</a><a href="/surveys">Surveys</a><a href="/resources">Insights</a><a href="/contact">Contact</a></nav>
@@ -1043,7 +1052,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
 <nav class="subnav gutter" id="subnav" aria-label="Rigelco Surveys" hidden></nav>
 <div class="gutter"><div class="banner" id="banner" hidden></div></div>
 <main class="gutter" id="main"></main>
-<footer class="gutter" id="foot"><div class="foot-inner"><div><b>Rigelco Analytics</b> · Data. Research. Advisory. Executive Education.<br><span class="hint"><a href="/about">About Us</a> · <a href="/practices">What We Do</a> · <a href="/training">Executive Education</a> · <a href="/surveys">Surveys</a> · <a href="/resources">Insights</a> · <a href="/contact">Contact</a> · <a href="https://www.linkedin.com/company/afrimetrica/" target="_blank" rel="noopener">LinkedIn</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Terms of use</a></span><br>Contact: info@afrimetrica.com</div></div></footer>
+<footer class="gutter" id="foot"><div class="foot-inner"><div><b>Rigelco Analytics</b> · Data. Research. Training.<br><span class="hint"><a href="/about">About Us</a> · <a href="/practices">What We Do</a> · <a href="/training">Executive Education</a> · <a href="/surveys">Surveys</a> · <a href="/resources">Insights</a> · <a href="/contact">Contact</a> · <a href="https://www.linkedin.com/company/afrimetrica/" target="_blank" rel="noopener">LinkedIn</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Terms of use</a></span><br>Contact: info@afrimetrica.com</div></div></footer>
 <noscript><style>@media (max-width: 720px) { .tabs { display: flex !important; flex-wrap: wrap; order: 3; flex: 1 0 100%; } .tabs a { padding: 10px 12px; min-height: 44px; } .menu-btn { display: none !important; } }</style><div class="gutter"><p class="hint" style="margin:8px auto;max-width:1180px">Forms and survey tools need JavaScript. You can email us at info@afrimetrica.com.</p></div></noscript>
 <div id="toast" role="status" hidden></div>
 
@@ -1556,7 +1565,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     // Contact details come from Admin → Settings, so the footer shows only what the owner has confirmed.
     const liLink = (label = "LinkedIn") => `<a href="${esc(linkedinUrl())}" target="_blank" rel="noopener">${label}</a>`;
     const footContact = () => { const c = S.settings || {}, bits = [c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "", c.phone ? esc(c.phone) : ""].filter(Boolean); return bits.length ? `<span class="hint">Contact: ${bits.join(" · ")}</span><br>` : ""; };
-    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-full.webp" width="300" height="72" loading="lazy" decoding="async" alt="Rigelco Analytics: Data, Research, Advisory, Executive Education"><br><b>Rigelco Analytics</b> · Data. Research. Advisory. Executive Education.<br><span class="hint">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.</span><br><span class="hint">${PRACTICES.map((x) => `<a href="${unitHref(x)}">${esc(x.name)}</a>`).join(" · ")}</span><br>${footContact()}<span class="hint"><a href="#about/team">Our people</a> · <a href="#resources">Insights</a> · <a href="#surveys/help">Survey help</a> · <a href="#contact">Contact</a> · ${liLink()} · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Rigelco Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "Survey answers are stored on Rigelco Analytics' server and shown only to the survey's owner and, if they share it, their team." : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
+    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-full.webp" width="387" height="110" loading="lazy" decoding="async" alt="Rigelco: Data. Research. Training."><br><b>Rigelco Analytics</b> · Data. Research. Training.<br><span class="hint">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.</span><br><span class="hint">${PRACTICES.map((x) => `<a href="${unitHref(x)}">${esc(x.name)}</a>`).join(" · ")}</span><br>${footContact()}<span class="hint"><a href="#about/team">Our people</a> · <a href="#resources">Insights</a> · <a href="#surveys/help">Survey help</a> · <a href="#contact">Contact</a> · ${liLink()} · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Rigelco Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "Survey answers are stored on Rigelco Analytics' server and shown only to the survey's owner and, if they share it, their team." : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
   }
   // Each page gets its own browser-tab title and description (used when people bookmark or share it).
   const SITE_TITLE = "Rigelco Analytics — Data, Research, Advisory and Executive Education";
