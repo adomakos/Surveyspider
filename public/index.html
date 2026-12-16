@@ -714,6 +714,15 @@ a.venue:hover, .venue-btn:hover { box-shadow: inset 0 0 0 1px var(--gold); }
 .side-photo { display: grid; gap: 6px; }
 .side-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-l, 18px); display: block; background: var(--surface); box-shadow: var(--shadow-1, 0 1px 3px rgba(14,29,58,.12)); }
 @media (max-width: 860px) { .feature { grid-template-columns: 1fr; } }
+label.check { flex-direction: row; align-items: flex-start; gap: 8px; color: var(--ink); font-weight: 400; }
+label.check input { margin-top: 3px; width: auto; min-width: 18px; }
+.tm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.tm-card { margin: 0; border-top: 3px solid var(--gold); }
+.tm-card blockquote { margin: 0; }
+.tm-card blockquote p { margin: 0; font-size: 1.02rem; line-height: 1.6; color: var(--ink); }
+.tm-card blockquote p::before { content: "\201C"; } .tm-card blockquote p::after { content: "\201D"; }
+.tm-card figcaption { display: flex; flex-direction: column; gap: 2px; margin-top: auto; }
+.tm-card figcaption span { color: var(--muted); font-size: .9rem; }
 .foot-logo { display: block; width: min(100%, 320px); height: auto; margin-bottom: 10px; }
 /* white header with the RIGELCO logo (navy and gold, drawn for white). Fixed colours: it stays white in dark mode too. */
 .topbar { background: #ffffff; border-bottom: 3px solid var(--gold); color: #0e1d3a; }
@@ -1211,7 +1220,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     // Other people's surveys arrive without questions; put back any we have already loaded (if still current).
     for (const s of d.studies || []) { const c = qCache[s.id]; if (!s.questions && c && c.updatedAt === s.updatedAt) s.questions = c.questions; }
     S.studies = d.studies || []; S.responses = d.responses || []; S.actions = d.actions || []; S.fieldwork = d.fieldwork || [];
-    S.courses = d.courses || []; S.schedule = d.schedule || []; S.enrollments = d.enrollments || []; S.enquiries = d.enquiries || []; S.settings = d.settings || {}; S.pageText = d.pagetext || {}; S.dataReady = true;
+    S.courses = d.courses || []; S.schedule = d.schedule || []; S.enrollments = d.enrollments || []; S.enquiries = d.enquiries || []; S.settings = d.settings || {}; S.pageText = d.pagetext || {}; S.testimonials = d.testimonials || []; S.dataReady = true;
     if (typeof d.ai === "boolean" && d.ai !== !!SAMPLE) { SAMPLE = d.ai ? serverSample() : null; if (!isTyping()) setTimeout(render, 0); } // AI switched on or off while the page was open
     S.profile = d.profile || null; S.stale = false;
     return true;
@@ -1304,7 +1313,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     if (msg) S.notice = msg;
     render();
   }
-  function syncDemo() { S.schedule = Object.values(demo.schedule || {}); S.studies = Object.values(demo.studies); S.responses = Object.values(demo.responses); S.actions = Object.values(demo.actions || {}); S.fieldwork = Object.values(demo.fieldwork || {}); S.courses = Object.values(demo.courses || {}); S.enrollments = Object.values(demo.enrollments || {}); S.enquiries = Object.values(demo.enquiries || {}); S.settings = demo.settings || {}; S.pageText = demo.pagetext || {}; }
+  function syncDemo() { S.testimonials = Object.values(demo.testimonials || {}).sort((a, b) => (a.order ?? 100) - (b.order ?? 100) || a.createdAt - b.createdAt); S.schedule = Object.values(demo.schedule || {}); S.studies = Object.values(demo.studies); S.responses = Object.values(demo.responses); S.actions = Object.values(demo.actions || {}); S.fieldwork = Object.values(demo.fieldwork || {}); S.courses = Object.values(demo.courses || {}); S.enrollments = Object.values(demo.enrollments || {}); S.enquiries = Object.values(demo.enquiries || {}); S.settings = demo.settings || {}; S.pageText = demo.pagetext || {}; }
   function persistDemo() { ls.set("cohortly-demo", demo); syncDemo(); }
   const sync = (p) => p.then(refreshServer);
   const PRIV_KEY = { enquiries: "requesterId", enrollments: "userId" };
@@ -1350,6 +1359,8 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
       if (DB) return DB.collection("settings").doc("pagetext").set({ texts: next });
       demo.pagetext = next; persistDemo(); syncDemo();
     },
+    async putTestimonial(x) { if (API) return sync(api("PUT", "/api/testimonials/" + encodeURIComponent(x.id), x)); demo.testimonials = demo.testimonials || {}; demo.testimonials[x.id] = { ...x, createdAt: (demo.testimonials[x.id] || {}).createdAt || Date.now(), updatedAt: Date.now() }; persistDemo(); syncDemo(); },
+    async delTestimonial(id) { if (API) return sync(api("DELETE", "/api/testimonials/" + encodeURIComponent(id))); if (demo.testimonials) delete demo.testimonials[id]; persistDemo(); syncDemo(); },
     async putSettings(x) { if (API) return sync(api("PUT", "/api/settings", x)); if (DB) return DB.collection("settings").doc("contact").set(x); demo.settings = x; persistDemo(); },
     async putProfile(p) { if (API) return sync(api("PUT", "/api/profile", p)); if (DB) return DB.doc("data/users/" + S.uid + "/profile").set(p); demo.profile = p; persistDemo(); }
   };
@@ -3711,11 +3722,12 @@ ${richSummary(st, rows)}`;
     const avgH = S.studies.filter((s) => s.status !== "draft");
     const meanH = avgH.length ? avgH.reduce((a, s) => a + hourly(s), 0) / avgH.length : 0;
     const kpi = (v, l) => `<div class="stat"><span class="v">${v}</span><span class="l">${l}</span></div>`;
-    const ADM = [["overview", "Survey business"], ["dates", "Course dates"], ["intros", "Page intros"], ["courses", "Courses"], ["enrol", `Registrations${S.enrollments.filter((e) => e.status === "registered" || e.status === "interest").length ? ` (${S.enrollments.filter((e) => e.status === "registered" || e.status === "interest").length})` : ""}`], ["enquiries", `Enquiries${S.enquiries.filter((e) => e.status === "new").length ? ` (${S.enquiries.filter((e) => e.status === "new").length})` : ""}`], ["fieldwork", "Paper surveys"], ["plans", "Plans"], ["settings", "Contact details"]];
+    const ADM = [["overview", "Survey business"], ["dates", "Course dates"], ["intros", "Page intros"], ["testimonials", "Testimonials"], ["courses", "Courses"], ["enrol", `Registrations${S.enrollments.filter((e) => e.status === "registered" || e.status === "interest").length ? ` (${S.enrollments.filter((e) => e.status === "registered" || e.status === "interest").length})` : ""}`], ["enquiries", `Enquiries${S.enquiries.filter((e) => e.status === "new").length ? ` (${S.enquiries.filter((e) => e.status === "new").length})` : ""}`], ["fieldwork", "Paper surveys"], ["plans", "Plans"], ["settings", "Contact details"]];
     const head = `<div class="page-head"><div><span class="eyebrow gold">Administrators only</span><h1>Admin area</h1><p class="muted">Administrators see registrations, enquiries and survey totals. Survey answers stay visible only to each survey's owner and, for surveys they share, their team.</p></div></div>
       <div class="subtabs" role="tablist" aria-label="Admin sections">${ADM.map(([k, v]) => `<button role="tab" aria-selected="${S.admTab === k}" class="subtab" data-act="admTab" data-k="${k}">${v}</button>`).join("")}</div>`;
     if (S.admTab === "dates") return head + datesAdmin();
     if (S.admTab === "intros") return head + introsAdmin();
+    if (S.admTab === "testimonials") return head + testimonialsAdmin();
     if (S.admTab === "courses") return head + coursesAdmin();
     if (S.admTab === "enrol") return head + enrolAdmin();
     if (S.admTab === "enquiries") return head + enquiriesAdmin();
@@ -4033,6 +4045,8 @@ ${richSummary(st, rows)}`;
         <a class="btn" href="#about/team" style="align-self:flex-start">Meet our people</a></div>
       <ul class="ticks small"><li><div><b>Hands-on learning</b><span>The Harvard case teaching method, real case studies, simulations and role play.</span></div></li><li><div><b>Small groups</b><span>Enough time for questions and feedback.</span></div></li><li><div><b>Course materials to keep</b><span>Slides, templates and exercises.</span></div></li><li><div><b>Certificate of completion</b><span>For delegates who attend and complete a course. It is not an accredited qualification.</span></div></li></ul>
     </section>
+
+    ${homeTestimonials()}
 
     <section class="card" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px" aria-labelledby="keepH"><div class="stack" style="gap:6px;max-width:60ch"><h2 id="keepH">Plan your training year</h2><p class="muted">Download the training calendar, or join our mailing list to hear about new courses and dates.</p></div><div class="row wrap"><a class="btn primary" href="#training/calendar">Training calendar</a><a class="btn" href="#contact/mailing-list">Join the mailing list</a></div></section>
 
@@ -6216,6 +6230,40 @@ ${richSummary(st, rows)}`;
         <div class="row wrap"><button class="btn primary" type="submit">Save intro</button>${cur ? '<button type="button" class="btn ghost" data-act="introDefault">Use the default</button>' : ""}<a class="btn ghost" href="#training/${esc(key.replace(/\/(travel|platform|timetable|materials|attendance)$/, ""))}">View the page</a></div>
       </form><p class="hint">${edited} page${edited === 1 ? "" : "s"} with an edited intro.</p></section>`;
   }
+  // ---- Testimonials (Admin → Testimonials). Only real quotes, published with the person's permission. ----
+  function testimonialsAdmin() {
+    const list = S.testimonials || [], ed = S.tmEdit ? list.find((x) => x.id === S.tmEdit) || { id: S.tmEdit } : null, live = list.filter((x) => x.published).length;
+    const f = ed ? `<form id="tmForm" class="card stack" novalidate aria-labelledby="tm-h"><h3 id="tm-h">${list.some((x) => x.id === ed.id) ? "Edit testimonial" : "New testimonial"}</h3>
+        <label for="tm-quote">Quote, in the person's own words<textarea id="tm-quote" rows="4" maxlength="600">${esc(ed.quote || "")}</textarea></label>
+        <div class="grid2"><label for="tm-name">Name<input id="tm-name" maxlength="80" value="${esc(ed.name || "")}" autocomplete="off"></label><label for="tm-role">Job title (optional)<input id="tm-role" maxlength="120" value="${esc(ed.role || "")}" autocomplete="off"></label>
+        <label for="tm-org">Organisation (optional)<input id="tm-org" maxlength="120" value="${esc(ed.org || "")}" autocomplete="off"></label><label for="tm-course">Course attended (optional)<input id="tm-course" maxlength="160" list="tm-courses" value="${esc(ed.course || "")}" autocomplete="off"></label>
+        <label for="tm-year">Year (optional)<input id="tm-year" inputmode="numeric" maxlength="4" value="${esc(ed.year || "")}" autocomplete="off"></label><label for="tm-order">Order on the page (lower shows first)<input id="tm-order" type="number" min="0" max="999" value="${esc(String(ed.order ?? 100))}"></label></div>
+        <datalist id="tm-courses">${CATALOGUE.map((c) => `<option value="${esc(c[2])}"></option>`).join("")}</datalist>
+        <label class="check"><input type="checkbox" id="tm-consent"${ed.consent ? " checked" : ""}> The person agreed, in writing, to these words and details being published on the website.</label>
+        <label class="check"><input type="checkbox" id="tm-pub"${ed.published ? " checked" : ""}> Show on the home page</label>
+        <div id="tm-err"></div>
+        <div class="row wrap"><button class="btn primary" type="submit">Save testimonial</button><button type="button" class="btn ghost" data-act="tmCancel">Cancel</button></div></form>` : "";
+    const row = (x) => `<tr><td>${esc(x.quote.length > 90 ? x.quote.slice(0, 88) + "…" : x.quote)}</td><td>${esc(x.name)}${x.org ? `<br><span class="hint">${esc(x.org)}</span>` : ""}</td><td>${x.published ? '<span class="pill">Shown</span>' : '<span class="pill">Hidden</span>'}</td><td class="n">${esc(String(x.order ?? 100))}</td>
+      <td><div class="row wrap"><button class="btn small" data-act="tmEdit" data-id="${esc(x.id)}">Edit</button><button class="btn small" data-act="tmToggle" data-id="${esc(x.id)}">${x.published ? "Hide" : "Show"}</button><button class="btn small ghost" data-act="tmDel" data-id="${esc(x.id)}">Delete</button></div></td></tr>`;
+    return `<section class="card stack"><h2>Testimonials</h2><p class="hint">Quotes from delegates and clients, shown on the home page. Add only real words, with the person's written permission; the home page section stays hidden until at least one testimonial is shown. ${live} shown, ${list.length - live} hidden.</p>
+      ${S.tmConfirmDel ? `<div class="card" role="alert"><p>Delete the testimonial from ${esc((list.find((x) => x.id === S.tmConfirmDel) || {}).name || "this person")}? This can't be undone.</p><div class="row wrap"><button class="btn danger" data-act="tmDelYes">Delete</button><button class="btn ghost" data-act="tmDelNo">Keep it</button></div></div>` : ""}
+      ${ed ? f : '<div class="row wrap"><button class="btn primary" data-act="tmNew">Add a testimonial</button><a class="btn ghost" href="#home">View the home page</a></div>'}
+      ${list.length ? `<div class="table-wrap" tabindex="0"><table><caption class="sr-only">Testimonials</caption><thead><tr><th scope="col">Quote</th><th scope="col">Person</th><th scope="col">Status</th><th scope="col" class="n">Order</th><th scope="col">Actions</th></tr></thead><tbody>${list.map(row).join("")}</tbody></table></div>` : '<p class="muted">No testimonials yet.</p>'}</section>`;
+  }
+  async function saveTestimonial() {
+    const v = (k) => ($("#" + k) || {}).value || "", quote = v("tm-quote").trim(), name = v("tm-name").trim(), year = v("tm-year").trim(), consent = !!($("#tm-consent") || {}).checked;
+    if (formErrors("tm-err", [["tm-quote", quote.length < 10, "Enter the quote (at least a sentence)."], ["tm-quote", quote.length > 600, "Keep the quote under 600 characters."], ["tm-name", !name, "Enter the person's name, or a first name and sector."], ["tm-year", !!year && !/^(19|20)\d\d$/.test(year), "Enter the year as four digits, or leave it empty."], ["tm-consent", !consent, "Confirm that the person agreed to their words being published."]])) return;
+    const x = { id: S.tmEdit, quote, name, role: v("tm-role").trim(), org: v("tm-org").trim(), course: v("tm-course").trim(), year, order: Number(v("tm-order")) || 0, consent, published: !!($("#tm-pub") || {}).checked };
+    if (await save(() => backend.putTestimonial(x), "Testimonial saved.")) { S.tmEdit = null; render(); }
+  }
+  // Home page: up to three shown testimonials (the section is left out when there are none).
+  function homeTestimonials() {
+    const list = (S.testimonials || []).filter((x) => x.published && x.consent).slice(0, 3);
+    if (!list.length) return "";
+    const who = (x) => [x.role, x.org].filter(Boolean).join(", "), about = (x) => [x.course, x.year].filter(Boolean).join(", ");
+    return `<section class="stack" aria-labelledby="tmH"><div class="section-head"><span class="eyebrow gold">What delegates say</span><h2 id="tmH" class="h2xl">In their own words</h2></div>
+      <div class="tm-grid">${list.map((x) => `<figure class="card tm-card"><blockquote><p>${esc(x.quote)}</p></blockquote><figcaption><b>${esc(x.name)}</b>${who(x) ? `<span>${esc(who(x))}</span>` : ""}${about(x) ? `<span class="hint">${esc(about(x))}</span>` : ""}</figcaption></figure>`).join("")}</div></section>`;
+  }
   async function saveIntro(intro) {
     const key = S.introKey || "area/" + GROUPS[0][0]; intro = String(intro || "").replace(/\s+/g, " ").trim();
     if (intro.length > 700) { $("#pi-err").innerHTML = `<div class="errs" role="alert">Keep the intro under 700 characters.</div>`; return; }
@@ -6630,6 +6678,7 @@ ${richSummary(st, rows)}`;
     if (e.target.id === "regForm") { submitRegistration(); return; }
     if (e.target.id === "courseForm") { saveCourse(); return; }
     if (e.target.id === "introForm") { saveIntro($("#pi-intro").value); return; }
+    if (e.target.id === "tmForm") { saveTestimonial(); return; }
     if (e.target.id === "bkForm") { submitBooking(); return; }
     if (e.target.id === "ihForm") { submitInhouse(); return; }
     if (e.target.id === "broForm") { submitBrochure(e.target); return; }
@@ -6759,6 +6808,13 @@ ${richSummary(st, rows)}`;
       case "closeCourse": S.courseOpen = null; S.regFor = null; go("training"); break;
       case "peopleFilter": S.peopleFilter = b.dataset.v; render(); break;
       case "introDefault": saveIntro(""); break;
+      case "tmNew": S.tmEdit = newId("tm-").toLowerCase(); S.tmConfirmDel = null; render(); setTimeout(() => { const q = $("#tm-quote"); if (q) q.focus(); }, 0); break;
+      case "tmEdit": S.tmEdit = b.dataset.id; S.tmConfirmDel = null; render(); setTimeout(() => { const q = $("#tm-quote"); if (q) q.focus(); }, 0); break;
+      case "tmCancel": S.tmEdit = null; render(); break;
+      case "tmToggle": { const x = (S.testimonials || []).find((y) => y.id === b.dataset.id); if (x) save(() => backend.putTestimonial({ ...x, published: !x.published }), x.published ? "Hidden from the home page." : "Shown on the home page."); break; }
+      case "tmDel": S.tmConfirmDel = b.dataset.id; render(); break;
+      case "tmDelNo": S.tmConfirmDel = null; render(); break;
+      case "tmDelYes": { const id = S.tmConfirmDel; S.tmConfirmDel = null; save(() => backend.delTestimonial(id), "Testimonial deleted."); break; }
       case "impTemplate": importTemplate().catch(() => toast("The template couldn't be made here.")); break;
       case "impClear": S.importRes = null; render(); { const h = $("#impH"); if (h) { h.tabIndex = -1; h.focus(); } } break;
       case "impRun": importRun(); break;

@@ -233,7 +233,7 @@ const PHOTOS = new Map(existsSync(PHOTO_DIR) ? readdirSync(PHOTO_DIR).filter((f)
 // ---------- storage ----------
 mkdirSync(DATA_DIR, { recursive: true });
 const FILE = path.join(DATA_DIR, "store.json");
-let db = { studies: {}, responses: {}, actions: {}, profiles: {}, fieldwork: {}, users: {}, sessions: {}, resets: {}, verifies: {}, courses: {}, enrollments: {}, enquiries: {}, settings: {}, schedule: {}, teams: {}, pagetext: {} };
+let db = { studies: {}, responses: {}, actions: {}, profiles: {}, fieldwork: {}, users: {}, sessions: {}, resets: {}, verifies: {}, courses: {}, enrollments: {}, enquiries: {}, settings: {}, schedule: {}, teams: {}, pagetext: {}, testimonials: {} };
 if (existsSync(FILE)) { try { db = { ...db, ...JSON.parse(readFileSync(FILE, "utf8")) }; } catch (e) { console.error("Could not read store.json; starting empty.", e); } }
 let saveTimer = null;
 function flush() { const tmp = FILE + ".tmp"; writeFileSync(tmp, JSON.stringify(db)); renameSync(tmp, FILE); }
@@ -929,7 +929,7 @@ async function handleApi(req, res, url) {
     const enrollments = Object.values(db.enrollments).filter((x) => me.isAdmin || x.userId === uid);
     const enquiries = Object.values(db.enquiries).filter((x) => me.isAdmin || x.requesterId === uid);
     const today = todayIso(), schedule = Object.values(db.schedule || {}).filter((x) => !(x.sample && process.env.RENDER) && (me.isAdmin || (x.status !== "cancelled" && (x.end || x.start) >= today)));
-    return send(res, 200, { studies, responses, counts, totals, actions, fieldwork, courses, enrollments, enquiries, schedule, pagetext: db.pagetext || {}, settings: publicSettings(), profile: db.profiles[uid] || null, ai: aiReady() }, { ETag: etag });
+    return send(res, 200, { studies, responses, counts, totals, actions, fieldwork, courses, enrollments, enquiries, schedule, pagetext: db.pagetext || {}, testimonials: Object.values(db.testimonials || {}).filter((x) => me.isAdmin || x.published).sort((a, b) => a.order - b.order || a.createdAt - b.createdAt), settings: publicSettings(), profile: db.profiles[uid] || null, ai: aiReady() }, { ETag: etag });
   }
 
   if (kind === "public" && okId(id)) {
@@ -1204,6 +1204,25 @@ async function handleApi(req, res, url) {
     if (intro.length > 700) return fail(res, 400, "invalid_argument", "Keep the intro under 700 characters (two or three sentences).");
     db.pagetext = db.pagetext || {};
     if (intro) db.pagetext[key] = { intro, updatedAt: Date.now() }; else delete db.pagetext[key];
+    persist(); return send(res, 200, { ok: true });
+  }
+  // ---- Testimonials (Admin → Testimonials): administrators add real quotes, with the person's permission ----
+  // Visitors only ever receive published ones (in /api/data); a quote can't be saved without confirmed consent.
+  if (kind === "testimonials" && (m === "PUT" || m === "DELETE")) {
+    if (!me.isAdmin) return fail(res, 403, "invalid_argument", "Only site administrators can change testimonials.");
+    if (!/^[a-z0-9-]{1,40}$/.test(id || "")) return fail(res, 400, "invalid_argument", "Unknown testimonial.");
+    db.testimonials = db.testimonials || {};
+    if (m === "DELETE") { delete db.testimonials[id]; persist(); res.writeHead(204); return res.end(); }
+    const b = await readBody(req, 10_000); if (!isObj(b)) return fail(res, 400, "invalid_argument", "Send the testimonial as JSON.");
+    const txt = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+    const quote = txt(b.quote, 700), name = txt(b.name, 80), role = txt(b.role, 120), org = txt(b.org, 120), course = txt(b.course, 160), year = txt(b.year, 4);
+    if (quote.length < 10) return fail(res, 400, "invalid_argument", "Enter the quote (at least a sentence).");
+    if (String(b.quote || "").trim().length > 600) return fail(res, 400, "invalid_argument", "Keep the quote under 600 characters.");
+    if (!name) return fail(res, 400, "invalid_argument", "Enter the person's name, or a first name and sector.");
+    if (year && !/^(19|20)\d\d$/.test(year)) return fail(res, 400, "invalid_argument", "Enter the year as four digits, or leave it empty.");
+    if (b.consent !== true) return fail(res, 400, "invalid_argument", "Confirm that the person agreed to their words being published.");
+    const old = db.testimonials[id];
+    db.testimonials[id] = { id, quote, name, role, org, course, year, consent: true, published: b.published === true, order: Number.isFinite(+b.order) ? Math.max(0, Math.min(999, Math.round(+b.order))) : 100, createdAt: (old && old.createdAt) || Date.now(), updatedAt: Date.now() };
     persist(); return send(res, 200, { ok: true });
   }
   // ---- Administrators: send a test email to every address that receives enquiry notifications ----

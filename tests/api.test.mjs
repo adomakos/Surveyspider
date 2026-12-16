@@ -753,6 +753,18 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
     check("an edited intro is public and becomes the page's description", (await Boss.call("PUT", "/api/pagetext", { key: "area/finance", intro: " " + intro + "\n" })).status === 200
       && (await Anon.call("GET", "/api/data")).json.pagetext["area/finance"].intro === intro && (await get("/training/finance-investment-and-banking")).html.includes(`<meta name="description" content="${intro}">`));
     check("an empty intro restores the default", (await Boss.call("PUT", "/api/pagetext", { key: "area/finance", intro: "" })).status === 200 && !("area/finance" in _store().pagetext));
+    { // testimonials (Admin → Testimonials)
+      const tq = { quote: "Synthetic test quote: the course was practical and clear.", name: "Test Delegate", role: "Manager", org: "Example Ltd", course: "Applied Research Design and Methods", year: "2026", consent: true, published: true, order: 2 };
+      check("only administrators can add testimonials", (await Anon.call("PUT", "/api/testimonials/tm-a", tq)).status === 403 && !(_store().testimonials || {})["tm-a"]);
+      check("a testimonial needs a quote, a name and the person's consent",
+        (await Boss.call("PUT", "/api/testimonials/tm-a", { ...tq, consent: false })).status === 400 && (await Boss.call("PUT", "/api/testimonials/tm-a", { ...tq, quote: "Too short" })).status === 400
+        && (await Boss.call("PUT", "/api/testimonials/tm-a", { ...tq, name: " " })).status === 400 && (await Boss.call("PUT", "/api/testimonials/tm-a", { ...tq, year: "26" })).status === 400 && (await Boss.call("PUT", "/api/testimonials/BAD ID", tq)).status === 400);
+      check("administrators can save shown and hidden testimonials", (await Boss.call("PUT", "/api/testimonials/tm-a", tq)).status === 200 && (await Boss.call("PUT", "/api/testimonials/tm-b", { ...tq, name: "Hidden Person", published: false })).status === 200);
+      const pub = (await Anon.call("GET", "/api/data")).json.testimonials, adm = (await Boss.call("GET", "/api/data")).json.testimonials;
+      check("visitors only receive shown testimonials; administrators see all of them", pub.length === 1 && pub[0].name === "Test Delegate" && pub[0].quote === tq.quote && adm.length === 2);
+      check("administrators can delete a testimonial", (await Boss.call("DELETE", "/api/testimonials/tm-b")).status === 204 && !_store().testimonials["tm-b"] && (await Anon.call("DELETE", "/api/testimonials/tm-a")).status === 403 && !!_store().testimonials["tm-a"]);
+      await Boss.call("DELETE", "/api/testimonials/tm-a");
+    }
     const pages = JSON.parse(readFileSync(new URL("../public/pages.json", import.meta.url), "utf8")), areas = pages.filter((x) => (x.key || "").startsWith("area/"));
     check("every subject area page lists its courses for the server (pages.json)", areas.length > 5 && areas.every((x) => Array.isArray(x.courses) && x.courses.length > 0) && pages.find((x) => x.key === "area/finance").courses.includes("fi-budgeting"));
     const cat = src.slice(src.indexOf("  function trArea(g) {"), src.indexOf("  function trVenues() {"));
