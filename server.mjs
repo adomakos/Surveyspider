@@ -235,6 +235,25 @@ mkdirSync(DATA_DIR, { recursive: true });
 const FILE = path.join(DATA_DIR, "store.json");
 let db = { studies: {}, responses: {}, actions: {}, profiles: {}, fieldwork: {}, users: {}, sessions: {}, resets: {}, verifies: {}, courses: {}, enrollments: {}, enquiries: {}, settings: {}, schedule: {}, teams: {}, pagetext: {}, testimonials: {} };
 if (existsSync(FILE)) { try { db = { ...db, ...JSON.parse(readFileSync(FILE, "utf8")) }; } catch (e) { console.error("Could not read store.json; starting empty.", e); } }
+// Sample testimonials supplied by Rigelco for building the page (December 2026). They are stored once as hidden
+// drafts marked "sample": they never reach visitors and can't be shown until replaced with real, permitted feedback.
+const SAMPLE_TESTIMONIALS = [
+  ["Executive leadership and strategy", "The programme challenged me to rethink my approach to leadership and strategic planning. The case studies and practical discussions were particularly relevant to the challenges I face as a senior manager.", "Director of Strategy and Planning", "Public Sector"],
+  ["Monitoring and evaluation", "The training gave me practical tools to strengthen programme monitoring, measure results and improve reporting. I particularly appreciated the use of real-world examples from the development sector.", "Monitoring and Evaluation Manager", "International NGO"],
+  ["Finance and procurement", "Rigelco's approach goes beyond theoretical knowledge. The facilitators demonstrated how financial management and procurement principles can be applied to everyday organisational challenges.", "Head of Finance and Administration", ""],
+  ["Data analytics and research", "The course strengthened my analytical skills and confidence in interpreting data. Working through practical exercises made complex concepts easier to understand and apply in my professional role.", "Research and Data Analyst", ""],
+  ["In-house corporate training", "Rigelco tailored the programme to our organisational needs and operational context. The sessions addressed real challenges facing our team, making the training immediately relevant to our work.", "Human Resources Director", ""],
+  ["Engineering and project management", "The combination of technical expertise, practical exercises and industry-relevant case studies made this an extremely valuable professional development experience.", "Senior Engineer and Project Manager", ""],
+  ["University and academic professionals", "The facilitators combined academic rigour with substantial professional experience. The programme offered a refreshing balance between established theory and practical application.", "Senior Lecturer", "Higher Education Institution"],
+  ["International training experience", "Learning alongside professionals from different countries and sectors was one of the highlights of the programme. The exchange of perspectives was just as valuable as the course content itself.", "Senior Programme Officer", ""],
+  ["Online learning", "The live online sessions were interactive, well structured and professionally delivered. Despite attending remotely, I had ample opportunities to engage with the trainers and fellow delegates.", "Management Consultant", ""],
+  ["Overall training experience", "What sets Rigelco apart is its emphasis on applying knowledge rather than simply acquiring it. I returned to work with practical ideas, useful tools and a clearer understanding of how to improve my performance.", "Senior Operations Manager", ""],
+];
+if (!db.testimonialSamplesAdded) {
+  db.testimonials = db.testimonials || {};
+  SAMPLE_TESTIMONIALS.forEach(([course, quote, role, org], i) => { const id = "sample-" + (i + 1); if (!db.testimonials[id]) db.testimonials[id] = { id, quote, name: "", role, org, course, year: "", consent: false, sample: true, published: false, order: 100 + i, createdAt: Date.now() + i, updatedAt: Date.now() }; });
+  db.testimonialSamplesAdded = true;
+}
 let saveTimer = null;
 function flush() { const tmp = FILE + ".tmp"; writeFileSync(tmp, JSON.stringify(db)); renameSync(tmp, FILE); }
 let dataVersion = Date.now(); // starts fresh on each restart; goes up on every change, so /api/data can answer "nothing new" (304) cheaply
@@ -929,7 +948,7 @@ async function handleApi(req, res, url) {
     const enrollments = Object.values(db.enrollments).filter((x) => me.isAdmin || x.userId === uid);
     const enquiries = Object.values(db.enquiries).filter((x) => me.isAdmin || x.requesterId === uid);
     const today = todayIso(), schedule = Object.values(db.schedule || {}).filter((x) => !(x.sample && process.env.RENDER) && (me.isAdmin || (x.status !== "cancelled" && (x.end || x.start) >= today)));
-    return send(res, 200, { studies, responses, counts, totals, actions, fieldwork, courses, enrollments, enquiries, schedule, pagetext: db.pagetext || {}, testimonials: Object.values(db.testimonials || {}).filter((x) => me.isAdmin || x.published).sort((a, b) => a.order - b.order || a.createdAt - b.createdAt), settings: publicSettings(), profile: db.profiles[uid] || null, ai: aiReady() }, { ETag: etag });
+    return send(res, 200, { studies, responses, counts, totals, actions, fieldwork, courses, enrollments, enquiries, schedule, pagetext: db.pagetext || {}, testimonials: Object.values(db.testimonials || {}).filter((x) => me.isAdmin || (x.published && x.consent && !x.sample)).sort((a, b) => a.order - b.order || a.createdAt - b.createdAt), settings: publicSettings(), profile: db.profiles[uid] || null, ai: aiReady() }, { ETag: etag });
   }
 
   if (kind === "public" && okId(id)) {
@@ -1218,11 +1237,12 @@ async function handleApi(req, res, url) {
     const quote = txt(b.quote, 700), name = txt(b.name, 80), role = txt(b.role, 120), org = txt(b.org, 120), course = txt(b.course, 160), year = txt(b.year, 4);
     if (quote.length < 10) return fail(res, 400, "invalid_argument", "Enter the quote (at least a sentence).");
     if (String(b.quote || "").trim().length > 600) return fail(res, 400, "invalid_argument", "Keep the quote under 600 characters.");
-    if (!name) return fail(res, 400, "invalid_argument", "Enter the person's name, or a first name and sector.");
+    if (!name && !role) return fail(res, 400, "invalid_argument", "Enter the person's name or job title.");
     if (year && !/^(19|20)\d\d$/.test(year)) return fail(res, 400, "invalid_argument", "Enter the year as four digits, or leave it empty.");
-    if (b.consent !== true) return fail(res, 400, "invalid_argument", "Confirm that the person agreed to their words being published.");
-    const old = db.testimonials[id];
-    db.testimonials[id] = { id, quote, name, role, org, course, year, consent: true, published: b.published === true, order: Number.isFinite(+b.order) ? Math.max(0, Math.min(999, Math.round(+b.order))) : 100, createdAt: (old && old.createdAt) || Date.now(), updatedAt: Date.now() };
+    // A draft can be saved without consent; showing it needs the person's confirmed permission, and a sample never shows.
+    const old = db.testimonials[id], consent = b.consent === true, sample = !consent && !!(old && old.sample);
+    if (b.published === true && !consent) return fail(res, 400, "invalid_argument", "Confirm that the person agreed to their words being published before showing it.");
+    db.testimonials[id] = { id, quote, name, role, org, course, year, consent, sample, published: b.published === true && consent, order: Number.isFinite(+b.order) ? Math.max(0, Math.min(999, Math.round(+b.order))) : 100, createdAt: (old && old.createdAt) || Date.now(), updatedAt: Date.now() };
     persist(); return send(res, 200, { ok: true });
   }
   // ---- Administrators: send a test email to every address that receives enquiry notifications ----

@@ -756,12 +756,18 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
     { // testimonials (Admin → Testimonials)
       const tq = { quote: "Synthetic test quote: the course was practical and clear.", name: "Test Delegate", role: "Manager", org: "Example Ltd", course: "Applied Research Design and Methods", year: "2026", consent: true, published: true, order: 2 };
       check("only administrators can add testimonials", (await Anon.call("PUT", "/api/testimonials/tm-a", tq)).status === 403 && !(_store().testimonials || {})["tm-a"]);
-      check("a testimonial needs a quote, a name and the person's consent",
-        (await Boss.call("PUT", "/api/testimonials/tm-a", { ...tq, consent: false })).status === 400 && (await Boss.call("PUT", "/api/testimonials/tm-a", { ...tq, quote: "Too short" })).status === 400
-        && (await Boss.call("PUT", "/api/testimonials/tm-a", { ...tq, name: " " })).status === 400 && (await Boss.call("PUT", "/api/testimonials/tm-a", { ...tq, year: "26" })).status === 400 && (await Boss.call("PUT", "/api/testimonials/BAD ID", tq)).status === 400);
+      check("a testimonial needs a quote and a name or job title, and can't be shown without the person's consent",
+        (await Boss.call("PUT", "/api/testimonials/tm-a", { ...tq, consent: false })).status === 400 && (await Boss.call("PUT", "/api/testimonials/tm-a", { ...tq, name: "", role: "" })).status === 400 && (await Boss.call("PUT", "/api/testimonials/tm-a", { ...tq, quote: "Too short" })).status === 400
+        && (await Boss.call("PUT", "/api/testimonials/tm-a", { ...tq, year: "26" })).status === 400 && (await Boss.call("PUT", "/api/testimonials/BAD ID", tq)).status === 400);
       check("administrators can save shown and hidden testimonials", (await Boss.call("PUT", "/api/testimonials/tm-a", tq)).status === 200 && (await Boss.call("PUT", "/api/testimonials/tm-b", { ...tq, name: "Hidden Person", published: false })).status === 200);
       const pub = (await Anon.call("GET", "/api/data")).json.testimonials, adm = (await Boss.call("GET", "/api/data")).json.testimonials;
-      check("visitors only receive shown testimonials; administrators see all of them", pub.length === 1 && pub[0].name === "Test Delegate" && pub[0].quote === tq.quote && adm.length === 2);
+      check("visitors only receive shown testimonials; administrators see all of them, including the hidden sample drafts", pub.length === 1 && pub[0].name === "Test Delegate" && pub[0].quote === tq.quote && adm.length === 12 && adm.filter((x) => x.sample).length === 10);
+      const s1 = adm.find((x) => x.id === "sample-1");
+      check("the supplied sample testimonials are hidden drafts that can't be shown until real feedback with permission replaces them",
+        s1 && s1.sample && !s1.consent && !s1.published && s1.role === "Director of Strategy and Planning" && (await Boss.call("PUT", "/api/testimonials/sample-1", { ...s1, published: true })).status === 400
+        && (await Boss.call("PUT", "/api/testimonials/sample-1", { ...s1, order: 5 })).status === 200 && _store().testimonials["sample-1"].sample === true && _store().testimonials["sample-1"].published === false);
+      check("a draft without a name but with a job title can be saved hidden", (await Boss.call("PUT", "/api/testimonials/tm-c", { ...tq, name: "", consent: false, published: false })).status === 200 && _store().testimonials["tm-c"].published === false);
+      await Boss.call("DELETE", "/api/testimonials/tm-c");
       check("administrators can delete a testimonial", (await Boss.call("DELETE", "/api/testimonials/tm-b")).status === 204 && !_store().testimonials["tm-b"] && (await Anon.call("DELETE", "/api/testimonials/tm-a")).status === 403 && !!_store().testimonials["tm-a"]);
       await Boss.call("DELETE", "/api/testimonials/tm-a");
     }
