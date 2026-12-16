@@ -1,4 +1,4 @@
-// Rigelco Analytics server for Render (or any Node 20+ host). Operated by Regelco International Ltd.
+// Rigelco server for Render (or any Node 20+ host). Operated by Regelco International Ltd.
 // Serves the single-page app, stores shared data in a JSON file, enforces who may change what,
 // and calls Claude for the AI features with the server's own ANTHROPIC_API_KEY.
 import http from "node:http";
@@ -39,7 +39,7 @@ const SESSION_DAYS = 30;
 // Password-reset emails through Resend (https://resend.com). Off until RESEND_API_KEY is set.
 const RESEND_KEY = process.env.RESEND_API_KEY || "";
 const RESEND_URL = process.env.RESEND_API_URL || "https://api.resend.com/emails";
-const EMAIL_FROM = process.env.EMAIL_FROM || "Rigelco Analytics <onboarding@resend.dev>";
+const EMAIL_FROM = process.env.EMAIL_FROM || "Rigelco <onboarding@resend.dev>";
 const RESET_MINUTES = 60;
 // The public contact address. Admin > Settings can override it; this is what shows until then.
 const CONTACT_EMAIL = (process.env.CONTACT_EMAIL || "info@afrimetrica.com").trim();
@@ -61,7 +61,7 @@ const GOOGLE_VERIFY = (process.env.GOOGLE_SITE_VERIFICATION || "").trim().replac
 // Bing Webmaster Tools works the same way (BING_SITE_VERIFICATION); Bing also feeds DuckDuckGo and Yahoo.
 const BING_VERIFY = (process.env.BING_SITE_VERIFICATION || "").trim().replace(/^.*content="([^"]+)".*$/s, "$1");
 const SITE_VERIFY = (/^[A-Za-z0-9_-]{10,100}$/.test(GOOGLE_VERIFY) ? `<meta name="google-site-verification" content="${GOOGLE_VERIFY}">` : "") + (/^[A-Za-z0-9]{10,100}$/.test(BING_VERIFY) ? `<meta name="msvalidate.01" content="${BING_VERIFY}">` : "");
-const SHELL_HEAD = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="afrimetrica-server" content="1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education."><link rel="icon" type="image/svg+xml" href="/icon.svg">${SITE_VERIFY}<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>`;
+const SHELL_HEAD = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="afrimetrica-server" content="1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Professional training and executive development courses for managers and professionals, in the classroom across Africa and beyond, live online, and in-house for organisations."><link rel="icon" type="image/svg+xml" href="/icon.svg">${SITE_VERIFY}<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>`;
 const INDEX_HTML = readFileSync(path.join(here, "public", "index.html"), "utf8");
 // The page's one script and one stylesheet are sent as separate files named by their content (app.<hash>.js/.css) and
 // cached for a year, so after the first visit a page load is only its HTML (about 20 KB instead of 786 KB).
@@ -112,6 +112,7 @@ const PUBLIC_SECTIONS = /^\/(about|practices|training|surveys|analytics|consulta
 // NOINDEX=1 marks a staging copy: robots.txt blocks everything and every page says noindex. Read per request.
 const staging = () => process.env.NOINDEX === "1";
 // Merged pages (see docs/navigation-audit.md): old address → the page that replaced it.
+const HIDDEN_SECTIONS = /^\/(surveys|practices|analytics|consultancy|resources|pricing|paper-survey|paper-to-pen|library)(\/.*)?$/;
 const MERGED_PAGES = { "/analytics": "/practices/data-intelligence", "/resources/articles": "/resources", "/resources/case-studies": "/resources", "/resources/videos": "/resources",
   // Folded into the About overview; testimonials return to the menu once there are real ones.
   "/about/mission": "/about", "/about/vision": "/about", "/about/organisation": "/about", "/resources/testimonials": "/resources",
@@ -124,8 +125,8 @@ const MERGED_PAGES = { "/analytics": "/practices/data-intelligence", "/resources
   "/training/courses/waste-management-and-circular-economy": "/training/courses/from-waste-to-resource-the-circular-economy-in-practice",
   "/training/courses/leading-through-resilience-and-agility": "/training/courses/resilient-and-agile-leadership-in-uncertain-times" };
 const SOCIAL = existsSync(path.join(here, "public", "social.jpg")) ? readFileSync(path.join(here, "public", "social.jpg")) : null;
-const DEFAULT_TITLE = "Rigelco Analytics — Data, Research, Training and Advisory";
-const DEFAULT_DESC = "An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.";
+const DEFAULT_TITLE = "Rigelco — Professional Training & Executive Development";
+const DEFAULT_DESC = "Professional training and executive development courses for managers and professionals, in the classroom across Africa and beyond, live online, and in-house for organisations.";
 const attr = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const shorten = (t, n = 160) => { t = String(t || "").replace(/\s+/g, " ").trim(); if (t.length <= n) return t; const cut = t.slice(0, n - 1); return cut.slice(0, cut.lastIndexOf(" ") > 80 ? cut.lastIndexOf(" ") : cut.length).replace(/[,;:.\s]+$/, "") + "…"; };
 // The page with its own title, description, canonical address, social preview and structured data.
@@ -175,7 +176,7 @@ function areaVenuePage(pathname) {
   const name = area.h1, where = v.slug === "online" ? "live online" : `in ${v.city}`, place = v.slug === "online" ? "live online with a trainer" : `in ${v.city}${v.country && v.country !== v.city ? ", " + v.country : ""}`;
   const fmt = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const courses = / courses$/i.test(name) ? name.replace(/ courses$/i, " courses") : `${name} courses`; // "Sector-Specific Courses" → "Sector-Specific courses", not "… Courses courses"
-  return { path: pathname, h1: `${courses} ${where}`, title: `${courses} ${where} | Rigelco Analytics`, crumbs: [["Training", "/training"], [name, areaPath]],
+  return { path: pathname, h1: `${courses} ${where}`, title: `${courses} ${where} | Rigelco`, crumbs: [["Training", "/training"], [name, areaPath]],
     description: `${v.dates.length} scheduled dates for ${courses} ${place}, from ${fmt(v.dates[0].start)}. Register, or ask about in-house training.` };
 }
 const areaVenuePaths = () => [...KEY_PATH].filter(([k]) => k.startsWith("area/")).flatMap(([, p]) => [...areaVenues(p).keys()].map((k) => `${p}/${k}`));
@@ -213,16 +214,16 @@ function closestHub(sp) {
 function pageHtml(info, base, known) {
   const url = base + info.path, title = info.title || DEFAULT_TITLE;
   const desc = shorten(info.description && info.description !== DEFAULT_DESC ? info.description : info.h1 && info.path !== "/" ? `${info.h1}. ${DEFAULT_DESC}` : DEFAULT_DESC);
-  const org = { "@type": "Organization", name: "Rigelco Analytics", url: base + "/", sameAs: [publicSettings().linkedin], logo: base + "/photos/logo-rigelco-tagline4-footer.webp", description: DEFAULT_DESC, email: (db.settings && db.settings.email) || CONTACT_EMAIL, contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: (db.settings && db.settings.email) || CONTACT_EMAIL } };
-  const ld = info.path === "/" ? { "@context": "https://schema.org", "@graph": [org, { "@type": "WebSite", name: "Rigelco Analytics", url: base + "/" }] }
+  const org = { "@type": "Organization", name: "Rigelco", url: base + "/", sameAs: [publicSettings().linkedin], logo: base + "/photos/logo-rigelco-full2.webp", description: DEFAULT_DESC, email: (db.settings && db.settings.email) || CONTACT_EMAIL, contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: (db.settings && db.settings.email) || CONTACT_EMAIL } };
+  const ld = info.path === "/" ? { "@context": "https://schema.org", "@graph": [org, { "@type": "WebSite", name: "Rigelco", url: base + "/" }] }
     : (info.key || "").startsWith("course/") ? { "@context": "https://schema.org", "@type": "Course", name: info.h1 || title, description: desc, url, provider: org, ...courseInstances(info.key.slice(7)) } : null;
   const crumbs = breadcrumbLd(info, base);
   const head = (staging() ? `<meta name="robots" content="noindex, nofollow">` : info.noindex ? `<meta name="robots" content="noindex, follow">` : "") + (known ? `<link rel="canonical" href="${attr(info.canonical ? base + info.canonical : url)}">` : `<meta name="robots" content="noindex"><meta name="afrimetrica-status" content="not-found">`) +
-    `<meta property="og:type" content="website"><meta property="og:site_name" content="Rigelco Analytics"><meta property="og:title" content="${attr(title)}"><meta property="og:description" content="${attr(desc)}"><meta property="og:url" content="${attr(url)}">` +
+    `<meta property="og:type" content="website"><meta property="og:site_name" content="Rigelco"><meta property="og:title" content="${attr(title)}"><meta property="og:description" content="${attr(desc)}"><meta property="og:url" content="${attr(url)}">` +
     (SOCIAL ? `<meta property="og:image" content="${attr(base)}/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">` : "") +
     (ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : "") +
     (crumbs ? `<script type="application/ld+json">${JSON.stringify(crumbs).replace(/</g, "\\u003c")}</script>` : "");
-  return PAGE.replace(`<meta name="description" content="${DEFAULT_DESC}">`, `<meta name="description" content="${attr(desc)}">${head}`).replace(`<title>${DEFAULT_TITLE}</title>`, `<title>${attr(title)}</title>`)
+  return PAGE.replace(`<meta name="description" content="${DEFAULT_DESC}">`, `<meta name="description" content="${attr(desc)}">${head}`).replace(`<title>${attr(DEFAULT_TITLE)}</title>`, `<title>${attr(title)}</title>`)
     .replace(`<main class="gutter" id="main"></main>`, () => `<main class="gutter" id="main">${(known && !info.canonical && SNAPSHOTS.get(info.path)) || ""}</main>`);
 }
 // Photos for the public pages: every .webp in public/photos, read once at start. Only these exact names are served.
@@ -527,14 +528,14 @@ async function sendEmailRaw(to, subject, html, text, replyTo) {
   const r = await fetch(RESEND_URL, { method: "POST", headers: { Authorization: `Bearer ${RESEND_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ from: EMAIL_FROM, to: [to], subject, html, text, ...(replyTo && EMAIL_RX.test(replyTo) ? { reply_to: replyTo } : {}) }) });
   if (!r.ok) throw new Error(`Resend ${r.status}: ${(await r.text()).slice(0, 300)}`);
 }
-// One branded layout for every Rigelco Analytics email (HTML plus a plain-text version).
+// One branded layout for every Rigelco email (HTML plus a plain-text version).
 function brandEmail(user, { paragraphs, button, link, footer }) {
   const first = user.name ? user.name.trim().split(/\s+/)[0] : "";
   const L = escHtml(link), hi = first ? "Hi " + first + "," : "Hi,";
   const html = `<!doctype html><html><body style="margin:0;background:#f5f6f9;font-family:Arial,Helvetica,sans-serif;color:#0e1d3a">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f6f9;padding:32px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #dde2ec;border-radius:12px">
-<tr><td style="padding:28px 32px 0;font-size:22px;font-weight:800"><span style="color:#0e1d3a">Rigelco Analytics</span></td></tr>
+<tr><td style="padding:28px 32px 0;font-size:22px;font-weight:800"><span style="color:#0e1d3a">Rigelco</span></td></tr>
 <tr><td style="padding:20px 32px 6px;font-size:15px;line-height:1.6">
 <p style="margin:0 0 14px">${escHtml(hi)}</p>
 ${paragraphs.map((x) => `<p style="margin:0 0 14px">${escHtml(x)}</p>`).join("")}</td></tr>
@@ -547,11 +548,11 @@ ${paragraphs.map((x) => `<p style="margin:0 0 14px">${escHtml(x)}</p>`).join("")
   return { html, text };
 }
 const resetEmail = (user, link) => brandEmail(user, {
-  paragraphs: [`We received a request to reset the password for your Rigelco Analytics account (${user.email}). Click the button to choose a new one. The link works for ${RESET_MINUTES} minutes and can be used once.`],
+  paragraphs: [`We received a request to reset the password for your Rigelco account (${user.email}). Click the button to choose a new one. The link works for ${RESET_MINUTES} minutes and can be used once.`],
   button: "Choose a new password", link, footer: "If you didn't ask for this, you can ignore this email. Your password won't change." });
 const verifyEmailMsg = (user, link) => brandEmail(user, {
-  paragraphs: [`Welcome to Rigelco Analytics! Please confirm that ${user.email} is your email address.`, `Once it's confirmed you can launch surveys, take part in studies and use the AI features. The link works for ${VERIFY_HOURS} hours.`],
-  button: "Confirm my email", link, footer: "If you didn't create an Rigelco Analytics account, you can ignore this email." });
+  paragraphs: [`Welcome to Rigelco! Please confirm that ${user.email} is your email address.`, `Once it's confirmed you can launch surveys, take part in studies and use the AI features. The link works for ${VERIFY_HOURS} hours.`],
+  button: "Confirm my email", link, footer: "If you didn't create a Rigelco account, you can ignore this email." });
 // Create a confirmation link and email it in the background. Returns false if no email can be sent.
 function queueVerification(req, user) {
   const base = trustedBase(req);
@@ -561,7 +562,7 @@ function queueVerification(req, user) {
   db.verifies[sha(tok)] = { userId: user.id, createdAt: Date.now(), expires: Date.now() + VERIFY_HOURS * 3600e3 };
   persist();
   const m = verifyEmailMsg(user, `${base}/?verify=${tok}#studies`);
-  sendEmail(user.email, "Confirm your email for Rigelco Analytics", m.html, m.text).catch((e) => console.error("Verification email failed:", e.message));
+  sendEmail(user.email, "Confirm your email for Rigelco", m.html, m.text).catch((e) => console.error("Verification email failed:", e.message));
   return true;
 }
 const needsVerify = (u) => !!u && u.emailVerified === false && !!RESEND_KEY;
@@ -598,7 +599,7 @@ async function forgotPassword(req, res, ip) {
     db.resets[sha(tok)] = { userId: user.id, createdAt: Date.now(), expires: Date.now() + RESET_MINUTES * 60e3 };
     persist();
     const m = resetEmail(user, `${base}/?reset=${tok}#signin`);
-    sendEmail(user.email, "Reset your Rigelco Analytics password", m.html, m.text).catch((e) => console.error("Password reset email failed:", e.message));
+    sendEmail(user.email, "Reset your Rigelco password", m.html, m.text).catch((e) => console.error("Password reset email failed:", e.message));
   }
   return send(res, 200, { ok: true });
 }
@@ -769,7 +770,7 @@ function notifyAdmins(req, subject, paragraphs, replyTo) {
   const base = trustedBase(req);
   const to = notifyList();
   if (!RESEND_KEY || !to.length || !base) return;
-  const m = brandEmail({ name: "" }, { paragraphs, button: "Open the admin area", link: `${base}/#business`, footer: replyTo ? "Reply to this email to answer the sender directly." : "Sent by the Rigelco Analytics website." });
+  const m = brandEmail({ name: "" }, { paragraphs, button: "Open the admin area", link: `${base}/#business`, footer: replyTo ? "Reply to this email to answer the sender directly." : "Sent by the Rigelco website." });
   for (const addr of to) sendEmail(addr, subject, m.html, m.text, replyTo).catch((e) => console.error("Admin notification failed:", e.message));
 }
 // Tell the person who sent an enquiry or request that it arrived. Nothing they typed is repeated in the email, so the
@@ -780,13 +781,13 @@ function ackSender(req, email, what, ref, subId) {
   if (!RESEND_KEY || !base || tooMany("ack|" + email, 3, 864e5)) return;
   if (subId) {
     const link = `${base}/unsubscribe?id=${encodeURIComponent(subId)}&t=${unsubSig(subId)}`;
-    const m = brandEmail({ name: "" }, { paragraphs: ["Thank you for joining the Rigelco Analytics mailing list. We'll email you about new courses and dates, guides and events, and nothing else.", "You can leave the list at any time with the link below."], button: "Leave the mailing list", link, footer: "If you didn't sign up, use the link above and we won't email you again." });
-    sendEmail(email, "You're on the Rigelco Analytics mailing list", m.html, m.text, publicSettings().email).catch((e) => console.error("Mailing-list confirmation failed:", e.message));
+    const m = brandEmail({ name: "" }, { paragraphs: ["Thank you for joining the Rigelco mailing list. We'll email you about new courses and dates, guides and events, and nothing else.", "You can leave the list at any time with the link below."], button: "Leave the mailing list", link, footer: "If you didn't sign up, use the link above and we won't email you again." });
+    sendEmail(email, "You're on the Rigelco mailing list", m.html, m.text, publicSettings().email).catch((e) => console.error("Mailing-list confirmation failed:", e.message));
     return;
   }
-  const m = brandEmail({ name: "" }, { paragraphs: [`Thank you for contacting Rigelco Analytics. We have received your ${what} and will reply within two working days.`, `Your reference is ${ref}. Please quote it if you write to us about this.`],
-    button: "Visit Rigelco Analytics", link: `${base}/`, footer: "If you didn't send this, you can ignore this email. We won't contact you again about it." });
-  sendEmail(email, "We received your message - Rigelco Analytics", m.html, m.text, publicSettings().email).catch((e) => console.error("Acknowledgement email failed:", e.message));
+  const m = brandEmail({ name: "" }, { paragraphs: [`Thank you for contacting Rigelco. We have received your ${what} and will reply within two working days.`, `Your reference is ${ref}. Please quote it if you write to us about this.`],
+    button: "Visit Rigelco", link: `${base}/`, footer: "If you didn't send this, you can ignore this email. We won't contact you again about it." });
+  sendEmail(email, "We received your message - Rigelco", m.html, m.text, publicSettings().email).catch((e) => console.error("Acknowledgement email failed:", e.message));
 }
 // Registration received: to the person who booked. It names the course and date from our own records and the number of
 // delegates, never text the visitor typed, so the form can't be used to send messages to others. Delegates are not
@@ -797,8 +798,8 @@ function bookingAck(req, q, ref, title, when) {
   const n = q.details.delegates;
   const m = brandEmail({ name: "" }, { paragraphs: [`Thank you. We have received your registration for ${title} (${when}) for ${n} delegate${n === 1 ? "" : "s"}.`,
     "We'll be in touch within two working days to confirm the place" + (n === 1 ? "" : "s") + " and send an invoice. No payment is taken on the website.", `Your reference is ${ref}. Please quote it if you write to us about this registration.`],
-    button: "Visit Rigelco Analytics", link: `${base}/training`, footer: "If you didn't make this registration, reply to this email and we'll cancel it." });
-  sendEmail(q.contact.email, `Registration received: ${title} - Rigelco Analytics`, m.html, m.text, publicSettings().email).catch((e) => console.error("Registration acknowledgement failed:", e.message));
+    button: "Visit Rigelco", link: `${base}/training`, footer: "If you didn't make this registration, reply to this email and we'll cancel it." });
+  sendEmail(q.contact.email, `Registration received: ${title} - Rigelco`, m.html, m.text, publicSettings().email).catch((e) => console.error("Registration acknowledgement failed:", e.message));
 }
 function cleanCourse(b, id, cur) {
   const sessions = (Array.isArray(b.sessions) ? b.sessions : []).slice(0, 50).map((x) => ({
@@ -868,7 +869,7 @@ async function handleAI(req, res, me) {
     const msg = await runClaude({
       model: MODEL, max_tokens: 32000,
       output_config: { effort },
-      system: "You are the AI assistant inside Rigelco Analytics, a research methods, surveys and analytics platform. Follow the instructions in the user's message exactly." + (json ? " Reply with only valid JSON and no other text." : ""),
+      system: "You are the AI assistant inside Rigelco, a research methods, surveys and analytics platform. Follow the instructions in the user's message exactly." + (json ? " Reply with only valid JSON and no other text." : ""),
       messages,
     }, ctl.signal);
     if (msg.stop_reason === "refusal") return fail(res, 422, "refused", "Claude declined this request.");
@@ -1075,7 +1076,7 @@ async function handleApi(req, res, url) {
     }
   }
 
-  // ---- Rigelco Analytics Academy: courses (site owners manage) and registrations ----
+  // ---- Rigelco Academy: courses (site owners manage) and registrations ----
   if (kind === "courses" && okId(id)) {
     if (!me.isAdmin) return fail(res, 403, "invalid_argument", "Only site administrators can manage courses.");
     if (m === "DELETE") { delete db.courses[id]; persist(); return send(res, 204); }
@@ -1210,8 +1211,8 @@ async function handleApi(req, res, url) {
     if (!me.isAdmin) return fail(res, 403, "invalid_argument", "Only site administrators can send a test email.");
     if (!RESEND_KEY) return fail(res, 400, "invalid_argument", "Email sending is off: RESEND_API_KEY isn't set.");
     const base = trustedBase(req) || "", results = [];
-    const mm = brandEmail({ name: "" }, { paragraphs: ["This is a test email from the Rigelco Analytics website.", "New enquiries, registrations and requests are sent to this address in the same way."], button: "Open the admin area", link: `${base}/#business`, footer: "Sent from Admin → Contact details." });
-    for (const to of notifyList()) { try { await sendEmail(to, "Test email from the Rigelco Analytics website", mm.html, mm.text); results.push({ to, ok: true }); } catch (e) { results.push({ to, ok: false, error: String((e && e.message) || "failed").slice(0, 300) }); } }
+    const mm = brandEmail({ name: "" }, { paragraphs: ["This is a test email from the Rigelco website.", "New enquiries, registrations and requests are sent to this address in the same way."], button: "Open the admin area", link: `${base}/#business`, footer: "Sent from Admin → Contact details." });
+    for (const to of notifyList()) { try { await sendEmail(to, "Test email from the Rigelco website", mm.html, mm.text); results.push({ to, ok: true }); } catch (e) { results.push({ to, ok: false, error: String((e && e.message) || "failed").slice(0, 300) }); } }
     return send(res, 200, { from: EMAIL_FROM, results });
   }
   // ---- Site settings shown on the Contact page ----
@@ -1389,11 +1390,12 @@ export const server = http.createServer(async (req, res) => {
       const sid = url.searchParams.get("id") || "", x = db.enquiries[sid], ok = !!x && x.type === "mailing" && (url.searchParams.get("t") || "") === unsubSig(sid);
       if (ok) { x.status = "unsubscribed"; x.unsubscribedAt = Date.now(); persist(); }
       res.writeHead(ok ? 200 : 400, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
-      return res.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mailing list | Rigelco Analytics</title></head><body style="font-family:Arial,sans-serif;max-width:560px;margin:60px auto;padding:0 16px;color:#0e1d3a"><h1 style="font-size:1.5rem">${ok ? "You've left the mailing list" : "That link didn't work"}</h1><p>${ok ? "We won't email you about courses, guides or events again." : "The link may be incomplete. Copy the whole link from the email, or reply to the email and we'll remove you."}</p><p><a href="/">Go to afrimetrica.com</a></p></body></html>`);
+      return res.end(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mailing list | Rigelco</title></head><body style="font-family:Arial,sans-serif;max-width:560px;margin:60px auto;padding:0 16px;color:#0e1d3a"><h1 style="font-size:1.5rem">${ok ? "You've left the mailing list" : "That link didn't work"}</h1><p>${ok ? "We won't email you about courses, guides or events again." : "The link may be incomplete. Copy the whole link from the email, or reply to the email and we'll remove you."}</p><p><a href="/">Go to afrimetrica.com</a></p></body></html>`);
     }
     if (/^\/app\.[0-9a-f]{16}\.(js|css)$/.test(url.pathname) && ASSETS.has(url.pathname.slice(1))) { const a = ASSETS.get(url.pathname.slice(1)); res.writeHead(200, { "Content-Type": a.type, "Cache-Control": "public, max-age=31536000, immutable" }); return res.end(a.body); }
     if (url.pathname === "/icon.svg") { res.writeHead(200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" }); return res.end(ICON); }
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html")) return sendPage(req, res, 200, pageHtml(PAGES.get("/") || { path: "/" }, baseUrl(req), true));
+    { const p = url.pathname.replace(/\/+$/, ""), to = (req.method === "GET" || req.method === "HEAD") && (p === "/about/approach" ? "/about" : HIDDEN_SECTIONS.test(p) ? "/training" : ""); if (to) { res.writeHead(301, { Location: to + url.search }); return res.end(); } }
     // Pages merged into others: permanent redirects, keeping any query string.
     // Old app addresses and capitalised paths go to the page people meant.
     { const ALIASES = { "/library": "/resources", "/paper-to-pen": "/paper-survey" };
@@ -1401,6 +1403,7 @@ export const server = http.createServer(async (req, res) => {
       if ((req.method === "GET" || req.method === "HEAD") && ALIASES[low]) { res.writeHead(301, { Location: ALIASES[low] + url.search }); return res.end(); }
       if ((req.method === "GET" || req.method === "HEAD") && low !== url.pathname && (PAGES.has(low) || MERGED_PAGES[low])) { res.writeHead(301, { Location: (MERGED_PAGES[low] || low) + url.search }); return res.end(); } }
     { const to = (req.method === "GET" || req.method === "HEAD") && oldTrainingRedirect(url.pathname.replace(/\/+$/, "")); if (to) { res.writeHead(301, { Location: to + url.search }); return res.end(); } }
+    // Training-only site: the survey, consultancy, data and Insights pages are hidden (code and data kept); their public addresses go to the training pages. Survey share links (/s/<id>) are not affected.
     if ((req.method === "GET" || req.method === "HEAD") && MERGED_PAGES[url.pathname.replace(/\/+$/, "")]) { res.writeHead(301, { Location: MERGED_PAGES[url.pathname.replace(/\/+$/, "")] + url.search }); return res.end(); }
     if (req.method === "GET" && url.pathname.length > 1 && url.pathname.endsWith("/") && PAGES.has(url.pathname.replace(/\/+$/, ""))) { res.writeHead(301, { Location: url.pathname.replace(/\/+$/, "") + url.search }); return res.end(); }
     if (req.method === "GET" && /^\/s\/[A-Za-z0-9_-]{1,120}$/.test(url.pathname)) {
@@ -1412,12 +1415,12 @@ export const server = http.createServer(async (req, res) => {
       // A public page: known ones are listed for search engines; others still open in the app but aren't indexed.
       // A course added in the admin area has its own address once it's published.
       const bk = url.pathname.match(/^\/training\/booking\/([a-z0-9_-]+)$/), bc = bk && db.courses[bk[1]] && db.courses[bk[1]].status === "published" ? db.courses[bk[1]] : null;
-      if (bc) return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: `${bc.title} | Rigelco Executive Education`, description: bc.summary || DEFAULT_DESC, h1: bc.title }, baseUrl(req), true));
+      if (bc) return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: `${bc.title} | Rigelco`, description: bc.summary || DEFAULT_DESC, h1: bc.title }, baseUrl(req), true));
       // Registration pages for a course date, and in-house requests for a named course: real pages, kept out of search.
       { const rg = url.pathname.match(/^\/training\/register\/([A-Za-z0-9_.~:@+-]{1,120})(\/done)?$/), ih = url.pathname.match(/^\/training\/in-house-request\/([a-z0-9-]{2,60})$/);
-        if (rg) return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: rg[2] ? "Registration received | Rigelco Analytics" : "Register for a course | Rigelco Analytics", h1: "Register for a course", noindex: true }, baseUrl(req), true));
-        if (url.pathname === "/training/in-house-request") return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: "Request in-house training | Rigelco Analytics", canonical: "/training/in-house-training", noindex: true }, baseUrl(req), true));
-        if (ih && isCatalogueCourse(ih[1])) return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: `Request in-house training: ${(COURSE_PAGES.get(ih[1]) || {}).h1 || ih[1]} | Rigelco Analytics`, noindex: true, canonical: "/training/in-house-training" }, baseUrl(req), true)); }
+        if (rg) return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: rg[2] ? "Registration received | Rigelco" : "Register for a course | Rigelco", h1: "Register for a course", noindex: true }, baseUrl(req), true));
+        if (url.pathname === "/training/in-house-request") return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: "Request in-house training | Rigelco", canonical: "/training/in-house-training", noindex: true }, baseUrl(req), true));
+        if (ih && isCatalogueCourse(ih[1])) return sendPage(req, res, 200, pageHtml({ path: url.pathname, title: `Request in-house training: ${(COURSE_PAGES.get(ih[1]) || {}).h1 || ih[1]} | Rigelco`, noindex: true, canonical: "/training/in-house-training" }, baseUrl(req), true)); }
       const av = areaVenuePage(url.pathname);
       if (av) return sendPage(req, res, 200, pageHtml(av, baseUrl(req), true));
       const known = PAGES.has(url.pathname);
@@ -1438,5 +1441,5 @@ export const server = http.createServer(async (req, res) => {
 });
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   checkAIKey(); setInterval(checkAIKey, 3600e3).unref();
-  server.listen(PORT, () => console.log(`Rigelco Analytics running on port ${PORT}. AI ${client ? "on (" + MODEL + ")" : "off: set ANTHROPIC_API_KEY"}. Google sign-in ${GOOGLE_ID && GOOGLE_SECRET ? "on" : "off"}. Reset emails ${RESEND_KEY ? "on (from " + EMAIL_FROM + ")" : "off: set RESEND_API_KEY"}. Data in ${DATA_DIR}.`));
+  server.listen(PORT, () => console.log(`Rigelco running on port ${PORT}. AI ${client ? "on (" + MODEL + ")" : "off: set ANTHROPIC_API_KEY"}. Google sign-in ${GOOGLE_ID && GOOGLE_SECRET ? "on" : "off"}. Reset emails ${RESEND_KEY ? "on (from " + EMAIL_FROM + ")" : "off: set RESEND_API_KEY"}. Data in ${DATA_DIR}.`));
 }

@@ -1,6 +1,9 @@
-# Rigelco Analytics (formerly Afrimetrica) — working notes for Claude
+# Rigelco (formerly Afrimetrica) — working notes for Claude
 
 Rigelco Analytics (formerly Afrimetrica; Centre for Research Methods and Analytics, operated by Regelco International Ltd, Ghana) runs training (Academy), survey software (Surveys), data analysis (Analytics), consultancy (Consulting) and a Knowledge Hub.
+
+## Focus
+The public site is training-only (professional training and executive development): menus are Training Courses, Training Calendar, Training Venues, In-House Training, About Us, Contact. Surveys, consultancy practices, analytics, Insights/resources, pricing and Paper Survey are hidden, not deleted: `HIDDEN_SECTIONS` in `server.mjs` 301-redirects them to `/training` (survey share links `/s/<id>` still work) and they are out of the sitemap; signed-in survey owners still see My surveys. Logo: `public/photos/logo-rigelco-word.webp` (header) and `logo-rigelco-full2.webp` (footer); white header with a gold line.
 
 ## Current phase
 Phase 1: a single Node.js service (`server.mjs`) plus a single-page front end (`public/index.html`), deployed on Render (service name `surveyspider`, auto-deploys from `main`). Phase 2 (Next.js, TypeScript, PostgreSQL, Prisma) is planned in `docs/phase-2-prompts.md`. Do not start Phase 2 unless asked.
@@ -31,7 +34,7 @@ Phase 1: a single Node.js service (`server.mjs`) plus a single-page front end (`
 - Word uploads: every version from Word 97 is read in the browser. `.docx/.docm/.dotx/.dotm` via mammoth (table rows stay one line, cells separated by `\t`); `.doc/.dot` (Word 97–2003 binary) and `.rtf` by `wordBinaryToLines`/`rtfToLines` between `/*DOC-START*/` and `/*DOC-END*/`; the file's bytes decide the reader. Tested in `tests/word.test.mjs` with files in `tests/fixtures/word/` (synthetic content).
 
 ## Commands
-- `npm test` — 20 statistics, 46 reader, 18 Word and 403 API checks. Must pass before pushing.
+- `npm test` — 20 statistics, 46 reader, 18 Word and 410 API checks. Must pass before pushing.
 - Payments are off (`PAYMENTS = false` in the page, env `PAYMENTS` unset on the server): no prices, rewards or earnings are shown or recorded. Turn both on together only once a payment provider is live.
 - `npm start` — runs on port 10000.
 - `node scripts/seed-sample-schedule.mjs <DATA_DIR>` — sample course dates for local testing only (refuses on Render). Course dates live in `schedule`; see docs/data-model.md.
