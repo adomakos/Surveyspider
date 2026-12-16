@@ -115,7 +115,7 @@ for (const id of ["data-intelligence", "research-evaluation", "strategy-advisory
   const r = await fetch(base + "/practices/" + id), h = await r.text();
   check(`practice page /practices/${id} is served, listed and canonical`, r.status === 200 && h.includes(`<link rel="canonical" href="https://surveyspider.test/practices/${id}">`) && smText.includes(`<loc>https://surveyspider.test/practices/${id}</loc>`));
 }
-check("the home page uses the new positioning", /<title>Rigelco Analytics — Data, Research and Training<\/title>/.test(homeHtml) && homeHtml.includes('<meta name="description" content="Research and evaluation, data analysis, strategy advice and executive education for governments, development partners, universities, NGOs and companies.'));
+check("the home page uses the new positioning", /<title>Rigelco Analytics — Data, Research, Training and Advisory<\/title>/.test(homeHtml) && homeHtml.includes('<meta name="description" content="Research and evaluation, data analysis, strategy advice and executive education for governments, development partners, universities, NGOs and companies.'));
 const pageSrc = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
 check("the main menu has What We Do, Executive Education and Insights", pageSrc.includes('["practices", "What We Do"], ["training", "Executive Education"]') && pageSrc.includes('["resources", "Insights"]'));
 check("old unit names are gone from the pages", !/Rigelco Analytics (Consulting|Analytics|Academy)|Knowledge Hub/.test(pageSrc));

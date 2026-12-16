@@ -124,7 +124,7 @@ const MERGED_PAGES = { "/analytics": "/practices/data-intelligence", "/resources
   "/training/courses/waste-management-and-circular-economy": "/training/courses/from-waste-to-resource-the-circular-economy-in-practice",
   "/training/courses/leading-through-resilience-and-agility": "/training/courses/resilient-and-agile-leadership-in-uncertain-times" };
 const SOCIAL = existsSync(path.join(here, "public", "social.jpg")) ? readFileSync(path.join(here, "public", "social.jpg")) : null;
-const DEFAULT_TITLE = "Rigelco Analytics — Data, Research and Training";
+const DEFAULT_TITLE = "Rigelco Analytics — Data, Research, Training and Advisory";
 const DEFAULT_DESC = "An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.";
 const attr = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const shorten = (t, n = 160) => { t = String(t || "").replace(/\s+/g, " ").trim(); if (t.length <= n) return t; const cut = t.slice(0, n - 1); return cut.slice(0, cut.lastIndexOf(" ") > 80 ? cut.lastIndexOf(" ") : cut.length).replace(/[,;:.\s]+$/, "") + "…"; };
@@ -213,7 +213,7 @@ function closestHub(sp) {
 function pageHtml(info, base, known) {
   const url = base + info.path, title = info.title || DEFAULT_TITLE;
   const desc = shorten(info.description && info.description !== DEFAULT_DESC ? info.description : info.h1 && info.path !== "/" ? `${info.h1}. ${DEFAULT_DESC}` : DEFAULT_DESC);
-  const org = { "@type": "Organization", name: "Rigelco Analytics", url: base + "/", sameAs: [publicSettings().linkedin], logo: base + "/photos/logo-rigelco-analytics-footer.webp", description: DEFAULT_DESC, email: (db.settings && db.settings.email) || CONTACT_EMAIL, contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: (db.settings && db.settings.email) || CONTACT_EMAIL } };
+  const org = { "@type": "Organization", name: "Rigelco Analytics", url: base + "/", sameAs: [publicSettings().linkedin], logo: base + "/photos/logo-rigelco-tagline4-footer.webp", description: DEFAULT_DESC, email: (db.settings && db.settings.email) || CONTACT_EMAIL, contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: (db.settings && db.settings.email) || CONTACT_EMAIL } };
   const ld = info.path === "/" ? { "@context": "https://schema.org", "@graph": [org, { "@type": "WebSite", name: "Rigelco Analytics", url: base + "/" }] }
     : (info.key || "").startsWith("course/") ? { "@context": "https://schema.org", "@type": "Course", name: info.h1 || title, description: desc, url, provider: org, ...courseInstances(info.key.slice(7)) } : null;
   const crumbs = breadcrumbLd(info, base);
