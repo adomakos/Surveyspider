@@ -786,9 +786,11 @@ footer .foot-inner { border-top: 0; padding-top: 0; }
 .org-row.linked::before { content: ""; position: absolute; top: -14px; left: calc((100% - 32px) / 6); right: calc((100% - 32px) / 6); border-top: 2px solid var(--gold); }
 .org-row.linked > *::before { content: ""; position: absolute; left: 50%; top: -14px; height: 14px; border-left: 2px solid var(--gold); }
 .org-row.two.linked::before { left: calc((100% - 16px) / 4); right: calc((100% - 16px) / 4); }
+.org-row.one { grid-template-columns: minmax(0, 1fr); max-width: 340px; width: 100%; margin: 0 auto; }
+.org-row.one.linked::before { display: none; }
 .org-row.down::after { content: ""; position: absolute; left: 50%; top: -28px; height: 14px; border-left: 2px solid var(--gold); }
 @media (max-width: 860px) {
-  .org-row.three, .org-row.two { grid-template-columns: 1fr; max-width: none; }
+  .org-row.three, .org-row.two, .org-row.one { grid-template-columns: 1fr; max-width: none; }
   .org-top::after, .org-row.linked::before, .org-row.linked > *::before, .org-row.down::after { display: none; }
 }
 .person-role { margin: 4px 0 10px; color: var(--gold-ink, #8a6416); font-weight: 600; font-size: 0.9rem; letter-spacing: 0.02em; }
@@ -4106,6 +4108,8 @@ ${richSummary(st, rows)}`;
   // Leadership roles in the partner-led model (titles approved by Rigelco, 28 November 2026). Each shows as a role
   // card until a name is added (then a full profile). SHOW_VACANT_ROLES = false hides roles without a confirmed name.
   const SHOW_VACANT_ROLES = true;
+  // The site is training-only: a role without a name shows only if it leads the firm or its training.
+  const TRAINING_ROLES = ["Managing Partner", "Director, Executive Education"];
   const LEADERSHIP = [
     { role: "Managing Partner", abbr: "MP", group: "leadership", name: "", photo: "", bio: "", practices: [] },
     { role: "Partner, Data & Intelligence", abbr: "D&I", group: "leadership", name: "Emmanuel Amoah, MBA, FCCA", photo: "team-emmanuel-amoah.webp",
@@ -4117,11 +4121,11 @@ ${richSummary(st, rows)}`;
     { role: "Director, Digital Solutions", abbr: "DS", group: "directors", name: "", photo: "", bio: "", practices: ["digital-solutions"] },
   ];
   const PEOPLE_GROUPS = [
-    ["leadership", "Leadership & Partners", "Rigelco is led by partners who combine senior commercial, analytical and advisory experience across African markets. Each partner heads one of our business units, setting its direction and quality standards and staying closely involved in client work. Together they ensure every engagement is independent, rigorous and focused on decisions that matter."],
+    ["leadership", "Leadership", "Rigelco is led by partners with senior commercial, banking and marketing experience across African markets, together with the Director, Executive Education, who leads our training."],
     ["directors", "Business Unit Directors", "The directors who lead Executive Education and Digital Solutions."],
     ["professional", "Professional Team", "Researchers, economists, data scientists, consultants and analysts employed by Rigelco."],
     ["fellows", "Fellows & Faculty", "Research fellows and visiting faculty who contribute to our research and programmes."],
-    ["network", "Expert Network", "Specialists and academics who work with Rigelco on a project basis."],
+    ["network", "Subject experts", "Academics and specialists who work with Rigelco on a project basis, in fields such as strategy, sustainability and governance, data and AI, marketing and emerging markets."],
   ];
   const AFFILIATION = { permanent: "Rigelco staff", project: "Project-based expert", visiting: "Visiting faculty" };
   // Without a photo yet, a profile shows the person's initials.
@@ -4137,20 +4141,20 @@ ${richSummary(st, rows)}`;
     if (g === "leadership") {
       const top = byRole("Managing Partner"), row = ORG_ROW.map(byRole).filter(Boolean), rest = list.filter((t) => t !== top && !row.includes(t));
       const dirs = shown.filter((t) => t.group === "directors");
-      return `<div class="org">${top ? `<div class="org-top">${personOrRole(top)}</div>` : ""}<div class="org-row three${top ? " linked" : ""}">${row.map(personOrRole).join("")}</div>${rest.length ? `<div class="team-grid">${rest.map(personOrRole).join("")}</div>` : ""}${dirs.length ? `<h3 class="sr-only">Business Unit Directors</h3><div class="org-row two linked down">${dirs.map(personOrRole).join("")}</div>` : ""}</div>`;
+      return `<div class="org">${top ? `<div class="org-top">${personOrRole(top)}</div>` : ""}<div class="org-row ${["", "one", "two", "three"][Math.min(row.length, 3)]}${top ? " linked" : ""}">${row.map(personOrRole).join("")}</div>${rest.length ? `<div class="team-grid">${rest.map(personOrRole).join("")}</div>` : ""}${dirs.length ? `<h3 class="sr-only">Business Unit Directors</h3><div class="org-row ${dirs.length > 1 ? "two" : "one"} linked down">${dirs.map(personOrRole).join("")}</div>` : ""}</div>`;
     }
     if (g === "directors") return `<div class="org"><div class="org-row two">${list.map(personOrRole).join("")}</div></div>`;
     return `<div class="${list.some((t) => t.name) ? "team-grid" : "leader-grid"}">${list.map(personOrRole).join("")}</div>`;
   };
   const roleCard = (t) => `<article class="leader-role"><div class="person-initials" aria-hidden="true">${esc(t.abbr)}</div><h3>${esc(t.role)}</h3></article>`;
   function abTeam() {
-    const all = [...LEADERSHIP.filter((l) => l.name || SHOW_VACANT_ROLES).map((l) => ({ ...l, id: l.name ? slug(personName(l.name)) : slug(l.role), title: l.role, affiliation: l.name ? l.affiliation : "" })), ...PEOPLE];
+    const all = [...LEADERSHIP.filter((l) => l.name || (SHOW_VACANT_ROLES && TRAINING_ROLES.includes(l.role))).map((l) => ({ ...l, id: l.name ? slug(personName(l.name)) : slug(l.role), title: l.role, affiliation: l.name ? l.affiliation : "" })), ...PEOPLE];
     // Practice filter: offered only when confirmed practices cover at least two practices among named people.
     const named = all.filter((t) => t.name), used = PRACTICES.filter((x) => named.some((t) => (t.practices || []).includes(x.id)));
     const f = used.some((x) => x.id === S.peopleFilter) ? S.peopleFilter : "";
     const shown = f ? all.filter((t) => (t.practices || []).includes(f)) : all;
-    const filter = used.length >= 2 ? `<div class="row wrap people-filter" role="group" aria-label="Filter by business unit"><button type="button" class="btn small${f ? "" : " primary"}" data-act="peopleFilter" data-v="" aria-pressed="${!f}">Everyone</button>${used.map((x) => `<button type="button" class="btn small${f === x.id ? " primary" : ""}" data-act="peopleFilter" data-v="${x.id}" aria-pressed="${f === x.id}">${esc(x.name)}</button>`).join("")}</div>` : "";
-    return `${abCrumbs("Our people")}<div class="page-head"><div><span class="eyebrow gold">Our people</span><h1>Our people</h1><p class="muted" style="max-width:70ch">The specialists who deliver Rigelco's research, analysis, advice and teaching, supported by an expert network of specialists and field staff across Africa.</p><p><a class="btn small" href="${esc(linkedinUrl().replace(/\/?$/, "/") + "people/")}" target="_blank" rel="noopener">See our people on LinkedIn</a></p></div></div>
+    const filter = false && used.length >= 2 ? `<div class="row wrap people-filter" role="group" aria-label="Filter by business unit"><button type="button" class="btn small${f ? "" : " primary"}" data-act="peopleFilter" data-v="" aria-pressed="${!f}">Everyone</button>${used.map((x) => `<button type="button" class="btn small${f === x.id ? " primary" : ""}" data-act="peopleFilter" data-v="${x.id}" aria-pressed="${f === x.id}">${esc(x.name)}</button>`).join("")}</div>` : "";
+    return `${abCrumbs("Our people")}<div class="page-head"><div><span class="eyebrow gold">Our people</span><h1>Our people</h1><p class="muted" style="max-width:70ch">The people behind Rigelco's professional training and executive development: our leadership team and a network of academics and specialists.</p><p><a class="btn small" href="${esc(linkedinUrl().replace(/\/?$/, "/") + "people/")}" target="_blank" rel="noopener">See our people on LinkedIn</a></p></div></div>
       ${filter}
       ${PEOPLE_GROUPS.map(([g, title, intro]) => { const list = shown.filter((t) => (t.group || "network") === g); if (g === "directors" && !f) return ""; return list.length ? `<section class="stack" aria-labelledby="pg-${g}"><div class="section-head"><h2 id="pg-${g}">${esc(title)}</h2><p class="muted">${esc(intro)}</p></div>${f ? `<div class="${list.some((t) => t.name) ? "team-grid" : "leader-grid"}">${list.map(personOrRole).join("")}</div>` : orgLayout(g, list, shown)}</section>` : ""; }).join("")}
       <section class="card"><h2>Join us</h2><p class="muted">We work with experienced trainers and subject specialists who can teach practical, case-based courses.</p><div class="row wrap"><a class="btn primary" href="#contact/careers">Train with Rigelco</a><a class="btn" href="#contact">Contact us</a></div></section>`;
