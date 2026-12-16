@@ -288,7 +288,7 @@ const Boss = browser("d"); await Boss.call("POST", "/api/auth/signup", { email: 
 check("administrators can see that enquiry emails are switched on", (await Boss.call("GET", "/api/me")).json.notify === true);
 {
   const mt = await Boss.call("POST", "/api/mailtest", {}), sentTo = mt.json && mt.json.results ? mt.json.results.map((r) => r.ok && r.to).filter(Boolean) : [];
-  check("administrators can send a test email to every address that gets enquiry notifications", mt.status === 200 && sentTo.includes("boss@example.com") && sentTo.includes("info@afrimetrica.com") && emails.some((e) => e.to[0] === "boss@example.com" && /Test email from the Rigelco website/.test(e.subject)));
+  check("administrators can send a test email to every address that gets enquiry notifications", mt.status === 200 && sentTo.includes("boss@example.com") && sentTo.includes("info@therigelco.com") && emails.some((e) => e.to[0] === "boss@example.com" && /Test email from the Rigelco website/.test(e.subject)));
   const me1 = (await Boss.call("GET", "/api/me")).json.mail;
   check("administrators see where notifications go, the sending address and the last successful send", me1 && me1.configured === true && me1.to.includes("boss@example.com") && /onboarding@resend\.dev|@/.test(me1.from) && me1.lastOkAt > 0 && !(me1.lastErrorAt > me1.lastOkAt));
   check("nobody else can send a test email or see the email status", (await browser("7").call("POST", "/api/mailtest", {})).status === 403 && (await browser("7").call("GET", "/api/me")).json.mail === undefined);
@@ -351,10 +351,10 @@ check("only administrators can update enquiries", (await Anon.call("PATCH", "/ap
 await wait(150);
 check("administrators are emailed about enquiries", emails.some((m) => m.to[0] === "boss@example.com" && /research and advisory enquiry from Kofi/.test(m.subject)));
 {
-  const toInfo = emails.find((m) => m.to[0] === "info@afrimetrica.com" && /enquiry from Kofi/.test(m.subject));
-  check("enquiries are emailed to the public contact address (info@afrimetrica.com)", !!toInfo);
+  const toInfo = emails.find((m) => m.to[0] === "info@therigelco.com" && /enquiry from Kofi/.test(m.subject));
+  check("enquiries are emailed to the public contact address (info@therigelco.com)", !!toInfo);
   const ackK = emails.find((m) => m.to[0] === "kofi@example.com" && /We received your message/.test(m.subject));
-  check("replies to the acknowledgement go to info@afrimetrica.com", !!ackK && ackK.reply_to === "info@afrimetrica.com");
+  check("replies to the acknowledgement go to info@therigelco.com", !!ackK && ackK.reply_to === "info@therigelco.com");
   check("pressing Reply answers the person who sent the enquiry", !!toInfo && toInfo.reply_to === "kofi@example.com");
   check("the email carries the sender's details and whole message", !!toInfo && /From: Kofi <kofi@example.com>/.test(toInfo.text) && /Organisation: NGO/.test(toInfo.text) && toInfo.text.includes(enq.message) && /Reference: E-/.test(toInfo.text));
 }
@@ -372,7 +372,7 @@ check("at most 3 acknowledgements per address per day", acks.length === 3);
 // --- public contact address ---
 {
   const s0 = (await C.call("GET", "/api/data")).json.settings, home = await (await fetch(base + "/")).text();
-  check("info@afrimetrica.com is the contact address until Admin > Settings sets one", s0.email === "info@afrimetrica.com" && home.includes('"email":"info@afrimetrica.com"'));
+  check("info@therigelco.com is the contact address until Admin > Settings sets one", s0.email === "info@therigelco.com" && home.includes('"email":"info@therigelco.com"'));
 }
 // --- site settings ---
 check("only administrators can change contact details", (await A.call("PUT", "/api/settings", { email: "x@example.com" })).status === 403);

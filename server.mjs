@@ -42,7 +42,7 @@ const RESEND_URL = process.env.RESEND_API_URL || "https://api.resend.com/emails"
 const EMAIL_FROM = process.env.EMAIL_FROM || "Rigelco <onboarding@resend.dev>";
 const RESET_MINUTES = 60;
 // The public contact address. Admin > Settings can override it; this is what shows until then.
-const CONTACT_EMAIL = (process.env.CONTACT_EMAIL || "info@afrimetrica.com").trim();
+const CONTACT_EMAIL = (process.env.CONTACT_EMAIL || "info@therigelco.com").trim();
 const LINKEDIN_DEFAULT = "https://www.linkedin.com/company/afrimetrica/";
 const publicSettings = () => ({ ...(db.settings || {}), email: (db.settings && db.settings.email) || CONTACT_EMAIL, linkedin: (db.settings && db.settings.linkedin) || LINKEDIN_DEFAULT });
 // Online payments are not connected. Until PAYMENTS=on, responses record no reward and the site shows no prices.
@@ -763,7 +763,7 @@ function cleanSchedule(b, id) {
 }
 const ENROL_STATUS = ["registered", "interest", "confirmed", "attended", "completed", "cancelled"];
 // Email the site owners (ADMIN_EMAILS) about new enquiries and registrations, when Resend is configured.
-// New enquiries, requests and registrations go to the public contact address (info@afrimetrica.com unless Admin >
+// New enquiries, requests and registrations go to the public contact address (info@therigelco.com unless Admin >
 // Settings sets another) and to everyone in ADMIN_EMAILS. Replying goes straight to the person who wrote.
 const notifyList = () => [...new Set([String(publicSettings().email || "").toLowerCase(), ...ADMIN_EMAILS].filter((x) => EMAIL_RX.test(x)))];
 function notifyAdmins(req, subject, paragraphs, replyTo) {

@@ -1054,8 +1054,8 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
 <nav class="subnav gutter" id="subnav" aria-label="Rigelco Surveys" hidden></nav>
 <div class="gutter"><div class="banner" id="banner" hidden></div></div>
 <main class="gutter" id="main"></main>
-<footer class="gutter" id="foot"><div class="foot-inner"><div><b>Rigelco</b> · Professional Training &amp; Executive Development<br><span class="hint"><a href="/training">Training courses</a> · <a href="/training/calendar">Training calendar</a> · <a href="/training/venues">Training venues</a> · <a href="/training/in-house-training">In-house training</a> · <a href="/about">About Us</a> · <a href="/contact">Contact</a> · <a href="https://www.linkedin.com/company/afrimetrica/" target="_blank" rel="noopener">LinkedIn</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Terms of use</a></span><br>Contact: info@afrimetrica.com</div></div></footer>
-<noscript><style>@media (max-width: 720px) { .tabs { display: flex !important; flex-wrap: wrap; order: 3; flex: 1 0 100%; } .tabs a { padding: 10px 12px; min-height: 44px; } .menu-btn { display: none !important; } }</style><div class="gutter"><p class="hint" style="margin:8px auto;max-width:1180px">Forms and survey tools need JavaScript. You can email us at info@afrimetrica.com.</p></div></noscript>
+<footer class="gutter" id="foot"><div class="foot-inner"><div><b>Rigelco</b> · Professional Training &amp; Executive Development<br><span class="hint"><a href="/training">Training courses</a> · <a href="/training/calendar">Training calendar</a> · <a href="/training/venues">Training venues</a> · <a href="/training/in-house-training">In-house training</a> · <a href="/about">About Us</a> · <a href="/contact">Contact</a> · <a href="https://www.linkedin.com/company/afrimetrica/" target="_blank" rel="noopener">LinkedIn</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Terms of use</a></span><br>Contact: info@therigelco.com</div></div></footer>
+<noscript><style>@media (max-width: 720px) { .tabs { display: flex !important; flex-wrap: wrap; order: 3; flex: 1 0 100%; } .tabs a { padding: 10px 12px; min-height: 44px; } .menu-btn { display: none !important; } }</style><div class="gutter"><p class="hint" style="margin:8px auto;max-width:1180px">Forms and survey tools need JavaScript. You can email us at info@therigelco.com.</p></div></noscript>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -1553,7 +1553,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     const tr = S.tr || "", trTop = tr === "calendar" ? "training/calendar" : tr === "venues" || tr.startsWith("venue") ? "training/venues" : tr.startsWith("in-house-training") ? "training/in-house-training" : "training";
     const curTop = top === "training" ? trTop : top;
     $("#tabs").innerHTML = TOPNAV.map(([k, v]) => `<a href="#${k}"${curTop === k ? ' aria-current="page"' : ""}${navDropGroups(k) ? ` data-drop="${k}"` : ""}>${v}</a>`).join("")
-      + (() => { const em = (S.settings && S.settings.email) || "info@afrimetrica.com"; return `<a class="nav-mail" href="mailto:${esc(em)}" aria-label="Email us at ${esc(em)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(em)}</a><a class="nav-cta-m" href="#training/finder">Find a course</a>`; })();
+      + (() => { const em = (S.settings && S.settings.email) || "info@therigelco.com"; return `<a class="nav-mail" href="mailto:${esc(em)}" aria-label="Email us at ${esc(em)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(em)}</a><a class="nav-cta-m" href="#training/finder">Find a course</a>`; })();
     const sub = $("#subnav");
     const sectionNav = { account: accNav, about: abNav, practices: prNav, training: trNav, analytics: anNav, consultancy: coNav, resources: resNav, contact: ctNav }[S.view];
     if (sectionNav) { sub.hidden = false; sub.innerHTML = sectionNav(); sub.setAttribute("aria-label", `${(sub.querySelector(".subnav-label") || {}).textContent || "Section"} pages`); }
@@ -4948,7 +4948,7 @@ ${richSummary(st, rows)}`;
           <nav aria-label="Subject areas"><h3>Subject areas</h3><ul>${GROUPS.map(([g, n]) => `<li><a href="#training/${areaSlug(g)}">${esc(n)}</a> <span class="hint">${groupCourses(g).length}</span></li>`).join("")}</ul></nav>
           <nav aria-label="Venues"><h3>Venues</h3><ul>${VENUES.map(([country]) => `<li><a href="#training/venue/${slug(country)}">${esc(country)}</a></li>`).join("")}</ul></nav>
           <nav aria-label="Ways to learn"><h3>Ways to learn</h3><ul><li><a href="#training/calendar">Training calendar</a></li><li><a href="#training/finder">Course finder</a></li><li><a href="#training/new-courses">New courses</a></li><li><a href="#training/classroom-courses">Classroom courses</a></li><li><a href="#training/online-courses">Live online courses</a></li><li><a href="#training/in-house-training">In-house training</a></li><li><a href="#training/3-day-courses">3-day courses</a></li><li><a href="#training/5-day-courses">5-day courses</a></li><li><a href="#training/certificates">Certificates</a></li></ul>
-            <h3>Contact</h3><p class="hint">${esc((S.settings && S.settings.email) || "info@afrimetrica.com")}${S.settings && S.settings.phone ? "<br>" + esc(S.settings.phone) : ""}</p></nav>
+            <h3>Contact</h3><p class="hint">${esc((S.settings && S.settings.email) || "info@therigelco.com")}${S.settings && S.settings.phone ? "<br>" + esc(S.settings.phone) : ""}</p></nav>
           <div class="dir-news">${enquiryForm("mailing", { title: "New dates by email", intro: "Hear about new courses and dates. You can unsubscribe at any time.", messageLabel: "Interests", message: "Please add me to the Rigelco training mailing list.\nInterests: " })}</div>
         </div></section>`;
   }
@@ -5052,7 +5052,7 @@ ${richSummary(st, rows)}`;
   }
   // Short FAQ for the subject pages: only things that are true of every course.
   function trainingFaq(scope) {
-    const em = (S.settings && S.settings.email) || "info@afrimetrica.com";
+    const em = (S.settings && S.settings.email) || "info@therigelco.com";
     const qa = [
       ["Can these courses run in-house for our organisation?", `Yes. Any course in ${scope} can run at your premises or live online for your team, adapted to your sector and your own data. Tell us the course, the number of delegates and your preferred dates, and we'll reply with dates and fees.`],
       ["Can I take a course live online?", "Yes. Every course can run live online with a trainer, in short daily sessions you can join from anywhere. Scheduled online dates appear in the list above."],
@@ -5440,7 +5440,7 @@ ${richSummary(st, rows)}`;
         d.para(`${dateRange(x)}${x.startTime ? " · " + schedTime(x) : ""} · ${schedVenue(x)} · ${schedFee(x)}${x.status === "guaranteed" ? " · guaranteed to run" : x.status === "full" ? " · full" : ""}`, { size: 9.5, color: d.muted, after: 6 }); }
     }
     d.heading("Book or ask a question");
-    d.para(`Course pages and registration: www.afrimetrica.com/training/calendar`); d.para(`Email: ${(S.settings && S.settings.email) || "info@afrimetrica.com"}`);
+    d.para(`Course pages and registration: www.afrimetrica.com/training/calendar`); d.para(`Email: ${(S.settings && S.settings.email) || "info@therigelco.com"}`);
     d.para(`Calendar created ${fmtDay(todayISO())}. Dates and fees can change; the website always has the latest.`, { size: 8.5, color: d.muted });
     return d.finish("Training calendar | Rigelco");
   }
@@ -5460,7 +5460,7 @@ ${richSummary(st, rows)}`;
     heading("How the course is taught"); para(TEACH_INTRO); TEACH_POINTS.forEach(([h, dd]) => bullet(dd, h));
     heading("What you take away"); TAKEAWAYS.forEach(([h, dd]) => bullet(dd, h));
     heading("Book or ask a question");
-    para(`Course page: www.afrimetrica.com/training/courses/${courseSlug(c.id)}`); para(`Email: ${(S.settings && S.settings.email) || "info@afrimetrica.com"}${S.settings && S.settings.phone ? "  ·  Phone: " + S.settings.phone : ""}`);
+    para(`Course page: www.afrimetrica.com/training/courses/${courseSlug(c.id)}`); para(`Email: ${(S.settings && S.settings.email) || "info@therigelco.com"}${S.settings && S.settings.phone ? "  ·  Phone: " + S.settings.phone : ""}`);
     para(`Brochure created ${fmtDay(todayISO())}. Dates and fees can change; the course page always has the latest.`, { size: 8.5, color: muted });
     return d.finish(c.title + " | Rigelco");
   }
