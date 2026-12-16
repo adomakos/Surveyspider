@@ -90,7 +90,7 @@ a { color: var(--accent); }
 .tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
 .tabs a { padding: 7px 11px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 0.9rem; font-weight: 500; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
 .tabs a:hover { color: var(--ink); background: var(--bg); }
-.tabs a.nav-mail { color: #85601a; margin-left: 8px; }
+.tabs a.nav-mail { color: var(--gold-hi, #e9c46a); margin-left: 8px; }
 .tabs a.nav-mail svg { flex: none; }
 .tabs a[aria-current="page"] { color: var(--ink); background: var(--accent-soft); }
 .count { font-family: var(--font-mono); font-size: 0.7rem; background: var(--gold); color: #0e1d3a; border-radius: 999px; padding: 0 6px; }
@@ -714,36 +714,38 @@ a.venue:hover, .venue-btn:hover { box-shadow: inset 0 0 0 1px var(--gold); }
 .side-photo { display: grid; gap: 6px; }
 .side-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-l, 18px); display: block; background: var(--surface); box-shadow: var(--shadow-1, 0 1px 3px rgba(14,29,58,.12)); }
 @media (max-width: 860px) { .feature { grid-template-columns: 1fr; } }
-.foot-logo { display: block; width: min(100%, 300px); height: auto; margin-bottom: 10px; }
-/* white header with the RIGELCO logo (navy and gold, drawn for white). Fixed colours: it stays white in dark mode too. */
-.topbar { background: #ffffff; border-bottom: 3px solid var(--gold); color: #0e1d3a; }
+.foot-logo { display: block; width: min(100%, 320px); height: auto; margin-bottom: 10px; border-radius: 10px; }
+/* navy header with the sunburst Rigelco logo (the navy matches the logo's own background) */
+.topbar { background: #02144d; border-bottom: 3px solid var(--gold); color: #fff; }
 .brand { margin-right: 28px; }
-.brand-mark { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; line-height: 0; }
-.brand img.logo-header { display: block; height: 40px; width: auto; }
-/* the tagline is real text, in two lines like the logo, so it stays readable at header size */
-.brand-tag { display: block; font: 600 8.5px/1.35 var(--font-display); letter-spacing: 0.2em; text-transform: uppercase; color: #0e1d3a; white-space: nowrap; }
-.brand-tag span { display: block; }
-.tabs a { color: #0e1d3a; font-weight: 600; }
-.tabs a:hover { color: #0e1d3a; background: #f7efdb; }
-.tabs a[aria-current="page"] { color: #0e1d3a; background: #f7efdb; box-shadow: inset 0 -2px 0 #b88a2c; }
-.tabs a:focus-visible, .acct a:focus-visible, .acct summary:focus-visible, .brand:focus-visible { outline: 3px solid #0e1d3a; outline-offset: 2px; }
+.brand img.logo-header { display: block; height: 56px; width: auto; }
+/* the tagline is real text under "Rigelco", so it stays readable at header size */
+.brand-mark { position: relative; display: block; line-height: 0; }
+.brand-tag { position: absolute; left: 34.3%; top: 74%; display: flex; align-items: center; gap: 5px; font: 600 9.5px/1 var(--font-display); letter-spacing: 0.02em; color: #fff; white-space: nowrap; }
+.brand-tag i { width: 4px; height: 4px; border-radius: 50%; background: #f2a900; flex: none; }
+.tabs a { color: rgba(255, 255, 255, 0.86); font-weight: 500; }
+.tabs a:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
+.tabs a[aria-current="page"] { color: #fff; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 -2px 0 var(--gold-hi, #e9c46a); }
+.tabs a:focus-visible, .acct a:focus-visible, .acct summary:focus-visible, .brand:focus-visible { outline: 3px solid var(--gold-hi, #e9c46a); outline-offset: 2px; }
 .acct .btn.primary { background: linear-gradient(100deg, #b88a2c, #e9c46a 55%, #c4952f); border-color: transparent; color: #0e1d3a; }
 .acct { display: flex; gap: 8px; align-items: center; }
-.acct .btn.ghost { background: transparent; color: #0e1d3a; border-color: rgba(14, 29, 58, 0.45); }
-.acct .btn.ghost:hover { border-color: #0e1d3a; }
+.acct .btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+.acct .btn.ghost:hover { border-color: #fff; }
 .tabs a.nav-cta-m { display: none; }
-@media (max-width: 860px) { .acct .nav-cta { display: none; } .tabs a.nav-cta-m { display: block; color: #85601a; font-weight: 700; } }
+@media (max-width: 860px) { .acct .nav-cta { display: none; } .tabs a.nav-cta-m { display: block; color: var(--gold-hi, #e9c46a); font-weight: 700; } }
 .hero-who { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; }
 .hero-who li { font-size: 0.85rem; font-weight: 600; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
 .hero-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
 .m-cta { display: none; }
 @media (max-width: 900px) { .m-cta { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; gap: 12px; align-items: center; justify-content: space-between; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(14, 29, 58, 0.12); padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
   .m-cta .btn { flex: 1; justify-content: center; } .m-cta span { font-size: 0.85rem; color: var(--muted); white-space: nowrap; } main:has(.m-cta) + #foot, body.has-mcta #foot { padding-bottom: 84px; } }
-.acct-menu summary { background: #ffffff; border-color: rgba(14, 29, 58, 0.3); color: #0e1d3a; }
+.acct-menu summary { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.28); color: #fff; }
 .acct-pop { color: var(--ink); }
 .acct-pop a.btn, .acct-pop a.btn.ghost { color: var(--ink); border-color: var(--line); background: transparent; }
 .acct-pop a.btn:hover, .acct-pop a.btn:focus-visible { background: var(--bg); }
-@media (max-width: 560px) { .brand img.logo-header { height: 30px; } .brand { margin-right: 0; } .brand-tag { font-size: 7.5px; letter-spacing: 0.16em; } }
+@media (max-width: 560px) { .brand img.logo-header { height: 44px; } .brand { margin-right: 0; } .brand-tag { font-size: 7.5px; gap: 3px; letter-spacing: 0; } }
+@media (max-width: 440px) { .brand-tag { flex-direction: column; align-items: flex-start; gap: 2px; top: 72%; } .brand-tag i { display: none; } }
+@media (max-width: 339px) { .brand-tag { display: none; } }
 
 /* full-width layout: content grows with the window (up to 1440px) and photos and colour bands run edge to edge */
 :root { --page: 1180px; }
@@ -829,7 +831,7 @@ footer .foot-inner { border-top: 0; padding-top: 0; }
 :root[data-theme="dark"] { --focus: #f6dd96; }
 html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.topbar :focus-visible { outline-color: #0e1d3a; }
+.topbar :focus-visible { outline-color: var(--gold-hi, #e9c46a); }
 .skip { position: absolute; left: 12px; top: -60px; z-index: 100; background: #0e1d3a; color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; }
 .skip:focus { top: 12px; outline: 3px solid var(--gold-hi); }
 #main:focus { outline: none; }
@@ -837,7 +839,7 @@ html { scroll-padding-top: calc(var(--header-h, 110px) + 16px); }
 .errs ul { margin: 6px 0 0; padding-left: 18px; }
 
 /* mobile menu (narrow screens) */
-.menu-btn { display: none; align-items: center; gap: 8px; order: 2; margin-left: auto; background: #ffffff; color: #0e1d3a; border: 1px solid rgba(14, 29, 58, 0.3); border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; min-height: 40px; }
+.menu-btn { display: none; align-items: center; gap: 8px; order: 2; margin-left: auto; background: rgba(255, 255, 255, 0.08); color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; min-height: 40px; }
 .menu-icon, .menu-icon::before, .menu-icon::after { display: block; width: 16px; height: 2px; background: currentColor; border-radius: 2px; position: relative; }
 .menu-icon::before, .menu-icon::after { content: ""; position: absolute; left: 0; }
 .menu-icon::before { top: -5px; } .menu-icon::after { top: 5px; }
@@ -871,7 +873,7 @@ label.inline { flex-wrap: wrap; min-width: 0; max-width: 100%; }
 @media (max-width: 480px) { #resultsPick { width: 100%; } }
 /* D5: one header row on small phones; D4: the account menu opens on screen */
 @media (max-width: 389px) {
-  .brand img.logo-header { height: 26px; }
+  .brand img.logo-header { height: 40px; }
   .menu-btn { font-size: 0; gap: 0; padding: 12px; }
   .acct { margin-left: 6px; }
   .acct .btn.small { padding-inline: 10px; }
@@ -1043,7 +1045,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
 <header class="topbar gutter">
   <div class="topbar-inner">
     <a class="brand" href="#home" aria-label="Rigelco home">
-      <span class="brand-mark"><img class="logo-header" src="/photos/logo-rigelco-word.webp" width="211" height="40" alt="Rigelco: Professional Training &amp; Executive Development"><span class="brand-tag" aria-hidden="true"><span>Professional Training &amp;</span><span>Executive Development</span></span></span>
+      <span class="brand-mark"><img class="logo-header" src="/photos/logo-rigelco-sun-header.webp" width="186" height="56" alt="Rigelco: Professional Training and Executive Development"><span class="brand-tag" aria-hidden="true"><span>Professional Training</span><i></i><span>Executive Development</span></span></span>
     </a>
     <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="tabs"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
     <nav class="tabs" id="tabs" aria-label="Main"><a href="/about">About Us</a><a href="/training">Training Courses</a><a href="/training/calendar">Training Calendar</a><a href="/training/venues">Training Venues</a><a href="/training/in-house-training">In-House Training</a><a href="/contact">Contact</a></nav>
@@ -1569,7 +1571,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     // Contact details come from Admin → Settings, so the footer shows only what the owner has confirmed.
     const liLink = (label = "LinkedIn") => `<a href="${esc(linkedinUrl())}" target="_blank" rel="noopener">${label}</a>`;
     const footContact = () => { const c = S.settings || {}, bits = [c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "", c.phone ? esc(c.phone) : ""].filter(Boolean); return bits.length ? `<span class="hint">Contact: ${bits.join(" · ")}</span><br>` : ""; };
-    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-rigelco-full2.webp" width="300" height="87" loading="lazy" decoding="async" alt="Rigelco: Professional Training &amp; Executive Development"><br><span class="hint">Professional training and executive development courses for managers and professionals, in the classroom across Africa and beyond, live online, and in-house for organisations.</span><br><span class="hint"><a href="#training">Training courses</a> · <a href="#training/calendar">Training calendar</a> · <a href="#training/venues">Training venues</a> · <a href="#training/online-courses">Live online</a> · <a href="#training/in-house-training">In-house training</a> · <a href="#training/certificates">Certificates</a></span><br>${footContact()}<span class="hint"><a href="#about">About Us</a> · <a href="#about/team">Our people</a> · <a href="#contact">Contact</a> · ${liLink()} · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Rigelco Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "" : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
+    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-rigelco-sun-footer.webp" width="626" height="210" loading="lazy" decoding="async" alt="Rigelco: Professional Training &amp; Executive Development"><br><span class="hint">Professional training and executive development courses for managers and professionals, in the classroom across Africa and beyond, live online, and in-house for organisations.</span><br><span class="hint"><a href="#training">Training courses</a> · <a href="#training/calendar">Training calendar</a> · <a href="#training/venues">Training venues</a> · <a href="#training/online-courses">Live online</a> · <a href="#training/in-house-training">In-house training</a> · <a href="#training/certificates">Certificates</a></span><br>${footContact()}<span class="hint"><a href="#about">About Us</a> · <a href="#about/team">Our people</a> · <a href="#contact">Contact</a> · ${liLink()} · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Rigelco Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "" : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
   }
   // Each page gets its own browser-tab title and description (used when people bookmark or share it).
   const SITE_TITLE = "Rigelco — Professional Training & Executive Development";
