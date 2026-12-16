@@ -124,7 +124,7 @@ const MERGED_PAGES = { "/analytics": "/practices/data-intelligence", "/resources
   "/training/courses/waste-management-and-circular-economy": "/training/courses/from-waste-to-resource-the-circular-economy-in-practice",
   "/training/courses/leading-through-resilience-and-agility": "/training/courses/resilient-and-agile-leadership-in-uncertain-times" };
 const SOCIAL = existsSync(path.join(here, "public", "social.jpg")) ? readFileSync(path.join(here, "public", "social.jpg")) : null;
-const DEFAULT_TITLE = "Rigelco Analytics — Data, Research, Advisory and Executive Education";
+const DEFAULT_TITLE = "Rigelco Analytics — Data, Research and Training";
 const DEFAULT_DESC = "An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.";
 const attr = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const shorten = (t, n = 160) => { t = String(t || "").replace(/\s+/g, " ").trim(); if (t.length <= n) return t; const cut = t.slice(0, n - 1); return cut.slice(0, cut.lastIndexOf(" ") > 80 ? cut.lastIndexOf(" ") : cut.length).replace(/[,;:.\s]+$/, "") + "…"; };
