@@ -100,7 +100,7 @@ check("pages without real content yet are left out of the sitemap", !/case-studi
   check("an unchanged page answers 304 to a browser that has it", (await fetch(base + "/about", { headers: { "If-None-Match": r1.headers.get("etag") } })).status === 304 && !!r1.headers.get("etag"));
   check("unknown asset names are not served", (await fetch(base + "/app.0000000000000000.js")).status === 404);
   check("pages say they come from Rigelco' own server (no demo mode on a bad connection)", h1.includes('<meta name="afrimetrica-server" content="1">'));
-  check("menu and footer links are in the HTML for browsers without JavaScript", /<nav class="tabs" id="tabs" aria-label="Main"><a href="\/training">Training Courses<\/a>/.test(h1) && /<footer class="gutter" id="foot"><div class="foot-inner">/.test(h1));
+  check("menu and footer links are in the HTML for browsers without JavaScript", /<nav class="tabs" id="tabs" aria-label="Main"><a href="\/about">About Us<\/a><a href="\/training">Training Courses<\/a>/.test(h1) && /<footer class="gutter" id="foot"><div class="foot-inner">/.test(h1));
 }
 check("descriptions are kept to search-result length", [homeHtml, aboutHtml, courseHtml].every((h) => (h.match(/<meta name="description" content="([^"]*)"/) || [, "x".repeat(999)])[1].length <= 170));
 const unknown = await fetch(base + "/training/courses/not-a-course");
@@ -119,7 +119,7 @@ for (const from of ["/practices/data-intelligence", "/practices/research-evaluat
 check("survey share links still open while the survey pages are hidden", (await fetch(base + "/s/abc123", { redirect: "manual" })).status !== 301);
 check("the home page uses the new positioning", /<title>Rigelco — Professional Training &amp; Executive Development<\/title>/.test(homeHtml) && homeHtml.includes('<meta name="description" content="107 executive and professional courses in 11 subject areas'));
 const pageSrc = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
-check("the main menu is training-only", pageSrc.includes('const TOPNAV = [["training", "Training Courses"], ["training/calendar", "Training Calendar"], ["training/venues", "Training Venues"], ["training/in-house-training", "In-House Training"], ["about", "About Us"], ["contact", "Contact"]];'));
+check("the main menu is training-only", pageSrc.includes('const TOPNAV = [["about", "About Us"], ["training", "Training Courses"], ["training/calendar", "Training Calendar"], ["training/venues", "Training Venues"], ["training/in-house-training", "In-House Training"], ["contact", "Contact"]];'));
 check("old unit names are gone from the pages", !/Rigelco (Consulting|Analytics|Academy)|Knowledge Hub/.test(pageSrc));
 check("the approach pages are hidden: About's goes to About, Research & Advisory's to training", (await fetch(base + "/about/approach", { redirect: "manual" })).headers.get("location") === "/about" && (await fetch(base + "/consultancy/approach", { redirect: "manual" })).headers.get("location") === "/training");
 check("the certificates page under About points search engines to the Executive Education one", (await (await fetch(base + "/about/certificates")).text()).includes('<link rel="canonical" href="https://surveyspider.test/training/certificates">') && !smText.includes("<loc>https://surveyspider.test/about/certificates</loc>"));
