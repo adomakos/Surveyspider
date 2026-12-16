@@ -714,7 +714,7 @@ a.venue:hover, .venue-btn:hover { box-shadow: inset 0 0 0 1px var(--gold); }
 .side-photo { display: grid; gap: 6px; }
 .side-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-l, 18px); display: block; background: var(--surface); box-shadow: var(--shadow-1, 0 1px 3px rgba(14,29,58,.12)); }
 @media (max-width: 860px) { .feature { grid-template-columns: 1fr; } }
-.foot-logo { display: block; height: 56px; width: auto; border-radius: 8px; margin-bottom: 10px; }
+.foot-logo { display: block; height: 72px; width: auto; border-radius: 8px; margin-bottom: 10px; }
 /* dark navy header with the original logo (the navy matches the logo's own background) */
 .topbar { background: #010e3a; border-bottom: 3px solid var(--gold); color: #fff; }
 .brand img.logo-header { display: block; height: 52px; width: auto; border-radius: 8px; background: #fff; }
@@ -1032,7 +1032,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
 <header class="topbar gutter">
   <div class="topbar-inner">
     <a class="brand" href="#home" aria-label="Rigelco Analytics home">
-      <img class="logo-header" src="/photos/logo-header.webp" width="230" height="52" alt="Rigelco Analytics: Data, Research, Advisory, Executive Education">
+      <img class="logo-header" src="/photos/logo-header.webp" width="195" height="52" alt="Rigelco Analytics: Data, Research, Advisory, Executive Education">
     </a>
     <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="tabs"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
     <nav class="tabs" id="tabs" aria-label="Main"><a href="/about">About Us</a><a href="/practices">What We Do</a><a href="/training">Executive Education</a><a href="/surveys">Surveys</a><a href="/resources">Insights</a><a href="/contact">Contact</a></nav>
@@ -1556,7 +1556,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     // Contact details come from Admin → Settings, so the footer shows only what the owner has confirmed.
     const liLink = (label = "LinkedIn") => `<a href="${esc(linkedinUrl())}" target="_blank" rel="noopener">${label}</a>`;
     const footContact = () => { const c = S.settings || {}, bits = [c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "", c.phone ? esc(c.phone) : ""].filter(Boolean); return bits.length ? `<span class="hint">Contact: ${bits.join(" · ")}</span><br>` : ""; };
-    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-full.webp" width="255" height="56" loading="lazy" decoding="async" alt="Rigelco Analytics: Data, Research, Advisory, Executive Education"><br><b>Rigelco Analytics</b> · Data. Research. Advisory. Executive Education.<br><span class="hint">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.</span><br><span class="hint">${PRACTICES.map((x) => `<a href="${unitHref(x)}">${esc(x.name)}</a>`).join(" · ")}</span><br>${footContact()}<span class="hint"><a href="#about/team">Our people</a> · <a href="#resources">Insights</a> · <a href="#surveys/help">Survey help</a> · <a href="#contact">Contact</a> · ${liLink()} · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Rigelco Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "Survey answers are stored on Rigelco Analytics' server and shown only to the survey's owner and, if they share it, their team." : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
+    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-full.webp" width="225" height="72" loading="lazy" decoding="async" alt="Rigelco Analytics: Data, Research, Advisory, Executive Education"><br><b>Rigelco Analytics</b> · Data. Research. Advisory. Executive Education.<br><span class="hint">An independent, Africa-focused professional services firm specialising in data intelligence, research, strategic advisory and executive education.</span><br><span class="hint">${PRACTICES.map((x) => `<a href="${unitHref(x)}">${esc(x.name)}</a>`).join(" · ")}</span><br>${footContact()}<span class="hint"><a href="#about/team">Our people</a> · <a href="#resources">Insights</a> · <a href="#surveys/help">Survey help</a> · <a href="#contact">Contact</a> · ${liLink()} · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Rigelco Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "Survey answers are stored on Rigelco Analytics' server and shown only to the survey's owner and, if they share it, their team." : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
   }
   // Each page gets its own browser-tab title and description (used when people bookmark or share it).
   const SITE_TITLE = "Rigelco Analytics — Data, Research, Advisory and Executive Education";
