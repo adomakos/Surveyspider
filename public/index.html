@@ -5432,7 +5432,7 @@ ${richSummary(st, rows)}`;
       pages.push(ops); ops = [];
       const objs = [], add = (s) => (objs.push(s), objs.length);
       const cat = add(""), tree = add(""), f1 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"), f2 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
-      const kids = pages.map((po, i) => { const body = [...po, `BT /F1 8 Tf ${muted} rg ${M} 30 Td (${enc(`Rigelco · www.afrimetrica.com · Page ${i + 1} of ${pages.length}`)}) Tj ET`].join("\n");
+      const kids = pages.map((po, i) => { const body = [...po, `BT /F1 8 Tf ${muted} rg ${M} 30 Td (${enc(`Rigelco · www.therigelco.com · Page ${i + 1} of ${pages.length}`)}) Tj ET`].join("\n");
         const cs = add(`<< /Length ${body.length} >>\nstream\n${body}\nendstream`); return add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${cs} 0 R >>`); });
       objs[cat - 1] = `<< /Type /Catalog /Pages ${tree} 0 R >>`; objs[tree - 1] = `<< /Type /Pages /Kids [${kids.map((k) => k + " 0 R").join(" ")}] /Count ${kids.length} >>`;
       let out = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"; const offs = [];
@@ -5457,7 +5457,7 @@ ${richSummary(st, rows)}`;
         d.para(`${dateRange(x)}${x.startTime ? " · " + schedTime(x) : ""} · ${schedVenue(x)} · ${schedFee(x)}${x.status === "guaranteed" ? " · guaranteed to run" : x.status === "full" ? " · full" : ""}`, { size: 9.5, color: d.muted, after: 6 }); }
     }
     d.heading("Book or ask a question");
-    d.para(`Course pages and registration: www.afrimetrica.com/training/calendar`); d.para(`Email: ${(S.settings && S.settings.email) || "info@therigelco.com"}`);
+    d.para(`Course pages and registration: www.therigelco.com/training/calendar`); d.para(`Email: ${(S.settings && S.settings.email) || "info@therigelco.com"}`);
     d.para(`Calendar created ${fmtDay(todayISO())}. Dates and fees can change; the website always has the latest.`, { size: 8.5, color: d.muted });
     return d.finish("Training calendar | Rigelco");
   }
@@ -5477,7 +5477,7 @@ ${richSummary(st, rows)}`;
     heading("How the course is taught"); para(TEACH_INTRO); TEACH_POINTS.forEach(([h, dd]) => bullet(dd, h));
     heading("What you take away"); TAKEAWAYS.forEach(([h, dd]) => bullet(dd, h));
     heading("Book or ask a question");
-    para(`Course page: www.afrimetrica.com/training/courses/${courseSlug(c.id)}`); para(`Email: ${(S.settings && S.settings.email) || "info@therigelco.com"}${S.settings && S.settings.phone ? "  ·  Phone: " + S.settings.phone : ""}`);
+    para(`Course page: www.therigelco.com/training/courses/${courseSlug(c.id)}`); para(`Email: ${(S.settings && S.settings.email) || "info@therigelco.com"}${S.settings && S.settings.phone ? "  ·  Phone: " + S.settings.phone : ""}`);
     para(`Brochure created ${fmtDay(todayISO())}. Dates and fees can change; the course page always has the latest.`, { size: 8.5, color: muted });
     return d.finish(c.title + " | Rigelco");
   }
@@ -5505,7 +5505,7 @@ ${richSummary(st, rows)}`;
     return L.map(fold).join("\r\n") + "\r\n";
   }
   function icsFor(list) {
-    const base = "https://www.afrimetrica.com";
+    const base = "https://www.therigelco.com";
     return buildIcs(list.map((x) => { const c = schedCourse(x.courseId) || { id: x.courseId, title: x.courseId }, tz = schedTz(x);
       return { uid: `${x.id}@afrimetrica.com`, title: `${c.title}${x.format === "online" ? " (live online)" : ""}`, location: schedVenue(x), start: x.start, end: x.end || x.start,
         startTime: x.startTime && tz ? x.startTime : "", endTime: x.startTime && tz ? x.endTime || "" : "", offsetMin: tz ? offsetMin(tzOffset(tz, x.start)) : 0, confirmed: x.status === "guaranteed",
