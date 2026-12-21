@@ -1,21 +1,22 @@
 <title>Rigelco — Professional Training &amp; Executive Development</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/montserrat-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Brand fonts, self-hosted (public/fonts) */
 @font-face { font-family: "Montserrat"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/montserrat-latin-600-normal.woff2) format("woff2"); }
 @font-face { font-family: "Montserrat"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/montserrat-latin-700-normal.woff2) format("woff2"); }
 @font-face { font-family: "Montserrat"; font-style: normal; font-weight: 800; font-display: swap; src: url(/fonts/montserrat-latin-800-normal.woff2) format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/inter-latin-400-normal.woff2) format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/inter-latin-500-normal.woff2) format("woff2"); }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/inter-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/dm-sans-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 500; font-display: swap; src: url(/fonts/dm-sans-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/dm-sans-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "DM Sans"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/dm-sans-latin-700-normal.woff2) format("woff2"); }
 
 /* Layout: Rigelco navy-and-gold app shell. Sticky top bar (logo + workspaces), one working column (max 1180px); builder, analysis and pricing split into a main column plus a side rail that stacks on phones. */
 :root {
   --bg: #f5f6f9;
   --surface: #ffffff;
-  --ink: #0e1d3a;
+  --ink: #061132;
   --muted: #56627a;
   --line: #dde2ec;
   --field-line: #7d879b; /* form field borders: 3.3:1 or better on light backgrounds (WCAG 1.4.11) */
@@ -26,14 +27,14 @@
   --gold-hi: #f2d27e;
   --gold-soft: #f7efdb;
   --gold-ink: #85601a; /* gold for small text: 4.5:1 or better on light backgrounds */
-  --navy-band: #0e1d3a;
+  --navy-band: #061132;
   --navy-band-ink: #f4f1e8;
   --signal: #b8651a;
   --signal-soft: #fbeedf;
   --good: #1d7a4f;
   --bad: #b83a2e;
   --font-display: "Montserrat", "Segoe UI", system-ui, sans-serif;
-  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-body: "DM Sans", "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   /* design tokens (docs/design-system.md) */
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
@@ -107,7 +108,7 @@ main { max-width: 1180px; margin: 0 auto; padding-block: 28px 80px; display: fle
 .page-head > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .btn { font: inherit; font-weight: 500; font-size: 0.9rem; padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .btn:hover { border-color: var(--accent); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary { background: #F5B51B; border-color: #F5B51B; color: #061132; } /* brand guide: gold button, navy label */
 .btn.primary:hover { filter: brightness(1.12); }
 .btn.gold { background: linear-gradient(100deg, #b88a2c, #e9c46a 55%, #c4952f); border-color: transparent; color: #0e1d3a; font-weight: 600; }
 .btn.gold:hover { filter: brightness(1.06); }
@@ -723,9 +724,15 @@ label.check input { margin-top: 3px; width: auto; min-width: 18px; }
 .tm-card blockquote p::before { content: "\201C"; } .tm-card blockquote p::after { content: "\201D"; }
 .tm-card figcaption { display: flex; flex-direction: column; gap: 2px; margin-top: auto; }
 .tm-card figcaption span { color: var(--muted); font-size: .9rem; }
+.region-band { list-style: none; margin: 0; padding: 18px 22px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: center; background: #061132; color: #fff; border-radius: 14px; font-weight: 700; }
+.region-band li { display: flex; align-items: center; }
+.region-band li + li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #F5B51B; margin-right: 26px; }
+button.svc-jump { text-align: left; font: inherit; color: inherit; cursor: pointer; align-items: flex-start; }
+button.svc-jump .h3 { font-family: var(--font-display); font-size: 1.08rem; }
+.svc { scroll-margin-top: calc(var(--header-h, 110px) + 16px); }
 .foot-logo { display: block; width: min(100%, 320px); height: auto; margin-bottom: 10px; border-radius: 10px; }
 /* navy header with the RIGELCO sunburst logo (the navy matches the logo's own background) */
-.topbar { background: #061132; border-bottom: 3px solid var(--gold); color: #fff; }
+.topbar { background: #061132; border-bottom: 3px solid #F5B51B; color: #fff; }
 .brand { margin-right: 28px; }
 .brand img.logo-header { display: block; height: 56px; width: auto; }
 /* the tagline is real text under "Rigelco", so it stays readable at header size */
@@ -736,7 +743,7 @@ label.check input { margin-top: 3px; width: auto; min-width: 18px; }
 .tabs a:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
 .tabs a[aria-current="page"] { color: #fff; background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 -2px 0 var(--gold-hi, #e9c46a); }
 .tabs a:focus-visible, .acct a:focus-visible, .acct summary:focus-visible, .brand:focus-visible { outline: 3px solid var(--gold-hi, #e9c46a); outline-offset: 2px; }
-.acct .btn.primary { background: linear-gradient(100deg, #b88a2c, #e9c46a 55%, #c4952f); border-color: transparent; color: #0e1d3a; }
+.acct .btn.primary { background: #F5B51B; border-color: #F5B51B; color: #061132; }
 .acct { display: flex; gap: 8px; align-items: center; }
 .acct .btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.5); }
 .acct .btn.ghost:hover { border-color: #fff; }
@@ -1056,7 +1063,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
       <span class="brand-mark"><img class="logo-header" src="/photos/logo-rigelco-navy2-header.webp" width="216" height="56" alt="Rigelco: Surveys, Data Analytics and Training"><span class="brand-tag" aria-hidden="true"><span>Surveys</span><i></i><span>Data Analytics</span><i></i><span>Training</span></span></span>
     </a>
     <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="tabs"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
-    <nav class="tabs" id="tabs" aria-label="Main"><a href="/about">About Us</a><a href="/training">Training Courses</a><a href="/training/calendar">Training Calendar</a><a href="/training/venues">Training Venues</a><a href="/training/in-house-training">In-House Training</a><a href="/contact">Contact</a></nav>
+    <nav class="tabs" id="tabs" aria-label="Main"><a href="/about">About Us</a><a href="/services">Services</a><a href="/training">Training Courses</a><a href="/training/calendar">Training Calendar</a><a href="/training/venues">Training Venues</a><a href="/training/in-house-training">In-House Training</a><a href="/contact">Contact</a></nav>
     <div class="acct" id="acct"></div>
   </div>
   <div id="navDrop" class="nav-drop" hidden></div>
@@ -1064,7 +1071,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
 <nav class="subnav gutter" id="subnav" aria-label="Rigelco Surveys" hidden></nav>
 <div class="gutter"><div class="banner" id="banner" hidden></div></div>
 <main class="gutter" id="main"></main>
-<footer class="gutter" id="foot"><div class="foot-inner"><div><b>Rigelco</b> · Professional Training &amp; Executive Development<br><span class="hint"><a href="/training">Training courses</a> · <a href="/training/calendar">Training calendar</a> · <a href="/training/venues">Training venues</a> · <a href="/training/in-house-training">In-house training</a> · <a href="/contact/hotel">Hotel reservation</a> · <a href="/contact/mailing-list">Mailing list</a> · <a href="/about">About Us</a> · <a href="/contact">Contact</a> · <a href="https://www.linkedin.com/company/afrimetrica/" target="_blank" rel="noopener">LinkedIn</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Terms of use</a></span><br>Contact: info@therigelco.com</div></div></footer>
+<footer class="gutter" id="foot"><div class="foot-inner"><div><b>Rigelco</b> · Surveys, data analytics and training<br><span class="hint"><a href="/services">Services</a> · <a href="/training">Training courses</a> · <a href="/training/calendar">Training calendar</a> · <a href="/training/venues">Training venues</a> · <a href="/training/in-house-training">In-house training</a> · <a href="/contact/hotel">Hotel reservation</a> · <a href="/contact/mailing-list">Mailing list</a> · <a href="/about">About Us</a> · <a href="/contact">Contact</a> · <a href="https://www.linkedin.com/company/afrimetrica/" target="_blank" rel="noopener">LinkedIn</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Terms of use</a></span><br>Contact: info@therigelco.com</div></div></footer>
 <noscript><style>@media (max-width: 720px) { .tabs { display: flex !important; flex-wrap: wrap; order: 3; flex: 1 0 100%; } .tabs a { padding: 10px 12px; min-height: 44px; } .menu-btn { display: none !important; } }</style><div class="gutter"><p class="hint" style="margin:8px auto;max-width:1180px">Forms and survey tools need JavaScript. You can email us at info@therigelco.com.</p></div></noscript>
 <div id="toast" role="status" hidden></div>
 
@@ -1399,7 +1406,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   function renderAcct() {
     const el = $("#acct"); if (!el) return;
     if (!API) { el.innerHTML = ""; return; }
-    const cta = `<a class="btn small primary nav-cta" href="#training/finder">Find a course</a>`;
+    const cta = `<a class="btn small primary nav-cta" href="#contact">Discuss your project</a>`;
     if (!S.user) { el.innerHTML = cta + (S.view === "signin" ? "" : `<a class="btn small ghost" href="#signin" data-act="goSignin" data-m="signin">Sign in</a>`); return; }
     const u = S.user, ini = ((u.name || u.email).trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2) || "?").toUpperCase();
     el.innerHTML = `<details class="acct-menu"><summary><span class="avatar" aria-hidden="true">${esc(ini)}</span><span class="acct-name">${esc(firstName(u))}</span><span class="sr-only">: account menu</span></summary>
@@ -1565,7 +1572,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     const tr = S.tr || "", trTop = tr === "calendar" ? "training/calendar" : tr === "venues" || tr.startsWith("venue") ? "training/venues" : tr.startsWith("in-house-training") ? "training/in-house-training" : "training";
     const curTop = top === "training" ? trTop : top;
     $("#tabs").innerHTML = TOPNAV.map(([k, v]) => `<a href="#${k}"${curTop === k ? ' aria-current="page"' : ""}${navDropGroups(k) ? ` data-drop="${k}"` : ""}>${v}</a>`).join("")
-      + (() => { const em = (S.settings && S.settings.email) || "info@therigelco.com"; return `<a class="nav-mail" href="mailto:${esc(em)}" aria-label="Email us at ${esc(em)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(em)}</a><a class="nav-cta-m" href="#training/finder">Find a course</a>`; })();
+      + (() => { const em = (S.settings && S.settings.email) || "info@therigelco.com"; return `<a class="nav-mail" href="mailto:${esc(em)}" aria-label="Email us at ${esc(em)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(em)}</a><a class="nav-cta-m" href="#contact">Discuss your project</a>`; })();
     const sub = $("#subnav");
     const sectionNav = { account: accNav, about: abNav, practices: prNav, training: trNav, analytics: anNav, consultancy: coNav, resources: resNav, contact: ctNav }[S.view];
     if (sectionNav) { sub.hidden = false; sub.innerHTML = sectionNav(); sub.setAttribute("aria-label", `${(sub.querySelector(".subnav-label") || {}).textContent || "Section"} pages`); }
@@ -1581,11 +1588,11 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     // Contact details come from Admin → Settings, so the footer shows only what the owner has confirmed.
     const liLink = (label = "LinkedIn") => `<a href="${esc(linkedinUrl())}" target="_blank" rel="noopener">${label}</a>`;
     const footContact = () => { const c = S.settings || {}, bits = [c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "", c.phone ? esc(c.phone) : ""].filter(Boolean); return bits.length ? `<span class="hint">Contact: ${bits.join(" · ")}</span><br>` : ""; };
-    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-rigelco-navy2-full.webp" width="640" height="177" loading="lazy" decoding="async" alt="Rigelco: Surveys, Data Analytics and Training"><br><span class="hint">Professional training and executive development courses for managers and professionals, in the classroom across Africa and beyond, live online, and in-house for organisations.</span><br><span class="hint"><a href="#training">Training courses</a> · <a href="#training/calendar">Training calendar</a> · <a href="#training/venues">Training venues</a> · <a href="#training/online-courses">Live online</a> · <a href="#training/in-house-training">In-house training</a> · <a href="#training/certificates">Certificates</a> · <a href="#contact/hotel">Hotel reservation</a> · <a href="#contact/mailing-list">Mailing list</a></span><br>${footContact()}<span class="hint"><a href="#about">About Us</a> · <a href="#about/team">Our people</a> · <a href="#contact">Contact</a> · ${liLink()} · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Rigelco Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "" : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
+    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-rigelco-navy2-full.webp" width="640" height="177" loading="lazy" decoding="async" alt="Rigelco: Surveys, Data Analytics and Training"><br><span class="hint">Rigelco provides face-to-face and online surveys, data analytics and practical training for organisations working across Africa.</span><br><span class="hint"><a href="#services">Services</a> · <a href="#training">Training courses</a> · <a href="#training/calendar">Training calendar</a> · <a href="#training/venues">Training venues</a> · <a href="#training/online-courses">Live online</a> · <a href="#training/in-house-training">In-house training</a> · <a href="#training/certificates">Certificates</a> · <a href="#contact/hotel">Hotel reservation</a> · <a href="#contact/mailing-list">Mailing list</a></span><br>${footContact()}<span class="hint"><a href="#about">About Us</a> · <a href="#about/team">Our people</a> · <a href="#contact">Contact</a> · ${liLink()} · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Rigelco Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "" : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
   }
   // Each page gets its own browser-tab title and description (used when people bookmark or share it).
-  const SITE_TITLE = "Rigelco — Professional Training & Executive Development";
-  const SITE_DESC = "Professional training and executive development courses for managers and professionals, in the classroom across Africa and beyond, live online, and in-house for organisations.";
+  const SITE_TITLE = "Rigelco | Surveys, Data Analytics and Training in Africa";
+  const SITE_DESC = "Plan face-to-face and online surveys, compare results and train your team to use data for decisions across Africa. Discuss your project with Rigelco.";
   // A description made only from what is on the page: its opening line; for course lists whose opening line is just
   // a count ("3 courses, in the classroom..."), the course names; for pages without an opening line, the first paragraph.
   function pageDescription(heading, lead) {
@@ -1606,12 +1613,12 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     document.title = tpl ? tpl.dataset.title : S.view === "home" || !heading ? SITE_TITLE : `${heading} | Rigelco`;
     let m = document.querySelector('meta[name="description"]');
     if (!m) { m = document.createElement("meta"); m.name = "description"; document.head.appendChild(m); }
-    m.content = pageDescription(heading, lead) || SITE_DESC;
+    m.content = S.view === "home" ? SITE_DESC : pageDescription(heading, lead) || SITE_DESC;
   }
   function render() {
     pending = false;
     renderTabs();
-    const v = { privacy: viewPrivacy, terms: viewTerms, signin: viewSignin, home: viewHome, about: viewAbout, training: viewTraining, surveys: viewSurveys, practices: viewPractices, analytics: viewAnalyticsSvc, consultancy: viewConsult, resources: viewResources, contact: viewContact, account: viewAccount, pricing: viewPricing, import: viewImport, "paper-survey": viewF2F, create: viewCreate, studies: viewStudies, panel: viewPanel, respond: viewRespond, results: viewResults, business: viewBusiness }[S.view] || viewHome;
+    const v = { privacy: viewPrivacy, terms: viewTerms, signin: viewSignin, home: viewHome, about: viewAbout, services: viewServices, training: viewTraining, surveys: viewSurveys, practices: viewPractices, analytics: viewAnalyticsSvc, consultancy: viewConsult, resources: viewResources, contact: viewContact, account: viewAccount, pricing: viewPricing, import: viewImport, "paper-survey": viewF2F, create: viewCreate, studies: viewStudies, panel: viewPanel, respond: viewRespond, results: viewResults, business: viewBusiness }[S.view] || viewHome;
     const body = v();
     $("#main").innerHTML = notFoundPanel() + body;
     if (S.view === "respond") restoreAnswers();
@@ -1620,7 +1627,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   }
   // Public pages have real addresses (/training/courses/x) so search engines can list each one; old #links still work.
   // App pages (create, my surveys, account...) keep #addresses. public/pages.json lists the public pages for the server.
-  const CLEAN = new Set(["home", "about", "practices", "training", "surveys", "analytics", "consultancy", "resources", "contact", "privacy", "terms", "pricing", "paper-survey"]);
+  const CLEAN = new Set(["home", "about", "services", "practices", "training", "surveys", "analytics", "consultancy", "resources", "contact", "privacy", "terms", "pricing", "paper-survey"]);
   const cleanPath = (k) => (CLEAN.has(k.split("/")[0]) ? "/" + (k === "home" ? "" : k) : null);
   function routeKey() {
     const h = location.hash.replace("#", ""), first = h.split("/")[0];
@@ -3748,7 +3755,7 @@ ${richSummary(st, rows)}`;
   // Main menu. Analytics and Consultancy pages keep their addresses and sit under Practices (Data & Intelligence,
   // Research & Evaluation, Strategy & Advisory); Training is the Executive Education practice; Resources is Insights.
   // Training-only site: every top item is a training page, About or Contact. Surveys, consultancy, data and Insights are hidden (their code stays).
-  const TOPNAV = [["about", "About Us"], ["training", "Training Courses"], ["training/calendar", "Training Calendar"], ["training/venues", "Training Venues"], ["training/in-house-training", "In-House Training"], ["contact", "Contact"]];
+  const TOPNAV = [["about", "About Us"], ["services", "Services"], ["training", "Training Courses"], ["training/calendar", "Training Calendar"], ["training/venues", "Training Venues"], ["training/in-house-training", "In-House Training"], ["contact", "Contact"]];
   // The Surveys menu (owner's wording). Upload (#import) is reached from Create Online Surveys and counts as part of it.
   const SURVEY_NAV = [["surveys", "Overview"], ["create", "Create Online Surveys"], ["paper-survey", "Create Paper Surveys"], ["studies", "My Surveys"], ["results", "Analyse"], ["pricing", "Online Survey Plans"]];
   // Taking surveys (respondents) sits in the account area, not in the buyers' Surveys menu.
@@ -3797,9 +3804,7 @@ ${richSummary(st, rows)}`;
     dataIntel: ["p04-data-analytics.webp", "Analyst reviewing charts on a computer", "center 40%", "AI illustration (placement guide P04): fallback until R11 is licensed", true],
     research: ["p05-field-research.webp", "Illustrated community interview with a tablet and clipboard", "center 40%", "AI illustration (placement guide P05): fallback until R13/R16 are licensed", true],
     advisory: ["p06-strategic-advisory.webp", "Consultant presenting to colleagues around a meeting table", "center 40%", "AI illustration (placement guide P06): fallback until R06 is licensed", true],
-    district: ["p08-generated-business-district.webp", "Illustrative modern business district with palm trees", "center 50%", "AI illustration (placement guide P08), used at the owner's request", true],
     digital: ["p09-digital-survey-tools.webp", "Professional using survey tools on a laptop, tablet and phone", "center 40%", "AI illustration (placement guide P09)", true],
-    execGroup: ["p10-executive-group-portrait.webp", "Illustrative group of professionals in business dress", "center 30%", "AI illustration (placement guide P10), used at the owner's request; not Rigelco staff", true],
     officeTeam: ["office-team.webp", "Four colleagues in business dress review work together on laptops around a desk", "center 40%", "Rigelco's own image (owner's confirmation, 3 December 2026)", true],
     boatsSunset: ["boats-sunset.webp", "Painted fishing canoes moored in a harbour at sunset", "center 45%", "Rigelco's own photo (owner's confirmation, 3 December 2026); small original, used at the owner's request"],
     palmBeach: ["palm-beach.webp", "Coconut palms leaning over a quiet sandy beach and lagoon under a blue sky", "center 55%", "Rigelco's own photo (owner's request, 3 December 2026)", true],
@@ -3817,10 +3822,10 @@ ${richSummary(st, rows)}`;
   // Rigelco Surveys and the logo (owner's decision, November 2026: photos whose licence wasn't confirmed were
   // removed). P10 (AI group portrait) never appears beside people's profiles.
   const SLIDE_SETS = {
-    hero: ["hero", "trainingAI", "execEd", "consultancyAI", "district", "officeTeam", "boatsSunset", "palmBeach"],
-    about: ["execEd", "trainingAI", "consultancyAI", "district", "officeTeam", "boatsSunset", "palmBeach"],
-    contact: ["district", "trainingAI", "consultancyAI", "officeTeam", "boatsSunset", "palmBeach"],
-    venues: ["district", "trainingAI", "execEd", "palmBeach"],
+    hero: ["hero", "officeTeam", "surveysAI", "analyticsAI", "trainingAI", "fieldworkAI"],
+    about: ["officeTeam"],
+    contact: ["officeTeam", "boatsSunset", "palmBeach"],
+    venues: ["palmBeach", "boatsSunset", "trainingAI", "execEd"],
     trainingIntro: ["execEd", "trainingAI", "officeTeam", "palmBeach"],
     trainingSide: ["trainingAI", "consultancyAI", "execEd", "officeTeam", "palmBeach"],
     execEd: ["execEd", "trainingAI", "officeTeam", "palmBeach"],
@@ -3829,21 +3834,22 @@ ${richSummary(st, rows)}`;
     research: ["research", "surveysAI", "fieldworkAI", "officeTeam"],
     fieldwork: ["fieldworkAI", "research", "surveysAI"],
     consultancySide: ["consultancyAI", "advisory", "research", "officeTeam"],
-    advisory: ["advisory", "consultancyAI", "execGroup", "officeTeam"],
+    advisory: ["advisory", "consultancyAI", "officeTeam"],
     shotBuilder: ["shotBuilder", "shotResults", "digital"],
     surveysShots: ["shotResults", "shotBuilder"],
     // Our approach: AI illustrations following an assignment (planning, fieldwork, interviews, analysis, reporting).
     approach: ["homeAI", "fieldworkAI", "surveysAI", "analyticsAI", "consultancyAI"],
-    organisation: ["consultancyAI", "homeAI", "analyticsAI", "district"],
+    organisation: ["consultancyAI", "homeAI", "analyticsAI"],
     mission: ["fieldworkAI", "trainingAI", "surveysAI", "homeAI"],
-    vision: ["district", "homeAI", "analyticsAI"],
+    vision: ["homeAI", "analyticsAI"],
     certificates: ["trainingAI", "execEd"],
     insights: ["dataIntel", "analyticsAI", "digital", "trainingAI"],
   };
   // The slideshow that stands in for each photo placed beside a section.
   const SIDE_SET = { trainingExec: "trainingSide", venuesCity: "venues", analyticsTeam: "dataIntelSide", coWorkshop: "consultancySide", research: "fieldwork" };
-  // AI illustrations carry no caption (owner's decision); screenshots say they show sample data.
-  const slideNote = (k) => (PHOTO[k][3].startsWith("Screenshot") ? "Rigelco Surveys, shown with sample data" : "");
+  // AI illustrations carry a visible "AI-generated illustration" caption (website update guide, December 2026);
+  // screenshots say they show sample data.
+  const slideNote = (k) => (PHOTO[k][3].startsWith("Screenshot") ? "Rigelco Surveys, shown with sample data" : /^AI/.test(PHOTO[k][3]) ? "AI-generated illustration" : "");
   // Each slideshow keeps its own position and its own Pause/Play button. They play by themselves (every 5 seconds), except for
   // visitors who ask their device for reduced motion; they also hold still while the pointer is over them or a control in them has focus.
   const reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -3965,7 +3971,7 @@ ${richSummary(st, rows)}`;
   // ---------- shared enquiry form ----------
   function enquiryForm(type, o = {}) {
     const key = o.key || type;
-    if (S.enqSent[key]) return `<section class="card enq-done"><span class="eyebrow gold">Message sent</span><h2>Thank you. We'll be in touch.</h2><p class="muted">We aim to reply within two working days${S.settings.email ? `. You can also email us at ${esc(S.settings.email)}` : ""}.</p><div><button class="btn" data-act="enqAgain" data-t="${key}">${type === "mailing" ? "Sign up another address" : "Send another message"}</button></div></section>`;
+    if (S.enqSent[key]) return `<section class="card enq-done"><span class="eyebrow gold">Message sent</span><h2>${type === "contact" ? "Thank you for contacting Rigelco. We’ve received your enquiry." : "Thank you. We'll be in touch."}</h2><p class="muted">We aim to reply within two working days${S.settings.email ? `. You can also email us at ${esc(S.settings.email)}` : ""}.</p><div><button class="btn" data-act="enqAgain" data-t="${key}">${type === "mailing" ? "Sign up another address" : "Send another message"}</button></div></section>`;
     const u = S.user || {}, f = (k) => `eq-${type}-${k}`;
     const sel = (k, label, list) => `<label for="${f(k)}">${label}<select id="${f(k)}"><option value="">Choose…</option>${list.map((x) => `<option>${esc(x)}</option>`).join("")}</select></label>`;
     return `<form class="card enq" data-enq="${type}" data-key="${esc(key)}" novalidate><div><h2>${esc(o.title || "Send an enquiry")}</h2>${o.intro ? `<p class="muted" style="margin-top:6px">${esc(o.intro)}</p>` : ""}</div>
@@ -3978,7 +3984,7 @@ ${richSummary(st, rows)}`;
         ${o.budget ? sel("timeline", "Timeline", TIMELINES) + sel("budget", "Approximate budget", BUDGETS) : ""}
       </div>
       ${o.subject ? `<label for="${f("subject")}">Subject<input id="${f("subject")}" maxlength="160"></label>` : ""}
-      <label for="${f("msg")}">${esc(o.messageLabel || "Tell us about your project")}<textarea id="${f("msg")}" rows="5" maxlength="4000" placeholder="${esc(o.placeholder || "")}">${esc(o.message || "")}</textarea></label>
+      <label for="${f("msg")}">${esc(o.messageLabel || "Tell us about your project")}${o.hint ? `<span class="hint" id="${f("msghint")}">${esc(o.hint)}</span>` : ""}<textarea id="${f("msg")}"${o.hint ? ` aria-describedby="${f("msghint")}"` : ""} rows="5" maxlength="4000" placeholder="${esc(o.placeholder || "")}">${esc(o.message || "")}</textarea></label>
       <label class="inline" for="${f("ok")}"><input type="checkbox" id="${f("ok")}">You can contact me about this enquiry.</label>
       <p class="hint">How we use your details: see our <a href="#privacy">privacy notice</a>.</p>${honeypot(f("hp"))}
       <div id="${f("err")}"></div><div><button class="btn primary" type="submit">Send enquiry</button></div></form>`;
@@ -3999,62 +4005,37 @@ ${richSummary(st, rows)}`;
     // If sending fails (often a dropped mobile connection), put back everything the visitor typed.
     const form = $(`#eq-${type}-name`) && $(`#eq-${type}-name`).form;
     const kept = form ? [...form.elements].filter((el) => el.id).map((el) => [el.id, el.type === "checkbox" || el.type === "radio" ? el.checked : el.value]) : [];
-    const ok = await save(() => backend.putPriv("enquiries", item), type === "mailing" ? "You're on the mailing list. Check your email for a confirmation." : "Thank you. Your enquiry has been sent.");
+    const ok = await save(() => backend.putPriv("enquiries", item), type === "mailing" ? "You're on the mailing list. Check your email for a confirmation." : type === "contact" ? "Thank you for contacting Rigelco. We’ve received your enquiry." : "Thank you. Your enquiry has been sent.");
     if (ok) { S.enqSent[key] = true; if (type === "training") S.enqSession = null; render(); return; }
     for (const [id, v] of kept) { const el = document.getElementById(id); if (!el) continue; if (el.type === "checkbox" || el.type === "radio") el.checked = v; else el.value = v; }
   }
 
   // ---------- pages ----------
   function viewHome() {
-    const up = upcomingDates(), next = up.filter((x) => x.status !== "full").slice(0, 6);
-    const africa = VENUES.filter((v) => !v[2]).length, abroad = VENUES.filter((v) => v[2]).reduce((a, v) => a + v[1].length, 0);
-    const plural = (n, w) => `${int(n)} ${n === 1 ? w : w.endsWith("y") ? w.slice(0, -1) + "ies" : w + "s"}`;
-    const newest = CATALOGUE.filter((c) => NEW_IDS.includes(c.id)).slice(0, 6);
+    const up = upcomingDates(), next = up.filter((x) => x.status !== "full").slice(0, 4);
     return `
     <section class="hero2 afri-hero hero-media">
       <div class="stack">
-        <span class="eyebrow gold">Professional training &amp; executive development</span>
-        <h1>Practical courses for managers and professionals <span class="gold-text">across Africa and beyond.</span></h1>
-        <p class="lede">${int(CATALOGUE.length)} executive and professional courses in ${int(GROUPS.length)} subject areas: in the classroom in ${int(africa)} African countries and ${int(abroad)} cities abroad, live online, or in-house for your organisation.</p>
-        <div class="hero-ctas"><a class="btn primary big" href="#training/finder">Find a course</a><a class="btn big" href="#training/calendar">Training calendar</a></div>
+        <h1>Data for decisions <span class="gold-text">across Africa.</span></h1>
+        <p class="lede">Find out what matters to the people you serve. We run surveys, explain the results and train your team to use them.</p>
+        <div class="hero-ctas"><a class="btn primary big" href="#contact">Discuss your project</a><a class="btn big" href="#services">Our services</a></div>
       </div>
       ${slideshow("hero", "hero-photo")}
     </section>
-    <section class="stack" aria-labelledby="hsH"><h2 id="hsH" class="sr-only">Search courses</h2>${trSearchForm()}</section>
 
-    <section class="stack" aria-labelledby="waysH"><div class="section-head"><span class="eyebrow gold">Ways to learn</span><h2 id="waysH" class="h2xl">In the classroom, live online or at your organisation</h2></div>
-      <div class="units">
-        <a class="card unit unit-link" href="#training/classroom-courses"><span class="eyebrow gold">Classroom</span><h3>Public courses</h3><p class="muted">Learn alongside professionals from other organisations, in ${int(africa)} African countries and ${int(abroad)} cities abroad.</p></a>
-        <a class="card unit unit-link" href="#training/online-courses"><span class="eyebrow gold">Live online</span><h3>Online with a trainer</h3><p class="muted">The same course, taught live in short daily sessions you can join from anywhere.</p></a>
-        <a class="card unit unit-link" href="#training/in-house-training"><span class="eyebrow gold">In-house</span><h3>For your organisation</h3><p class="muted">Any of our ${int(CATALOGUE.length)} courses, adapted to your sector, data and team, at your premises or online.</p></a>
-      </div></section>
+    <section class="stack" aria-labelledby="wwdH"><div class="row-between"><div class="section-head"><span class="eyebrow gold">Surveys, data analytics and training</span><h2 id="wwdH" class="h2xl">What we do</h2></div><a class="btn" href="#services">All services</a></div>
+      <div class="units">${SERVICES.map((s) => `<a class="card unit unit-link" href="#services"><h3>${esc(s.name)}</h3><p class="muted">${esc(s.short)}</p></a>`).join("")}</div></section>
 
-    <section class="stack" aria-labelledby="areasH"><div class="row-between"><div class="section-head"><span class="eyebrow gold">Browse by subject</span><h2 id="areasH" class="h2xl">${int(GROUPS.length)} subject areas</h2></div><a class="btn" href="#training">All courses</a></div>
-      <div class="area-grid">${GROUPS.map(([g, name, subs]) => `<a class="card area-card area-card-icon" href="#training/${areaSlug(g)}">${areaIcon(g)}<b>${esc(name)}</b><span class="hint">${plural(groupCourses(g).length, "course")} · ${plural(subs.length, "subject")}</span></a>`).join("")}</div></section>
+    <section class="stack" aria-labelledby="wwwH"><h2 id="wwwH">Who we work with</h2><p style="max-width:75ch">${esc(WHO_WE_WORK_WITH)}</p></section>
 
-    <section class="stack" aria-labelledby="upH"><div class="row-between"><div class="section-head"><span class="eyebrow gold">Upcoming courses</span><h2 id="upH" class="h2xl">Next dates open for registration</h2></div><a class="btn" href="#training/calendar">Full calendar</a></div>
-      ${next.length ? upTable(next) : `<div class="card"><p class="muted">New dates are being scheduled. Every course can run in the classroom, live online or in-house on dates that suit you: <a href="#training/finder">find a course</a> and ask for dates and fees.</p></div>`}</section>
+    ${africaSection()}
 
-    ${newest.length ? `<section class="stack" aria-labelledby="newH"><div class="row-between"><div class="section-head"><span class="eyebrow gold">New courses</span><h2 id="newH" class="h2xl">Recently added</h2></div><a class="btn" href="#training/new-courses">All new courses</a></div>${courseLines(newest, true)}</section>` : ""}
-
-    <section class="stack" aria-labelledby="venH"><div class="row-between"><div class="section-head"><span class="eyebrow gold">Training venues</span><h2 id="venH" class="h2xl">Choose where you train</h2></div><a class="btn" href="#training/venues">All venues</a></div>
-      <div class="venue-grid">${VENUES.map(([country, cities]) => `<a class="venue" href="#training/venue/${slug(country)}"><b>${esc(country)}</b><span>${esc(cities.join(", "))}</span></a>`).join("")}<a class="venue" href="#training/online-courses"><b>Live online</b><span>Any course, taught live</span></a></div></section>
-
-    <section class="split" aria-labelledby="whyH">
-      <div class="stack"><div class="section-head"><span class="eyebrow gold">Why Rigelco</span><h2 id="whyH" class="h2xl">Learning you can use at work the next day</h2></div>
-        <p class="muted">Our trainers combine academic depth with practical experience. Courses use real cases and your own work, so new skills carry straight back to your organisation.</p>
-        <a class="btn" href="#about/team" style="align-self:flex-start">Meet our people</a></div>
-      <ul class="ticks small"><li><div><b>Hands-on learning</b><span>The Harvard case teaching method, real case studies, simulations and role play.</span></div></li><li><div><b>Small groups</b><span>Enough time for questions and feedback.</span></div></li><li><div><b>Course materials to keep</b><span>Slides, templates and exercises.</span></div></li><li><div><b>Certificate of completion</b><span>For delegates who attend and complete a course. It is not an accredited qualification.</span></div></li></ul>
-    </section>
+    <section class="stack" aria-labelledby="upH"><div class="row-between"><div class="section-head"><span class="eyebrow gold">Training courses</span><h2 id="upH" class="h2xl">Upcoming courses</h2></div><a class="btn" href="#training/calendar">Training calendar</a></div>
+      ${next.length ? upTable(next) : `<div class="card"><p class="muted">New dates are being scheduled. <a href="#training">Browse our training courses</a> and ask for dates and fees.</p></div>`}</section>
 
     ${homeTestimonials()}
 
-    <section class="card" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px" aria-labelledby="keepH"><div class="stack" style="gap:6px;max-width:60ch"><h2 id="keepH">Plan your training year</h2><p class="muted">Download the training calendar, or join our mailing list to hear about new courses and dates.</p></div><div class="row wrap"><a class="btn primary" href="#training/calendar">Training calendar</a><a class="btn" href="#contact/mailing-list">Join the mailing list</a></div></section>
-
-    <section class="band">
-      <div class="stack" style="gap:10px"><span class="eyebrow">In-house training</span><h2>Train your whole team</h2><p>Any course can run at your premises or live online for your organisation, adapted to your sector and your own data, on dates that suit you.</p></div>
-      <div class="band-list"><a class="band-item" href="#training/in-house-request"><b>Request in-house training</b><span>We reply with a proposal, dates and a price</span></a><a class="band-item" href="#training/finder"><b>Find a course</b><span>Search by subject, city, month and format</span></a><a class="band-item" href="#contact"><b>Ask a question</b><span>About dates, fees, venues or group bookings</span></a></div>
-    </section>`;
+    ${projectBand()}`;
   }
   // ---- About section: its own menu and pages (#about/<part>) ----
   const ABOUT_MENU = [["", "Overview"], ["team", "Our people"], ["certificates", "About our certificates"]];
@@ -4065,21 +4046,17 @@ ${richSummary(st, rows)}`;
   const accNav = () => `<div class="subnav-inner"><span class="subnav-label">My Account</span><div class="subnav-links">${subLinks("account", accMenu(), S.acc || "")}${hasSurveys() ? `<a href="#panel"${S.view === "panel" ? ' aria-current="page"' : ""}>Take surveys</a>` : ""}${S.isOwner ? `<a href="#business">Admin area</a>` : ""}</div></div>`;
   const abNav = () => `<div class="subnav-inner"><span class="subnav-label">About Rigelco</span><div class="subnav-links">${subLinks("about", ABOUT_MENU, S.ab || "")}</div></div>`;
   const abCrumbs = (label) => `<nav class="crumbs" aria-label="Breadcrumb"><a href="#about">About Us</a> › <span>${esc(label)}</span></nav>`;
-  const AB_MISSION = "To build the skills of managers and professionals across Africa through practical, case-based training and executive development that they can apply at work straight away.";
-  const AB_VISION = "An Africa where every organisation has the skilled leaders and professionals it needs to make good decisions and deliver results.";
+  const AB_MISSION = "Help organisations across Africa listen to the people they serve and use what they learn to improve services.";
+  const AB_VISION = "Teams across Africa can use their own data to decide what to change and explain why.";
   const AB_VALUES = [["Practicality", "Courses built around real work, real cases and the conditions delegates face every day."], ["Rigour", "Course content that is sound, up to date and honestly presented."], ["Learning by doing", "Case studies, simulations, role play and delegates' own work, not lectures alone."], ["Respect for delegates", "Small groups, time for questions, and careful handling of personal data."], ["Building capacity", "Leaving people and organisations more skilled, and more independent, than we found them."]];
   const abValues = () => `<ul class="ticks small">${AB_VALUES.map(([t, d]) => `<li><div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join("")}</ul>`;
+  const AB_PROFILE = "Rigelco is a pan-African data services company. We help businesses, public institutions, researchers and development organisations understand the people they serve. We conduct face-to-face and online surveys, analyse the results and train teams to use their own data. We welcome projects in one country or across several African markets.";
   function abOverview() {
-    const africa = VENUES.filter((v) => !v[2]).length, abroad = VENUES.filter((v) => v[2]).reduce((a, v) => a + v[1].length, 0);
-    return `<div class="intro-media"><div class="stack"><div class="page-head"><div><span class="eyebrow gold">About Rigelco</span><h1>Professional training and executive development</h1><p class="muted" style="max-width:70ch">Rigelco runs practical, case-based courses for managers and professionals in government, development organisations, universities and business.</p></div></div>
-      <section class="prose stack" style="gap:12px"><p>Our catalogue has ${int(CATALOGUE.length)} courses in ${int(GROUPS.length)} subject areas, from leadership and strategy to finance, procurement, data and engineering. Courses run in the classroom in ${int(africa)} African countries and ${int(abroad)} cities abroad, live online, and in-house for organisations, adapted to their sector and their own data.</p><p>Our trainers combine academic depth with practical experience, so what delegates learn carries straight back to their work.</p></section></div>${slideshow("about", "intro-photo")}</div>
-      <section class="stack" aria-labelledby="abWaysH"><h2 id="abWaysH">How you can train with us</h2><div class="units">
-        <a class="card unit unit-link" href="#training/classroom-courses"><span class="eyebrow gold">Classroom</span><h3>Public courses</h3><p class="muted">Learn alongside professionals from other organisations.</p></a>
-        <a class="card unit unit-link" href="#training/online-courses"><span class="eyebrow gold">Live online</span><h3>Online with a trainer</h3><p class="muted">The same course, taught live in short daily sessions.</p></a>
-        <a class="card unit unit-link" href="#training/in-house-training"><span class="eyebrow gold">In-house</span><h3>For your organisation</h3><p class="muted">Any course, adapted to your team, at your premises or online.</p></a></div></section>
+    return `<div class="intro-media"><div class="stack"><div class="page-head"><div><span class="eyebrow gold">About Rigelco</span><h1 data-title="About Rigelco | Surveys, Data Analytics and Training">About Rigelco</h1><p class="muted" style="max-width:70ch">${esc(AB_PROFILE)}</p></div></div><p><a class="btn primary" href="#contact">Discuss your project</a></p></div>${stillPhoto("about", "intro-photo")}</div>
       <div class="split"><section class="card statement" aria-labelledby="abMiH"><span class="eyebrow gold" id="abMiH">Our mission</span><p>${esc(AB_MISSION)}</p></section><section class="card statement" aria-labelledby="abViH"><span class="eyebrow gold" id="abViH">Our vision</span><p>${esc(AB_VISION)}</p></section></div>
-      <section class="card"><h2>What we stand for</h2>${abValues()}</section>
-      <div class="area-grid">${ABOUT_MENU.slice(1).map(([k, label]) => `<a class="card area-card" href="#about/${k}"><b>${esc(label)}</b><span class="hint">${esc({ team: "The trainers and specialists behind Rigelco", certificates: "What our certificates of completion mean" }[k] || "")}</span></a>`).join("")}<a class="card area-card" href="#training"><b>Training courses</b><span class="hint">Browse all ${int(CATALOGUE.length)} courses</span></a></div>`;
+      <section class="stack" aria-labelledby="abHowH"><h2 id="abHowH">How we work</h2><p style="max-width:75ch">We start with the decision you need to make. Together we choose who to hear from, how to reach them and which comparisons will help. We explain the findings and show your team how to use them.</p></section>
+      <section class="stack" aria-labelledby="abSvcH"><div class="row-between"><h2 id="abSvcH">What we do</h2><a class="btn" href="#services">All services</a></div><div class="units">${SERVICES.map((s) => `<a class="card unit unit-link" href="#services"><h3>${esc(s.name)}</h3><p class="muted">${esc(s.short)}</p></a>`).join("")}</div></section>
+      <div class="area-grid">${ABOUT_MENU.slice(1).map(([k, label]) => `<a class="card area-card" href="#about/${k}"><b>${esc(label)}</b><span class="hint">${esc({ team: "The people behind Rigelco", certificates: "What our certificates of completion mean" }[k] || "")}</span></a>`).join("")}</div>`;
   }
   function abMission() {
     return `${abCrumbs("Our mission")}${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">Our mission</span><h1>Why we exist</h1></div></div>
@@ -4171,7 +4148,7 @@ ${richSummary(st, rows)}`;
     const f = used.some((x) => x.id === S.peopleFilter) ? S.peopleFilter : "";
     const shown = f ? all.filter((t) => (t.practices || []).includes(f)) : all;
     const filter = false && used.length >= 2 ? `<div class="row wrap people-filter" role="group" aria-label="Filter by business unit"><button type="button" class="btn small${f ? "" : " primary"}" data-act="peopleFilter" data-v="" aria-pressed="${!f}">Everyone</button>${used.map((x) => `<button type="button" class="btn small${f === x.id ? " primary" : ""}" data-act="peopleFilter" data-v="${x.id}" aria-pressed="${f === x.id}">${esc(x.name)}</button>`).join("")}</div>` : "";
-    return `${abCrumbs("Our people")}<div class="page-head"><div><span class="eyebrow gold">Our people</span><h1>Our people</h1><p class="muted" style="max-width:70ch">The people behind Rigelco's professional training and executive development: our leadership team and a network of academics and specialists.</p><p><a class="btn small" href="${esc(linkedinUrl().replace(/\/?$/, "/") + "people/")}" target="_blank" rel="noopener">See our people on LinkedIn</a></p></div></div>
+    return `${abCrumbs("Our people")}<div class="page-head"><div><span class="eyebrow gold">Our people</span><h1>Our people</h1><p class="muted" style="max-width:70ch">The people behind Rigelco: our leadership team and a network of academics and specialists.</p><p><a class="btn small" href="${esc(linkedinUrl().replace(/\/?$/, "/") + "people/")}" target="_blank" rel="noopener">See our people on LinkedIn</a></p></div></div>
       ${filter}
       ${PEOPLE_GROUPS.map(([g, title, intro]) => { const list = shown.filter((t) => (t.group || "network") === g); if (g === "directors" && !f) return ""; return list.length ? `<section class="stack" aria-labelledby="pg-${g}"><div class="section-head"><h2 id="pg-${g}">${esc(title)}</h2><p class="muted">${esc(intro)}</p></div>${f ? `<div class="${list.some((t) => t.name) ? "team-grid" : "leader-grid"}">${list.map(personOrRole).join("")}</div>` : orgLayout(g, list, shown)}</section>` : ""; }).join("")}
       <section class="card"><h2>Join us</h2><p class="muted">We work with experienced trainers and subject specialists who can teach practical, case-based courses.</p><div class="row wrap"><a class="btn primary" href="#contact/careers">Train with Rigelco</a><a class="btn" href="#contact">Contact us</a></div></section>`;
@@ -4191,6 +4168,54 @@ ${richSummary(st, rows)}`;
       </div>
       <p><a class="btn primary" href="#training/finder">Find a course</a></p></div>`, "certificates")}`;
   }
+
+  // ================= SERVICES (Rigelco website update guide, December 2026) =================
+  // Copy from the guide's pages 3-7. Images: until the guide's photographs (R01-R20) are cleared, each service uses the
+  // matching AI illustration the guide allows as a fallback, with a visible "AI-generated illustration" caption.
+  const SERVICES = [
+    { id: "face-to-face-surveys", name: "Face-to-face surveys", photo: "research", short: "Hear from people an online survey may miss. We agree on sites, languages and participant selection for each country.",
+      q: "Whose views are missing from your research?",
+      body: ["We help you plan interviews with customers, service users or community members. Together we decide who to include, where interviews can take place and which languages people prefer.", "Before fieldwork begins, we agree on the questions, how to select participants and how to check completed interviews. For studies in several countries, we test the wording in each location."],
+      out: "A response file and a short fieldwork note describing the sites, who took part and any groups the study may have missed." },
+    { id: "online-surveys", name: "Online surveys", photo: "digital", short: "Reach customers, staff or programme participants online. We design questions for your audience and test how the survey works on a phone.",
+      q: "Who will see the link, and who could miss it?",
+      body: ["We turn your research question into a short online questionnaire. We test it on a phone, review the wording in each language and help you choose how to invite participants.", "As responses come in, we check for gaps. If the survey misses a group you need to hear from, we can discuss whether a different invitation or an in-person interview would help."],
+      out: "A summary of responses by group or market, with a clear account of who answered and how that affects the conclusions." },
+    { id: "data-analytics", name: "Data analytics", photo: "dataIntel", short: "Find out where experiences differ by branch, community or market. We check that the questions and samples support each comparison.",
+      q: "Which differences should your team act on?",
+      body: ["Bring a question and an existing dataset, or start with a survey we design together. We check for missing records and inconsistent answers, then compare the groups that matter to your decision.", "For a study across several countries, we check how each team recruited participants and asked the questions. We explain which differences are meaningful and where the evidence is limited."],
+      out: "A findings brief, labelled charts and tables your team can use to review results by location or group." },
+    { id: "data-training", name: "Data training", photo: "execEd", short: "Practise working with data your team recognises. Learn how to check a dataset, create a chart and explain the result to colleagues.",
+      q: "Can your team repeat the analysis next month?",
+      body: ["Choose a question your team needs to answer. We build a practical session around a sample dataset or a version of your data cleared for training.", "Participants check the records, build a chart and explain the result in plain language. They then repeat the exercise with a different group or time period."],
+      out: "A worked example, a practice exercise and a worksheet participants can reuse with their own data." },
+  ];
+  const REGIONS = ["North Africa", "West Africa", "Central Africa", "East Africa", "Southern Africa"];
+  const WHO_WE_WORK_WITH = "We work with businesses, research agencies, development organisations, public institutions and universities on projects in one country or across several African markets.";
+  // One picture beside a section, with its caption (AI illustrations are labelled, as the website guide asks).
+  const svcPhoto = (k) => { const [f, alt, pos, , small] = PHOTO[k], src = `/photos/${f}`;
+    return `<figure class="side-photo"><img src="${src}"${small ? ` srcset="${src.replace(".webp", "-640.webp")} 640w, ${src} 1200w" sizes="(max-width: 860px) calc(100vw - 32px), 600px"` : ""} alt="${esc(alt)}" width="1200" height="900" loading="lazy" decoding="async" style="object-position:${pos || "center"}"><figcaption class="img-note">${esc(slideNote(k))}</figcaption></figure>`; };
+  const regionBand = () => `<ul class="region-band" aria-label="Regions we work in">${REGIONS.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`;
+  const africaSection = (h = "h2") => `<section class="stack" aria-labelledby="afH"><div class="section-head"><span class="eyebrow gold">African context</span><${h} id="afH" class="h2xl">Research across Africa</${h}></div>
+      ${regionBand()}
+      <p style="max-width:75ch">We welcome projects in North, West, Central, East and Southern Africa, including island nations. You may need to understand one community, compare branches in a single country or study several markets.</p>
+      <p style="max-width:75ch">Tell us where you work and who you need to hear from. We confirm the sites, languages and interview options for each country. When you need to compare results, we agree on common questions and test the wording locally.</p></section>`;
+  function viewServices() {
+    return `<div class="page-head"><div><span class="eyebrow gold">What we do</span><h1>Surveys, data analytics and training</h1><p class="muted" style="max-width:72ch">Clients can book one service or combine several. A survey across two markets, for example, could end with a workshop where both teams build and explain their own charts.</p></div></div>
+      <nav class="units" aria-label="Our services">${SERVICES.map((s) => `<button type="button" class="card unit unit-link svc-jump" data-act="jump" data-to="svc-${s.id}"><b class="h3">${esc(s.name)}</b><span class="muted">${esc(s.short)}</span></button>`).join("")}</nav>
+      ${SERVICES.map((s, i) => `<section class="split svc" id="svc-${s.id}" aria-labelledby="svcH-${s.id}">
+        <div class="stack"><div class="section-head"><h2 id="svcH-${s.id}" class="h2xl">${esc(s.name)}</h2><p class="lede-sm"><b>${esc(s.q)}</b></p></div>
+          ${s.body.map((b) => `<p>${esc(b)}</p>`).join("")}
+          <p class="card statement"><span class="eyebrow gold">What you receive</span>${esc(s.out)}</p>
+          <div class="row wrap"><a class="btn primary" href="#contact">Discuss your project</a>${s.id === "data-training" ? `<a class="btn" href="#training">See our training courses</a>` : ""}</div></div>
+        ${svcPhoto(s.photo)}</section>`).join("")}
+      ${africaSection()}
+      <section class="stack" aria-labelledby="wwH"><h2 id="wwH">Who we work with</h2><p style="max-width:75ch">${esc(WHO_WE_WORK_WITH)}</p></section>
+      ${projectBand()}`;
+  }
+  // The closing invitation used on the home and services pages.
+  const projectBand = () => `<section class="band"><div class="stack" style="gap:10px"><h2>Discuss your project</h2><p>What do you need to decide, and whose views matter? Tell us about your audience, the countries or communities you have in mind and your timing.</p></div>
+      <div class="band-list"><a class="band-item" href="#contact"><b>Discuss your project</b><span>We can help you choose a survey method, analyse existing data or plan training</span></a><a class="band-item" href="#training"><b>Training courses</b><span>Our course catalogue, calendar and venues</span></a></div></section>`;
   function viewAbout() {
     const part = (S.ab || "").split("/")[0];
     if (part === "team") return abTeam();
@@ -5997,7 +6022,7 @@ ${richSummary(st, rows)}`;
       <p class="hint">Venues: ${esc(VENUES.map(([country, cities]) => `${country} (${cities.join(", ")})`).join("; "))}.</p></article>`;
   }
   function resServicesBrochure() {
-    return `${printBar("#resources/catalogues")}<article class="printable"><header class="print-head"><span class="eyebrow gold">Rigelco</span><h1>Data, research and advisory services</h1><p class="muted">Professional training and executive development courses for managers and professionals, in the classroom across Africa and beyond, live online, and in-house for organisations.</p></header>
+    return `${printBar("#resources/catalogues")}<article class="printable"><header class="print-head"><span class="eyebrow gold">Rigelco</span><h1>Data, research and advisory services</h1><p class="muted">Rigelco provides face-to-face and online surveys, data analytics and practical training for organisations working across Africa.</p></header>
       <section class="print-group"><h2>Analytics</h2>${AN_SERVICES.map((x) => `<h3>${esc(x.name)}</h3><p>${esc(x.summary)}</p>`).join("")}</section>
       <section class="print-group"><h2>Consultancy</h2>${CO_SERVICES.map((x) => `<h3>${esc(x.name)}</h3><p>${esc(x.summary)}</p>`).join("")}</section></article>`;
   }
@@ -6113,9 +6138,9 @@ ${richSummary(st, rows)}`;
     const st = S.settings || {}, wa = String(st.whatsapp || "").replace(/[^\d]/g, "");
     const item = (label, val) => `<div class="contact-item"><span class="hint">${label}</span>${val}</div>`;
     const details = [st.email ? item("Email", `<span class="row wrap" style="gap:8px"><b class="sel">${esc(st.email)}</b><button class="btn small ghost" data-act="copyText" data-v="${esc(st.email)}">Copy</button></span>`) : "", st.phone ? item("Phone", `<b class="sel">${esc(st.phone)}</b>`) : "", wa ? item("WhatsApp", `<a href="https://wa.me/${wa}" target="_blank" rel="noopener">Message us on WhatsApp</a>`) : "", st.address ? item("Office", `<span class="sel" style="white-space:pre-line">${esc(st.address)}</span>`) : "", st.hours ? item("Hours", esc(st.hours)) : "", item("LinkedIn", `<a href="${esc(linkedinUrl())}" target="_blank" rel="noopener">Follow Rigelco on LinkedIn</a>`)].join("");
-    return `${introMedia(`<div class="page-head"><div><span class="eyebrow gold">Contact</span><h1>Contact us</h1><p class="muted" style="max-width:66ch">Ask us about courses, dates, fees, venues, group bookings or in-house training. We reply to every enquiry within two working days.</p></div></div>`, "contact")}
+    return `${introMedia(`<div class="page-head"><div><span class="eyebrow gold">Contact</span><h1>Discuss your project</h1><p class="muted" style="max-width:66ch">What do you need to decide, and whose views matter? Tell us about your audience, the countries or communities you have in mind and your timing. We can help you choose a survey method, analyse existing data or plan training.</p></div></div>`, "contact")}
       <div class="split">
-        ${enquiryForm("contact", { key: "contact-contact", title: "Send us a message", subject: true, messageLabel: "Your message" })}
+        ${enquiryForm("contact", { key: "contact-contact", title: "Send us a message", services: [...SERVICES.map((s) => s.name), "Training courses", "Something else"], serviceLabel: "Which service are you interested in?", messageLabel: "Project description", hint: "Tell us about your decision, your audience and any data you already have. Which countries or communities should the work cover, and when do you need the results?" })}
         <section class="card"><h2>Contact details</h2>${details || `<p class="muted">Use the form and we'll reply by email.</p>`}
           <h3>Looking for something specific?</h3><ul class="links"><li><a href="#training/finder">Find a course</a></li><li><a href="#training/calendar">Training calendar: dates and fees</a></li><li><a href="#training/venues">Training venues</a></li><li><a href="#training/in-house-request">Request in-house training</a></li><li><a href="#contact/hotel">Hotel reservation</a></li></ul></section>
       </div>`;

@@ -1,15 +1,15 @@
 [
  {
   "path": "/",
-  "title": "Rigelco — Professional Training & Executive Development",
-  "description": "107 executive and professional courses in 11 subject areas: in the classroom in 19 African countries and 9 cities abroad, live online, or in-house for your organisation.",
-  "h1": "Practical courses for managers and professionals across Africa and beyond."
+  "title": "Rigelco | Surveys, Data Analytics and Training in Africa",
+  "description": "Plan face-to-face and online surveys, compare results and train your team to use data for decisions across Africa. Discuss your project with Rigelco.",
+  "h1": "Data for decisions across Africa."
  },
  {
   "path": "/about",
-  "title": "Professional training and executive development | Rigelco",
-  "description": "Rigelco runs practical, case-based courses for managers and professionals in government, development organisations, universities and business.",
-  "h1": "Professional training and executive development"
+  "title": "About Rigelco | Surveys, Data Analytics and Training",
+  "description": "Rigelco is a pan-African data services company. We help businesses, public institutions, researchers and development organisations understand the people they serve. We conduct face-to-face and online surveys, analyse the results and train teams to use their own data. We welcome projects in one count",
+  "h1": "About Rigelco"
  },
  {
   "path": "/about/certificates",
@@ -27,7 +27,7 @@
  {
   "path": "/about/team",
   "title": "Our people | Rigelco",
-  "description": "The people behind Rigelco's professional training and executive development: our leadership team and a network of academics and specialists.",
+  "description": "The people behind Rigelco: our leadership team and a network of academics and specialists.",
   "h1": "Our people",
   "crumbs": [
    [
@@ -38,9 +38,9 @@
  },
  {
   "path": "/contact",
-  "title": "Contact us | Rigelco",
-  "description": "Ask us about courses, dates, fees, venues, group bookings or in-house training. We reply to every enquiry within two working days.",
-  "h1": "Contact us"
+  "title": "Discuss your project | Rigelco",
+  "description": "What do you need to decide, and whose views matter? Tell us about your audience, the countries or communities you have in mind and your timing. We can help you choose a survey method, analyse existing data or plan training.",
+  "h1": "Discuss your project"
  },
  {
   "path": "/contact/careers",
@@ -83,6 +83,12 @@
   "title": "How we use your personal data | Rigelco",
   "description": "This notice explains what personal data Rigelco collects through this website, why, who we share it with and your rights. Rigelco is operated by Regelco International Ltd, a company registered in Ghana, which is responsible for your data (the data controller).",
   "h1": "How we use your personal data"
+ },
+ {
+  "path": "/services",
+  "title": "Surveys, data analytics and training | Rigelco",
+  "description": "Clients can book one service or combine several. A survey across two markets, for example, could end with a workshop where both teams build and explain their own charts.",
+  "h1": "Surveys, data analytics and training"
  },
  {
   "path": "/terms",

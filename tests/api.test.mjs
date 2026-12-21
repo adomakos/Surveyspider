@@ -84,7 +84,7 @@ check("sitemap.xml lists every public page at its real address", sitemap.status 
 check("the Bing ownership code is in the page", homeHtml.includes('<meta name="msvalidate.01" content="ABCDEF0123456789ABCDEF0123456789">'));
 check("the home page has its canonical address, social preview and organisation details", homeHtml.includes('<link rel="canonical" href="https://surveyspider.test/">') && homeHtml.includes('property="og:image" content="https://surveyspider.test/social.jpg"') && /"@type":"Organization"/.test(homeHtml));
 const aboutPage = await fetch(base + "/about"), aboutHtml = await aboutPage.text();
-check("public pages have real addresses with their own title and description", aboutPage.status === 200 && /<title>Professional training and executive development \| Rigelco<\/title>/.test(aboutHtml) && aboutHtml.includes('<link rel="canonical" href="https://surveyspider.test/about">') && !aboutHtml.includes(`<meta name="description" content="Data, research and executive training, survey tools`));
+check("public pages have real addresses with their own title and description", aboutPage.status === 200 && /<title>About Rigelco \| Surveys, Data Analytics and Training<\/title>/.test(aboutHtml) && aboutHtml.includes('<link rel="canonical" href="https://surveyspider.test/about">') && !aboutHtml.includes(`<meta name="description" content="Data, research and executive training, survey tools`));
 const coursePath = smText.match(/<loc>https:\/\/surveyspider\.test(\/training\/courses\/[a-z0-9-]+)<\/loc>/)[1];
 const courseHtml = await (await fetch(base + coursePath)).text();
 check("course pages describe the course for search engines", /"@type":"Course"/.test(courseHtml) && /"provider":\{"@type":"Organization"/.test(courseHtml));
@@ -100,7 +100,7 @@ check("pages without real content yet are left out of the sitemap", !/case-studi
   check("an unchanged page answers 304 to a browser that has it", (await fetch(base + "/about", { headers: { "If-None-Match": r1.headers.get("etag") } })).status === 304 && !!r1.headers.get("etag"));
   check("unknown asset names are not served", (await fetch(base + "/app.0000000000000000.js")).status === 404);
   check("pages say they come from Rigelco' own server (no demo mode on a bad connection)", h1.includes('<meta name="afrimetrica-server" content="1">'));
-  check("menu and footer links are in the HTML for browsers without JavaScript", /<nav class="tabs" id="tabs" aria-label="Main"><a href="\/about">About Us<\/a><a href="\/training">Training Courses<\/a>/.test(h1) && /<footer class="gutter" id="foot"><div class="foot-inner">/.test(h1));
+  check("menu and footer links are in the HTML for browsers without JavaScript", /<nav class="tabs" id="tabs" aria-label="Main"><a href="\/about">About Us<\/a><a href="\/services">Services<\/a><a href="\/training">Training Courses<\/a>/.test(h1) && /<footer class="gutter" id="foot"><div class="foot-inner">/.test(h1));
 }
 check("descriptions are kept to search-result length", [homeHtml, aboutHtml, courseHtml].every((h) => (h.match(/<meta name="description" content="([^"]*)"/) || [, "x".repeat(999)])[1].length <= 170));
 const unknown = await fetch(base + "/training/courses/not-a-course");
@@ -117,9 +117,11 @@ for (const from of ["/practices/data-intelligence", "/practices/research-evaluat
   check(`hidden page ${from} redirects to the training pages and isn't in the sitemap`, r.status === 301 && r.headers.get("location") === "/training" && !smText.includes(`<loc>https://surveyspider.test${from}</loc>`));
 }
 check("survey share links still open while the survey pages are hidden", (await fetch(base + "/s/abc123", { redirect: "manual" })).status !== 301);
-check("the home page uses the new positioning", /<title>Rigelco — Professional Training &amp; Executive Development<\/title>/.test(homeHtml) && homeHtml.includes('<meta name="description" content="107 executive and professional courses in 11 subject areas'));
+check("the home page uses the brand-guide positioning", /<title>Rigelco \| Surveys, Data Analytics and Training in Africa<\/title>/.test(homeHtml) && homeHtml.includes('<meta name="description" content="Plan face-to-face and online surveys, compare results and train your team to use data for decisions across Africa.') && homeHtml.includes("Data for decisions"));
+const svcHtml = await (await fetch(base + "/services")).text();
+check("the services page lists the four services", ["Face-to-face surveys", "Online surveys", "Data analytics", "Data training"].every((s) => svcHtml.includes(s)) && svcHtml.includes("Research across Africa"));
 const pageSrc = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
-check("the main menu is training-only", pageSrc.includes('const TOPNAV = [["about", "About Us"], ["training", "Training Courses"], ["training/calendar", "Training Calendar"], ["training/venues", "Training Venues"], ["training/in-house-training", "In-House Training"], ["contact", "Contact"]];'));
+check("the main menu leads with About Us and Services, then training", pageSrc.includes('const TOPNAV = [["about", "About Us"], ["services", "Services"], ["training", "Training Courses"], ["training/calendar", "Training Calendar"], ["training/venues", "Training Venues"], ["training/in-house-training", "In-House Training"], ["contact", "Contact"]];'));
 check("old unit names are gone from the pages", !/Rigelco (Consulting|Analytics|Academy)|Knowledge Hub/.test(pageSrc));
 check("the approach pages are hidden: About's goes to About, Research & Advisory's to training", (await fetch(base + "/about/approach", { redirect: "manual" })).headers.get("location") === "/about" && (await fetch(base + "/consultancy/approach", { redirect: "manual" })).headers.get("location") === "/training");
 check("the certificates page under About points search engines to the Executive Education one", (await (await fetch(base + "/about/certificates")).text()).includes('<link rel="canonical" href="https://surveyspider.test/training/certificates">') && !smText.includes("<loc>https://surveyspider.test/about/certificates</loc>"));
@@ -156,7 +158,7 @@ process.env.NOINDEX = "1";
 delete process.env.NOINDEX;
 const sec = await fetch(base + "/"), csp = sec.headers.get("content-security-policy") || "";
 check("pages send a content security policy that allows only this site's scripts, styles and fonts", /script-src 'self' 'unsafe-inline'(;|$)/.test(csp) && /object-src 'none'/.test(csp) && /frame-ancestors 'self'/.test(csp) && /font-src 'self'(;|$)/.test(csp) && !/googleapis|gstatic/.test(csp));
-const font = await fetch(base + "/fonts/inter-latin-400-normal.woff2");
+const font = await fetch(base + "/fonts/dm-sans-latin-400-normal.woff2");
 check("brand fonts are served from this site, and the page loads no outside fonts", font.status === 200 && font.headers.get("content-type") === "font/woff2" && (await font.arrayBuffer()).byteLength > 10000 && !/fonts\.(googleapis|gstatic)/.test(homeHtml) && (await fetch(base + "/fonts/README.md")).status !== 200);
 check("pages send permissions and opener policies", /camera=\(\)/.test(sec.headers.get("permissions-policy") || "") && sec.headers.get("cross-origin-opener-policy") === "same-origin");
 check("HSTS is sent over https only", !sec.headers.get("strict-transport-security") && /max-age=31536000/.test((await fetch(base + "/healthz", { headers: { "X-Forwarded-Proto": "https" } })).headers.get("strict-transport-security") || ""));

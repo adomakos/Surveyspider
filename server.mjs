@@ -61,7 +61,7 @@ const GOOGLE_VERIFY = (process.env.GOOGLE_SITE_VERIFICATION || "").trim().replac
 // Bing Webmaster Tools works the same way (BING_SITE_VERIFICATION); Bing also feeds DuckDuckGo and Yahoo.
 const BING_VERIFY = (process.env.BING_SITE_VERIFICATION || "").trim().replace(/^.*content="([^"]+)".*$/s, "$1");
 const SITE_VERIFY = (/^[A-Za-z0-9_-]{10,100}$/.test(GOOGLE_VERIFY) ? `<meta name="google-site-verification" content="${GOOGLE_VERIFY}">` : "") + (/^[A-Za-z0-9]{10,100}$/.test(BING_VERIFY) ? `<meta name="msvalidate.01" content="${BING_VERIFY}">` : "");
-const SHELL_HEAD = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="afrimetrica-server" content="1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Professional training and executive development courses for managers and professionals, in the classroom across Africa and beyond, live online, and in-house for organisations."><link rel="icon" type="image/svg+xml" href="/icon.svg">${SITE_VERIFY}<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>`;
+const SHELL_HEAD = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="afrimetrica-server" content="1"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Plan face-to-face and online surveys, compare results and train your team to use data for decisions across Africa. Discuss your project with Rigelco."><link rel="icon" type="image/svg+xml" href="/icon.svg">${SITE_VERIFY}<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>`;
 const INDEX_HTML = readFileSync(path.join(here, "public", "index.html"), "utf8");
 // The page's one script and one stylesheet are sent as separate files named by their content (app.<hash>.js/.css) and
 // cached for a year, so after the first visit a page load is only its HTML (about 20 KB instead of 786 KB).
@@ -108,7 +108,7 @@ const SNAPSHOTS = (() => {
   } catch {}
   return new Map();
 })();
-const PUBLIC_SECTIONS = /^\/(about|practices|training|surveys|analytics|consultancy|resources|contact|privacy|terms|pricing|paper-survey)(\/[a-z0-9-]+)*$/;
+const PUBLIC_SECTIONS = /^\/(about|services|practices|training|surveys|analytics|consultancy|resources|contact|privacy|terms|pricing|paper-survey)(\/[a-z0-9-]+)*$/;
 // NOINDEX=1 marks a staging copy: robots.txt blocks everything and every page says noindex. Read per request.
 const staging = () => process.env.NOINDEX === "1";
 // Merged pages (see docs/navigation-audit.md): old address → the page that replaced it.
@@ -126,7 +126,7 @@ const MERGED_PAGES = { "/analytics": "/practices/data-intelligence", "/resources
   "/training/courses/leading-through-resilience-and-agility": "/training/courses/resilient-and-agile-leadership-in-uncertain-times" };
 const SOCIAL = existsSync(path.join(here, "public", "social.jpg")) ? readFileSync(path.join(here, "public", "social.jpg")) : null;
 const DEFAULT_TITLE = "Rigelco — Professional Training & Executive Development";
-const DEFAULT_DESC = "Professional training and executive development courses for managers and professionals, in the classroom across Africa and beyond, live online, and in-house for organisations.";
+const DEFAULT_DESC = "Plan face-to-face and online surveys, compare results and train your team to use data for decisions across Africa. Discuss your project with Rigelco.";
 const attr = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const shorten = (t, n = 160) => { t = String(t || "").replace(/\s+/g, " ").trim(); if (t.length <= n) return t; const cut = t.slice(0, n - 1); return cut.slice(0, cut.lastIndexOf(" ") > 80 ? cut.lastIndexOf(" ") : cut.length).replace(/[,;:.\s]+$/, "") + "…"; };
 // The page with its own title, description, canonical address, social preview and structured data.
