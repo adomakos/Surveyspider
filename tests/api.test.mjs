@@ -80,7 +80,7 @@ const smParts = await Promise.all(["courses", "categories", "venues", "pages"].m
 const smText = smParts.map(([, , x]) => x).join("\n");
 check("sitemap.xml is an index of the courses, categories, venues and pages sitemaps", ["courses", "categories", "venues", "pages"].every((s) => smIndex.includes(`<loc>https://surveyspider.test/sitemaps/${s}.xml</loc>`)) && smParts.every(([, st, x]) => st === 200 && x.includes("<urlset"))
   && /\/training\/courses\//.test(smParts[0][2]) && !/\/training\/courses\//.test(smParts[1][2]) && smParts[1][2].includes("/training/finance-investment-and-banking</loc>") && !smParts[2][2].includes("/training/venues/accra</loc>") && smParts[2][2].includes("/training/online-courses</loc>") && smParts[3][2].includes("<loc>https://surveyspider.test/</loc>"));
-check("sitemap.xml lists every public page at its real address", sitemap.status === 200 && /xml/.test(sitemap.headers.get("content-type")) && smText.includes("<loc>https://surveyspider.test/</loc>") && smText.includes("<loc>https://surveyspider.test/training/venue/ghana</loc>") && (smText.match(/<loc>/g) || []).length > 150 && !/<loc>https:\/\/surveyspider\.test\/(studies|create|results|account|admin|signin|surveys|practices|consultancy|analytics|resources|pricing|paper-survey)[/<]/.test(smText));
+check("sitemap.xml lists every public page at its real address", sitemap.status === 200 && /xml/.test(sitemap.headers.get("content-type")) && smText.includes("<loc>https://surveyspider.test/</loc>") && smText.includes("<loc>https://surveyspider.test/training/venue/ghana</loc>") && (smText.match(/<loc>/g) || []).length > 150 && smText.includes("<loc>https://surveyspider.test/surveys</loc>") && !/<loc>https:\/\/surveyspider\.test\/(studies|create|results|account|admin|signin|practices|consultancy|analytics|resources|paper-survey)[/<]/.test(smText));
 check("the Bing ownership code is in the page", homeHtml.includes('<meta name="msvalidate.01" content="ABCDEF0123456789ABCDEF0123456789">'));
 check("the home page has its canonical address, social preview and organisation details", homeHtml.includes('<link rel="canonical" href="https://surveyspider.test/">') && homeHtml.includes('property="og:image" content="https://surveyspider.test/social.jpg"') && /"@type":"Organization"/.test(homeHtml));
 const aboutPage = await fetch(base + "/about"), aboutHtml = await aboutPage.text();
@@ -100,7 +100,7 @@ check("pages without real content yet are left out of the sitemap", !/case-studi
   check("an unchanged page answers 304 to a browser that has it", (await fetch(base + "/about", { headers: { "If-None-Match": r1.headers.get("etag") } })).status === 304 && !!r1.headers.get("etag"));
   check("unknown asset names are not served", (await fetch(base + "/app.0000000000000000.js")).status === 404);
   check("pages say they come from Rigelco' own server (no demo mode on a bad connection)", h1.includes('<meta name="afrimetrica-server" content="1">'));
-  check("menu and footer links are in the HTML for browsers without JavaScript", /<nav class="tabs" id="tabs" aria-label="Main"><a href="\/about">About Us<\/a><a href="\/services">Services<\/a><a href="\/training">Training Courses<\/a>/.test(h1) && /<footer class="gutter" id="foot"><div class="foot-inner">/.test(h1));
+  check("menu and footer links are in the HTML for browsers without JavaScript", /<nav class="tabs" id="tabs" aria-label="Main"><a href="\/about">About Us<\/a><a href="\/services">Services<\/a><a href="\/surveys">Surveys<\/a><a href="\/training">Training Courses<\/a>/.test(h1) && /<footer class="gutter" id="foot"><div class="foot-inner">/.test(h1));
 }
 check("descriptions are kept to search-result length", [homeHtml, aboutHtml, courseHtml].every((h) => (h.match(/<meta name="description" content="([^"]*)"/) || [, "x".repeat(999)])[1].length <= 170));
 const unknown = await fetch(base + "/training/courses/not-a-course");
@@ -112,16 +112,16 @@ const social = await fetch(base + "/social.jpg");
 check("the social preview image is served", social.status === 200 && social.headers.get("content-type") === "image/jpeg");
 // Repositioning: five practices, positioning copy, and a staging switch that keeps copies out of search engines.
 // Training-only site: the survey, consultancy, data and Insights pages are hidden; their addresses go to the training pages.
-for (const from of ["/practices/data-intelligence", "/practices/research-evaluation", "/practices/strategy-advisory", "/surveys", "/surveys/help", "/consultancy", "/resources", "/pricing", "/paper-survey"]) {
+for (const from of ["/practices/data-intelligence", "/practices/research-evaluation", "/practices/strategy-advisory", "/consultancy", "/resources", "/paper-survey"]) {
   const r = await fetch(base + from, { redirect: "manual" });
   check(`hidden page ${from} redirects to the training pages and isn't in the sitemap`, r.status === 301 && r.headers.get("location") === "/training" && !smText.includes(`<loc>https://surveyspider.test${from}</loc>`));
 }
-check("survey share links still open while the survey pages are hidden", (await fetch(base + "/s/abc123", { redirect: "manual" })).status !== 301);
+check("survey share links open", (await fetch(base + "/s/abc123", { redirect: "manual" })).status !== 301);
 check("the home page uses the brand-guide positioning", /<title>Rigelco \| Surveys, Data Analytics and Training in Africa<\/title>/.test(homeHtml) && homeHtml.includes('<meta name="description" content="Plan face-to-face and online surveys, compare results and train your team to use data for decisions across Africa.') && homeHtml.includes("Data for decisions"));
 const svcHtml = await (await fetch(base + "/services")).text();
 check("the services page lists the four services", ["Face-to-face surveys", "Online surveys", "Data analytics", "Data training"].every((s) => svcHtml.includes(s)) && svcHtml.includes("Research across Africa"));
 const pageSrc = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
-check("the main menu leads with About Us and Services, then training", pageSrc.includes('const TOPNAV = [["about", "About Us"], ["services", "Services"], ["training", "Training Courses"], ["training/calendar", "Training Calendar"], ["training/venues", "Training Venues"], ["training/in-house-training", "In-House Training"], ["contact", "Contact"]];'));
+check("the main menu leads with About Us, Services and Surveys, then training", pageSrc.includes('const TOPNAV = [["about", "About Us"], ["services", "Services"], ["surveys", "Surveys"], ["training", "Training Courses"], ["training/calendar", "Training Calendar"], ["training/venues", "Training Venues"], ["training/in-house-training", "In-House Training"], ["contact", "Contact"]];'));
 check("old unit names are gone from the pages", !/Rigelco (Consulting|Analytics|Academy)|Knowledge Hub/.test(pageSrc));
 check("the approach pages are hidden: About's goes to About, Research & Advisory's to training", (await fetch(base + "/about/approach", { redirect: "manual" })).headers.get("location") === "/about" && (await fetch(base + "/consultancy/approach", { redirect: "manual" })).headers.get("location") === "/training");
 check("the certificates page under About points search engines to the Executive Education one", (await (await fetch(base + "/about/certificates")).text()).includes('<link rel="canonical" href="https://surveyspider.test/training/certificates">') && !smText.includes("<loc>https://surveyspider.test/about/certificates</loc>"));
@@ -214,6 +214,14 @@ check("a made-up confirmation token is refused", (await C.call("POST", "/api/aut
 const vNew = tokenIn(lastMail("a@example.com", /Confirm/), "verify");
 check("the confirmation link confirms the email (no sign-in needed)", (await C.call("POST", "/api/auth/verify", { token: vNew })).status === 200 && (await A.call("GET", "/api/me")).json.user.verified === true && (await C.call("GET", "/api/me")).json.user === null);
 check("a confirmation link works only once", (await C.call("POST", "/api/auth/verify", { token: vNew })).status === 400);
+// --- soft launch: only approved accounts launch surveys until an administrator opens surveys to everyone ---
+const ADM = { "X-Admin-Code": "test-admin-code" };
+check("soft launch: confirmed but unapproved accounts can't launch", (await A.call("PUT", "/api/studies/dv", { ...study, id: "dv", status: "live" })).json.code === "approval_required" && (await A.call("GET", "/api/me")).json.canLaunch === false);
+check("only administrators approve accounts or open surveys", (await A.call("PUT", "/api/plans", { surveysOpen: true })).status === 403 && (await A.call("PUT", "/api/plans", { approveUserId: meA.uid, approved: true })).status === 403);
+check("an approved account can launch", (await C.call("PUT", "/api/plans", { approveUserId: meA.uid, approved: true }, ADM)).status === 200 && (await A.call("GET", "/api/me")).json.canLaunch === true && (await A.call("PUT", "/api/studies/dv", { ...study, id: "dv", status: "live" })).status === 200);
+await A.call("PUT", "/api/studies/dv", { ...study, id: "dv", status: "live", link: { on: true } });
+check("withdrawing approval closes the account's share links", (await C.call("PUT", "/api/plans", { approveUserId: meA.uid, approved: false }, ADM)).status === 200 && (await C.call("GET", "/api/public/dv")).status !== 200);
+check("administrators can open surveys to everyone", (await C.call("PUT", "/api/plans", { surveysOpen: true }, ADM)).status === 200 && (await C.call("GET", "/api/plans", undefined, ADM)).json.surveysOpen === true && (await A.call("GET", "/api/me")).json.canLaunch === true);
 check("confirmed users can launch", (await A.call("PUT", "/api/studies/dv", { ...study, id: "dv", status: "live" })).status === 200);
 await A.call("DELETE", "/api/studies/dv");
 check("work done before sign-up moves into the account", (await A.call("GET", "/api/data")).json.fieldwork.length === 1);
@@ -422,6 +430,22 @@ check("contact details are public and unsafe links are dropped", st1.email === "
   check("deleting a survey deletes its answers too", !(await Boss.call("GET", "/api/data")).json.responses.some((r) => r.studyId === "s9"));
 }
 
+// --- new question types through a share link: ranking, slider, date ---
+{
+  const tok = (n) => n.toString(16).padStart(48, "0");
+  const anon = async (n, method, url, body) => { const r = await fetch(base + url, { method, headers: { "Content-Type": "application/json", "X-Client-Token": tok(n) }, body: body === undefined ? undefined : JSON.stringify(body) }); return { status: r.status, json: await r.json().catch(() => ({})) }; };
+  const qs = [{ id: "r1", type: "ranking", text: "Rank these", options: ["Price", "Quality", "Speed"], required: true }, { id: "s1", type: "slider", text: "How sure?", slider: { min: 0, max: 10, step: 1 }, required: true }, { id: "d1", type: "date", text: "When?", required: false }];
+  await A.call("PUT", "/api/studies/s10", { ...study, id: "s10", title: "Types", questions: qs, status: "live", link: { on: true } });
+  const T = {}; for (const n of [71, 72, 73]) T[n] = (await anon(n, "GET", "/api/public/s10")).json.t;
+  await new Promise((r) => setTimeout(r, 1100));
+  check("a ranking with a repeated or missing option is refused as unanswered", (await anon(71, "POST", "/api/public/s10", { answers: { r1: ["Price", "Price", "Speed"], s1: 5 }, consent: true, durationSec: 60, t: T[71] })).status === 400);
+  check("a slider answer outside its range is refused as unanswered", (await anon(72, "POST", "/api/public/s10", { answers: { r1: ["Speed", "Price", "Quality"], s1: 11 }, consent: true, durationSec: 60, t: T[72] })).status === 400);
+  check("ranking, slider and date answers are stored in their own shapes", (await anon(73, "POST", "/api/public/s10", { answers: { r1: ["Quality", "Speed", "Price"], s1: 7, d1: "2026-12-24" }, consent: true, durationSec: 60, t: T[73] })).status === 200);
+  const got = (await A.call("GET", "/api/data")).json.responses.find((r) => r.studyId === "s10");
+  check("the owner sees the ranked order, the slider value and the date", !!got && got.answers.r1.join() === "Quality,Speed,Price" && got.answers.s1 === 7 && got.answers.d1 === "2026-12-24");
+  await A.call("DELETE", "/api/studies/s10");
+}
+
 // --- privacy: administrators don't read other people's survey answers ---
 const bossData = (await Boss.call("GET", "/api/data")).json;
 const others = bossData.responses.filter((r) => r.studyId === "s1");
@@ -499,7 +523,7 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
   check("no 'prototype' wording reaches visitors", !/in this prototype/i.test(page));
   check("the admin sign-in doesn't name the host or its settings", !/Render dashboard|Environment → ADMIN_CODE/.test(page));
   const help = await fetch(base + "/surveys/help", { redirect: "manual" });
-  check("the survey help page is hidden with the other survey pages", help.status === 301 && help.headers.get("location") === "/training");
+  check("the survey pages are public again: the help page opens", help.status === 200 && (await fetch(base + "/surveys", { redirect: "manual" })).status === 200);
   const srv = readFileSync(new URL("../server.mjs", import.meta.url), "utf8");
   check("the help page's figures match the code (5,000 link responses, groups under 3 hidden, up to 60 AI questions)",
     /const LINK_CAP = 5000;/.test(srv) && page.includes("up to 5,000 responses per survey") && /const MIN_GROUP = 3;/.test(page) && page.includes("fewer than 3 people") && page.includes('[60, "About 60 questions"]'));

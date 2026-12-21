@@ -730,6 +730,23 @@ label.check input { margin-top: 3px; width: auto; min-width: 18px; }
 button.svc-jump { text-align: left; font: inherit; color: inherit; cursor: pointer; align-items: flex-start; }
 button.svc-jump .h3 { font-family: var(--font-display); font-size: 1.08rem; }
 .svc { scroll-margin-top: calc(var(--header-h, 110px) + 16px); }
+.slider-q { display: flex; align-items: center; gap: 14px; }
+.slider-q input[type=range] { flex: 1; accent-color: var(--accent); min-height: 44px; }
+.slider-q output { min-width: 7.5em; font-weight: 600; }
+.rank-q { display: grid; gap: 8px; }
+.rank-row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface); }
+.rank-row select { width: 5.5em; min-height: 40px; }
+.steps4 { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.steps4 li { display: grid; gap: 6px; align-content: start; }
+.qtype-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.qtype-grid li { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-left: 3px solid #F5B51B; border-radius: var(--radius-s); background: var(--surface); }
+.qtype-grid span { color: var(--muted); font-size: .92rem; }
+.dash-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.live-pill { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: .9rem; }
+.live-pill .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.live-pill.on .dot { background: var(--good); box-shadow: 0 0 0 0 rgba(29,122,79,.5); animation: livePulse 2s infinite; }
+@keyframes livePulse { 70% { box-shadow: 0 0 0 7px rgba(29,122,79,0); } 100% { box-shadow: 0 0 0 0 rgba(29,122,79,0); } }
+@media (prefers-reduced-motion: reduce) { .live-pill.on .dot { animation: none; } }
 .foot-logo { display: block; width: min(100%, 320px); height: auto; margin-bottom: 10px; border-radius: 10px; }
 /* navy header with the RIGELCO sunburst logo (the navy matches the logo's own background) */
 .topbar { background: #061132; border-bottom: 3px solid #F5B51B; color: #fff; }
@@ -1063,7 +1080,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
       <span class="brand-mark"><img class="logo-header" src="/photos/logo-rigelco-navy2-header.webp" width="216" height="56" alt="Rigelco: Surveys, Data Analytics and Training"><span class="brand-tag" aria-hidden="true"><span>Surveys</span><i></i><span>Data Analytics</span><i></i><span>Training</span></span></span>
     </a>
     <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="tabs"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
-    <nav class="tabs" id="tabs" aria-label="Main"><a href="/about">About Us</a><a href="/services">Services</a><a href="/training">Training Courses</a><a href="/training/calendar">Training Calendar</a><a href="/training/venues">Training Venues</a><a href="/training/in-house-training">In-House Training</a><a href="/contact">Contact</a></nav>
+    <nav class="tabs" id="tabs" aria-label="Main"><a href="/about">About Us</a><a href="/services">Services</a><a href="/surveys">Surveys</a><a href="/training">Training Courses</a><a href="/training/calendar">Training Calendar</a><a href="/training/venues">Training Venues</a><a href="/training/in-house-training">In-House Training</a><a href="/contact">Contact</a></nav>
     <div class="acct" id="acct"></div>
   </div>
   <div id="navDrop" class="nav-drop" hidden></div>
@@ -1086,7 +1103,11 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   const COUNTRIES = ["United States", "United Kingdom", "Canada", "Ghana", "Nigeria", "Kenya", "South Africa", "India", "Germany", "France", "Netherlands", "Spain", "Italy", "Australia", "Brazil", "Mexico", "Philippines", "Other"];
   const OCCUPATIONS = ["Student", "Employed full-time", "Employed part-time", "Self-employed / business owner", "Looking for work", "Retired", "Homemaker"];
   const GENDERS = ["Woman", "Man", "Non-binary", "Prefer not to say"];
-  const QTYPES = { single: "Multiple choice", multi: "Checkboxes", rating: "Rating scale", likert: "Likert scale", text: "Short text", number: "Number" };
+  const QTYPES = { single: "Multiple choice", multi: "Checkboxes", rating: "Rating scale", likert: "Likert scale", text: "Short text", number: "Number", ranking: "Ranking", slider: "Slider", date: "Date" };
+  // Quick-add shortcuts: ready-made settings of the types above (the builder and analysis treat them as that type).
+  const QPRESETS = [["nps", "Net Promoter Score"], ["dropdown", "Dropdown list"], ["matrix", "Matrix (grid)"]];
+  const sliderOf = (q) => { const s = q.slider || {}, min = Number.isFinite(+s.min) && s.min !== "" ? +s.min : 0, max = Number.isFinite(+s.max) && s.max !== "" && +s.max > min ? +s.max : Math.max(min + 1, 100);
+    return { min, max, step: +s.step > 0 ? +s.step : 1, minLabel: s.minLabel == null ? "" : String(s.minLabel), maxLabel: s.maxLabel == null ? "" : String(s.maxLabel) }; };
   const SCALES = [[1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [1, 9], [1, 10], [0, 5], [0, 10]];
   const LIKERT = {
     agree5: ["Agreement · 5 points", ["Strongly disagree", "Disagree", "Neither agree nor disagree", "Agree", "Strongly agree"]],
@@ -1157,6 +1178,8 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     const q = { id: newId("q"), type, text, options: options ? [...options] : [], required: true };
     if (type === "rating") q.scale = scale ? { ...defScale(), ...scale } : defScale();
     if (type === "likert" && q.options.length < 2) q.options = [...LIKERT.agree5[1]];
+    if (type === "ranking" && q.options.length < 2) q.options = ["Option 1", "Option 2", "Option 3"];
+    if (type === "slider") q.slider = { min: 0, max: 100, step: 1, minLabel: "", maxLabel: "" };
     return q;
   }
 
@@ -1174,7 +1197,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     user: null, authCfg: { google: false }, authMode: "signin", authError: "", returnTo: "",
     fieldwork: [], f2f: { method: "questionnaire", n: 300, groups: 4, perGroup: 8, country: "Ghana", setting: "urban", audience: "general", capture: "tablet", minutes: "", languages: 0, backTranslation: false, record: false, transcription: true, incentive: "", report: "summary", urgency: "standard", sourceId: "", ref: null, requesting: false },
     courses: [], enrollments: [], enquiries: [], settings: {}, enqSent: {}, courseOpen: null, regFor: null, guideOpen: null, courseEdit: null, admTab: "overview", enqFilter: "",
-    actions: [], filter: { key: "", val: "", days: 0 }, studio: { test: "desc", q: null, g: "country", a: "country", b: null, items: null }, chat: {}, actionDraft: null, confirmActDel: null
+    actions: [], filter: { key: "", val: "", days: 0, src: "" }, studio: { test: "desc", q: null, g: "country", a: "country", b: null, items: null }, chat: {}, actionDraft: null, confirmActDel: null
   };
   let DB = null, DL = null, SAMPLE = null, demo = null, pending = false, API = false;
   // When the server says its key was rejected, say so (with the fix for the site owner) instead of "not switched on".
@@ -1216,11 +1239,17 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     }
     return null;
   }
+  async function liveRefresh(manual) {
+    const before = S.view === "results" && S.resultsId ? respFor(S.resultsId).length : 0;
+    try { const changed = await refreshServer(); const added = S.view === "results" && S.resultsId ? respFor(S.resultsId).length - before : 0; if (added > 0) S.liveNote = `${added} new response${added > 1 ? "s" : ""} added.`; else if (manual) S.liveNote = "Up to date."; if (changed || manual) softRender(); else { const el = $("#liveStamp"); if (el) el.textContent = liveStamp(); } }
+    catch (e) { S.stale = true; softRender(); }
+  }
+  const liveStamp = () => (S.syncedAt ? "updated " + new Date(S.syncedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "");
   async function refreshServer() {
     let r;
     try { r = await fetch("/api/data", { headers: { ...apiHeaders(), ...(dataTag ? { "If-None-Match": dataTag } : {}) } }); }
     catch (e) { throw { code: "unavailable", message: String(e) }; }
-    if (r.status === 304) { S.stale = false; return false; }
+    if (r.status === 304) { S.stale = false; S.syncedAt = Date.now(); return false; }
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw { code: (d && d.code) || "unavailable", message: (d && d.message) || r.statusText };
     dataTag = r.headers.get("ETag") || "";
@@ -1230,10 +1259,10 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     S.studies = d.studies || []; S.responses = d.responses || []; S.actions = d.actions || []; S.fieldwork = d.fieldwork || [];
     S.courses = d.courses || []; S.schedule = d.schedule || []; S.enrollments = d.enrollments || []; S.enquiries = d.enquiries || []; S.settings = d.settings || {}; S.pageText = d.pagetext || {}; S.testimonials = d.testimonials || []; S.dataReady = true;
     if (typeof d.ai === "boolean" && d.ai !== !!SAMPLE) { SAMPLE = d.ai ? serverSample() : null; if (!isTyping()) setTimeout(render, 0); } // AI switched on or off while the page was open
-    S.profile = d.profile || null; S.stale = false;
+    S.profile = d.profile || null; S.stale = false; S.syncedAt = Date.now();
     return true;
   }
-  function applyMe(me) { S.plan = me.plan || null; S.team = me.team || null; S.limitsOn = !!me.limitsOn; S.uid = me.uid; S.user = me.user || null; S.isOwner = !!me.isAdmin; S.authCfg = { google: !!me.google, reset: !!me.emailReset, verify: !!me.emailReset }; S.notifyOk = me.notify; S.mail = me.mail || null; S.aiKeyBad = !!me.aiKeyRejected; if (me.ai && !SAMPLE) SAMPLE = serverSample(); if (!me.ai) SAMPLE = null; }
+  function applyMe(me) { S.plan = me.plan || null; S.team = me.team || null; S.limitsOn = !!me.limitsOn; S.canLaunch = !!me.canLaunch; S.surveysOpen = !!me.surveysOpen; S.uid = me.uid; S.user = me.user || null; S.isOwner = !!me.isAdmin; S.authCfg = { google: !!me.google, reset: !!me.emailReset, verify: !!me.emailReset }; S.notifyOk = me.notify; S.mail = me.mail || null; S.aiKeyBad = !!me.aiKeyRejected; if (me.ai && !SAMPLE) SAMPLE = serverSample(); if (!me.ai) SAMPLE = null; }
   async function reloadMe() { applyMe(await api("GET", "/api/me")); await acceptPendingInvite(); await refreshServer(); }
   // A team invitation link (?invite=…) is kept until the person is signed in, then accepted.
   async function acceptPendingInvite() {
@@ -1268,7 +1297,9 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     try { await refreshServer(); } catch (e) { S.stale = true; }
     render();
     // Check for new data once a minute while the page is on screen (and straight away when it comes back into view).
-    setInterval(() => { if (document.visibilityState !== "visible") return; refreshServer().then((changed) => { if (changed) softRender(); }).catch(() => { S.stale = true; softRender(); }); }, 60000);
+    // On the Analyse page the dashboard is live: it checks every 15 seconds.
+    let tick = 0;
+    setInterval(() => { tick++; if (document.visibilityState !== "visible" || (S.view !== "results" && tick % 4)) return; liveRefresh(); }, 15000);
   }
 
   // ---------- storage backends ----------
@@ -1384,7 +1415,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     try { await fn(); if (okMsg) toast(okMsg); render(); return true; }
     catch (e) {
       if (e && e.code === "auth_required") { requireSignIn("Sign in or create a free account to save your work."); return false; }
-      if (e && e.code === "verify_required") { toast(e.message); render(); return false; }
+      if (e && (e.code === "verify_required" || e.code === "approval_required")) { toast(e.message); render(); return false; }
       toast(e && e.message && API && e.code === "invalid_argument" ? e.message : errMsg(e)); render(); return false;
     }
   }
@@ -1649,11 +1680,11 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   // Pages merged into others (the server also answers these addresses with a permanent redirect).
   const MERGED = { analytics: "practices/data-intelligence", "resources/articles": "resources", "training/courses": "training/finder" };
   function route() {
-    let h = routeKey();
+    let h = routeKey(); S.previewing = false;
     if (MERGED[h]) { h = MERGED[h]; history.replaceState(history.state, "", "/" + h + location.search); }
     // Training-only site: the survey, consultancy, data and Insights pages are hidden (their code and data stay); their addresses open the training pages.
     // Signed-in people keep the survey tools (#surveys and the app pages) so existing survey owners can still reach their work.
-    { const f = h.split("/")[0], hid = h === "about/approach" ? "about" : ["practices", "analytics", "consultancy", "resources", "pricing", "paper-survey", "paper-to-pen", "library"].includes(f) || (f === "surveys" && !S.user) ? "training" : "";
+    { const f = h.split("/")[0], hid = h === "about/approach" ? "about" : ["practices", "analytics", "consultancy", "resources", "paper-survey", "paper-to-pen", "library"].includes(f) ? "training" : "";
       if (hid) { h = hid; history.replaceState(history.state, "", "/" + hid); } }
     { const c = cleanPath(h === "paper-to-pen" ? "paper-survey" : h === "library" ? "resources" : h); if (c && location.hash) history.replaceState(history.state, "", c + location.search); }
     // An app page (#studies, #results...) opened from a public page's address: show its own address, not the old page's.
@@ -1763,17 +1794,23 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   }
   function viewSurveys() {
     if (S.sv === "help") return viewHelp();
-    const live = S.studies.filter((s) => s.status === "live").length;
-    const people = S.totals ? S.totals.participants : new Set(S.responses.map((r) => r.participantId)).size;
-    const paid = S.totals ? S.totals.paid : S.responses.filter((r) => r.status === "approved" && !r.test).reduce((a, r) => a + r.reward, 0);
-    const train = Object.entries(TEMPLATES).filter(([, t]) => t.group === "train");
     const busy = S.gen.status === "busy";
+    const tpl = (k, label) => TEMPLATES[k] ? `<button class="btn small" data-act="tpl" data-key="${k}">${esc(label || TEMPLATES[k].name)}</button>` : "";
+    const USES = [
+      ["Customer feedback", "Find out how customers rate your service, what would make them recommend you and what to fix first.", tpl("cx") + tpl("concept")],
+      ["Employee experience", "Run engagement pulses and 360° feedback, then compare teams without exposing anyone's answers.", tpl("engage") + tpl("leader360")],
+      ["Training and development", "Find skill gaps before a programme and measure what changed after it.", tpl("tna") + tpl("posttrain")],
+      ["Academic and social research", "Screen participants, add attention checks and export clean data for your own analysis.", tpl("academic")],
+    ];
+    const TYPES = [["Multiple choice", "One answer from a list, shown as buttons or a dropdown."], ["Checkboxes", "Several answers from a list."], ["Rating scale", "From 1–5 up to 0–10, with labels at each end."], ["Net Promoter Score", "The 0–10 recommendation question, scored for you."],
+      ["Likert scale", "Ten ready-made agreement, satisfaction and frequency scales."], ["Matrix (grid)", "Several statements rated on the same scale in one table."], ["Ranking", "Put options in order of preference."], ["Slider", "Pick a value along a range you set."],
+      ["Number", "Ages, amounts and counts, with averages and medians."], ["Date", "A date picked from a calendar."], ["Short text", "Open answers in the respondent's own words."], ["Sections", "Headings and introductions that split a long questionnaire."]];
     return `
     <section class="hero2">
       <div>
-        <span class="eyebrow gold">Digital Solutions · Rigelco Surveys</span>
-        <h1>Survey tools for <span class="gold-text">reliable evidence.</span></h1>
-        <p class="lede">Rigelco Surveys is our platform for designing questionnaires, collecting responses online or face to face, and analysing results with built-in statistics. AI assistance helps draft and check questions and summarise findings from your own data.</p>
+        <span class="eyebrow gold">Rigelco Surveys</span>
+        <h1>Online surveys, <span class="gold-text">from question to decision.</span></h1>
+        <p class="lede">Build a questionnaire, share it by link, and see the results as they arrive. Charts, group comparisons and plain-English findings come with every survey.</p>
         ${SAMPLE ? `        <form class="ai-box" id="heroForm">
           <label for="heroGoal">What do you want to find out?</label>
           <textarea id="heroGoal" rows="2" maxlength="800" placeholder="e.g. Why are managers not finishing our leadership course, and what would help them?">${esc(S.gen.goal || "")}</textarea>
@@ -1793,63 +1830,52 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
       </div>
     </section>
     ${slideshow("surveysShots", "wide-shot", false)}
-    ${(S.totals ? S.totals.responses : S.responses.length) >= 1000 ? `<section class="stats" aria-label="Platform activity">
-      <div class="stat"><span class="v">${int(live)}</span><span class="l">Surveys open now</span></div>
-      <div class="stat"><span class="v">${int(S.totals ? S.totals.responses : S.responses.length)}</span><span class="l">Responses collected</span></div>
-      <div class="stat"><span class="v">${int(people)}</span><span class="l">Participants</span></div>
-      ${PAYMENTS ? `<div class="stat"><span class="v">${money(paid)}</span><span class="l">Paid to participants</span></div>` : ""}
-    </section>` : ""}
     <section class="stack">
-      <div class="section-head"><span class="eyebrow gold">Three ways to start</span><h2 class="h2xl">From idea to live survey in minutes</h2></div>
-      <div class="ways">
-        <a class="card way" href="#create"><span class="way-n">DESCRIBE IT</span><h3>Create with AI</h3><p>Say what you need to learn. The AI drafts neutral, well-ordered questions with the right scales.</p></a>
-        <a class="card way" href="#import"><span class="way-n">UPLOAD IT</span><h3>Word, PDF or Excel upload</h3><p>Drop in the questionnaire you already have. Questions, options and scales are detected for you.</p></a>
-        <a class="card way" href="#create"><span class="way-n">${Object.keys(TEMPLATES).length} TEMPLATES</span><h3>Start from a template</h3><p>Market research, academic studies, and a full training and development toolkit.</p></a>
-      </div>
+      <div class="section-head"><span class="eyebrow gold">How it works</span><h2 class="h2xl">Four steps to reliable answers</h2></div>
+      <ol class="steps4">
+        <li class="card"><b class="h3">1. Build</b><span class="muted">Start from a template, upload a Word, PDF or Excel questionnaire, or write it yourself.</span></li>
+        <li class="card"><b class="h3">2. Check</b><span class="muted">Preview it as respondents will see it, on a phone or a computer, and fix leading or unclear questions.</span></li>
+        <li class="card"><b class="h3">3. Share</b><span class="muted">Send one link by WhatsApp, email or social media. People answer without creating an account.</span></li>
+        <li class="card"><b class="h3">4. Analyse</b><span class="muted">Watch responses arrive, compare groups and download everything to Excel.</span></li>
+      </ol>
+    </section>
+    <section class="stack">
+      <div class="section-head"><span class="eyebrow gold">Use cases</span><h2 class="h2xl">Start with a survey built for the job</h2></div>
+      <div class="diff">${USES.map(([h, p2, b]) => `<div class="card stack" style="gap:10px"><h3>${esc(h)}</h3><p>${esc(p2)}</p><div class="row wrap">${b}</div></div>`).join("")}</div>
+    </section>
+    <section class="stack">
+      <div class="section-head"><span class="eyebrow gold">Question types</span><h2 class="h2xl">The right question for every answer</h2></div>
+      <ul class="qtype-grid">${TYPES.map(([h, p2]) => `<li><b>${esc(h)}</b><span>${esc(p2)}</span></li>`).join("")}</ul>
+      <a class="btn" href="#create" style="align-self:flex-start">Create a survey</a>
     </section>
     <section class="split">
       <div class="stack">
-        <div class="section-head"><span class="eyebrow gold">Analytics</span><h2 class="h2xl">From answers to decisions</h2></div>
-        <p class="muted">Most survey tools stop at charts. Rigelco Surveys tells you what the numbers mean and what to do next.</p>
+        <div class="section-head"><span class="eyebrow gold">Analyse</span><h2 class="h2xl">Results you can act on</h2></div>
+        <p class="muted">Every survey gets a results dashboard that updates as answers arrive. Filter it, split it and take it into your next meeting.</p>
         <a class="btn primary" href="#results" style="align-self:flex-start">Open Analyse</a>
       </div>
       <ul class="ticks">
-        <li><div><b>Insight cards</b><span>Your strongest and weakest areas, Net Promoter Score and the biggest gaps between groups, written in plain English.</span></div></li>
-        <li><div><b>Key driver analysis</b><span>Shows which answers move your headline score most, so you know where to act first.</span></div></li>
-        <li><div><b>Compare groups</b><span>Split any question by country, age, gender, occupation or another answer.</span></div></li>
-        <li><div><b>AI insight report</b><span>An executive summary, themes from open-text answers and prioritised recommendations.</span></div></li>
-        <li><div><b>Ask your data</b><span>Type a question such as "Which group is least satisfied, and why?" and get an answer with numbers.</span></div></li>
+        <li><div><b>Live dashboard</b><span>Charts for every question that refresh while the survey is open.</span></div></li>
+        <li><div><b>Filters and crosstabs</b><span>Look at one group at a time, or cross any two questions with a chi-square test.</span></div></li>
+        <li><div><b>Group comparisons</b><span>Averages by country, age, gender or any answer, with t-tests and ANOVA.</span></div></li>
+        <li><div><b>Key driver analysis</b><span>See which answers move your headline score most, so you know where to act first.</span></div></li>
+        <li><div><b>Excel in, Excel out</b><span>A formatted workbook of every response and summary, with live formulas.</span></div></li>
       </ul>
     </section>
     <section class="stack">
-      <div class="section-head"><span class="eyebrow gold">What makes us different</span><h2 class="h2xl">${PAYMENTS ? "Everything in one place, at a lower price" : "Everything in one place"}</h2></div>
+      <div class="section-head"><span class="eyebrow gold">Data you can trust</span><h2 class="h2xl">Quality and privacy built in</h2></div>
       <div class="diff">
-        <div class="card"><h3>Survey, panel and analysis together</h3><p>Build the survey, ${PAYMENTS ? "pay real participants" : "reach participants"} and analyse the answers in one account.</p></div>
-        <div class="card"><h3>AI question checker</h3><p>Flags leading, double-barrelled and vague questions before you launch, with better wording.</p></div>
-        ${PAYMENTS ? `<div class="card"><h3>Fair-pay meter</h3><p>Every study shows participants their hourly rate, with an $8 per hour minimum guide.</p></div>` : ""}
-        <div class="card"><h3>Built-in quality control</h3><p>Attention checks and speed flags hold careless answers for review, so you only ${PAYMENTS ? "pay for" : "keep"} good data.</p></div>
-        <div class="card"><h3>Word, PDF and Excel upload</h3><p>No retyping. Your existing questionnaire becomes a live survey.</p></div>
-        <div class="card"><h3>Rating and Likert scales</h3><p>1–5 to 0–10 ratings, Net Promoter and ten labelled Likert sets, scored for you.</p></div>
-        <div class="card"><h3>Excel in, Excel out</h3><p>Download any survey or full analysis as a formatted Excel workbook with live formulas, and upload questions from Excel.</p></div>
-        ${PAYMENTS ? `<div class="card"><h3>Lower panel fee</h3><p>${Math.round(FEE * 100)}% platform fee on participant rewards. Prolific charges 33.3% to 42.8%.</p></div>` : `<div class="card"><h3>Share by link</h3><p>Send a survey link by email, WhatsApp or social media and see answers arrive as they come in.</p></div>`}
+        <div class="card"><h3>Consent recorded</h3><p>Respondents tick a consent box before they send their answers, and the time is kept with each response.</p></div>
+        <div class="card"><h3>One response per person</h3><p>Each browser can answer a link once, and answers sent too fast are held back.</p></div>
+        <div class="card"><h3>Careless answers flagged</h3><p>Optional attention checks and speed flags let you review doubtful responses before you count them.</p></div>
+        <div class="card"><h3>Small groups protected</h3><p>Groups of fewer than ${MIN_GROUP} people are hidden in comparisons, so nobody can be singled out.</p></div>
+        <div class="card"><h3>Your answers stay yours</h3><p>Only you, and a team you choose to share with, can read your survey's answers. Not even our administrators can.</p></div>
+        <div class="card"><h3>Need fieldwork too?</h3><p>Our teams also run face-to-face surveys across Africa. <a href="#services">See our services</a>.</p></div>
       </div>
-    </section>
-    <section class="band">
-      <div class="stack" style="gap:10px">
-        <span class="eyebrow">For HR and L&amp;D teams</span>
-        <h2>Training and development toolkit</h2>
-        <p>Ready-made surveys for training teams: find skill gaps before a programme, measure what changed after it, and give leaders honest feedback.</p>
-      </div>
-      <div class="band-list">${train.map(([k, t]) => `<button class="band-item" data-act="tpl" data-key="${k}"><b>${esc(t.name)}</b><span>${esc(t.blurb)}</span></button>`).join("")}</div>
-    </section>
-    <section class="split card" style="align-items:center">
-      <div class="stack" style="gap:8px"><span class="eyebrow gold">Paper survey</span><h2 class="h2xl">Need people interviewed face to face?</h2><p class="muted">Our field teams run questionnaires, one-to-one interviews and focus groups in person, on paper or tablet. Upload your questionnaire and get a full quote in US dollars instantly.</p></div>
-      <div class="row wrap" style="justify-content:flex-end"><a class="btn primary" href="#paper-survey">Get an instant quote</a></div>
     </section>
     <section class="cta-strip">
-      ${PAYMENTS ? `<div><h2>Free Basic plan; paid plans from $23 a month</h2><p class="muted">Individual and team plans with unlimited surveys, AI drafting and built-in statistics.</p></div>
-      <a class="btn primary" href="#pricing">Compare plans</a>` : `<div><h2>Free while we launch</h2><p class="muted">Every survey feature is free while online payment is being set up. Paid plans will start from $23 a month for individuals and $18 per user a month for teams; nothing is ever charged without your agreement.</p></div>
-      <a class="btn primary" href="#pricing">See the plans</a>`}
+      <div><h2>Free while we launch</h2><p class="muted">Sign up and build as many surveys as you like. ${S.surveysOpen ? "" : "During the launch we approve accounts before surveys go live to respondents."}</p></div>
+      <a class="btn primary" href="#create">Start free</a>
       <a class="btn" href="#surveys/help">Help and answers</a>
     </section>`;
   }
@@ -1909,7 +1935,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
       <div class="plan-switch" role="group" aria-label="Plan type"><button type="button" data-act="planTab" data-v="individual" aria-pressed="${!team}">Individual plans</button><button type="button" data-act="planTab" data-v="team" aria-pressed="${team}">Team plans</button></div>
       <section class="tiers" style="--cols:${list.length}" aria-label="${team ? "Team plans" : "Individual plans"}">${list.map(tierCard).join("")}</section>
       <div class="split">
-        <section class="card"><h2>Paper survey fieldwork</h2><p class="muted">Face-to-face questionnaires, in-depth interviews and focus groups are priced per project. Upload your questionnaire for an instant quote in US dollars.</p><a class="btn" href="#paper-survey" style="align-self:flex-start">Get a quote</a></section>
+        <section class="card"><h2>Face-to-face surveys</h2><p class="muted">Our field teams run questionnaires in person across Africa, priced per project.</p><a class="btn" href="#contact" style="align-self:flex-start">Discuss your project</a></section>
         <section class="card"><h2>Questions about plans</h2><dl class="kv" style="grid-template-columns:1fr;gap:4px 0"><dt>What happens during the launch?</dt><dd>Everything is free. When online payment opens you choose a plan; nothing is charged automatically.</dd><dt>What counts as a response?</dt><dd>One person's completed answers to one survey, collected online or through a share link.</dd><dt>Need something else?</dt><dd><a href="#surveys/help">Read the help</a> or <a href="#contact">talk to us</a>.</dd></dl></section>
       </div>`;
   }
@@ -2068,10 +2094,10 @@ Reply with only a JSON array: [{"q": question number, "issue": "one short senten
   // ---------- ANALYTICS ENGINE ----------
   const SEGS = [["country", "Country"], ["gender", "Gender"], ["age", "Age group"], ["occupation", "Occupation"]];
   const short = (t, n = 70) => (String(t).length > n ? String(t).slice(0, n - 1) + "…" : String(t));
-  const isNumQ = (q) => q.type === "rating" || q.type === "likert" || q.type === "number";
+  const isNumQ = (q) => q.type === "rating" || q.type === "likert" || q.type === "number" || q.type === "slider";
   function scoreOf(q, v) {
     if (v == null || v === "") return null;
-    if (q.type === "rating" || q.type === "number") { const n = +v; return isNaN(n) ? null : n; }
+    if (q.type === "rating" || q.type === "number" || q.type === "slider") { const n = +v; return isNaN(n) ? null : n; }
     if (q.type === "likert") { const i = q.options.indexOf(v); return i < 0 ? null : i + 1; }
     return null;
   }
@@ -2079,10 +2105,11 @@ Reply with only a JSON array: [{"q": question number, "issue": "one short senten
     const s = scoreOf(q, v); if (s == null) return null;
     if (q.type === "rating") { const sc = scaleOf(q); return (s - sc.min) / (sc.max - sc.min || 1); }
     if (q.type === "likert") return (s - 1) / (q.options.length - 1 || 1);
+    if (q.type === "slider") { const sl = sliderOf(q); return (s - sl.min) / (sl.max - sl.min || 1); }
     return null;
   }
   const scaleMax = (q) => (q.type === "rating" ? scaleOf(q).max : q.type === "likert" ? q.options.length : null);
-  const fmtAvg = (q, a) => (a == null ? "–" : q.type === "number" ? (+a).toLocaleString("en-US", { maximumFractionDigits: 1 }) : `${a.toFixed(1)} of ${scaleMax(q)}`);
+  const fmtAvg = (q, a) => (a == null ? "–" : q.type === "number" || q.type === "slider" ? (+a).toLocaleString("en-US", { maximumFractionDigits: 1 }) : `${a.toFixed(1)} of ${scaleMax(q)}`);
   const avgOf = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
   function segValue(r, key) {
     if (key.startsWith("q:")) { const v = r.answers && r.answers[key.slice(2)]; return v == null || v === "" ? null : String(v); }
@@ -2177,10 +2204,13 @@ Reply with only a JSON array: [{"q": question number, "issue": "one short senten
         vals.forEach((v) => (Array.isArray(v) ? v : [v]).forEach((x) => c.set(x, (c.get(x) || 0) + 1)));
         L.push([...c].map(([o, k]) => `${o}: ${k} (${pct(k, rows.length)}%)`).join("; "));
         if (q.type === "likert") L.push(`Average score ${fmtAvg(q, avgOf(vals.map((v) => scoreOf(q, v)).filter((x) => x != null)))}`);
-      } else if (q.type === "rating" || q.type === "number") {
+      } else if (q.type === "rating" || q.type === "number" || q.type === "slider") {
         const nums = vals.map(Number).filter((x) => !isNaN(x));
         if (nums.length) L.push(`Average ${avgOf(nums).toFixed(2)}, median ${median(nums)}, lowest ${Math.min(...nums)}, highest ${Math.max(...nums)}${q.type === "rating" ? ` on a ${scaleOf(q).min}–${scaleOf(q).max} scale` : ""}`);
         if (q.type === "rating" && scaleOf(q).min === 0 && scaleOf(q).max === 10) { const n = npsOf(q, rows); if (n) L.push(`NPS ${n.nps}`); }
+      } else if (q.type === "ranking") {
+        const lists = vals.filter(Array.isArray);
+        L.push(q.options.map((o) => { const rk = lists.map((l) => l.indexOf(o) + 1).filter((x) => x > 0); return `${o}: average rank ${rk.length ? avgOf(rk).toFixed(2) : "–"}, ranked first ${lists.filter((l) => l[0] === o).length} times`; }).join("; "));
       } else {
         vals.slice(0, 60).forEach((v) => L.push(`- ${String(v).slice(0, 220).replace(/\s+/g, " ")}`));
         if (vals.length > 60) L.push(`(${vals.length - 60} more answers not shown)`);
@@ -2316,6 +2346,12 @@ ${richSummary(st, rows)}`;
   }
   function saveDraftLocal() { ls.set("cohortly-draft", S.draft); }
   function viewCreate() {
+    if (S.draft && S.previewing) {
+      const d = S.draft;
+      return `<div class="page-head"><div><span class="eyebrow gold">Preview</span><h1>${esc(d.title || "Untitled survey")}</h1><p class="muted">This is how respondents see your survey. Answers you give here aren't saved.</p></div><button class="btn primary" data-act="previewOff">Back to editing</button></div>
+      <form class="stack take-form" id="previewForm" onsubmit="return false" style="max-width:820px">${d.description ? `<p class="muted" style="white-space:pre-line">${esc(d.description)}</p>` : ""}${qList(d.questions)}
+        <p class="note-import" role="note">In the live survey, respondents tick a consent box and press Send here.</p><button class="btn" type="button" data-act="previewOff">Back to editing</button></form>`;
+    }
     if (!S.draft) {
       const g = S.gen, busy = g.status === "busy";
       const tplCard = ([k, t]) => `<button class="card tpl" data-act="tpl" data-key="${k}"><h2>${esc(t.name)}</h2><p class="muted">${esc(t.blurb)}</p><span class="meta">${t.questions.length} questions · ${t.minutes} min${PAYMENTS ? ` · ${money(t.reward)}` : ""}</span></button>`;
@@ -2351,7 +2387,7 @@ ${richSummary(st, rows)}`;
         </section>
         ${d.questions.map(qCard).join("")}
         <p class="hint">Questions next to each other with the same scale are shown to respondents as one grid, like a matrix table. Add a section heading to start a new block.</p>
-        <div class="card add-q"><h3>Add a question</h3><div class="row wrap">${Object.entries(QTYPES).map(([k, v]) => S.plan && S.plan.types && !S.plan.types.includes(k) ? `<button class="btn small" disabled title="Not included in your ${esc(S.plan.name)} plan">+ ${v}</button>` : `<button class="btn small" data-act="addq" data-type="${k}">+ ${v}</button>`).join("")}${S.plan && S.plan.maxQuestions ? `<p class="hint" style="width:100%">Your ${esc(S.plan.name)} plan: up to ${S.plan.maxQuestions} questions per survey.</p>` : ""}</div></div>
+        <div class="card add-q"><h3>Add a question</h3><div class="row wrap">${Object.entries(QTYPES).map(([k, v]) => S.plan && S.plan.types && !S.plan.types.includes(k) ? `<button class="btn small" disabled title="Not included in your ${esc(S.plan.name)} plan">+ ${v}</button>` : `<button class="btn small" data-act="addq" data-type="${k}">+ ${v}</button>`).join("")}${QPRESETS.map(([k, v]) => `<button class="btn small" data-act="addq" data-type="${k}">+ ${v}</button>`).join("")}${S.plan && S.plan.maxQuestions ? `<p class="hint" style="width:100%">Your ${esc(S.plan.name)} plan: up to ${S.plan.maxQuestions} questions per survey.</p>` : ""}</div></div>
       </div>
       <aside class="stack side">
         <section class="card">
@@ -2374,13 +2410,14 @@ ${richSummary(st, rows)}`;
         ${aiCheckCard()}
         ${PAYMENTS ? `<section class="card" id="costBox" aria-live="polite"></section>` : ""}
         <div id="errs"></div>
-        <div class="row wrap"><button class="btn" data-act="savedraft">Save draft</button><button class="btn primary" data-act="launch">Launch study</button><button class="btn ghost" data-act="xlSurvey">Download as Excel</button></div>
+        ${S.user && !S.canLaunch ? `<p class="note-import" role="note"><b>Soft launch.</b> We approve accounts before surveys go live to respondents. Build, save and preview your survey now, and ask us at <a href="mailto:info@therigelco.com">info@therigelco.com</a> to approve your account.</p>` : ""}
+        <div class="row wrap"><button class="btn" data-act="savedraft">Save draft</button><button class="btn" data-act="previewOn">Preview</button><button class="btn primary" data-act="launch">Launch survey</button><button class="btn ghost" data-act="xlSurvey">Download as Excel</button></div>
       </aside>
     </div>`;
   }
   function qCard(q, i) {
     const n = S.draft.questions.length;
-    const choice = q.type === "single" || q.type === "multi" || q.type === "likert";
+    const choice = q.type === "single" || q.type === "multi" || q.type === "likert" || q.type === "ranking";
     const lkKey = Object.keys(LIKERT).find((k) => LIKERT[k][1].join("|") === q.options.join("|"));
     return `
     <article class="card">
@@ -2400,9 +2437,22 @@ ${richSummary(st, rows)}`;
       ${q.type === "likert" ? `<p class="hint">Scored 1 to ${q.options.length} from the first label to the last. Results show the average score and the top-2 box.</p>` : ""}
       ${q.type === "rating" ? ratingEditor(q, i) : ""}
       ${q.type === "number" ? `<p class="hint">Results show the average, median and range.</p>` : ""}
+      ${q.type === "ranking" ? `<p class="hint">Respondents put the options in order, 1 for their first choice. Results show each option's average rank and how often it came first.</p>` : ""}
+      ${q.type === "date" ? `<p class="hint">Respondents pick a date. Results show the earliest and latest dates and answers by month.</p>` : ""}
+      ${q.type === "slider" ? sliderEditor(q, i) : ""}
       ${q.type === "single" ? `<label class="inline" for="q-${q.id}-dd"><input type="checkbox" id="q-${q.id}-dd" data-q="${i}" data-k="dropdown" ${q.display === "dropdown" ? "checked" : ""}>Show as a dropdown list (good for long lists)</label>` : ""}
       <div class="row wrap" style="gap:12px;align-items:center"><label class="inline" for="q-${q.id}-req"><input type="checkbox" id="q-${q.id}-req" data-q="${i}" data-k="required" ${q.required ? "checked" : ""}>Required</label>${q.section ? "" : `<button class="btn small ghost" data-act="qsecAdd" data-i="${i}">+ Section heading above</button>`}</div>
     </article>`;
+  }
+  function sliderEditor(q, i) {
+    const s = sliderOf(q), id = "q-" + q.id;
+    return `<div class="scale-edit"><div class="grid2" style="gap:8px">
+      <label for="${id}-lmin">From<input id="${id}-lmin" type="number" step="any" data-q="${i}" data-k="lmin" value="${s.min}"></label>
+      <label for="${id}-lmax">To<input id="${id}-lmax" type="number" step="any" data-q="${i}" data-k="lmax" value="${s.max}"></label>
+      <label for="${id}-lstep">Step<input id="${id}-lstep" type="number" step="any" min="0" data-q="${i}" data-k="lstep" value="${s.step}"></label></div>
+      <label for="${id}-llo">Label at the left end (optional)<input id="${id}-llo" data-q="${i}" data-k="llo" value="${esc(s.minLabel)}" maxlength="60" placeholder="e.g. Not at all"></label>
+      <label for="${id}-lhi">Label at the right end (optional)<input id="${id}-lhi" data-q="${i}" data-k="lhi" value="${esc(s.maxLabel)}" maxlength="60" placeholder="e.g. Completely"></label>
+      <p class="hint">Results show the average, median and range.</p></div>`;
   }
   function ratingEditor(q, i) {
     const s = scaleOf(q), key = s.min + "-" + s.max;
@@ -2431,7 +2481,9 @@ ${richSummary(st, rows)}`;
     if (!d.questions.length) p.push("Add at least one question.");
     d.questions.forEach((q, i) => {
       if (!q.text.trim()) p.push(`Question ${i + 1} has no text.`);
-      if ((q.type === "single" || q.type === "multi" || q.type === "likert") && q.options.length < 2) p.push(`Question ${i + 1} needs at least two answer options.`);
+      if ((q.type === "single" || q.type === "multi" || q.type === "likert" || q.type === "ranking") && q.options.length < 2) p.push(`Question ${i + 1} needs at least two answer options.`);
+      if (q.type === "ranking" && q.options.length > 15) p.push(`Question ${i + 1} has more than 15 options to rank. Keep ranking lists short.`);
+      if (q.type === "slider") { const s = q.slider || {}; if (!(+s.max > +s.min) || !(+s.step > 0) || (+s.max - +s.min) / +s.step > 1000) p.push(`Question ${i + 1}: the slider needs a "To" value above "From" and a step that fits.`); }
       if (q.type === "rating") { const s = scaleOf(q); if (!(s.min === 0 || s.min === 1) || !(Number.isInteger(s.max) && s.max >= 2 && s.max <= 10)) p.push(`Question ${i + 1}: a rating scale must start at 0 or 1 and end between 2 and 10.`); }
     });
     if (!(d.target >= 1)) p.push("Set at least 1 participant.");
@@ -2520,25 +2572,36 @@ ${richSummary(st, rows)}`;
   // Unsent answers on a share-link survey are kept on this device, so a reload doesn't lose them.
   function keepAnswers(form) { const P = S.pub; if (!P || !P.survey) return; const out = []; for (const el of form.querySelectorAll("input[name^='a_'], textarea[name^='a_'], select[name^='a_']")) { if ((el.type === "radio" || el.type === "checkbox") && !el.checked) continue; if (el.value) out.push([el.name, el.value]); } ls.set("ss-answers-" + P.survey.id, out); }
   function restoreAnswers() { const P = S.pub, form = $("#respondForm"); if (!P || !P.survey || !form || form.dataset.restored) return; form.dataset.restored = "1"; const saved = ls.get("ss-answers-" + P.survey.id); if (!Array.isArray(saved)) return;
-    for (const [name, value] of saved) for (const el of form.querySelectorAll(`[name="${CSS.escape(name)}"]`)) { if (el.type === "radio" || el.type === "checkbox") { if (el.value === value) el.checked = true; } else el.value = value; } }
+    for (const [name, value] of saved) for (const el of form.querySelectorAll(`[name="${CSS.escape(name)}"]`)) { if (el.type === "radio" || el.type === "checkbox") { if (el.value === value) el.checked = true; } else el.value = value; } syncSliders(form); }
+  // Sliders: the hidden input holds the answer (empty until moved), the range and its readout show it.
+  function syncSliders(root) { root.querySelectorAll("[data-slider]").forEach((r) => { const h = root.querySelector("#" + CSS.escape(r.dataset.slider)), o = root.querySelector("#" + CSS.escape(r.dataset.slider) + "-o"); if (h && h.value !== "") { r.value = h.value; if (o) o.textContent = h.value; } }); }
   // Reads a survey form's answers (used by panel studies and share links). Returns { ans, missing }.
+  // A ranking answer: the options in rank order, or null when nothing is ranked. Every option needs its own number.
+  function rankAnswer(fd, name, q, bad, i) {
+    const ranks = q.options.map((o, j) => +fd.get(name + "__" + j) || 0);
+    if (!ranks.some(Boolean)) return null;
+    if (ranks.some((r) => !r) || new Set(ranks).size !== ranks.length) { bad.push(`Question ${i + 1}: give each option a different number.`); return null; }
+    return q.options.map((o, j) => [ranks[j], o]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  }
   function readAnswers(form, qs) {
-    const fd = new FormData(form), ans = {}, missing = [];
+    const fd = new FormData(form), ans = {}, missing = [], bad = [];
     qs.forEach((q, i) => {
       const name = "a_" + q.id; let v;
       if (q.type === "multi") v = fd.getAll(name);
       else if (q.type === "rating") v = fd.get(name) ? +fd.get(name) : null;
-      else if (q.type === "number") { const raw = String(fd.get(name) || "").trim(); v = raw === "" || isNaN(+raw) ? null : +raw; }
+      else if (q.type === "number" || q.type === "slider") { const raw = String(fd.get(name) || "").trim(); v = raw === "" || isNaN(+raw) ? null : +raw; }
+      else if (q.type === "ranking") v = rankAnswer(fd, name, q, bad, i);
       else v = fd.get(name) ? String(fd.get(name)).trim() : null;
       const empty = v == null || v === "" || (Array.isArray(v) && !v.length);
       if (q.required && empty) missing.push(i + 1);
       if (!empty) ans[q.id] = v;
     });
-    return { ans, missing };
+    return { ans, missing, bad };
   }
   async function submitRespond(form) {
     const P = S.pub, st = P && P.survey; if (!st) return;
-    const { ans, missing } = readAnswers(form, takeQuestions(st)), err = $("#respondErr");
+    const { ans, missing, bad } = readAnswers(form, takeQuestions(st)), err = $("#respondErr");
+    if (bad.length) { err.innerHTML = `<div class="errs" role="alert">${bad.map(esc).join(" ")}</div>`; return; }
     if (missing.length) { err.innerHTML = `<div class="errs" role="alert">Please answer question${missing.length > 1 ? "s" : ""} ${missing.join(", ")}.</div>`; return; }
     if (!form.querySelector("#respondConsent").checked) { err.innerHTML = `<div class="errs" role="alert">Please tick the consent box to send your answers.</div>`; return; }
     const attention = ans.attn; delete ans.attn;
@@ -2662,6 +2725,15 @@ ${richSummary(st, rows)}`;
       body = `<div class="scale likert" style="--n:${q.options.length}">${q.options.map((o, j) => `<label class="opt" for="${name}-${j}"><input type="radio" id="${name}-${j}" name="${name}" value="${esc(o)}">${esc(o)}</label>`).join("")}</div>`;
     } else if (q.type === "number") {
       body = `<input type="number" step="any" id="${name}" name="${name}" inputmode="decimal" aria-label="Your answer">`;
+    } else if (q.type === "date") {
+      body = `<input type="date" id="${name}" name="${name}" aria-label="Your answer" style="max-width:220px">`;
+    } else if (q.type === "slider") {
+      const s = sliderOf(q), mid = Math.round(((s.min + s.max) / 2) / s.step) * s.step;
+      body = `<div class="slider-q"><input type="range" id="${name}-r" min="${s.min}" max="${s.max}" step="${s.step}" value="${mid}" data-slider="${name}" aria-label="Your answer, from ${s.min}${s.minLabel ? " (" + esc(s.minLabel) + ")" : ""} to ${s.max}${s.maxLabel ? " (" + esc(s.maxLabel) + ")" : ""}"><output id="${name}-o" for="${name}-r" class="num">Not answered</output><input type="hidden" name="${name}" id="${name}" value=""></div>
+        <div class="scale-ends"><span>${s.min}${s.minLabel ? " · " + esc(s.minLabel) : ""}</span><span>${s.max}${s.maxLabel ? " · " + esc(s.maxLabel) : ""}</span></div><p class="hint">Move the slider to answer.</p>`;
+    } else if (q.type === "ranking") {
+      const n = q.options.length;
+      body = `<p class="hint">Give each option a different number, 1 for your first choice.</p><div class="rank-q">${q.options.map((o, j) => `<label class="rank-row" for="${name}-${j}"><select id="${name}-${j}" name="${name}__${j}" data-rank="${name}"><option value="">Rank</option>${Array.from({ length: n }, (_, k) => `<option value="${k + 1}">${k + 1}</option>`).join("")}</select><span>${esc(o)}</span></label>`).join("")}</div>`;
     } else {
       body = `<textarea id="${name}" name="${name}" rows="3" maxlength="1000" aria-label="Your answer"></textarea>`;
     }
@@ -2669,17 +2741,8 @@ ${richSummary(st, rows)}`;
   }
   async function submitTake(form) {
     const st = studyById(S.taking); if (!st) return;
-    const fd = new FormData(form), ans = {}, missing = [];
-    takeQuestions(st).forEach((q, i) => {
-      const name = "a_" + q.id; let v;
-      if (q.type === "multi") v = fd.getAll(name);
-      else if (q.type === "rating") v = fd.get(name) ? +fd.get(name) : null;
-      else if (q.type === "number") { const raw = String(fd.get(name) || "").trim(); v = raw === "" || isNaN(+raw) ? null : +raw; }
-      else v = fd.get(name) ? String(fd.get(name)).trim() : null;
-      const empty = v == null || v === "" || (Array.isArray(v) && !v.length);
-      if (q.required && empty) missing.push(i + 1);
-      if (!empty) ans[q.id] = v;
-    });
+    const { ans, missing, bad } = readAnswers(form, takeQuestions(st));
+    if (bad.length) { $("#takeErr").innerHTML = `<div class="errs" role="alert">${bad.map(esc).join(" ")}</div>`; return; }
     if (missing.length) { $("#takeErr").innerHTML = `<div class="errs" role="alert">Please answer question${missing.length > 1 ? "s" : ""} ${missing.join(", ")}.</div>`; return; }
     const rid = st.id + "-" + S.uid;
     if (S.responses.some((r) => r.id === rid)) { toast("You have already taken this study."); S.taking = null; render(); return; }
@@ -2725,7 +2788,23 @@ ${richSummary(st, rows)}`;
       const top2 = tot ? pct(counts.slice(-2).reduce((a, b) => a + b, 0), tot) : 0;
       return `<div class="row wrap" style="align-items:baseline;gap:8px"><span class="bigstat">${tot ? mean.toFixed(2) : "–"}</span><span class="muted">average score out of ${n} (1 = ${esc(q.options[0])})</span></div><p class="hint">Top-2 box: <b class="num">${top2}%</b> chose one of the two highest points.</p><div class="bars" role="list">${q.options.map((o, j) => barRow(o, counts[j], pct(counts[j], tot), (counts[j] / max) * 100)).join("")}</div>`;
     }
-    if (q.type === "number") {
+    if (q.type === "ranking") {
+      const lists = vals.filter(Array.isArray);
+      if (!lists.length) return `<p class="muted">No answers yet.</p>`;
+      const stat = q.options.map((o) => { const rk = lists.map((l) => l.indexOf(o) + 1).filter((x) => x > 0); return { o, avg: rk.length ? rk.reduce((a, b) => a + b, 0) / rk.length : null, first: lists.filter((l) => l[0] === o).length }; })
+        .sort((a, b) => (a.avg == null) - (b.avg == null) || a.avg - b.avg);
+      const maxFirst = Math.max(1, ...stat.map((s) => s.first));
+      return `<p class="hint">Ordered by average rank (1 is best) across ${int(lists.length)} answers. Bars show how often each option was ranked first.</p><div class="bars" role="list">${stat.map((s) => barRow(`${s.o} · average rank ${s.avg == null ? "–" : s.avg.toFixed(1)}`, s.first, pct(s.first, lists.length), (s.first / maxFirst) * 100)).join("")}</div>`;
+    }
+    if (q.type === "date") {
+      const ds = vals.map(String).filter((v) => /^\d{4}-\d{2}-\d{2}$/.test(v)).sort();
+      if (!ds.length) return `<p class="muted">No answers yet.</p>`;
+      const byMonth = new Map(); ds.forEach((d) => { const k = d.slice(0, 7); byMonth.set(k, (byMonth.get(k) || 0) + 1); });
+      const mName = (k) => new Date(k + "-01T00:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" }), dName = (d) => new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+      const max = Math.max(1, ...byMonth.values());
+      return `<dl class="kv"><dt>Earliest</dt><dd>${esc(dName(ds[0]))}</dd><dt>Latest</dt><dd>${esc(dName(ds[ds.length - 1]))}</dd><dt>Answers</dt><dd class="num">${int(ds.length)}</dd></dl><div class="bars" role="list">${[...byMonth].map(([k, c]) => barRow(mName(k), c, pct(c, ds.length), (c / max) * 100)).join("")}</div>`;
+    }
+    if (q.type === "number" || q.type === "slider") {
       const nums = vals.map(Number).filter((x) => !isNaN(x));
       if (!nums.length) return `<p class="muted">No answers yet.</p>`;
       const mean = nums.reduce((a, b) => a + b, 0) / nums.length;
@@ -2935,6 +3014,7 @@ ${richSummary(st, rows)}`;
     const f = S.filter; let out = rows;
     if (+f.days) { const cut = Date.now() - f.days * 864e5; out = out.filter((r) => r.createdAt >= cut); }
     if (f.key && f.val) out = out.filter((r) => segValue(r, f.key) === f.val);
+    if (f.src) out = out.filter((r) => (r.source === "link" ? "link" : "panel") === f.src);
     return out;
   }
   const currentRows = (st) => applyFilter(st, analysisRows(st));
@@ -2947,8 +3027,9 @@ ${richSummary(st, rows)}`;
       <select id="fKey" aria-label="Filter by"><option value="">Everyone</option>${opts.map(([k, l]) => `<option value="${esc(k)}"${k === f.key ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>
       ${f.key ? `<select id="fVal" aria-label="Group to show"><option value="">Choose a group…</option>${vals.map((v) => `<option value="${esc(v)}"${v === f.val ? " selected" : ""}>${esc(v)}</option>`).join("")}</select>` : ""}
       <select id="fDays" aria-label="Time period">${[[0, "All time"], [7, "Last 7 days"], [30, "Last 30 days"], [90, "Last 90 days"]].map(([v, l]) => `<option value="${v}"${+f.days === v ? " selected" : ""}>${l}</option>`).join("")}</select>
+      ${base.some((r) => r.source === "link") && base.some((r) => r.source !== "link") ? `<select id="fSrc" aria-label="Where responses came from">${[["", "All sources"], ["link", "Share link"], ["panel", "Panel"]].map(([v, l]) => `<option value="${v}"${(f.src || "") === v ? " selected" : ""}>${l}</option>`).join("")}</select>` : ""}
       <span class="hint">Showing <b>${rows.length}</b> of ${base.length} responses</span>
-      ${f.key || +f.days ? `<button class="btn small ghost" data-act="fClear">Clear filter</button>` : ""}</div>`;
+      ${f.key || +f.days || f.src ? `<button class="btn small ghost" data-act="fClear">Clear filter</button>` : ""}</div>`;
   }
   const insightCard = (c) => `<article class="card insight t-${c.tone}"><span class="tag ${c.tone}">${esc(c.label)}</span><h3>${esc(c.title)}</h3><p class="muted">${esc(c.text)}</p>${c.tone !== "good" ? `<div><button class="btn small" data-act="toAction" data-title="${esc("Act on: " + c.title)}" data-why="${esc(c.text)}">Turn into action</button></div>` : ""}</article>`;
 
@@ -2966,7 +3047,11 @@ ${richSummary(st, rows)}`;
   }
   function dashboard(st, rows, flagged, approved) {
     const cards = rows.length ? autoInsights(st, rows).slice(0, 4) : [];
-    return `${trendChart(rows)}
+    const live = st.status === "live";
+    return `<div class="dash-bar"><p class="live-pill${live ? " on" : ""}"><span class="dot" aria-hidden="true"></span>${live ? "Live" : "Closed"} · <span id="liveStamp">${esc(liveStamp())}</span></p>
+        <span class="sr-only" aria-live="polite">${esc(S.liveNote || "")}</span>${S.liveNote ? `<span class="hint">${esc(S.liveNote)}</span>` : ""}
+        <div class="row wrap" style="margin-left:auto"><button class="btn small" data-act="liveNow">Refresh now</button><button class="btn small" data-act="toCross">Crosstab two questions</button></div></div>
+      ${trendChart(rows)}
       ${cards.length ? `<div class="stack" style="gap:10px"><h2>At a glance</h2><div class="insight-grid">${cards.map(insightCard).join("")}</div></div>` : ""}
       <div class="results-grid">
         <div class="stack">
@@ -3394,7 +3479,7 @@ ${richSummary(st, rows)}`;
       rows.forEach((r) => {
         const d = r.demographics || {}, qual = responseQuality(st, r);
         const vals = [r.id, new Date(r.createdAt), r.status === "approved" ? "Approved" : r.status === "flagged" ? "Waiting for review" : r.status, qual.score, Math.round((r.durationSec || 0) / 6) / 10, d.age == null ? null : +d.age, ageBand(d.age), d.gender || "", d.country || "", d.occupation || ""];
-        st.questions.forEach((q) => { const v = r.answers[q.id]; vals.push(v == null ? null : Array.isArray(v) ? v.join("; ") : q.type === "rating" || q.type === "number" ? +v : String(v)); if (q.type === "likert") vals.push(scoreOf(q, v)); });
+        st.questions.forEach((q) => { const v = r.answers[q.id]; vals.push(v == null ? null : Array.isArray(v) ? v.join("; ") : q.type === "rating" || q.type === "number" || q.type === "slider" ? +v : String(v)); if (q.type === "likert") vals.push(scoreOf(q, v)); });
         rs.addRow(vals);
       });
       rs.getColumn(2).numFmt = "yyyy-mm-dd hh:mm";
@@ -3419,7 +3504,7 @@ ${richSummary(st, rows)}`;
             xlRows(qr, [["Average score", { formula: `IFERROR(AVERAGE(${rng(sc)}),"")`, result: avgOf(v) || 0 }], ["Top-2 box (two highest points)", { formula: `IFERROR((COUNTIF(${rng(ca)},"${xlStr(top[0])}")+COUNTIF(${rng(ca)},"${xlStr(top[1])}"))/COUNTA(${rng(ca)}),"")`, result: v.length ? v.filter((x) => x >= q.options.length - 1).length / v.length : 0 }]], (r) => (r.font = { bold: true }));
             qr.getCell(`B${qr.rowCount - 1}`).numFmt = "0.00"; qr.getCell(`B${qr.rowCount}`).numFmt = "0%";
           }
-        } else if (q.type === "rating" || q.type === "number") {
+        } else if (q.type === "rating" || q.type === "number" || q.type === "slider") {
           const v = rows.map((r) => scoreOf(q, r.answers[q.id])).filter((x) => x != null), R = rng(ca);
           if (q.type === "rating") {
             const s = scaleOf(q); xlHead(qr.addRow(["Score", "Count", "% of answers"])); const first = qr.rowCount + 1;
@@ -3434,6 +3519,10 @@ ${richSummary(st, rows)}`;
           q.options.forEach((o2) => { const n = rows.filter((r) => Array.isArray(r.answers[q.id]) && r.answers[q.id].includes(o2)).length; qr.addRow([o2, n, N ? n / N : 0]).getCell(3).numFmt = "0%"; });
           xlBar(qr, `C${first}:C${qr.rowCount}`);
           qr.addRow(["People could choose more than one answer."]).font = { italic: true, color: { argb: XL.muted } };
+        } else if (q.type === "ranking") {
+          xlHead(qr.addRow(["Option", "Average rank (1 = first)", "Ranked first"])); const lists = rows.map((r) => r.answers[q.id]).filter(Array.isArray);
+          q.options.forEach((o2) => { const rk = lists.map((l) => l.indexOf(o2) + 1).filter((x) => x > 0); qr.addRow([o2, rk.length ? +avgOf(rk).toFixed(2) : "", lists.filter((l) => l[0] === o2).length]); });
+          qr.addRow(["In the Responses sheet, each answer lists the options from first to last, separated by semicolons."]).font = { italic: true, color: { argb: XL.muted } };
         } else {
           xlRows(qr, [["Written answers", { formula: `COUNTA(${rng(ca)})`, result: rows.filter((r) => r.answers[q.id]).length }], [`Read them all in column ${colL(ca)} of the Responses sheet.`]]);
         }
@@ -3755,9 +3844,9 @@ ${richSummary(st, rows)}`;
   // Main menu. Analytics and Consultancy pages keep their addresses and sit under Practices (Data & Intelligence,
   // Research & Evaluation, Strategy & Advisory); Training is the Executive Education practice; Resources is Insights.
   // Training-only site: every top item is a training page, About or Contact. Surveys, consultancy, data and Insights are hidden (their code stays).
-  const TOPNAV = [["about", "About Us"], ["services", "Services"], ["training", "Training Courses"], ["training/calendar", "Training Calendar"], ["training/venues", "Training Venues"], ["training/in-house-training", "In-House Training"], ["contact", "Contact"]];
+  const TOPNAV = [["about", "About Us"], ["services", "Services"], ["surveys", "Surveys"], ["training", "Training Courses"], ["training/calendar", "Training Calendar"], ["training/venues", "Training Venues"], ["training/in-house-training", "In-House Training"], ["contact", "Contact"]];
   // The Surveys menu (owner's wording). Upload (#import) is reached from Create Online Surveys and counts as part of it.
-  const SURVEY_NAV = [["surveys", "Overview"], ["create", "Create Online Surveys"], ["paper-survey", "Create Paper Surveys"], ["studies", "My Surveys"], ["results", "Analyse"], ["pricing", "Online Survey Plans"]];
+  const SURVEY_NAV = [["surveys", "Overview"], ["create", "Create a survey"], ["studies", "My Surveys"], ["results", "Analyse"], ["pricing", "Plans"]];
   // Taking surveys (respondents) sits in the account area, not in the buyers' Surveys menu.
   const SURVEY_EXTRA = { import: "create" };
   const ROUTES = new Set([...TOPNAV.map(([k]) => k.split("/")[0]), "home", "account", "panel", ...SURVEY_NAV.map(([k]) => k), ...Object.keys(SURVEY_EXTRA), "analytics", "consultancy", "signin", "business", "privacy", "terms", "respond"]);
@@ -6220,10 +6309,12 @@ ${richSummary(st, rows)}`;
     const q = (S.plansQ || "").toLowerCase(), users = P.users.filter((u) => !q || (u.email + " " + u.name).toLowerCase().includes(q)).slice(0, 50);
     const opt = (list, v) => list.map(([k, n]) => `<option value="${k}"${k === v ? " selected" : ""}>${n}</option>`).join("");
     const IND = [["basic", "Basic"], ["standard", "Standard Monthly"], ["advantage", "Advantage Annual"], ["premier", "Premier Annual"]], TEAM = [["team", "Team Standard"], ["team-premier", "Team Premier"], ["enterprise", "Enterprise"]];
-    return `<section class="card"><h2>Plan limits</h2><p class="muted">${P.limitsOn ? "<b>On.</b> Each account is held to its plan: questions per survey, question types, responses and AI features." : "<b>Off.</b> Everyone can use every feature, as the plans page promises during the launch. Switch on when online payment opens."}</p>
+    return `<section class="card"><h2>Survey launch</h2><p class="muted">${P.surveysOpen ? "<b>Open to everyone.</b> Any confirmed account can launch surveys and collect responses." : "<b>Soft launch.</b> Anyone can sign up, build and preview surveys, but only accounts you approve below (and the emails in ADMIN_EMAILS) can launch them to respondents. Open surveys to everyone once the checks in the security notes are done: data protection registration, privacy notice, security test, retention policy and encrypted backups."}</p>
+        <button class="btn${P.surveysOpen ? "" : " primary"}" data-act="surveysOpen" data-v="${P.surveysOpen ? "off" : "on"}" style="align-self:flex-start">${P.surveysOpen ? "Return to soft launch" : "Open surveys to everyone"}</button></section>
+      <section class="card"><h2>Plan limits</h2><p class="muted">${P.limitsOn ? "<b>On.</b> Each account is held to its plan: questions per survey, question types, responses and AI features." : "<b>Off.</b> Everyone can use every feature, as the plans page promises during the launch. Switch on when online payment opens."}</p>
         <button class="btn${P.limitsOn ? "" : " primary"}" data-act="plansLimits" data-v="${P.limitsOn ? "off" : "on"}" style="align-self:flex-start">${P.limitsOn ? "Switch limits off" : "Switch limits on"}</button></section>
       <section class="card"><h2>Accounts</h2><label for="plansQ">Find an account<input id="plansQ" type="search" value="${esc(S.plansQ || "")}" placeholder="Email or name"></label>
-        <div class="table-wrap" tabindex="0"><table><thead><tr><th>Account</th><th>Team</th><th>Plan</th></tr></thead><tbody>${users.map((u) => `<tr><td>${esc(u.name || "")}<br><span class="hint">${esc(u.email)}</span></td><td>${esc(u.team || "—")}</td><td><label class="sr-only" for="pu-${u.id}">Plan for ${esc(u.email)}</label><select id="pu-${u.id}" data-plan-user="${u.id}">${opt(IND, u.plan)}</select></td></tr>`).join("")}</tbody></table></div>
+        <div class="table-wrap" tabindex="0"><table><thead><tr><th>Account</th><th>Team</th><th>Plan</th><th>Can launch surveys</th></tr></thead><tbody>${users.map((u) => `<tr><td>${esc(u.name || "")}<br><span class="hint">${esc(u.email)}</span></td><td>${esc(u.team || "—")}</td><td><label class="sr-only" for="pu-${u.id}">Plan for ${esc(u.email)}</label><select id="pu-${u.id}" data-plan-user="${u.id}">${opt(IND, u.plan)}</select></td><td>${u.adminListed ? `<span class="hint">Yes (administrator)</span>` : P.surveysOpen && !u.surveyApproved ? `<span class="hint">Yes (open to everyone)</span>` : `<button class="btn small${u.surveyApproved ? "" : " primary"}" data-act="surveyApprove" data-id="${u.id}" data-v="${u.surveyApproved ? "off" : "on"}" aria-label="${u.surveyApproved ? "Withdraw approval for" : "Approve"} ${esc(u.email)}">${u.surveyApproved ? "Withdraw" : "Approve"}</button>`}</td></tr>`).join("")}</tbody></table></div>
         <p class="hint">Team members use their team's plan.</p></section>
       <section class="card"><h2>Teams</h2>${P.teams.length ? `<div class="table-wrap" tabindex="0"><table><thead><tr><th>Team</th><th>People</th><th>Plan</th><th>Responses a year (Enterprise)</th></tr></thead><tbody>${P.teams.map((x) => `<tr><td>${esc(x.name)}</td><td class="n">${int(x.members)}</td><td><label class="sr-only" for="pt-${x.id}">Plan for ${esc(x.name)}</label><select id="pt-${x.id}" data-plan-team="${x.id}">${opt(TEAM, x.plan)}</select></td><td><label class="sr-only" for="pl-${x.id}">Response limit for ${esc(x.name)}</label><input id="pl-${x.id}" type="number" min="0" step="1000" value="${x.responseLimit || 0}" data-plan-limit="${x.id}" style="max-width:140px"></td></tr>`).join("")}</tbody></table></div>` : `<p class="muted">No teams yet.</p>`}</section>`;
   }
@@ -6625,6 +6716,8 @@ ${richSummary(st, rows)}`;
           if ((q.type === "single" || q.type === "multi") && q.options.length < 2) q.options = ["Option 1", "Option 2"];
           if (q.type === "likert" && q.options.length < 3) q.options = [...LIKERT.agree5[1]];
           if (q.type === "rating" && !q.scale) q.scale = defScale();
+          if (q.type === "ranking" && q.options.length < 2) q.options = ["Option 1", "Option 2", "Option 3"];
+          if (q.type === "slider" && !q.slider) q.slider = { min: 0, max: 100, step: 1, minLabel: "", maxLabel: "" };
           render();
         }
         else if (k === "scalePreset") {
@@ -6639,6 +6732,8 @@ ${richSummary(st, rows)}`;
         else if (k === "slo") q.scale = { ...scaleOf(q), minLabel: t.value };
         else if (k === "shi") q.scale = { ...scaleOf(q), maxLabel: t.value };
         else if (k === "dropdown") { if (t.checked) q.display = "dropdown"; else delete q.display; }
+        else if (k === "lmin" || k === "lmax" || k === "lstep") q.slider = { ...sliderOf(q), [k === "lmin" ? "min" : k === "lmax" ? "max" : "step"]: t.value === "" ? "" : +t.value };
+        else if (k === "llo" || k === "lhi") q.slider = { ...sliderOf(q), [k === "llo" ? "minLabel" : "maxLabel"]: t.value };
         else if (k === "secTitle" || k === "secText" || k === "secSub") { q.section = { ...(q.section || {}), [k === "secTitle" ? "title" : k === "secText" ? "text" : "sub"]: t.value }; }
         else if (k === "likertPreset") { if (t.value && LIKERT[t.value]) { q.options = [...LIKERT[t.value][1]]; render(); } }
         saveDraftLocal(); return;
@@ -6656,13 +6751,14 @@ ${richSummary(st, rows)}`;
     if (t.id === "impFile") { if (t.files && t.files[0]) readFile(t.files[0]); t.value = ""; return; }
     if (t.id === "libSearch") { S.libQuery = t.value; $("#libList").innerHTML = libList(); }
     if (t.id === "libScholar") { const v = t.value.trim(); $("#scholarLink").href = v ? "https://scholar.google.com/scholar?q=" + encodeURIComponent(v) : "https://scholar.google.com/"; }
-    if (t.id === "resultsPick") { S.resultsId = t.value; S.ask = { q: "", a: "", busy: false }; S.filter = { key: "", val: "", days: 0 }; S.studio.items = null; S.actionDraft = null; render(); }
+    if (t.id === "resultsPick") { S.resultsId = t.value; S.ask = { q: "", a: "", busy: false }; S.filter = { key: "", val: "", days: 0, src: "" }; S.studio.items = null; S.actionDraft = null; render(); }
     if (t.id === "segQ") { S.segQ = t.value; render(); }
     if (t.id === "segKey") { S.segKey = t.value; render(); }
     if (t.id === "drvOut") { S.driverOut = t.value; render(); }
     if (t.id === "fKey") { S.filter.key = t.value; S.filter.val = ""; render(); }
     if (t.id === "fVal") { S.filter.val = t.value; render(); }
     if (t.id === "fDays") { S.filter.days = +t.value; render(); }
+    if (t.id === "fSrc") { S.filter.src = t.value; render(); }
     if (t.id === "stTest") { S.studio.test = t.value; render(); }
     if (t.id === "stQ") { S.studio.q = t.value; render(); }
     if (t.id === "stG") { S.studio.g = t.value; render(); }
@@ -6681,7 +6777,7 @@ ${richSummary(st, rows)}`;
     if (t2.dataset && t2.dataset.planUser) savePlan({ userId: t2.dataset.planUser, plan: t2.value });
     else if (t2.dataset && (t2.dataset.planTeam || t2.dataset.planLimit)) { const tid = t2.dataset.planTeam || t2.dataset.planLimit; savePlan({ teamId: tid, plan: $(`#pt-${tid}`).value, responseLimit: +$(`#pl-${tid}`).value || 0 }); }
   });
-  main.addEventListener("input", (e) => { if (e.target.id === "plansQ") { S.plansQ = e.target.value; const pos = e.target.selectionStart; render(); const el = $("#plansQ"); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} } return; } if (e.target.closest && e.target.closest("#respondForm")) keepAnswers(e.target.closest("#respondForm")); if (e.target.id === "helpQ") { S.helpQ = e.target.value; $("#helpList").innerHTML = helpList(); return; } if (textLike(e.target)) onField(e.target); });
+  main.addEventListener("input", (e) => { if (e.target.dataset && e.target.dataset.slider) { const f = e.target.form || main, h = f.querySelector("#" + CSS.escape(e.target.dataset.slider)), o = f.querySelector("#" + CSS.escape(e.target.dataset.slider) + "-o"); if (h) h.value = e.target.value; if (o) o.textContent = e.target.value; const rf = e.target.closest("#respondForm"); if (rf) keepAnswers(rf); return; } if (e.target.id === "plansQ") { S.plansQ = e.target.value; const pos = e.target.selectionStart; render(); const el = $("#plansQ"); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (_) {} } return; } if (e.target.closest && e.target.closest("#respondForm")) keepAnswers(e.target.closest("#respondForm")); if (e.target.id === "helpQ") { S.helpQ = e.target.value; $("#helpList").innerHTML = helpList(); return; } if (textLike(e.target)) onField(e.target); });
   main.addEventListener("change", (e) => { const rf = e.target.closest && e.target.closest("#respondForm"); if (rf) keepAnswers(rf); if (!textLike(e.target)) onField(e.target); });
   main.addEventListener("focusout", () => { if (pending) setTimeout(() => { if (pending && !isTyping()) render(); }, 0); });
   main.addEventListener("submit", async (e) => {
@@ -6758,7 +6854,9 @@ ${richSummary(st, rows)}`;
       case "askChip": runAsk(b.dataset.q); break;
       case "aiReport": runReport(); break;
       case "toEnquiry": { const box = $("#catEnquiry"); if (box) { box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); const f = box.querySelector("input"); if (f) setTimeout(() => f.focus({ preventScroll: true }), 400); } break; }
-      case "fClear": S.filter = { key: "", val: "", days: 0 }; render(); break;
+      case "liveNow": S.liveNote = ""; liveRefresh(true); break;
+      case "toCross": S.studio.test = "cross"; S.anTab = "stats"; render(); { const tb = document.getElementById("antab-stats"); if (tb) tb.focus({ preventScroll: true }); } break;
+      case "fClear": S.filter = { key: "", val: "", days: 0, src: "" }; render(); break;
       case "chatAsk": runChat(b.dataset.q); break;
       case "chatClear": if (S.resultsId) S.chat[S.resultsId] = { msgs: [] }; render(); break;
       case "toAction": S.actionDraft = { title: b.dataset.title || "", why: b.dataset.why || "", q: b.dataset.q || "", priority: b.dataset.pri || "medium" }; S.anTab = "actions"; render(); { const f = $("#actionFormWrap"); if (f) f.scrollIntoView({ block: "start" }); const t = $("#ac-title"); if (t) t.focus(); } break;
@@ -6773,7 +6871,14 @@ ${richSummary(st, rows)}`;
       case "impReset": S.imp = { status: "idle" }; render(); break;
       case "impOpen": openImported(); break;
       case "newstudy": S.draft = null; ls.del("cohortly-draft"); break;
-      case "addq": S.draft.questions.push(mkQ(b.dataset.type, "", b.dataset.type === "single" || b.dataset.type === "multi" ? ["Option 1", "Option 2"] : [])); saveDraftLocal(); render(); break;
+      case "previewOn": S.previewing = true; render(); window.scrollTo(0, 0); break;
+      case "previewOff": S.previewing = false; render(); window.scrollTo(0, 0); break;
+      case "addq": { const ty = b.dataset.type;
+        if (ty === "nps") S.draft.questions.push(mkQ("rating", "How likely are you to recommend us to a friend or colleague?", null, { min: 0, max: 10, minLabel: "Not at all likely", maxLabel: "Extremely likely" }));
+        else if (ty === "dropdown") S.draft.questions.push({ ...mkQ("single", "", ["Option 1", "Option 2", "Option 3"]), display: "dropdown" });
+        else if (ty === "matrix") ["Statement 1", "Statement 2", "Statement 3"].forEach((s) => S.draft.questions.push(mkQ("likert", s)));
+        else S.draft.questions.push(mkQ(ty, "", ty === "single" || ty === "multi" ? ["Option 1", "Option 2"] : []));
+        saveDraftLocal(); render(); break; }
       case "qdel": S.draft.questions.splice(+b.dataset.i, 1); saveDraftLocal(); render(); break;
       case "qsecAdd": S.draft.questions[+b.dataset.i].section = { title: "", text: "" }; saveDraftLocal(); render(); { const el = document.getElementById(`q-${S.draft.questions[+b.dataset.i].id}-st`); if (el) el.focus(); } break;
       case "qsecDel": delete S.draft.questions[+b.dataset.i].section; saveDraftLocal(); render(); break;
@@ -6808,6 +6913,8 @@ ${richSummary(st, rows)}`;
       case "teamRemove": if (confirm("Remove this person from the team? Their shared surveys stop being shared.")) teamCall("member", { userId: id, remove: true }, "Removed from the team."); break;
       case "teamCancelInvite": teamCall("cancel-invite", { email: b.dataset.v }, "Invitation cancelled."); break;
       case "plansLimits": savePlan({ limitsOn: b.dataset.v === "on" }); break;
+      case "surveysOpen": if (b.dataset.v === "off" || confirm("Open surveys to everyone? Any confirmed account will be able to collect responses from real people. Do this only once the data protection and security checks are done.")) savePlan({ surveysOpen: b.dataset.v === "on" }); break;
+      case "surveyApprove": savePlan({ approveUserId: id, approved: b.dataset.v === "on" }); break;
       case "planTab": S.planTab = b.dataset.v === "team" ? "team" : "individual"; render(); break;
       case "exportMe": api("GET", "/api/account/export").then((d) => DL.save({ filename: `afrimetrica-my-data-${new Date().toISOString().slice(0, 10)}.json`, data: new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }) })).then(() => toast("Your data was downloaded.")).catch((x) => { if (!x || x.code !== "declined") toast((x && x.message) || "Your data couldn't be downloaded."); }); break;
       case "f2fRequest": S.f2f.requesting = true; render(); { const f = $("#f2fForm"); if (f) { f.scrollIntoView({ block: "start" }); $("#fw-name").focus(); } } break;

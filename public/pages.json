@@ -79,6 +79,12 @@
   ]
  },
  {
+  "path": "/pricing",
+  "title": "Plans for individuals | Rigelco",
+  "description": "Prices in US dollars. Free while we launch: every feature is unlocked at no cost until online payment opens. You will be told before any charge applies, and nothing is charged without your agreement.",
+  "h1": "Plans for individuals"
+ },
+ {
   "path": "/privacy",
   "title": "How we use your personal data | Rigelco",
   "description": "This notice explains what personal data Rigelco collects through this website, why, who we share it with and your rights. Rigelco is operated by Regelco International Ltd, a company registered in Ghana, which is responsible for your data (the data controller).",
@@ -89,6 +95,18 @@
   "title": "Surveys, data analytics and training | Rigelco",
   "description": "Clients can book one service or combine several. A survey across two markets, for example, could end with a workshop where both teams build and explain their own charts.",
   "h1": "Surveys, data analytics and training"
+ },
+ {
+  "path": "/surveys",
+  "title": "Online surveys, from question to decision. | Rigelco",
+  "description": "Build a questionnaire, share it by link, and see the results as they arrive. Charts, group comparisons and plain-English findings come with every survey.",
+  "h1": "Online surveys, from question to decision."
+ },
+ {
+  "path": "/surveys/help",
+  "title": "Help and answers | Rigelco",
+  "description": "How to create, share and analyse surveys, take part in studies, and look after your data.",
+  "h1": "Help and answers"
  },
  {
   "path": "/terms",

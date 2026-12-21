@@ -112,7 +112,7 @@ const PUBLIC_SECTIONS = /^\/(about|services|practices|training|surveys|analytics
 // NOINDEX=1 marks a staging copy: robots.txt blocks everything and every page says noindex. Read per request.
 const staging = () => process.env.NOINDEX === "1";
 // Merged pages (see docs/navigation-audit.md): old address → the page that replaced it.
-const HIDDEN_SECTIONS = /^\/(surveys|practices|analytics|consultancy|resources|pricing|paper-survey|paper-to-pen|library)(\/.*)?$/;
+const HIDDEN_SECTIONS = /^\/(practices|analytics|consultancy|resources|paper-survey|paper-to-pen|library)(\/.*)?$/;
 const MERGED_PAGES = { "/analytics": "/practices/data-intelligence", "/resources/articles": "/resources", "/resources/case-studies": "/resources", "/resources/videos": "/resources",
   // Folded into the About overview; testimonials return to the menu once there are real ones.
   "/about/mission": "/about", "/about/vision": "/about", "/about/organisation": "/about", "/resources/testimonials": "/resources",
@@ -345,7 +345,7 @@ const PLAN_DEFS = {
   enterprise: { name: "Enterprise", perYear: 0, ai: ["draft", "check", "analyse"], team: true },
 };
 const INDIVIDUAL_PLANS = ["basic", "standard", "advantage", "premier"], TEAM_PLANS = ["team", "team-premier", "enterprise"];
-const TYPE_NAMES = { single: "single choice", multi: "multiple choice", rating: "rating", text: "open text" };
+const TYPE_NAMES = { single: "single choice", multi: "multiple choice", rating: "rating", text: "open text", likert: "likert", number: "number", ranking: "ranking", slider: "slider", date: "date" };
 const teamOf = (userId) => (userId ? Object.values(db.teams).find((tm) => tm.members.some((x) => x.userId === userId)) || null : null);
 const roleIn = (tm, userId) => (tm ? (tm.members.find((x) => x.userId === userId) || {}).role || null : null);
 // The plan that applies to an account (null while limits are off).
@@ -381,7 +381,7 @@ function questionsProblem(plan, questions) {
   if (plan.maxQuestions && questions.length > plan.maxQuestions) return `Your ${plan.name} plan allows up to ${plan.maxQuestions} questions per survey. Remove ${questions.length - plan.maxQuestions} or upgrade your plan.`;
   if (plan.types) {
     const bad = [...new Set(questions.map((q) => (isObj(q) ? q.type : "")).filter((ty) => !plan.types.includes(ty)))];
-    if (bad.length) return `Your ${plan.name} plan includes ${plan.types.map((x) => TYPE_NAMES[x]).join(", ")} questions. Change or remove the ${bad.join(", ")} questions, or upgrade your plan.`;
+    if (bad.length) return `Your ${plan.name} plan includes ${plan.types.map((x) => TYPE_NAMES[x]).join(", ")} questions. Change or remove the ${bad.map((x) => TYPE_NAMES[x] || x).join(", ")} questions, or upgrade your plan.`;
   }
   return "";
 }
@@ -695,7 +695,20 @@ const usedSlots = (sid) => Object.values(db.responses).filter((r) => r.studyId =
 // Share links: a survey's owner can open a link anyone can answer without an account (one response per browser).
 // Link responses are unpaid, don't use the paid panel's places, and are capped per survey.
 const LINK_CAP = 5000;
-const linkOpen = (st) => !!(st && st.status === "live" && st.link && st.link.on);
+// Soft launch (docs/security.md): until an administrator opens surveys to everyone (db.surveysOpen), only accounts an
+// administrator has approved (user.surveyApproved) or listed in ADMIN_EMAILS can launch surveys to real respondents.
+const canCollect = (userId) => { if (db.surveysOpen) return true; const u = db.users[userId]; return !!(u && (u.surveyApproved || ADMIN_EMAILS.includes(String(u.email || "").toLowerCase()))); };
+// Answers to the ranking, slider and date questions must have their own shape: every option ranked once, a number
+// within the slider's range, a real calendar date.
+function answerFits(q, v) {
+  if (!isObj(q)) return false;
+  const opts = Array.isArray(q.options) ? q.options.map(String) : [];
+  if (q.type === "ranking") return Array.isArray(v) && v.length === opts.length && new Set(v).size === v.length && v.every((x) => opts.includes(x));
+  if (q.type === "slider") { const s = isObj(q.slider) ? q.slider : {}, lo = Number.isFinite(+s.min) ? +s.min : 0, hi = Number.isFinite(+s.max) && +s.max > lo ? +s.max : Math.max(lo + 1, 100); return typeof v === "number" && v >= lo && v <= hi; }
+  if (q.type === "date") return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v + "T00:00:00Z"));
+  return true;
+}
+const linkOpen = (st) => !!(st && st.status === "live" && st.link && st.link.on && canCollect(st.ownerId));
 const linkCount = (sid) => Object.values(db.responses).filter((r) => r.studyId === sid && r.source === "link").length;
 const stub = (r) => ({ id: "h" + sha(r.id).slice(0, 16), studyId: r.studyId, status: r.status, ...(r.source === "link" ? { source: "link" } : {}) });
 // What a site administrator sees of other people's responses: counts, rewards and dates for the business view,
@@ -917,7 +930,7 @@ async function handleApi(req, res, url) {
   const needUser = () => fail(res, 401, "auth_required", "Sign in or create a free account to continue.");
   const uid = me.uid;
 
-  if (kind === "me" && m === "GET") return send(res, 200, { uid, user: publicUser(me.user), isAdmin: me.isAdmin, ai: aiReady(), aiKeyRejected: !!(me.isAdmin && aiKeyBadAt), google: !!(GOOGLE_ID && GOOGLE_SECRET), emailReset: !!RESEND_KEY, ...(me.user ? planInfo(me.user.id) : {}), notify: me.isAdmin ? !!(RESEND_KEY && ADMIN_EMAILS.length) : undefined, mail: me.isAdmin ? { configured: !!RESEND_KEY, from: EMAIL_FROM, to: notifyList(), lastOkAt: (db.mail || {}).lastOkAt || 0, lastErrorAt: (db.mail || {}).lastErrorAt || 0, lastError: (db.mail || {}).lastError || "" } : undefined });
+  if (kind === "me" && m === "GET") return send(res, 200, { uid, user: publicUser(me.user), isAdmin: me.isAdmin, canLaunch: !!me.user && canCollect(me.user.id), surveysOpen: !!db.surveysOpen, ai: aiReady(), aiKeyRejected: !!(me.isAdmin && aiKeyBadAt), google: !!(GOOGLE_ID && GOOGLE_SECRET), emailReset: !!RESEND_KEY, ...(me.user ? planInfo(me.user.id) : {}), notify: me.isAdmin ? !!(RESEND_KEY && ADMIN_EMAILS.length) : undefined, mail: me.isAdmin ? { configured: !!RESEND_KEY, from: EMAIL_FROM, to: notifyList(), lastOkAt: (db.mail || {}).lastOkAt || 0, lastErrorAt: (db.mail || {}).lastErrorAt || 0, lastError: (db.mail || {}).lastError || "" } : undefined });
 
   if (kind === "data" && m === "GET") {
     // Pages poll this. If nothing has changed since this visitor's last copy, say so without rebuilding it.
@@ -978,6 +991,7 @@ async function handleApi(req, res, url) {
         if (typeof v === "string" && v.trim()) answers[k] = v.slice(0, 2000);
         else if (typeof v === "number" && Number.isFinite(v)) answers[k] = v;
         else if (Array.isArray(v)) { const a = v.filter((x) => typeof x === "string").slice(0, 50).map((x) => x.slice(0, 500)); if (a.length) answers[k] = a; }
+        if (answers[k] !== undefined && !answerFits(qs.get(k), answers[k])) delete answers[k];
       }
       const missing = [...qs.values()].filter((q) => q.required && answers[q.id] === undefined);
       if (missing.length) return fail(res, 400, "invalid_argument", "Please answer all the required questions.");
@@ -1015,6 +1029,7 @@ async function handleApi(req, res, url) {
       if (tooLong) return fail(res, 400, "invalid_argument", tooLong);
       if (b.status === "live" && (!b.title.trim() || !b.questions.length)) return fail(res, 400, "invalid_argument", "Give the survey a title and at least one question before launching it.");
       if (b.status === "live" && (!cur || cur.status !== "live") && needsVerify(me.user)) return fail(res, 403, "verify_required", `Confirm your email address before launching. We sent a link to ${me.user.email}.`);
+      if (b.status === "live" && (!cur || cur.status !== "live") && !canCollect(cur ? cur.ownerId : uid)) return fail(res, 403, "approval_required", "Rigelco Surveys is in a soft launch, so we approve accounts before surveys go live to respondents. Your survey is saved as a draft: preview and test it as much as you like, and ask us at info@therigelco.com to approve your account.");
       // Plan limits on questions apply when the questions change.
       const owner = cur ? cur.ownerId : uid;
       if (!cur || JSON.stringify(cur.questions) !== JSON.stringify(b.questions)) {
@@ -1333,13 +1348,15 @@ async function handleApi(req, res, url) {
   // ---- Plans (site administrators): switch limits on or off, and set an account's or a team's plan ----
   if (kind === "plans") {
     if (!me.isAdmin) return fail(res, 403, "invalid_argument", "Only site administrators can manage plans.");
-    if (m === "GET") return send(res, 200, { limitsOn: !!db.planLimits,
-      users: Object.values(db.users).map((u) => ({ id: u.id, email: u.email, name: u.name || "", plan: u.plan || "basic", team: (teamOf(u.id) || {}).name || "" })),
+    if (m === "GET") return send(res, 200, { limitsOn: !!db.planLimits, surveysOpen: !!db.surveysOpen,
+      users: Object.values(db.users).map((u) => ({ id: u.id, email: u.email, name: u.name || "", plan: u.plan || "basic", team: (teamOf(u.id) || {}).name || "", surveyApproved: !!u.surveyApproved, adminListed: ADMIN_EMAILS.includes(String(u.email || "").toLowerCase()) })),
       teams: Object.values(db.teams).map((x) => ({ id: x.id, name: x.name, plan: x.plan || "team", members: x.members.length, responseLimit: x.responseLimit || 0 })) });
     if (m === "PUT") {
       const b = await readBody(req, 5_000);
       if (!isObj(b)) return fail(res, 400, "invalid_argument", "Invalid request.");
       if (typeof b.limitsOn === "boolean") db.planLimits = b.limitsOn;
+      if (typeof b.surveysOpen === "boolean") db.surveysOpen = b.surveysOpen;
+      if (b.approveUserId) { const u = db.users[b.approveUserId]; if (!u || typeof b.approved !== "boolean") return fail(res, 400, "invalid_argument", "Unknown account."); u.surveyApproved = b.approved; persist(); return send(res, 200, { ok: true }); }
       if (b.userId) { const u = db.users[b.userId]; if (!u || !INDIVIDUAL_PLANS.includes(b.plan)) return fail(res, 400, "invalid_argument", "Unknown account or plan."); u.plan = b.plan; }
       if (b.teamId) { const x = db.teams[b.teamId]; if (!x || !TEAM_PLANS.includes(b.plan)) return fail(res, 400, "invalid_argument", "Unknown team or plan."); x.plan = b.plan; x.responseLimit = Math.max(0, Math.min(1e8, Math.floor(+b.responseLimit) || 0)); }
       persist(); return send(res, 200, { ok: true });
