@@ -391,7 +391,7 @@ function planInfo(userId) {
   const info = { limitsOn: !!db.planLimits, plan: null, team: null, chosen: ((db.users[userId] || {}).plan) || "basic" };
   if (plan) {
     const yearly = plan.key === "enterprise" ? Number((tm || {}).responseLimit) || 0 : plan.perYear || 0;
-    info.plan = { key: plan.key, name: plan.name, maxQuestions: plan.maxQuestions || 0, types: plan.types || null, perSurvey: plan.perSurvey || 0, perMonth: plan.perMonth || 0, perYear: yearly, ai: plan.ai, aiMaxQuestions: plan.aiMaxQuestions || 60,
+    info.plan = { key: plan.key, name: plan.name, maxQuestions: plan.maxQuestions || 0, types: plan.types || null, perSurvey: plan.perSurvey || 0, perMonth: plan.perMonth || 0, perYear: yearly, ai: plan.ai, aiMaxQuestions: plan.aiMaxQuestions || 120,
       used: plan.perMonth ? usageFor(userId, monthStart()) : yearly ? usageFor(userId, Date.now() - 365 * 864e5) : 0 };
   }
   if (tm) info.team = { id: tm.id, name: tm.name, role, plan: tm.plan || "team", createdAt: tm.createdAt,

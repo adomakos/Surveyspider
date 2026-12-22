@@ -534,8 +534,8 @@ check("Render's health check is never redirected", (await viaHost("surveyspider.
   const help = await fetch(base + "/surveys/help", { redirect: "manual" });
   check("the survey pages are public again: the help page opens", help.status === 200 && (await fetch(base + "/surveys", { redirect: "manual" })).status === 200);
   const srv = readFileSync(new URL("../server.mjs", import.meta.url), "utf8");
-  check("the help page's figures match the code (5,000 link responses, groups under 3 hidden, up to 60 AI questions)",
-    /const LINK_CAP = 5000;/.test(srv) && page.includes("up to 5,000 responses per survey") && /const MIN_GROUP = 3;/.test(page) && page.includes("fewer than 3 people") && page.includes('[60, "About 60 questions"]'));
+  check("the help page's figures match the code (5,000 link responses, groups under 3 hidden, up to 120 AI questions)",
+    /const LINK_CAP = 5000;/.test(srv) && page.includes("up to 5,000 responses per survey") && /const MIN_GROUP = 3;/.test(page) && page.includes("fewer than 3 people") && page.includes('[120, "About 120 questions"]') && page.includes("about 6 up to about 120 questions"));
   check("team plans are $18 and $55 per user a month (40% below SurveyMonkey's $30 and $92), Enterprise is custom", /name: "Team Standard"[^\n]*price: 18,/.test(page) && /name: "Team Premier"[^\n]*price: 55,/.test(page) && /name: "Enterprise"[^\n]*price: null/.test(page) && Math.round(30 * 0.6) === 18 && Math.floor(92 * 0.6) === 55);
   check("individual plans: Basic free (10 questions, 60 responses per survey), Standard $89 monthly, Advantage $23 ($276 a year), Premier $83 ($996 a year), 40% below SurveyMonkey's $149, $39 and $139",
     /name: "Basic"[^\n]*free: true/.test(page) && page.includes('["questions", "10 questions per survey"], ["responses", "60 responses per survey"]') && /name: "Standard"[^\n]*price: 89,[^\n]*"Billed monthly"/.test(page) && /name: "Advantage"[^\n]*price: 276, unit: "\/ year"[^\n]*"Billed annually, about \$23 a month"/.test(page) && /name: "Premier"[^\n]*price: 996, unit: "\/ year"[^\n]*"Billed annually, about \$83 a month"/.test(page) && 23 * 12 === 276 && 83 * 12 === 996);

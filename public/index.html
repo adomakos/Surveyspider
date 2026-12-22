@@ -1755,7 +1755,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   const HELP = [
     ["Creating a survey", [
       ["What are the ways to start a survey?", "Describe what you want to learn and let the AI draft it, upload a questionnaire you already have, start from a ready-made template, or build it question by question. You can edit every question afterwards."],
-      ["How long can an AI-drafted survey be?", "Choose from about 6 up to about 60 questions. Surveys over 20 questions are planned in sections and each section is drafted separately, which can take one to two minutes. Always read every question before you launch."],
+      ["How long can an AI-drafted survey be?", "Choose from about 6 up to about 120 questions. Surveys over 20 questions are planned in sections and each section is drafted separately, which can take one to two minutes. Always read every question before you launch."],
       ["Which files can I upload?", "Word (.docx, .doc from Word 97 onwards, .docm, .dotx, .dot), RTF, PDF, Excel (.xlsx), CSV and plain text. Scanned PDFs are pictures with no text in them, so they can't be read: upload the original Word file instead."],
       ["What kinds of questions can I ask?", "Single choice, multiple choice, dropdown, rating scales (0 or 1 up to 10, including Net Promoter), labelled Likert scales, number and open text. Questions next to each other with the same scale are shown as one grid. Add section headings to split a long survey into parts."],
       ["How do I check my questions are well written?", "Use the AI question checker in the builder. It flags leading, double-barrelled, vague or loaded questions, missing answer options and unbalanced scales, and suggests better wording."],
@@ -1898,7 +1898,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
       headTick: "Included in Basic", feats: ["Choice, rating and open-text questions", "Build with AI, up to 10 questions", "Share by web link", "Share to WhatsApp, email and social media", "Charts for every question"] },
     { id: "standard", name: "Standard", blurb: "More question types and flexibility, paid monthly.", price: 89, unit: "/ month", note: "Billed monthly",
       limits: [["users", "1 user"], ["surveys", "Unlimited surveys"], ["questions", "Unlimited questions"], ["responses", "1,000 responses per month"]],
-      head: "Everything in Basic", feats: ["Likert, NPS, dropdown, number and grid questions", "Sections for longer surveys", "AI survey drafting, up to 60 questions", "Word, PDF and Excel questionnaire upload", "Excel and CSV export", "Attention checks and quality review"] },
+      head: "Everything in Basic", feats: ["Likert, NPS, dropdown, number and grid questions", "Sections for longer surveys", "AI survey drafting, up to 120 questions", "Word, PDF and Excel questionnaire upload", "Excel and CSV export", "Attention checks and quality review"] },
     { id: "advantage", name: "Advantage", blurb: "Actionable insight with built-in statistics.", price: 276, unit: "/ year", note: "Billed annually, about $23 a month", badge: "Recommended",
       limits: [["users", "1 user"], ["surveys", "Unlimited surveys"], ["questions", "Unlimited questions"], ["responses", "15,000 responses per year"]],
       head: "Everything in Standard", feats: ["AI question checker", "Cross-tabs with chi-square tests", "Group comparisons with t-tests and ANOVA", "Correlation matrix", "Key driver analysis", "AI insight reports", "Ask your data in plain English"] },
@@ -1909,7 +1909,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   const TIERS = [
     { id: "team", name: "Team Standard", blurb: "Reliable surveys and clear results for your team.", price: 18, unit: "/ user / month", note: "Starting at 3 users, billed annually",
       limits: [["users", "3+ users"], ["surveys", "Unlimited surveys"], ["questions", "Unlimited questions"], ["responses", "50,000 responses per year"]],
-      head: "", feats: ["AI survey drafting, up to 60 questions", "AI question checker", "Word, PDF and Excel questionnaire upload", "Likert, rating, NPS and grid questions with sections", "Share links for WhatsApp, email and social media", "Attention checks and quality review", "Charts for every question", "Excel and CSV export"] },
+      head: "", feats: ["AI survey drafting, up to 120 questions", "AI question checker", "Word, PDF and Excel questionnaire upload", "Likert, rating, NPS and grid questions with sections", "Share links for WhatsApp, email and social media", "Attention checks and quality review", "Charts for every question", "Excel and CSV export"] },
     { id: "premier", name: "Team Premier", blurb: "Deeper statistical analysis and AI insight.", price: 55, unit: "/ user / month", note: "Starting at 3 users, billed annually",
       limits: [["users", "3+ users"], ["surveys", "Unlimited surveys"], ["questions", "Unlimited questions"], ["responses", "100,000 responses per year"]],
       head: "Everything in Team Standard", feats: ["Cross-tabs with chi-square tests", "Group comparisons with t-tests and ANOVA", "Correlation matrix", "Key driver analysis", "AI insight reports", "Ask your data in plain English", "Publish findings to the insights library", "Priority email support"] },
@@ -1982,7 +1982,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
 - For "rating" add "scale": {"min": 0 or 1, "max": 2 to 10, "minLabel": "...", "maxLabel": "..."}.`;
   // Survey lengths the AI can draft. Up to 20 questions are written in one request; longer surveys are planned as
   // sections first and each section is written separately (at the same time), so no single request runs long.
-  const GEN_LENGTHS = [[6, "Short · about 6 questions"], [10, "Standard · about 10 questions"], [15, "Detailed · about 15 questions"], [20, "About 20 questions"], [30, "About 30 questions"], [40, "About 40 questions"], [50, "About 50 questions"], [60, "About 60 questions"]];
+  const GEN_LENGTHS = [[6, "Short · about 6 questions"], [10, "Standard · about 10 questions"], [15, "Detailed · about 15 questions"], [20, "About 20 questions"], [30, "About 30 questions"], [40, "About 40 questions"], [50, "About 50 questions"], [60, "About 60 questions"], [80, "About 80 questions"], [100, "About 100 questions"], [120, "About 120 questions"]];
   const GEN_RULES = (n) => `- Neutral, unbiased wording. One idea per question. Plain English.
 - Start with easy questions; put sensitive ones later.
 - Do not ask for age, gender, country or occupation: the platform already collects them. Never ask for a name, email or phone number.
@@ -1992,7 +1992,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   async function generateSurvey(goal, aud, n) {
     if (!SAMPLE) { toast(aiOff()); return; }
     if (goal.trim().length < 8) { toast("Describe what you want to find out in a sentence or two."); return; }
-    n = Math.max(3, Math.min(S.plan ? S.plan.aiMaxQuestions || 60 : 60, Math.round(+n) || 10));
+    n = Math.max(3, Math.min(S.plan ? S.plan.aiMaxQuestions || 120 : 120, Math.round(+n) || 10));
     S.gen = { status: "busy", goal, aud, n };
     setGenStatus(n > 20 ? `Planning a ${n}-question survey in sections… this can take one to two minutes.` : "Writing your survey… this usually takes 20–40 seconds.");
     aiCtl = new AbortController();
@@ -2370,7 +2370,7 @@ ${richSummary(st, rows)}`;
         <div><span class="eyebrow gold">Create with AI</span><h2>Describe what you want to learn</h2></div>
         <label for="genGoal">Your goal<textarea id="genGoal" rows="3" maxlength="800" placeholder="e.g. Measure how useful our 2-day negotiation course was and what people changed at work afterwards">${esc(g.goal || "")}</textarea></label>
         <div class="grid2"><label for="genAud">Who will answer? (optional)<input id="genAud" maxlength="160" value="${esc(g.aud || "")}" placeholder="e.g. Sales managers who attended the course"></label>
-        <label for="genN">Length<select id="genN">${GEN_LENGTHS.filter(([v]) => !S.plan || v <= (S.plan.aiMaxQuestions || 60)).map(([v, l]) => `<option value="${v}"${(g.n || 10) == v ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>
+        <label for="genN">Length<select id="genN">${GEN_LENGTHS.filter(([v]) => !S.plan || v <= (S.plan.aiMaxQuestions || 120)).map(([v, l]) => `<option value="${v}"${(g.n || 10) == v ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>
         <div class="row wrap"><button class="btn primary" data-act="genAI" ${SAMPLE && !busy ? "" : "disabled"}>Create survey with AI</button><span class="hint" id="genStatus">${busy ? "Writing your survey…" : SAMPLE ? "You can edit every question afterwards." : aiOff()}</span></div>
       </section>
       <a class="drop" href="#import" style="text-decoration:none;padding:24px"><b>Already have your questions in a document?</b><span class="muted">Upload a Word, PDF or Excel file and skip the typing.</span><span class="btn primary">Upload a file</span></a>
