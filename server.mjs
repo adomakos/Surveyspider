@@ -1029,7 +1029,14 @@ async function handleApi(req, res, url) {
       if (tooLong) return fail(res, 400, "invalid_argument", tooLong);
       if (b.status === "live" && (!b.title.trim() || !b.questions.length)) return fail(res, 400, "invalid_argument", "Give the survey a title and at least one question before launching it.");
       if (b.status === "live" && (!cur || cur.status !== "live") && needsVerify(me.user)) return fail(res, 403, "verify_required", `Confirm your email address before launching. We sent a link to ${me.user.email}.`);
-      if (b.status === "live" && (!cur || cur.status !== "live") && !canCollect(cur ? cur.ownerId : uid)) return fail(res, 403, "approval_required", "Rigelco Surveys is in a soft launch, so we approve accounts before surveys go live to respondents. Your survey is saved as a draft: preview and test it as much as you like, and ask us at info@therigelco.com to approve your account.");
+      // A draft made while signed out with only the admin code belongs to that browser, not to an account, so nobody
+      // could ever approve it. When a signed-in administrator saves such a draft, it becomes theirs.
+      if (cur && me.user && me.isAdmin && !db.users[cur.ownerId]) cur.ownerId = me.user.id;
+      if (b.status === "live" && (!cur || cur.status !== "live") && !canCollect(cur ? cur.ownerId : uid)) {
+        const ownerAcct = cur && cur.ownerId !== uid ? db.users[cur.ownerId] : null;
+        if (ownerAcct) return fail(res, 403, "approval_required", `This survey belongs to ${me.isAdmin ? ownerAcct.email : "another account"}, which isn't approved to launch surveys yet. ${me.isAdmin ? "Approve that account in Admin → Plans, then launch again." : "Ask the survey's owner to contact info@therigelco.com."}`);
+        return fail(res, 403, "approval_required", "Rigelco Surveys is in a soft launch, so we approve accounts before surveys go live to respondents. Your survey is saved as a draft: preview and test it as much as you like, and ask us at info@therigelco.com to approve your account.");
+      }
       // Plan limits on questions apply when the questions change.
       const owner = cur ? cur.ownerId : uid;
       if (!cur || JSON.stringify(cur.questions) !== JSON.stringify(b.questions)) {

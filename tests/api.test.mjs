@@ -221,6 +221,12 @@ check("only administrators approve accounts or open surveys", (await A.call("PUT
 check("an approved account can launch", (await C.call("PUT", "/api/plans", { approveUserId: meA.uid, approved: true }, ADM)).status === 200 && (await A.call("GET", "/api/me")).json.canLaunch === true && (await A.call("PUT", "/api/studies/dv", { ...study, id: "dv", status: "live" })).status === 200);
 await A.call("PUT", "/api/studies/dv", { ...study, id: "dv", status: "live", link: { on: true } });
 check("withdrawing approval closes the account's share links", (await C.call("PUT", "/api/plans", { approveUserId: meA.uid, approved: false }, ADM)).status === 200 && (await C.call("GET", "/api/public/dv")).status !== 200);
+check("a launch refused for someone else's survey names the owner to administrators", (await A.call("PUT", "/api/studies/dw", { ...study, id: "dw", status: "draft" })).status === 200 && await (async () => { const r = await C.call("PUT", "/api/studies/dw", { ...study, id: "dw", status: "live" }, ADM); return r.json.code === "approval_required" && r.json.message.includes("a@example.com"); })());
+await A.call("DELETE", "/api/studies/dw");
+check("a draft saved with only the admin code belongs to no account", (await C.call("PUT", "/api/studies/orph", { ...study, id: "orph", status: "draft" }, ADM)).status === 200);
+check("a signed-in, approved administrator can launch it, and it becomes theirs", (await C.call("PUT", "/api/plans", { approveUserId: meA.uid, approved: true }, ADM)).status === 200 && (await A.call("PUT", "/api/studies/orph", { ...study, id: "orph", status: "live" }, ADM)).status === 200 && (await A.call("GET", "/api/studies/orph")).json.study.ownerId === meA.uid);
+await A.call("DELETE", "/api/studies/orph");
+await C.call("PUT", "/api/plans", { approveUserId: meA.uid, approved: false }, ADM);
 check("administrators can open surveys to everyone", (await C.call("PUT", "/api/plans", { surveysOpen: true }, ADM)).status === 200 && (await C.call("GET", "/api/plans", undefined, ADM)).json.surveysOpen === true && (await A.call("GET", "/api/me")).json.canLaunch === true);
 check("confirmed users can launch", (await A.call("PUT", "/api/studies/dv", { ...study, id: "dv", status: "live" })).status === 200);
 await A.call("DELETE", "/api/studies/dv");
