@@ -143,5 +143,26 @@ for (const [name, rows] of [["without gaps", flat7], ["with gaps", tab7]]) {
 const cells = parseQuestionnaire(["Survey", "Intro text.", "6. Which industry does your company operate in?", "7. Company", "size", "Less than 100 Full-time", "Employees", "101-200 Full-time", "Employees", "201-300 Full-time", "Employees", "400+ Full-time", "Employees", "8. Ownership Structure\tState owned\tNon-state owned"], "f").questions;
 check("wrapped table cells: the question and each range option are joined", cells.length === 3 && cells[1].text === "Company size" && cells[1].options.join("|") === "Less than 100 Full-time Employees|101-200 Full-time Employees|201-300 Full-time Employees|400+ Full-time Employees" && cells[2].options.length === 2, cells);
 
+// --- "To what extent" items whose wording wraps onto a second line, under a "Not at all … Very large extent" legend ---
+{
+  const S7 = "\t1\t2\t3\t4\t5\t6\t7";
+  const stem = "To what extent did you acquire knowledge from the managers within your";
+  const wrapped = ["SECTION III: KNOWLEDGE SOURCES",
+    "Please indicate the extent to which you seek advice from top managers of your organization. Please circle the number that best represents your opinion.",
+    "Not at all\tModerate extent\tVery large extent",
+    "1. " + stem, "organization about your future strategy" + S7,
+    "2. " + stem, "organization about the current strategy" + S7];
+  const w = parseQuestionnaire(wrapped, "file").questions;
+  check("a numbered 'To what extent…' line is the start of a question, not an instruction", w.length === 2 && w[0].text === stem + " organization about your future strategy" && w[1].text === stem + " organization about the current strategy", w.map((q) => q.text));
+  check("'Not at all … Very large extent' is read as the scale's end labels", w.every((q) => q.scale.minLabel === "Not at all" && q.scale.maxLabel === "Very large extent"), w.map((q) => q.scale));
+  check("the legend never becomes a question", !w.some((q) => /Moderate extent/.test(q.text)));
+  const lone = ["SECTION III: KNOWLEDGE SOURCES",
+    "Please indicate the extent to which you seek advice from top managers of your organization. Please circle the number that best represents your opinion.",
+    "Not at all Moderate extent Very large extent",
+    "1. " + stem, "1 2 3 4 5 6 7", "organization about your future strategy",
+    "2. " + stem, "1 2 3 4 5 6 7", "organization about the current strategy"];
+  const l = parseQuestionnaire(lone, "file").questions;
+  check("wording that continues after a lone 1–7 row finishes the same question", l.length === 2 && l[1].text === stem + " organization about the current strategy", l.map((q) => q.text));
+}
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

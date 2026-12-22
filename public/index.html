@@ -7257,7 +7257,7 @@ ${richSummary(st, rows)}`;
   // A line that ends with a scale run such as "1 2 3 4 5 6 7".
   const RX_SCALE_END = /^(.*?)(?:^|\s)((?:\d{1,2}[ \t]+){2,10}\d{1,2})\s*$/;
   // Words used in scale legends ("I strongly disagree … I neither agree nor disagree … I strongly agree").
-  const LEGEND_WORD = /^(?:i|strongly|disagree|agree|neither|nor|neutral|somewhat|slightly|moderately|mildly|completely|totally|very|not|at|all|extremely|fairly|quite|satisfied|dissatisfied|unsatisfied|likely|unlikely|important|unimportant|never|always|rarely|seldom|often|sometimes|undecided|unsure|no|opinion|nor|and|or|to|=|-|–|—|\d{1,2}|\d{1,2}=|\(\d{1,2}\))$/i;
+  const LEGEND_WORD = /^(?:i|strongly|disagree|agree|neither|nor|neutral|somewhat|slightly|moderately|mildly|completely|totally|very|not|at|all|extremely|fairly|quite|satisfied|dissatisfied|unsatisfied|likely|unlikely|important|unimportant|never|always|rarely|seldom|often|sometimes|undecided|unsure|no|opinion|nor|and|or|to|a|extent|moderate|large|great|small|little|much|high|low|=|-|–|—|\d{1,2}|\d{1,2}=|\(\d{1,2}\))$/i;
   // Blanks to fill in after a question ("… years … months", "US$ …") are units, not answer choices.
   const RX_UNIT = /^(?:years?|yrs?|months?|weeks?|days?|hours?|minutes?|km|kg|%|us\$|u\$|\$|ghs|gh₵|cedis?|naira|ngn|kes|usd|eur|£|€|no\.?)$/i;
   // "Female Male", "High school HND Bachelors", "State owned Non-state owned": a word starting in lower case
@@ -7286,10 +7286,11 @@ ${richSummary(st, rows)}`;
       [/(very|extremely) unlikely/, /(very|extremely) likely/, "Very unlikely", "Very likely"],
       [/not at all important|very unimportant/, /(very|extremely) important/, "Not at all important", "Very important"],
       [/\bnever\b/, /\balways\b/, "Never", "Always"],
+      [/\bnot at all\b/, /\b(?:to a )?(?:very (?:large|great|high)|large|great|high) extent\b/, "Not at all", ""],
       [/\bdisagree\b/, /\bagree\b/, "Disagree", "Agree"],
     ];
     if (/strongly/.test(t) && /\bdisagree\b/.test(t) && /\bagree\b/.test(t.replace(/\bdisagree\b/g, " "))) return { minLabel: "Strongly disagree", maxLabel: "Strongly agree" };
-    for (const [lo, hi, a, b] of pairs) if (lo.test(t) && hi.test(t.replace(lo, " "))) return { minLabel: a, maxLabel: b };
+    for (const [lo, hi, a, b] of pairs) if (lo.test(t) && hi.test(t.replace(lo, " "))) return { minLabel: a, maxLabel: b || t.replace(lo, " ").match(hi)[0].trim().replace(/^to a /, "").replace(/^./, (c) => c.toUpperCase()) };
     const m1 = t.match(/\b[01]\s*=\s*([a-z][a-z ]{2,40}?)(?=[,;)]|\s\d|\s*$)/), m2 = t.match(/\b(?:[3-9]|10)\s*=\s*([a-z][a-z ]{2,40}?)(?=[,;)]|\s*$)/);
     if (m1 && m2) { const cap = (x) => x.trim().replace(/^./, (c) => c.toUpperCase()); return { minLabel: cap(m1[1]), maxLabel: cap(m2[1]) }; }
     return null;
@@ -7372,10 +7373,10 @@ ${richSummary(st, rows)}`;
     };
     const beginSection = (title) => { flushPending(); section = { title: cleanQ(title), text: [] }; scaleMode = false; cur = null; contact = false; };
     const isContact = (l) => RX_EMAIL.test(l) || RX_PHONE.test(l) || RX_NOISE.test(l) || RX_TITLE_DEGREE.test(l);
-    const isLegend = (l) => { const w = l.replace(/[,.;:()]/g, " ").split(/\s+/).filter(Boolean); return w.length > 0 && w.length <= 14 && w.every((x) => LEGEND_WORD.test(x)) && /(agree|satisf|likely|important|never|always|neutral|strongly|neither)/i.test(l); };
+    const isLegend = (l) => { const w = l.replace(/[,.;:()]/g, " ").split(/\s+/).filter(Boolean); return w.length > 0 && w.length <= 14 && w.every((x) => LEGEND_WORD.test(x)) && /(agree|satisf|likely|important|never|always|neutral|strongly|neither|extent|not at all)/i.test(l); };
     const upperShare = (l) => { const letters = l.replace(/[^A-Za-z]/g, ""); return letters.length ? letters.replace(/[^A-Z]/g, "").length / letters.length : 0; };
 
-    let subOpen = false;
+    let subOpen = false, loneTail = null;
     for (let line of lines) {
       lineNo++;
       let kind = "";
@@ -7409,7 +7410,8 @@ ${richSummary(st, rows)}`;
       if ((isLegend(flat) || legendPiece) && !(cur && !cur.fixed && /[?:]\s*$/.test(cur.text) && !cur.options.length) && !(cur && !cur.fixed && cur.options.length && cur.options.every((x) => LIKERT_WORDS.test(x)))) { legendBuf = (legendBuf + " " + flat).trim(); labels = legendLabels(legendBuf) || labels; scaleMode = true; continue; }
       legendBuf = "";
       // Instructions for a block of questions.
-      if (RX_INSTRUCT.test(flat) && !/\?\s*$/.test(flat) && !RX_SCALE_END.test(flat)) {
+      const numberedItem = /^\s*(?:Q(?:uestion)?\s*)?\d{1,3}\s*[.)]\s+\S/i.test(flat);
+      if (RX_INSTRUCT.test(flat) && !numberedItem && !/\?\s*$/.test(flat) && !RX_SCALE_END.test(flat)) {
         if (!qs.length && !section && !pending) { pre.push(flat); continue; }
         flushPending();
         if (!section) section = { title: "", text: [] };
@@ -7427,8 +7429,12 @@ ${richSummary(st, rows)}`;
         if (pending && t && (/[.!]\s*$/.test(pending) && /^[A-Z]/.test(t) || /^\d{1,2}\s*[.)]\s+\S/.test(t))) flushPending();
         lastScale = run; scaleMode = true;
         scaleItem((pending + " " + t).trim(), run); pending = "";
+        loneTail = !t && cur && cur.fixed && !/[.?!:]\s*$/.test(cur.text) ? cur : null;
         continue;
       }
+      // "… managers within your" / 1 2 3 4 5 6 7 / "organization about your future strategy": the rest of that item
+      if (loneTail && loneTail === cur && !pending && /^[a-z(]/.test(flat) && !se) { cur.text = cleanQ(cur.text + " " + flat); if (/[.?!:]\s*$/.test(flat)) loneTail = null; continue; }
+      loneTail = null;
       if (run && !se[1].trim()) { continue; } // a lone "1 2 3 4 5" line with nothing waiting
       const optRow = /\t/.test(line) && /[?:]\s*$/.test(line.split("\t")[0].trim());
       if (scaleMode && !/\?\s*$/.test(flat) && !/[:]\s*$/.test(flat) && !optRow) {
