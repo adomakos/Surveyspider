@@ -921,6 +921,66 @@ async function handleAI(req, res, me) {
 }
 
 // ---------- API routes ----------
+// ---- Paid survey plans through Paystack (docs/payments.md) ----
+// BILLING=off (default): every plan is free and accounts choose their own. BILLING=test: only accounts in ADMIN_EMAILS
+// go through checkout (use Paystack test keys), everyone else still chooses free. BILLING=on: paid plans are bought
+// at checkout. Card and mobile money details stay with Paystack; the site keeps only the plan, status and references.
+const PAYSTACK_KEY = process.env.PAYSTACK_SECRET_KEY || "";
+const PAYSTACK_URL = (process.env.PAYSTACK_API_URL || "https://api.paystack.co").replace(/\/+$/, "");
+const BILLING = PAYSTACK_KEY && ["test", "on"].includes(process.env.BILLING) ? process.env.BILLING : "off";
+const PAYSTACK_PLANS = { standard: process.env.PAYSTACK_PLAN_STANDARD || "", advantage: process.env.PAYSTACK_PLAN_ADVANTAGE || "", premier: process.env.PAYSTACK_PLAN_PREMIER || "" };
+const billsUser = (u) => !!u && BILLING !== "off" && (BILLING === "on" || ADMIN_EMAILS.includes(String(u.email || "").toLowerCase()));
+async function paystack(method, pathname, body) {
+  const r = await fetch(PAYSTACK_URL + pathname, { method, headers: { Authorization: `Bearer ${PAYSTACK_KEY}`, "Content-Type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.status === false) throw new Error(`Paystack ${r.status}: ${String(j.message || "request failed").slice(0, 200)}`);
+  return j.data;
+}
+const planOfCode = (code) => Object.keys(PAYSTACK_PLANS).find((k) => PAYSTACK_PLANS[k] && PAYSTACK_PLANS[k] === code) || null;
+const userByCustomer = (cust, email) => Object.values(db.users).find((u) => cust && u.billing && u.billing.customerCode === cust)
+  || (email ? Object.values(db.users).find((u) => String(u.email || "").toLowerCase() === String(email).toLowerCase()) : null) || null;
+// A successful charge: the first payment at checkout (its metadata names the account) or a renewal (matched by the
+// Paystack customer). Each reference is applied once, and only for a charge on one of our plans.
+function applyCharge(d) {
+  if (!isObj(d) || d.status !== "success" || !d.reference) return null;
+  const code = isObj(d.plan) ? d.plan.plan_code : typeof d.plan === "string" ? d.plan : isObj(d.plan_object) ? d.plan_object.plan_code : "";
+  const plan = planOfCode(code); if (!plan) return null;
+  let meta = d.metadata; if (typeof meta === "string") { try { meta = JSON.parse(meta); } catch (e) { meta = {}; } }
+  const cust = isObj(d.customer) ? d.customer : {};
+  const u = (isObj(meta) && meta.userId && db.users[meta.userId]) || userByCustomer(cust.customer_code, cust.email);
+  if (!u) return null;
+  db.payments = db.payments || {};
+  const ref = String(d.reference).slice(0, 120);
+  if (db.payments[ref]) return u;
+  const paidAt = Date.parse(d.paid_at || d.paidAt || "") || Date.now();
+  db.payments[ref] = { ref, userId: u.id, plan, amount: Number(d.amount) || 0, currency: String(d.currency || "").slice(0, 8), paidAt };
+  u.plan = plan;
+  u.billing = { ...(u.billing || {}), plan, status: "active", customerCode: cust.customer_code || (u.billing || {}).customerCode || "", lastPaidAt: paidAt };
+  persist(); return u;
+}
+// Subscription news from Paystack's webhook: renewals, failed payments, cancellations.
+function paystackEvent(ev) {
+  if (!isObj(ev) || !isObj(ev.data)) return;
+  const d = ev.data;
+  if (ev.event === "charge.success") { applyCharge(d); return; }
+  const cust = isObj(d.customer) ? d.customer : {}, u = userByCustomer(cust.customer_code, cust.email);
+  if (!u) return;
+  const b = u.billing = u.billing || {};
+  if (ev.event === "subscription.create") {
+    const plan = planOfCode(isObj(d.plan) ? d.plan.plan_code : "");
+    Object.assign(b, { subscriptionCode: String(d.subscription_code || "").slice(0, 80), emailToken: String(d.email_token || "").slice(0, 80), nextPaymentAt: Date.parse(d.next_payment_date || "") || 0, customerCode: cust.customer_code || b.customerCode || "" }, plan ? { plan } : {});
+  } else if (ev.event === "invoice.payment_failed") b.status = "past_due";
+  else if (ev.event === "subscription.not_renew") b.status = "cancelling";
+  else if (ev.event === "subscription.disable") { if (!b.subscriptionCode || !d.subscription_code || d.subscription_code === b.subscriptionCode) { b.status = "cancelled"; u.plan = "basic"; } }
+  else return;
+  persist();
+}
+// What the page shows about the account's billing.
+function billingInfo(u) {
+  const b = (u && u.billing) || {};
+  return { mode: billsUser(u) ? BILLING : "off", open: BILLING === "on", plans: Object.keys(PAYSTACK_PLANS).filter((k) => PAYSTACK_PLANS[k]),
+    plan: b.plan || "", status: b.status || "", nextPaymentAt: b.nextPaymentAt || 0, lastPaidAt: b.lastPaidAt || 0, canManage: !!b.subscriptionCode };
+}
 async function handleApi(req, res, url) {
   const me = who(req), seg = url.pathname.split("/").filter(Boolean).map(decodeURIComponent); // ["api", kind, id?]
   const kind = seg[1], id = seg[2], m = req.method;
@@ -930,7 +990,7 @@ async function handleApi(req, res, url) {
   const needUser = () => fail(res, 401, "auth_required", "Sign in or create a free account to continue.");
   const uid = me.uid;
 
-  if (kind === "me" && m === "GET") return send(res, 200, { uid, user: publicUser(me.user), isAdmin: me.isAdmin, canLaunch: !!me.user && canCollect(me.user.id), surveysOpen: !!db.surveysOpen, ai: aiReady(), aiKeyRejected: !!(me.isAdmin && aiKeyBadAt), google: !!(GOOGLE_ID && GOOGLE_SECRET), emailReset: !!RESEND_KEY, ...(me.user ? planInfo(me.user.id) : {}), notify: me.isAdmin ? !!(RESEND_KEY && ADMIN_EMAILS.length) : undefined, mail: me.isAdmin ? { configured: !!RESEND_KEY, from: EMAIL_FROM, to: notifyList(), lastOkAt: (db.mail || {}).lastOkAt || 0, lastErrorAt: (db.mail || {}).lastErrorAt || 0, lastError: (db.mail || {}).lastError || "" } : undefined });
+  if (kind === "me" && m === "GET") return send(res, 200, { uid, user: publicUser(me.user), isAdmin: me.isAdmin, billing: billingInfo(me.user), canLaunch: !!me.user && canCollect(me.user.id), surveysOpen: !!db.surveysOpen, ai: aiReady(), aiKeyRejected: !!(me.isAdmin && aiKeyBadAt), google: !!(GOOGLE_ID && GOOGLE_SECRET), emailReset: !!RESEND_KEY, ...(me.user ? planInfo(me.user.id) : {}), notify: me.isAdmin ? !!(RESEND_KEY && ADMIN_EMAILS.length) : undefined, mail: me.isAdmin ? { configured: !!RESEND_KEY, from: EMAIL_FROM, to: notifyList(), lastOkAt: (db.mail || {}).lastOkAt || 0, lastErrorAt: (db.mail || {}).lastErrorAt || 0, lastError: (db.mail || {}).lastError || "" } : undefined });
 
   if (kind === "data" && m === "GET") {
     // Pages poll this. If nothing has changed since this visitor's last copy, say so without rebuilding it.
@@ -1276,8 +1336,36 @@ async function handleApi(req, res, url) {
     const b = await readBody(req, 1000);
     if (!isObj(b) || !INDIVIDUAL_PLANS.includes(b.plan)) return fail(res, 400, "invalid_argument", "Choose Basic, Standard, Advantage or Premier.");
     if (teamOf(me.user.id)) return fail(res, 409, "invalid_argument", "You're in a team, so your surveys use your team's plan.");
-    db.users[me.user.id].plan = b.plan; persist();
+    const bu = db.users[me.user.id];
+    if (billsUser(bu) && b.plan !== "basic") return fail(res, 402, "payment_required", "Paid plans are bought at checkout.");
+    if (bu.billing && ["active", "past_due"].includes(bu.billing.status) && b.plan === "basic") return fail(res, 409, "invalid_argument", "Cancel your subscription under Billing in My Account first. You keep your plan until the end of the period you paid for.");
+    bu.plan = b.plan; persist();
     return send(res, 200, { ok: true, plan: b.plan });
+  }
+  // ---- Checkout: Paystack's payment page for a paid plan, then back to /billing/return ----
+  if (kind === "billing" && id === "checkout" && m === "POST") {
+    if (!me.user) return needUser();
+    const u = db.users[me.user.id];
+    if (!billsUser(u)) return fail(res, 403, "invalid_argument", "Online payment isn't open yet. Every plan is free while we launch.");
+    const b = await readBody(req, 1000), plan = isObj(b) ? b.plan : "";
+    if (!PAYSTACK_PLANS[plan]) return fail(res, 400, "invalid_argument", "Choose Standard, Advantage or Premier.");
+    if (teamOf(u.id)) return fail(res, 409, "invalid_argument", "You're in a team, so your surveys use your team's plan.");
+    if (u.billing && u.billing.plan === plan && ["active", "past_due"].includes(u.billing.status)) return fail(res, 409, "invalid_argument", "You already have this plan.");
+    if (u.billing && u.billing.subscriptionCode && ["active", "past_due"].includes(u.billing.status)) return fail(res, 409, "invalid_argument", "To change plan, cancel your current subscription under Billing in My Account, then choose the new plan.");
+    if (tooMany("checkout|" + u.id, 10, 3600e3)) return fail(res, 429, "invalid_argument", "Too many checkout attempts. Try again in an hour.");
+    const base = trustedBase(req); if (!base) return fail(res, 500, "invalid_argument", "The site's address isn't set (PUBLIC_URL).");
+    try {
+      const d = await paystack("POST", "/transaction/initialize", { email: u.email, amount: 100, plan: PAYSTACK_PLANS[plan], callback_url: `${base}/billing/return`, metadata: { userId: u.id, plan } });
+      return send(res, 200, { url: d.authorization_url });
+    } catch (e) { console.error("Paystack checkout failed:", e.message); return fail(res, 502, "invalid_argument", "We couldn't open the payment page. Please try again in a few minutes."); }
+  }
+  // ---- A link to Paystack's page where the subscriber updates their card or cancels ----
+  if (kind === "billing" && id === "manage" && m === "POST") {
+    if (!me.user) return needUser();
+    const u = db.users[me.user.id], code = u.billing && u.billing.subscriptionCode;
+    if (!PAYSTACK_KEY || !code) return fail(res, 404, "invalid_argument", "There's no subscription to manage.");
+    try { const d = await paystack("GET", `/subscription/${encodeURIComponent(code)}/manage/link`); return send(res, 200, { url: d.link }); }
+    catch (e) { console.error("Paystack manage link failed:", e.message); return fail(res, 502, "invalid_argument", "We couldn't open the subscription page. Please try again in a few minutes."); }
   }
   if (kind === "mailtest" && m === "POST") {
     if (!me.isAdmin) return fail(res, 403, "invalid_argument", "Only site administrators can send a test email.");
@@ -1437,6 +1525,23 @@ export const server = http.createServer(async (req, res) => {
     if (req.method !== "GET" && req.method !== "HEAD" && req.headers.origin) {
       let sameSite = false; try { sameSite = new URL(req.headers.origin).host === req.headers.host; } catch (e) {}
       if (!sameSite) return fail(res, 403, "invalid_argument", "Cross-site request refused.");
+    }
+    // Paystack's webhook: signed with our secret key (HMAC-SHA512 of the raw body); anything unsigned is refused.
+    if (url.pathname === "/paystack/webhook" && req.method === "POST") {
+      if (!PAYSTACK_KEY) return fail(res, 404, "not_found", "Not found.");
+      const raw = await new Promise((resolve, reject) => { let n = 0; const c = []; req.on("data", (x) => { n += x.length; if (n > 200_000) { reject(Object.assign(new Error("too large"), { status: 413 })); req.destroy(); } else c.push(x); }); req.on("end", () => resolve(Buffer.concat(c))); req.on("error", reject); });
+      const sig = Buffer.from(String(req.headers["x-paystack-signature"] || ""), "utf8"), want = Buffer.from(createHmac("sha512", PAYSTACK_KEY).update(raw).digest("hex"), "utf8");
+      if (sig.length !== want.length || !timingSafeEqual(sig, want)) return fail(res, 401, "invalid_argument", "Bad signature.");
+      let ev = null; try { ev = JSON.parse(raw.toString("utf8")); } catch (e) {}
+      try { paystackEvent(ev); } catch (e) { console.error("Paystack event failed:", e.message); }
+      return send(res, 200, { ok: true });
+    }
+    // Back from Paystack's payment page: check the payment with Paystack itself, never trust the address bar.
+    if (url.pathname === "/billing/return" && req.method === "GET") {
+      const ref = String(url.searchParams.get("reference") || url.searchParams.get("trxref") || "");
+      let ok = false;
+      if (PAYSTACK_KEY && /^[A-Za-z0-9_.=-]{1,120}$/.test(ref)) { try { ok = !!applyCharge(await paystack("GET", `/transaction/verify/${encodeURIComponent(ref)}`)); } catch (e) { console.error("Paystack verify failed:", e.message); } }
+      res.writeHead(302, { Location: ok ? "/#account" : "/#pricing", "Cache-Control": "no-store" }); return res.end();
     }
     if (url.pathname.startsWith("/api/")) return await handleApi(req, res, url);
     if (url.pathname === "/auth/google" && req.method === "GET") return googleStart(req, res, url);

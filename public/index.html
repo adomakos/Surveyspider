@@ -1263,7 +1263,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     S.profile = d.profile || null; S.stale = false; S.syncedAt = Date.now();
     return true;
   }
-  function applyMe(me) { S.plan = me.plan || null; S.chosenPlan = me.chosen || "basic"; S.team = me.team || null; S.limitsOn = !!me.limitsOn; S.canLaunch = !!me.canLaunch; S.surveysOpen = !!me.surveysOpen; S.uid = me.uid; S.user = me.user || null; S.isOwner = !!me.isAdmin; S.authCfg = { google: !!me.google, reset: !!me.emailReset, verify: !!me.emailReset }; S.notifyOk = me.notify; S.mail = me.mail || null; S.aiKeyBad = !!me.aiKeyRejected; if (me.ai && !SAMPLE) SAMPLE = serverSample(); if (!me.ai) SAMPLE = null; }
+  function applyMe(me) { S.billing = me.billing || { mode: "off" }; S.plan = me.plan || null; S.chosenPlan = me.chosen || "basic"; S.team = me.team || null; S.limitsOn = !!me.limitsOn; S.canLaunch = !!me.canLaunch; S.surveysOpen = !!me.surveysOpen; S.uid = me.uid; S.user = me.user || null; S.isOwner = !!me.isAdmin; S.authCfg = { google: !!me.google, reset: !!me.emailReset, verify: !!me.emailReset }; S.notifyOk = me.notify; S.mail = me.mail || null; S.aiKeyBad = !!me.aiKeyRejected; if (me.ai && !SAMPLE) SAMPLE = serverSample(); if (!me.ai) SAMPLE = null; }
   async function reloadMe() { applyMe(await api("GET", "/api/me")); await acceptPendingInvite(); await refreshServer(); }
   // A team invitation link (?invite=…) is kept until the person is signed in, then accepted.
   async function acceptPendingInvite() {
@@ -1918,11 +1918,15 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
       head: "Everything in Team Premier", feats: ["Dedicated research adviser", "Face-to-face fieldwork by our field teams", "Survey methods training for your staff", "Invoice billing", "Onboarding call"] },
   ];
   // Individual plans can be chosen straight from this page while payment is off (every plan is free during the launch).
+  // Paystack checkout (docs/payments.md): "test" for admin accounts while it's being tried, "on" for everyone.
+  const billed = () => !!(S.billing && S.billing.mode && S.billing.mode !== "off");
   function planButton(p) {
     const cls = `btn${p.badge ? " gold" : ""}`;
     if (S.team) return `<a class="${cls}" href="#create">Start free</a>`;
     if (!S.user) return `<a class="${cls}" href="#signin" data-act="goSignin" data-m="signup">Choose ${esc(p.name)}</a>`;
     if ((S.chosenPlan || "basic") === p.id) return `<span class="btn tier-current" aria-current="true">Your current plan</span>`;
+    if (billed() && ["active", "past_due"].includes(S.billing.status)) return `<a class="btn" href="#account">Change in My Account</a>`;
+    if (billed() && !p.free) return (S.billing.plans || []).includes(p.id) ? `<button type="button" class="${cls}" data-act="checkoutPlan" data-plan="${p.id}">Subscribe to ${esc(p.name)}</button>` : `<a class="btn" href="#contact">Talk to us</a>`;
     return `<button type="button" class="${cls}" data-act="choosePlan" data-plan="${p.id}">Choose ${esc(p.name)}</button>`;
   }
   function tierCard(p, team) {
@@ -1940,7 +1944,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   }
   function viewPricing() {
     const team = S.planTab === "team", list = team ? TIERS : INDIVIDUAL;
-    return `<div class="page-head"><div><span class="eyebrow gold">Online Survey Plans</span><h1>${team ? "Plans for teams" : "Plans for individuals"}</h1><p class="muted" style="max-width:62ch">Prices in US dollars. ${PAYMENTS ? "" : "<b>Free while we launch:</b> every feature is unlocked at no cost until online payment opens. You will be told before any charge applies, and nothing is charged without your agreement."}</p></div></div>
+    return `<div class="page-head"><div><span class="eyebrow gold">Online Survey Plans</span><h1>${team ? "Plans for teams" : "Plans for individuals"}</h1><p class="muted" style="max-width:62ch">Prices in US dollars. ${PAYMENTS ? "" : billed() && S.billing.open ? "Pay securely by card or mobile money through Paystack. Paid plans renew automatically each month or year until you cancel, and Basic stays free." : "<b>Free while we launch:</b> every feature is unlocked at no cost until online payment opens. You will be told before any charge applies, and nothing is charged without your agreement."}${billed() && S.billing.mode === "test" ? " <b>Test mode:</b> checkout is open to administrators only." : ""}</p></div></div>
       <div class="plan-switch" role="group" aria-label="Plan type"><button type="button" data-act="planTab" data-v="individual" aria-pressed="${!team}">Individual plans</button><button type="button" data-act="planTab" data-v="team" aria-pressed="${team}">Team plans</button></div>
       <section class="tiers" style="--cols:${list.length}" aria-label="${team ? "Team plans" : "Individual plans"}">${list.map((p) => tierCard(p, team)).join("")}</section>
       <div class="split">
@@ -6141,7 +6145,7 @@ ${richSummary(st, rows)}`;
   }
   // ---- Privacy notice and terms of use (#privacy, #terms). Drafted for legal review: keep them accurate
   // to what the site actually does, and update "Last updated" whenever they change. ----
-  const LEGAL_UPDATED = "17 December 2026";
+  const LEGAL_UPDATED = "22 December 2026";
   const legalPage = (eyebrow, title, intro, sections) => `<article class="card prose legal"><span class="eyebrow gold">${esc(eyebrow)} · Last updated ${LEGAL_UPDATED}</span><h1>${esc(title)}</h1><p class="lede-sm">${intro}</p>
       <nav class="legal-toc" aria-label="Contents"><ol>${sections.map(([h], i) => `<li><a href="#${S.view}" data-act="legalJump" data-i="${i}">${esc(h)}</a></li>`).join("")}</ol></nav>
       ${sections.map(([h, body], i) => `<section id="legal-${i}"><h2>${esc(h)}</h2>${body}</section>`).join("")}</article>`;
@@ -6167,6 +6171,7 @@ ${richSummary(st, rows)}`;
       ["Who we share it with", `<p>We don't sell your personal data. We share it only with service providers who help us run the website, under their own data protection terms:</p>` + ul([
         "<b>Render</b>, which hosts the website and its data.",
         "<b>Resend</b>, which sends our emails.",
+        "<b>Paystack</b>, which takes payment for paid survey plans. Your card or mobile money details go straight to Paystack; we never see or store them, only the plan, the payment's reference, amount and date.",
         "<b>Google</b>, only if you choose to sign in with Google.",
         "<b>Anthropic</b> (Claude), which provides our AI features, only when they are used.",
       ]) + `<p>Some of these providers store or process data outside Ghana. We may also disclose data where the law requires it.</p>`],
@@ -6181,6 +6186,12 @@ ${richSummary(st, rows)}`;
     return legalPage("Terms of use", "Terms of use", "These terms apply when you use the Rigelco website and its services. Rigelco is operated by Regelco International Ltd, a company registered in Ghana. By using the website or creating an account, you agree to them.", [
       ["Your account", ul(["Give accurate information and keep your password safe.", "You are responsible for what happens under your account.", "We may suspend accounts that misuse the website or break these terms."])],
       ["Training courses", ul(["Course details, dates, fees and payment terms are confirmed in writing when you book. Fees shown or quoted are not final until we confirm them.", "Delegates who attend and complete a course receive a certificate of completion. It confirms attendance and completion; it is not an accredited academic or professional qualification."])],
+      ["Paid survey plans", ul(["<b>While we launch:</b> every Rigelco Surveys plan is free. We'll tell you before online payment opens, and nothing is charged without your agreement.",
+        "<b>Paying:</b> once online payment is open, Standard, Advantage and Premier are bought at checkout through Paystack, by card or mobile money. The price and how often you pay (monthly or yearly) are shown before you pay.",
+        "<b>Renewal:</b> paid plans renew automatically at the end of each month or year, using the payment method you chose, until you cancel. Paystack emails a receipt for every payment.",
+        "<b>Cancelling:</b> cancel at any time under Billing in My Account. You keep the plan until the end of the period you've paid for, then your account moves to Basic. Your surveys and their answers are kept.",
+        "<b>Failed payments:</b> if a renewal fails, we'll let you know so you can update your details. If it still isn't paid, the plan ends and your account moves to Basic.",
+        "<b>Refunds:</b> payments already made aren't refunded for part of a month or year, except where the law requires it or we've made a mistake. Email info@therigelco.com about any charge you don't recognise."])],
       ["Cancellations and substitutions", ul(["<b>Substitutions:</b> you can send a colleague in your place at any time before the course starts, at no extra charge. Please tell us their name and email.",
         "<b>Cancellation by you:</b> cancel in writing to <a href=\"mailto:info@therigelco.com\">info@therigelco.com</a>.<ul><li>More than 30 days before the start date: a full refund, less an administration fee of US$100.</li><li>15 to 30 days before: a 50% refund, or a full credit towards another course within 12 months.</li><li>Less than 15 days before, or if you don't attend: no refund, but you can transfer once to a later date of the same course, or send a substitute.</li></ul>",
         "<b>Changes by Rigelco:</b> we may change a course's dates, venue or trainer, or cancel it if too few people register. If we cancel, you can choose a full refund of the course fee or a place on another date. We are not responsible for travel or hotel costs, so please don't book non-refundable travel until we have confirmed the course.",
@@ -6290,11 +6301,18 @@ ${richSummary(st, rows)}`;
       </div>`;
   }
   // ---------- plan and team (My Account) ----------
+  function billingBlock() {
+    const bl = S.billing || {};
+    if (!bl.status) return billed() ? `<p class="muted small">Paid plans are bought securely through Paystack by card or mobile money. <a href="#pricing">See the plans</a>.</p>` : "";
+    const name = (INDIVIDUAL.find((x) => x.id === bl.plan) || {}).name || "Paid plan";
+    const st = { active: `Active${bl.nextPaymentAt ? `, renews ${fmtDate(bl.nextPaymentAt)}` : ""}`, past_due: "Payment failed: please update your card or mobile money details", cancelling: `Cancelled: you keep ${esc(name)}${bl.nextPaymentAt ? ` until ${fmtDate(bl.nextPaymentAt)}` : " until the end of the period you paid for"}`, cancelled: "Ended: you're back on Basic" }[bl.status] || "";
+    return `<div class="stack" style="gap:8px"><h3 style="margin:0">Billing</h3><p style="margin:0"><b>${esc(name)}</b>: ${st}</p>${bl.lastPaidAt ? `<p class="muted small" style="margin:0">Last payment ${fmtDate(bl.lastPaidAt)}. Paystack emails a receipt for every payment.</p>` : ""}${bl.canManage && bl.status !== "cancelled" ? `<button class="btn small" data-act="manageBilling" style="align-self:flex-start">Update payment details or cancel</button>` : ""}</div>`;
+  }
   function planCard() {
     const p = S.plan;
-    if (!S.limitsOn || !p) return `<section class="card"><h2>Your plan</h2><p class="muted">Every feature is free while we launch. <a href="#pricing">See the plans</a>.</p></section>`;
+    if (!S.limitsOn || !p) return `<section class="card"><h2>Your plan</h2>${billed() ? "" : `<p class="muted">Every feature is free while we launch. <a href="#pricing">See the plans</a>.</p>`}${billingBlock()}</section>`;
     const allowance = p.perSurvey ? `${int(p.perSurvey)} responses per survey` : p.perMonth ? `${int(p.used)} of ${int(p.perMonth)} responses used this month` : p.perYear ? `${int(p.used)} of ${int(p.perYear)} responses used in the last 12 months${S.team ? " (shared by your team)" : ""}` : "Custom response limit";
-    return `<section class="card"><h2>Your plan</h2><p><b>${esc(p.name)}</b></p><ul class="ticks small"><li><div><span>${esc(allowance)}</span></div></li>${p.maxQuestions ? `<li><div><span>Up to ${p.maxQuestions} questions per survey</span></div></li>` : ""}</ul><a class="btn small" href="#pricing" style="align-self:flex-start">Compare plans</a></section>`;
+    return `<section class="card"><h2>Your plan</h2><p><b>${esc(p.name)}</b></p><ul class="ticks small"><li><div><span>${esc(allowance)}</span></div></li>${p.maxQuestions ? `<li><div><span>Up to ${p.maxQuestions} questions per survey</span></div></li>` : ""}</ul><a class="btn small" href="#pricing" style="align-self:flex-start">Compare plans</a>${billingBlock()}</section>`;
   }
   function myTeamCard() {
     const tm = S.team;
@@ -6925,6 +6943,18 @@ ${richSummary(st, rows)}`;
       case "surveysOpen": if (b.dataset.v === "off" || confirm("Open surveys to everyone? Any confirmed account will be able to collect responses from real people. Do this only once the data protection and security checks are done.")) savePlan({ surveysOpen: b.dataset.v === "on" }); break;
       case "surveyApprove": savePlan({ approveUserId: id, approved: b.dataset.v === "on" }); break;
       case "planTab": S.planTab = b.dataset.v === "team" ? "team" : "individual"; render(); break;
+      case "checkoutPlan": {
+        b.disabled = true; b.textContent = "Opening secure payment…";
+        try { const r = await api("POST", "/api/billing/checkout", { plan: b.dataset.plan }); location.assign(r.url); }
+        catch (e) { b.disabled = false; render(); toast((e && e.message) || "We couldn't open the payment page."); }
+        break;
+      }
+      case "manageBilling": {
+        b.disabled = true;
+        try { const r = await api("POST", "/api/billing/manage", {}); location.assign(r.url); }
+        catch (e) { b.disabled = false; toast((e && e.message) || "We couldn't open the subscription page."); }
+        break;
+      }
       case "choosePlan": {
         const p = INDIVIDUAL.find((x) => x.id === b.dataset.plan); if (!p) break;
         b.disabled = true;
