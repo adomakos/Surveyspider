@@ -332,6 +332,7 @@ a.band-item { text-decoration: none; }
 .tiers { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 16px; align-items: stretch; padding-top: 14px; }
 .tier { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 24px; }
 .tier.featured { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.tier-current { cursor: default; background: transparent; border: 1px dashed var(--line); color: var(--ink); font-weight: 600; }
 .tier-badge { position: absolute; top: -12px; left: 24px; background: linear-gradient(100deg, #b88a2c, #e9c46a); color: #0e1d3a; font-family: var(--font-display); font-weight: 700; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; }
 .plan-switch { display: inline-flex; align-self: center; margin: 0 auto; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface, #fff); }
 .plan-switch button { font: inherit; font-weight: 600; font-size: 0.92rem; padding: 8px 18px; border-radius: 999px; border: 0; background: transparent; color: var(--ink); cursor: pointer; }
@@ -1262,7 +1263,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     S.profile = d.profile || null; S.stale = false; S.syncedAt = Date.now();
     return true;
   }
-  function applyMe(me) { S.plan = me.plan || null; S.team = me.team || null; S.limitsOn = !!me.limitsOn; S.canLaunch = !!me.canLaunch; S.surveysOpen = !!me.surveysOpen; S.uid = me.uid; S.user = me.user || null; S.isOwner = !!me.isAdmin; S.authCfg = { google: !!me.google, reset: !!me.emailReset, verify: !!me.emailReset }; S.notifyOk = me.notify; S.mail = me.mail || null; S.aiKeyBad = !!me.aiKeyRejected; if (me.ai && !SAMPLE) SAMPLE = serverSample(); if (!me.ai) SAMPLE = null; }
+  function applyMe(me) { S.plan = me.plan || null; S.chosenPlan = me.chosen || "basic"; S.team = me.team || null; S.limitsOn = !!me.limitsOn; S.canLaunch = !!me.canLaunch; S.surveysOpen = !!me.surveysOpen; S.uid = me.uid; S.user = me.user || null; S.isOwner = !!me.isAdmin; S.authCfg = { google: !!me.google, reset: !!me.emailReset, verify: !!me.emailReset }; S.notifyOk = me.notify; S.mail = me.mail || null; S.aiKeyBad = !!me.aiKeyRejected; if (me.ai && !SAMPLE) SAMPLE = serverSample(); if (!me.ai) SAMPLE = null; }
   async function reloadMe() { applyMe(await api("GET", "/api/me")); await acceptPendingInvite(); await refreshServer(); }
   // A team invitation link (?invite=…) is kept until the person is signed in, then accepted.
   async function acceptPendingInvite() {
@@ -1916,8 +1917,16 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
       limits: [["users", "5+ users"], ["surveys", "Unlimited surveys"], ["questions", "Unlimited questions"], ["responses", "Custom response limit"]],
       head: "Everything in Team Premier", feats: ["Dedicated research adviser", "Face-to-face fieldwork by our field teams", "Survey methods training for your staff", "Invoice billing", "Onboarding call"] },
   ];
-  function tierCard(p) {
-    const btn = p.id === "enterprise" ? `<a class="btn" href="#contact">Talk to us</a>` : `<a class="btn${p.badge ? " gold" : ""}" href="#create">${PAYMENTS && !p.free ? "Sign up" : "Start free"}</a>`;
+  // Individual plans can be chosen straight from this page while payment is off (every plan is free during the launch).
+  function planButton(p) {
+    const cls = `btn${p.badge ? " gold" : ""}`;
+    if (S.team) return `<a class="${cls}" href="#create">Start free</a>`;
+    if (!S.user) return `<a class="${cls}" href="#signin" data-act="goSignin" data-m="signup">Choose ${esc(p.name)}</a>`;
+    if ((S.chosenPlan || "basic") === p.id) return `<span class="btn tier-current" aria-current="true">Your current plan</span>`;
+    return `<button type="button" class="${cls}" data-act="choosePlan" data-plan="${p.id}">Choose ${esc(p.name)}</button>`;
+  }
+  function tierCard(p, team) {
+    const btn = p.id === "enterprise" ? `<a class="btn" href="#contact">Talk to us</a>` : !team && !PAYMENTS ? planButton(p) : `<a class="btn${p.badge ? " gold" : ""}" href="#create">${PAYMENTS && !p.free ? "Sign up" : "Start free"}</a>`;
     const price = p.free ? `<span class="tier-custom">Free</span>` : p.price ? `<b>$${p.price}</b><span>${p.unit}</span>` : `<span class="tier-custom">Custom</span>`;
     const head = p.head || p.headTick;
     return `<article class="card tier${p.badge ? " featured" : ""}" aria-labelledby="tier-${p.id}">${p.badge ? `<span class="tier-badge">${esc(p.badge)}</span>` : ""}
@@ -1933,7 +1942,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     const team = S.planTab === "team", list = team ? TIERS : INDIVIDUAL;
     return `<div class="page-head"><div><span class="eyebrow gold">Online Survey Plans</span><h1>${team ? "Plans for teams" : "Plans for individuals"}</h1><p class="muted" style="max-width:62ch">Prices in US dollars. ${PAYMENTS ? "" : "<b>Free while we launch:</b> every feature is unlocked at no cost until online payment opens. You will be told before any charge applies, and nothing is charged without your agreement."}</p></div></div>
       <div class="plan-switch" role="group" aria-label="Plan type"><button type="button" data-act="planTab" data-v="individual" aria-pressed="${!team}">Individual plans</button><button type="button" data-act="planTab" data-v="team" aria-pressed="${team}">Team plans</button></div>
-      <section class="tiers" style="--cols:${list.length}" aria-label="${team ? "Team plans" : "Individual plans"}">${list.map(tierCard).join("")}</section>
+      <section class="tiers" style="--cols:${list.length}" aria-label="${team ? "Team plans" : "Individual plans"}">${list.map((p) => tierCard(p, team)).join("")}</section>
       <div class="split">
         <section class="card"><h2>Face-to-face surveys</h2><p class="muted">Our field teams run questionnaires in person across Africa, priced per project.</p><a class="btn" href="#contact" style="align-self:flex-start">Discuss your project</a></section>
         <section class="card"><h2>Questions about plans</h2><dl class="kv" style="grid-template-columns:1fr;gap:4px 0"><dt>What happens during the launch?</dt><dd>Everything is free. When online payment opens you choose a plan; nothing is charged automatically.</dd><dt>What counts as a response?</dt><dd>One person's completed answers to one survey, collected online or through a share link.</dd><dt>Need something else?</dt><dd><a href="#surveys/help">Read the help</a> or <a href="#contact">talk to us</a>.</dd></dl></section>
@@ -6916,6 +6925,13 @@ ${richSummary(st, rows)}`;
       case "surveysOpen": if (b.dataset.v === "off" || confirm("Open surveys to everyone? Any confirmed account will be able to collect responses from real people. Do this only once the data protection and security checks are done.")) savePlan({ surveysOpen: b.dataset.v === "on" }); break;
       case "surveyApprove": savePlan({ approveUserId: id, approved: b.dataset.v === "on" }); break;
       case "planTab": S.planTab = b.dataset.v === "team" ? "team" : "individual"; render(); break;
+      case "choosePlan": {
+        const p = INDIVIDUAL.find((x) => x.id === b.dataset.plan); if (!p) break;
+        b.disabled = true;
+        try { await api("PUT", "/api/myplan", { plan: p.id }); applyMe(await api("GET", "/api/me")); toast(`You're on the ${p.name} plan. It's free while we launch.`); go("create"); }
+        catch (e) { b.disabled = false; toast((e && e.message) || "Couldn't change your plan."); }
+        break;
+      }
       case "exportMe": api("GET", "/api/account/export").then((d) => DL.save({ filename: `afrimetrica-my-data-${new Date().toISOString().slice(0, 10)}.json`, data: new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }) })).then(() => toast("Your data was downloaded.")).catch((x) => { if (!x || x.code !== "declined") toast((x && x.message) || "Your data couldn't be downloaded."); }); break;
       case "f2fRequest": S.f2f.requesting = true; render(); { const f = $("#f2fForm"); if (f) { f.scrollIntoView({ block: "start" }); $("#fw-name").focus(); } } break;
       case "f2fCancel": S.f2f.requesting = false; render(); break;

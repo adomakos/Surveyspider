@@ -388,7 +388,7 @@ function questionsProblem(plan, questions) {
 // What the page needs to know about the account's plan and team.
 function planInfo(userId) {
   const plan = planFor(userId), tm = teamOf(userId), role = roleIn(tm, userId);
-  const info = { limitsOn: !!db.planLimits, plan: null, team: null };
+  const info = { limitsOn: !!db.planLimits, plan: null, team: null, chosen: ((db.users[userId] || {}).plan) || "basic" };
   if (plan) {
     const yearly = plan.key === "enterprise" ? Number((tm || {}).responseLimit) || 0 : plan.perYear || 0;
     info.plan = { key: plan.key, name: plan.name, maxQuestions: plan.maxQuestions || 0, types: plan.types || null, perSurvey: plan.perSurvey || 0, perMonth: plan.perMonth || 0, perYear: yearly, ai: plan.ai, aiMaxQuestions: plan.aiMaxQuestions || 60,
@@ -1268,6 +1268,17 @@ async function handleApi(req, res, url) {
     persist(); return send(res, 200, { ok: true });
   }
   // ---- Administrators: send a test email to every address that receives enquiry notifications ----
+  // ---- An account chooses its own individual plan. Only while online payment is off: every plan is free during the
+  // launch, so choosing one costs nothing. Team members use their team's plan, which an administrator sets.
+  if (kind === "myplan" && m === "PUT") {
+    if (!me.user) return needUser();
+    if (PAYMENTS) return fail(res, 403, "invalid_argument", "Paid plans are chosen at checkout.");
+    const b = await readBody(req, 1000);
+    if (!isObj(b) || !INDIVIDUAL_PLANS.includes(b.plan)) return fail(res, 400, "invalid_argument", "Choose Basic, Standard, Advantage or Premier.");
+    if (teamOf(me.user.id)) return fail(res, 409, "invalid_argument", "You're in a team, so your surveys use your team's plan.");
+    db.users[me.user.id].plan = b.plan; persist();
+    return send(res, 200, { ok: true, plan: b.plan });
+  }
   if (kind === "mailtest" && m === "POST") {
     if (!me.isAdmin) return fail(res, 403, "invalid_argument", "Only site administrators can send a test email.");
     if (!RESEND_KEY) return fail(res, 400, "invalid_argument", "Email sending is off: RESEND_API_KEY isn't set.");

@@ -228,6 +228,9 @@ check("a signed-in, approved administrator can launch it, and it becomes theirs"
 await A.call("DELETE", "/api/studies/orph");
 await C.call("PUT", "/api/plans", { approveUserId: meA.uid, approved: false }, ADM);
 check("administrators can open surveys to everyone", (await C.call("PUT", "/api/plans", { surveysOpen: true }, ADM)).status === 200 && (await C.call("GET", "/api/plans", undefined, ADM)).json.surveysOpen === true && (await A.call("GET", "/api/me")).json.canLaunch === true);
+check("an account can choose its own individual plan while payment is off", (await A.call("PUT", "/api/myplan", { plan: "advantage" })).status === 200 && (await A.call("GET", "/api/me")).json.chosen === "advantage");
+check("only individual plans can be chosen this way", (await A.call("PUT", "/api/myplan", { plan: "enterprise" })).status === 400 && (await C.call("PUT", "/api/myplan", { plan: "premier" })).status === 401);
+await A.call("PUT", "/api/myplan", { plan: "basic" });
 check("confirmed users can launch", (await A.call("PUT", "/api/studies/dv", { ...study, id: "dv", status: "live" })).status === 200);
 await A.call("DELETE", "/api/studies/dv");
 check("work done before sign-up moves into the account", (await A.call("GET", "/api/data")).json.fieldwork.length === 1);
