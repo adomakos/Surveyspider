@@ -823,7 +823,7 @@ footer .foot-inner { border-top: 0; padding-top: 0; }
 .org .person .person-meta { justify-content: center; }
 .org .person .muted { text-align: left; }
 .org .leader-role { justify-content: flex-start; }
-/* connectors: a line down from the Managing Partner to a bar across the three partners */
+/* connectors: a line down from the Chief Executive Officer to a bar across the three partners */
 .org-top::after { content: ""; position: absolute; left: 50%; bottom: -14px; height: 14px; border-left: 2px solid var(--gold); }
 .org-row.linked::before { content: ""; position: absolute; top: -14px; left: calc((100% - 32px) / 6); right: calc((100% - 32px) / 6); border-top: 2px solid var(--gold); }
 .org-row.linked > *::before { content: ""; position: absolute; left: 50%; top: -14px; height: 14px; border-left: 2px solid var(--gold); }
@@ -4230,22 +4230,22 @@ ${richSummary(st, rows)}`;
   ];
   // Leadership roles in the partner-led model (titles approved by Rigelco, 28 November 2026). Each shows as a role
   // card until a name is added (then a full profile). SHOW_VACANT_ROLES = false hides roles without a confirmed name.
-  const SHOW_VACANT_ROLES = false;
+  const SHOW_VACANT_ROLES = true;
   // The site is training-only: a role without a name shows only if it leads the firm or its training.
-  const TRAINING_ROLES = ["Managing Partner", "Director, Executive Education"];
+  const TRAINING_ROLES = ["Chief Executive Officer", "Director, Professional Training"];
   const LEADERSHIP = [
-    { role: "Managing Partner", abbr: "MP", group: "leadership", name: "", photo: "", bio: "", practices: [] },
+    { role: "Chief Executive Officer", abbr: "CEO", group: "leadership", name: "", photo: "", bio: "", practices: [] },
     { role: "Partner, Market Research & Training", abbr: "MRT", group: "leadership", name: "Emmanuel Amoah, MBA, FCCA", photo: "team-emmanuel-amoah.webp",
       bio: "Emmanuel Amoah, MBA, FCCA, is Partner, Market Research & Training at Rigelco. He brings more than 20 years' commercial experience with multinational companies, including Coca-Cola Beverages Africa and Promasidor. He helps companies turn market data into route-to-market strategy and has trained more than 1,000 delegates in route-to-market strategy and market surveys.", practices: ["data-intelligence"] },
     { role: "Partner, Research & Evaluation", abbr: "R&E", group: "leadership", name: "", photo: "", bio: "", practices: ["research-evaluation"] },
     { role: "Partner, Strategy & Communications", abbr: "SC", group: "leadership", name: "Nana Yaw Kesse, MBA, MCIM, MCIMG", photo: "team-nana-yaw-kesse.webp",
       bio: "Nana Yaw Kesse, MBA, MCIM, MCIMG, is Partner, Strategy & Communications at Rigelco. He brings over 15 years' marketing communications leadership in Ghanaian banking, as Marketing Communications Manager at GCB Bank, Head of Communications and Public Relations at Capital Bank Ghana, and Head of Marketing and Corporate Affairs at First Capital Plus. His expertise spans brand strategy, stakeholder communication, marketing campaign management and corporate affairs, helping organisations build consistent, visible and trusted brands across every channel.", practices: ["strategy-advisory"] },
-    { role: "Director, Executive Education", abbr: "EE", group: "directors", name: "", photo: "", bio: "", practices: ["executive-education"] },
+    { role: "Director, Professional Training", abbr: "PT", group: "directors", name: "", photo: "", bio: "", practices: ["executive-education"] },
     { role: "Director, Digital Solutions", abbr: "DS", group: "directors", name: "", photo: "", bio: "", practices: ["digital-solutions"] },
   ];
   const PEOPLE_GROUPS = [
-    ["leadership", "Leadership", "Rigelco is led by partners with senior commercial, banking and marketing experience across African markets."],
-    ["directors", "Business Unit Directors", "The directors who lead Executive Education and Digital Solutions."],
+    ["leadership", "Leadership", "Our leadership brings senior commercial, banking and marketing experience across African markets to Rigelco's market research, surveys and professional training."],
+    ["directors", "Directors", "The directors who lead our services."],
     ["professional", "Professional Team", "Researchers, economists, data scientists, consultants and analysts employed by Rigelco."],
     ["fellows", "Fellows & Faculty", "Research fellows and visiting faculty who contribute to our research and programmes."],
     ["research", "Academic Associates: Market Research & Analytics", "Academics whose expertise in marketing analytics, market intelligence, data analysis and AI supports our market research and survey analysis. They work with Rigelco on a project basis."],
@@ -4257,11 +4257,16 @@ ${richSummary(st, rows)}`;
   const personName = (n) => n.split(",")[0];
   const teamCard = (t) => `<article class="person" id="team-${t.id}">${t.photo ? `<img src="/photos/${t.photo}" alt="Portrait of ${esc(personName(t.name))}" width="150" height="150" loading="lazy" decoding="async">` : `<div class="person-initials" aria-hidden="true">${esc(initials(t.name))}</div>`}<div><h3>${esc(t.name)}</h3><p class="person-role">${esc(t.title)}</p>${t.affiliation || (t.practices || []).length ? `<p class="person-meta">${t.affiliation ? `<span class="pill">${esc(AFFILIATION[t.affiliation] || "")}</span>` : ""}${(t.practices || []).map((id) => practice(id)).filter(Boolean).map((x) => (x.id === "executive-education" ? `<a class="pill" href="#training">${esc(x.name)}</a>` : `<span class="pill">${esc(x.name)}</span>`)).join("")}</p>` : ""}<p class="muted">${esc(t.bio)}</p></div></article>`;
   const personOrRole = (t) => (t.name ? teamCard(t) : roleCard(t));
-  // Leadership: the named partners side by side (no chart, no empty boxes). Other groups use the usual grid.
+  // Organisation chart: the Chief Executive Officer at the top, the partners below, then the Director, Professional
+  // Training, all joined by gold lines. Other groups use the usual grid.
   const ORG_ROW = ["Partner, Research & Evaluation", "Partner, Market Research & Training", "Partner, Strategy & Communications"];
   const orgLayout = (g, list, shown = []) => {
     const byRole = (r) => list.find((t) => t.role === r);
-    if (g === "leadership") return `<div class="team-grid leaders">${list.filter((x) => x.name).map(teamCard).join("")}</div>`;
+    if (g === "leadership") {
+      const top = byRole("Chief Executive Officer"), row = ORG_ROW.map(byRole).filter(Boolean), rest = list.filter((t) => t !== top && !row.includes(t));
+      const dirs = shown.filter((t) => t.group === "directors");
+      return `<div class="org">${top ? `<div class="org-top">${personOrRole(top)}</div>` : ""}<div class="org-row ${["", "one", "two", "three"][Math.min(row.length, 3)]}${top ? " linked" : ""}">${row.map(personOrRole).join("")}</div>${rest.length ? `<div class="team-grid">${rest.map(personOrRole).join("")}</div>` : ""}${dirs.length ? `<h3 class="sr-only">Directors</h3><div class="org-row ${dirs.length > 1 ? "two" : "one"} linked down">${dirs.map(personOrRole).join("")}</div>` : ""}</div>`;
+    }
     if (g === "directors") return `<div class="org"><div class="org-row two">${list.map(personOrRole).join("")}</div></div>`;
     return `<div class="${list.some((t) => t.name) ? "team-grid" : "leader-grid"}">${list.map(personOrRole).join("")}</div>`;
   };
@@ -4276,7 +4281,7 @@ ${richSummary(st, rows)}`;
     return `${abCrumbs("Our people")}<div class="page-head"><div><span class="eyebrow gold">Our people</span><h1>Our people</h1><p class="muted" style="max-width:70ch">The people behind Rigelco's market research, surveys and professional training: our leadership and academic associates from universities in Africa, Europe, North America and the Middle East.</p><p><a class="btn small" href="${esc(linkedinUrl().replace(/\/?$/, "/") + "people/")}" target="_blank" rel="noopener">See our people on LinkedIn</a></p></div></div>
       ${filter}
       ${PEOPLE_GROUPS.map(([g, title, intro]) => { const list = shown.filter((t) => (t.group || "network") === g); if (g === "directors" && !f) return ""; return list.length ? `<section class="stack" aria-labelledby="pg-${g}"><div class="section-head"><h2 id="pg-${g}">${esc(title)}</h2><p class="muted">${esc(intro)}</p></div>${f ? `<div class="${list.some((t) => t.name) ? "team-grid" : "leader-grid"}">${list.map(personOrRole).join("")}</div>` : orgLayout(g, list, shown)}</section>` : ""; }).join("")}
-      <section class="card"><h2>Join us</h2><p class="muted">We work with experienced trainers, researchers and subject specialists who can teach practical, case-based courses or contribute to research projects. We are also appointing a Managing Partner and a Director, Executive Education.</p><div class="row wrap"><a class="btn primary" href="#contact/careers">Train with Rigelco</a><a class="btn" href="#contact">Contact us</a></div></section>`;
+      <section class="card"><h2>Join us</h2><p class="muted">We work with experienced trainers, researchers and subject specialists who can teach practical, case-based courses or contribute to research projects.</p><div class="row wrap"><a class="btn primary" href="#contact/careers">Train with Rigelco</a><a class="btn" href="#contact">Contact us</a></div></section>`;
   }
   function abOrganisation() {
     return `${abCrumbs("How we're organised")}${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">How we're organised</span><h1>One firm, five business units</h1><p class="muted" style="max-width:70ch">Rigelco operates as a single firm organised into five business units. Each business unit focuses on one way of helping clients make better decisions, and the business units work together on larger assignments.</p></div></div>
