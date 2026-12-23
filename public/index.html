@@ -4230,7 +4230,7 @@ ${richSummary(st, rows)}`;
   ];
   // Leadership roles in the partner-led model (titles approved by Rigelco, 28 November 2026). Each shows as a role
   // card until a name is added (then a full profile). SHOW_VACANT_ROLES = false hides roles without a confirmed name.
-  const SHOW_VACANT_ROLES = true;
+  const SHOW_VACANT_ROLES = false;
   // The site is training-only: a role without a name shows only if it leads the firm or its training.
   const TRAINING_ROLES = ["Managing Partner", "Director, Executive Education"];
   const LEADERSHIP = [
@@ -4244,28 +4244,23 @@ ${richSummary(st, rows)}`;
     { role: "Director, Digital Solutions", abbr: "DS", group: "directors", name: "", photo: "", bio: "", practices: ["digital-solutions"] },
   ];
   const PEOPLE_GROUPS = [
-    ["leadership", "Leadership", "Rigelco is led by partners with senior commercial, banking and marketing experience across African markets, together with the Director, Executive Education, who leads our training."],
+    ["leadership", "Leadership", "Rigelco is led by partners with senior commercial, banking and marketing experience across African markets."],
     ["directors", "Business Unit Directors", "The directors who lead Executive Education and Digital Solutions."],
     ["professional", "Professional Team", "Researchers, economists, data scientists, consultants and analysts employed by Rigelco."],
     ["fellows", "Fellows & Faculty", "Research fellows and visiting faculty who contribute to our research and programmes."],
-    ["network", "Subject experts", "Academics and specialists who work with Rigelco on a project basis, in fields such as strategy, sustainability and governance, public policy, data and AI, marketing and emerging markets."],
+    ["network", "Academic Associates", "Academics from universities in Africa, Europe, North America and the Middle East who work with Rigelco on a project basis, contributing to our market research and professional training in fields such as strategy, sustainability and governance, public policy, data and AI, marketing and emerging markets."],
   ];
-  const AFFILIATION = { permanent: "Rigelco staff", project: "Project-based expert", visiting: "Visiting faculty" };
+  const AFFILIATION = { permanent: "Rigelco staff", project: "Academic Associate", visiting: "Visiting faculty" };
   // Without a photo yet, a profile shows the person's initials.
   const initials = (n) => n.split(",")[0].split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
   const personName = (n) => n.split(",")[0];
   const teamCard = (t) => `<article class="person" id="team-${t.id}">${t.photo ? `<img src="/photos/${t.photo}" alt="Portrait of ${esc(personName(t.name))}" width="150" height="150" loading="lazy" decoding="async">` : `<div class="person-initials" aria-hidden="true">${esc(initials(t.name))}</div>`}<div><h3>${esc(t.name)}</h3><p class="person-role">${esc(t.title)}</p>${t.affiliation || (t.practices || []).length ? `<p class="person-meta">${t.affiliation ? `<span class="pill">${esc(AFFILIATION[t.affiliation] || "")}</span>` : ""}${(t.practices || []).map((id) => practice(id)).filter(Boolean).map((x) => (x.id === "executive-education" ? `<a class="pill" href="#training">${esc(x.name)}</a>` : `<span class="pill">${esc(x.name)}</span>`)).join("")}</p>` : ""}<p class="muted">${esc(t.bio)}</p></div></article>`;
   const personOrRole = (t) => (t.name ? teamCard(t) : roleCard(t));
-  // Organisation chart: the Managing Partner at the top, the three practice partners below (Data & Intelligence in the
-  // middle), then the two practice directors side by side, all joined by gold lines. Other groups use the usual grid.
+  // Leadership: the named partners side by side (no chart, no empty boxes). Other groups use the usual grid.
   const ORG_ROW = ["Partner, Research & Evaluation", "Partner, Data & Intelligence", "Partner, Strategy & Advisory"];
   const orgLayout = (g, list, shown = []) => {
     const byRole = (r) => list.find((t) => t.role === r);
-    if (g === "leadership") {
-      const top = byRole("Managing Partner"), row = ORG_ROW.map(byRole).filter(Boolean), rest = list.filter((t) => t !== top && !row.includes(t));
-      const dirs = shown.filter((t) => t.group === "directors");
-      return `<div class="org">${top ? `<div class="org-top">${personOrRole(top)}</div>` : ""}<div class="org-row ${["", "one", "two", "three"][Math.min(row.length, 3)]}${top ? " linked" : ""}">${row.map(personOrRole).join("")}</div>${rest.length ? `<div class="team-grid">${rest.map(personOrRole).join("")}</div>` : ""}${dirs.length ? `<h3 class="sr-only">Business Unit Directors</h3><div class="org-row ${dirs.length > 1 ? "two" : "one"} linked down">${dirs.map(personOrRole).join("")}</div>` : ""}</div>`;
-    }
+    if (g === "leadership") return `<div class="team-grid leaders">${list.filter((x) => x.name).map(teamCard).join("")}</div>`;
     if (g === "directors") return `<div class="org"><div class="org-row two">${list.map(personOrRole).join("")}</div></div>`;
     return `<div class="${list.some((t) => t.name) ? "team-grid" : "leader-grid"}">${list.map(personOrRole).join("")}</div>`;
   };
@@ -4277,10 +4272,10 @@ ${richSummary(st, rows)}`;
     const f = used.some((x) => x.id === S.peopleFilter) ? S.peopleFilter : "";
     const shown = f ? all.filter((t) => (t.practices || []).includes(f)) : all;
     const filter = false && used.length >= 2 ? `<div class="row wrap people-filter" role="group" aria-label="Filter by business unit"><button type="button" class="btn small${f ? "" : " primary"}" data-act="peopleFilter" data-v="" aria-pressed="${!f}">Everyone</button>${used.map((x) => `<button type="button" class="btn small${f === x.id ? " primary" : ""}" data-act="peopleFilter" data-v="${x.id}" aria-pressed="${f === x.id}">${esc(x.name)}</button>`).join("")}</div>` : "";
-    return `${abCrumbs("Our people")}<div class="page-head"><div><span class="eyebrow gold">Our people</span><h1>Our people</h1><p class="muted" style="max-width:70ch">The people behind Rigelco: our leadership team and a network of academics and specialists.</p><p><a class="btn small" href="${esc(linkedinUrl().replace(/\/?$/, "/") + "people/")}" target="_blank" rel="noopener">See our people on LinkedIn</a></p></div></div>
+    return `${abCrumbs("Our people")}<div class="page-head"><div><span class="eyebrow gold">Our people</span><h1>Our people</h1><p class="muted" style="max-width:70ch">The people behind Rigelco's market research, surveys and professional training: our leadership and a network of academic associates.</p><p><a class="btn small" href="${esc(linkedinUrl().replace(/\/?$/, "/") + "people/")}" target="_blank" rel="noopener">See our people on LinkedIn</a></p></div></div>
       ${filter}
       ${PEOPLE_GROUPS.map(([g, title, intro]) => { const list = shown.filter((t) => (t.group || "network") === g); if (g === "directors" && !f) return ""; return list.length ? `<section class="stack" aria-labelledby="pg-${g}"><div class="section-head"><h2 id="pg-${g}">${esc(title)}</h2><p class="muted">${esc(intro)}</p></div>${f ? `<div class="${list.some((t) => t.name) ? "team-grid" : "leader-grid"}">${list.map(personOrRole).join("")}</div>` : orgLayout(g, list, shown)}</section>` : ""; }).join("")}
-      <section class="card"><h2>Join us</h2><p class="muted">We work with experienced trainers and subject specialists who can teach practical, case-based courses.</p><div class="row wrap"><a class="btn primary" href="#contact/careers">Train with Rigelco</a><a class="btn" href="#contact">Contact us</a></div></section>`;
+      <section class="card"><h2>Join us</h2><p class="muted">We work with experienced trainers, researchers and subject specialists who can teach practical, case-based courses or contribute to research projects. We are also appointing a Managing Partner and a Director, Executive Education.</p><div class="row wrap"><a class="btn primary" href="#contact/careers">Train with Rigelco</a><a class="btn" href="#contact">Contact us</a></div></section>`;
   }
   function abOrganisation() {
     return `${abCrumbs("How we're organised")}${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">How we're organised</span><h1>One firm, five business units</h1><p class="muted" style="max-width:70ch">Rigelco operates as a single firm organised into five business units. Each business unit focuses on one way of helping clients make better decisions, and the business units work together on larger assignments.</p></div></div>
