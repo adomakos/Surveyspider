@@ -830,10 +830,16 @@ footer .foot-inner { border-top: 0; padding-top: 0; }
 .org-row.two.linked::before { left: calc((100% - 16px) / 4); right: calc((100% - 16px) / 4); }
 .org-row.one { grid-template-columns: minmax(0, 1fr); max-width: 340px; width: 100%; margin: 0 auto; }
 .org-row.one.linked::before { display: none; }
+.org-row.reports > *::before { content: ""; position: absolute; left: 50%; top: -28px; height: 28px; border-left: 2px solid var(--gold); }
+.org-row.reports > div:empty::before { display: none; }
+.report-role { gap: 8px; padding: 18px; }
+.report-role .person-initials { width: 64px !important; height: 64px !important; font-size: 1.1rem; }
+.report-role h4 { margin: 0; font-size: 1rem; }
+.report-role .hint { text-align: center; margin: 0; }
 .org-row.down::after { content: ""; position: absolute; left: 50%; top: -28px; height: 14px; border-left: 2px solid var(--gold); }
 @media (max-width: 860px) {
   .org-row.three, .org-row.two, .org-row.one { grid-template-columns: 1fr; max-width: none; }
-  .org-top::after, .org-row.linked::before, .org-row.linked > *::before, .org-row.down::after { display: none; }
+  .org-top::after, .org-row.linked::before, .org-row.linked > *::before, .org-row.down::after, .org-row.reports > *::before { display: none; }
 }
 .person-role { margin: 4px 0 10px; color: var(--gold-ink, #8a6416); font-weight: 600; font-size: 0.9rem; letter-spacing: 0.02em; }
 .person .muted { max-width: 75ch; margin: 0; }
@@ -4236,10 +4242,10 @@ ${richSummary(st, rows)}`;
   const LEADERSHIP = [
     { role: "Chief Executive Officer", abbr: "CEO", group: "leadership", name: "", photo: "", bio: "", practices: [] },
     { role: "Director, Data & Market Research", abbr: "DMR", group: "leadership", name: "Emmanuel Amoah, MBA, FCCA", photo: "team-emmanuel-amoah.webp",
-      bio: "Emmanuel Amoah, MBA, FCCA, is Director, Data & Market Research at Rigelco. He brings more than 20 years' commercial experience with multinational companies, including Coca-Cola Beverages Africa and Promasidor. He helps companies turn market data into route-to-market strategy and has trained more than 1,000 delegates in route-to-market strategy and market surveys.", practices: ["data-intelligence"] },
+      bio: "Emmanuel Amoah, MBA, FCCA, is Director, Data & Market Research at Rigelco. He brings more than 20 years' commercial experience with multinational companies, including Coca-Cola Beverages Africa and Promasidor. He helps companies turn market data into route-to-market strategy and has trained more than 1,000 delegates in route-to-market strategy and market surveys.", practices: [] },
     { role: "Partner, Research & Evaluation", abbr: "R&E", group: "leadership", name: "", photo: "", bio: "", practices: ["research-evaluation"] },
     { role: "Director, Strategy & Communications", abbr: "SC", group: "leadership", name: "Nana Yaw Kesse, MBA, MCIM, MCIMG", photo: "team-nana-yaw-kesse.webp",
-      bio: "Nana Yaw Kesse, MBA, MCIM, MCIMG, is Director, Strategy & Communications at Rigelco. He brings over 15 years' marketing communications leadership in Ghanaian banking, as Marketing Communications Manager at GCB Bank, Head of Communications and Public Relations at Capital Bank Ghana, and Head of Marketing and Corporate Affairs at First Capital Plus. His expertise spans brand strategy, stakeholder communication, marketing campaign management and corporate affairs, helping organisations build consistent, visible and trusted brands across every channel.", practices: ["strategy-advisory"] },
+      bio: "Nana Yaw Kesse, MBA, MCIM, MCIMG, is Director, Strategy & Communications at Rigelco. He brings over 15 years' marketing communications leadership in Ghanaian banking, as Marketing Communications Manager at GCB Bank, Head of Communications and Public Relations at Capital Bank Ghana, and Head of Marketing and Corporate Affairs at First Capital Plus. His expertise spans brand strategy, stakeholder communication, marketing campaign management and corporate affairs, helping organisations build consistent, visible and trusted brands across every channel.", practices: [] },
     { role: "Director, Professional Training", abbr: "PT", group: "leadership", name: "", photo: "", bio: "", practices: ["executive-education"] },
     { role: "Director, Digital Solutions", abbr: "DS", group: "directors", name: "", photo: "", bio: "", practices: ["digital-solutions"] },
   ];
@@ -4265,11 +4271,17 @@ ${richSummary(st, rows)}`;
     if (g === "leadership") {
       const top = byRole("Chief Executive Officer"), row = ORG_ROW.map(byRole).filter(Boolean), rest = list.filter((t) => t !== top && !row.includes(t));
       const dirs = shown.filter((t) => t.group === "directors");
-      return `<div class="org">${top ? `<div class="org-top">${personOrRole(top)}</div>` : ""}<div class="org-row ${["", "one", "two", "three"][Math.min(row.length, 3)]}${top ? " linked" : ""}">${row.map(personOrRole).join("")}</div>${rest.length ? `<div class="team-grid">${rest.map(personOrRole).join("")}</div>` : ""}${dirs.length ? `<h3 class="sr-only">Directors</h3><div class="org-row ${dirs.length > 1 ? "two" : "one"} linked down">${dirs.map(personOrRole).join("")}</div>` : ""}</div>`;
+      return `<div class="org">${top ? `<div class="org-top">${personOrRole(top)}</div>` : ""}<div class="org-row ${["", "one", "two", "three"][Math.min(row.length, 3)]}${top ? " linked" : ""}">${row.map(personOrRole).join("")}</div>${row.length === 3 ? `<h3 class="sr-only">Roles reporting to each director</h3><div class="org-row three reports">${row.map((d) => { const r = REPORT_ROLES.find((x) => x.to === d.role); return r ? `<article class="leader-role report-role"><div class="person-initials" aria-hidden="true">${esc(r.abbr)}</div><h4>${esc(r.role)}</h4><p class="hint">Reports to the ${esc(r.to)}. ${esc(r.does)}</p><p><a class="pill" href="#contact/careers">Position open</a></p></article>` : "<div></div>"; }).join("")}</div>` : ""}${rest.length ? `<div class="team-grid">${rest.map(personOrRole).join("")}</div>` : ""}${dirs.length ? `<h3 class="sr-only">Directors</h3><div class="org-row ${dirs.length > 1 ? "two" : "one"} linked down">${dirs.map(personOrRole).join("")}</div>` : ""}</div>`;
     }
     if (g === "directors") return `<div class="org"><div class="org-row two">${list.map(personOrRole).join("")}</div></div>`;
     return `<div class="${list.some((t) => t.name) ? "team-grid" : "leader-grid"}">${list.map(personOrRole).join("")}</div>`;
   };
+  // One role reporting to each director (positions to fill, so they show as open roles, not named people).
+  const REPORT_ROLES = [
+    { role: "Research Manager, Surveys & Fieldwork", abbr: "RM", to: "Director, Data & Market Research", does: "Plans survey samples, runs field teams and checks data quality." },
+    { role: "Marketing & Client Relations Manager", abbr: "MC", to: "Director, Strategy & Communications", does: "Looks after clients, proposals and Rigelco's marketing." },
+    { role: "Training Programmes Manager", abbr: "TM", to: "Director, Professional Training", does: "Schedules courses, works with trainers and supports delegates." },
+  ];
   const roleCard = (t) => `<article class="leader-role"><div class="person-initials" aria-hidden="true">${esc(t.abbr)}</div><h3>${esc(t.role)}</h3></article>`;
   function abTeam() {
     const all = [...LEADERSHIP.filter((l) => l.name || (SHOW_VACANT_ROLES && TRAINING_ROLES.includes(l.role))).map((l) => ({ ...l, id: l.name ? slug(personName(l.name)) : slug(l.role), title: l.role, affiliation: l.name ? l.affiliation : "" })), ...PEOPLE];
