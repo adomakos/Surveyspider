@@ -42,3 +42,5 @@ Recommended titles follow the report: external specialists are Affiliated Expert
 
 
 Titles, 30 November 2026 (owner's decision): Expert Network titles name the area of expertise only, without "Consultant" or "Analyst"; bios call each person an expert at Afrimetrica. Nadia Zahoor: Global Strategy in Emerging Markets. Roshan Boojihawon: Corporate Sustainability and Governance.
+
+Added 23 December 2026 (owner's request): Robert O. Nyabongoye, PhD, Subject experts (network, project). Title "Public Policy, Strategy & Governance" from his own bio heading (Policy • Strategy • Governance • Development Research); 60-word bio summarised from the bio he supplied. Photo supplied by Rigelco, cropped to a square (his company's logo in the original's corner is cropped out); keep his written permission on file.
