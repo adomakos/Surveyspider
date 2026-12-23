@@ -767,6 +767,7 @@ button.svc-jump .h3 { font-family: var(--font-display); font-size: 1.08rem; }
 .acct .btn.ghost:hover { border-color: #fff; }
 .tabs a.nav-cta-m { display: none; }
 .tabs a.tabs-sub { display: none; }
+.plan-pick { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--gold-soft, #fdf3d8); color: var(--ink); }
 @media (max-width: 720px) { .topbar.menu-open .tabs a.tabs-sub { display: block; padding-left: 30px; font-size: .95rem; } }
 @media (max-width: 860px) { .acct .nav-cta { display: none; } .tabs a.nav-cta-m { display: block; color: var(--gold-hi, #e9c46a); font-weight: 700; } }
 .hero-who { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; }
@@ -1266,7 +1267,22 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     return true;
   }
   function applyMe(me) { S.billing = me.billing || { mode: "off" }; S.plan = me.plan || null; S.chosenPlan = me.chosen || "basic"; S.team = me.team || null; S.limitsOn = !!me.limitsOn; S.canLaunch = !!me.canLaunch; S.surveysOpen = !!me.surveysOpen; S.uid = me.uid; S.user = me.user || null; S.isOwner = !!me.isAdmin; S.authCfg = { google: !!me.google, reset: !!me.emailReset, verify: !!me.emailReset }; S.notifyOk = me.notify; S.mail = me.mail || null; S.aiKeyBad = !!me.aiKeyRejected; if (me.ai && !SAMPLE) SAMPLE = serverSample(); if (!me.ai) SAMPLE = null; }
-  async function reloadMe() { applyMe(await api("GET", "/api/me")); await acceptPendingInvite(); await refreshServer(); }
+  async function reloadMe() { applyMe(await api("GET", "/api/me")); await acceptPendingInvite(); await refreshServer(); await applyPendingPlan(); }
+  // "Sign up" on a plan while signed out: the plan is remembered, and once the account exists it is switched to
+  // (free while we launch) or its checkout opens (when Paystack billing is on for the account).
+  const pendingPlan = () => { try { return sessionStorage.getItem("ss-plan") || ""; } catch (_) { return ""; } };
+  const setPendingPlan = (v) => { try { v ? sessionStorage.setItem("ss-plan", v) : sessionStorage.removeItem("ss-plan"); } catch (_) {} };
+  async function applyPendingPlan() {
+    const id = pendingPlan(), p = INDIVIDUAL.find((x) => x.id === id);
+    if (!S.user || !id) return;
+    setPendingPlan("");
+    if (!p || S.team || (S.chosenPlan || "basic") === id) return;
+    try {
+      if (billed() && !p.free) { const r = await api("POST", "/api/billing/checkout", { plan: id }); location.assign(r.url); return; }
+      await api("PUT", "/api/myplan", { plan: id }); applyMe(await api("GET", "/api/me"));
+      toast(`You're signed up for the ${p.name} plan.${p.free ? "" : " It's free while we launch."}`);
+    } catch (e) { toast((e && e.message) || `We couldn't switch you to ${p.name}. Choose it again on the Plans page.`); }
+  }
   // A team invitation link (?invite=…) is kept until the person is signed in, then accepted.
   async function acceptPendingInvite() {
     let tok = null; try { tok = sessionStorage.getItem("ss-invite"); } catch (_) {}
@@ -1284,7 +1300,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
       try { await api("POST", "/api/auth/verify", { token: vt }); applyMe(await api("GET", "/api/me")); setTimeout(() => toast("Email confirmed. Thanks! You can now launch surveys, take part in studies and use AI."), 300); }
       catch (e) { S.notice = (e && e.message) || "That confirmation link didn't work."; setTimeout(() => { S.notice = ""; renderTabs(); }, 15000); }
     }
-    if (S.user) await acceptPendingInvite(); // e.g. back from Google sign-in with an invitation waiting
+    if (S.user) { await acceptPendingInvite(); await applyPendingPlan(); } // e.g. back from Google sign-in with an invitation or a plan waiting
     const it = qs.get("invite");
     if (it && /^[0-9a-f]{64}$/.test(it)) {
       try { sessionStorage.setItem("ss-invite", it); } catch (_) {}
@@ -1470,7 +1486,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     const up = S.authMode === "signup";
     return `<div class="auth-wrap"><section class="card auth-card">
       <span class="eyebrow gold">${up ? "Free account" : "Welcome back"}</span>
-      <h1>${up ? "Create your account" : "Sign in to Rigelco"}</h1>
+      <h1>${up ? "Create your account" : "Sign in to Rigelco"}</h1>${(() => { const pp = INDIVIDUAL.find((x) => x.id === pendingPlan()); return pp ? `<p class="plan-pick"><b>Plan: ${esc(pp.name)}</b>${pp.free ? " (free)" : PAYMENTS || (S.billing && S.billing.open) ? "" : " (free while we launch)"}. <button type="button" class="linkbtn" data-act="planClear">Change</button></p>` : ""; })()}
       <p class="muted">${up ? (PAYMENTS ? "Build and launch surveys, take part and get paid, and see your results on any device." : "Build and launch surveys, take part in studies, and see your results on any device.") : "Pick up where you left off, on any device."}</p>
       ${S.authCfg.google ? `<a class="btn google" href="/auth/google?next=${encodeURIComponent(S.returnTo || "studies")}">${GOOGLE_G}<span>Continue with Google</span></a><div class="or"><span>or with your email</span></div>` : ""}
       ${S.authError ? `<div class="errs" role="alert">${esc(S.authError)}</div>` : ""}
@@ -1925,11 +1941,11 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   function planButton(p) {
     const cls = `btn${p.badge ? " gold" : ""}`;
     if (S.team) return `<a class="${cls}" href="#create">Start free</a>`;
-    if (!S.user) return `<a class="${cls}" href="#signin" data-act="goSignin" data-m="signup">Choose ${esc(p.name)}</a>`;
+    if (!S.user) return `<a class="${cls}" href="#signin" data-act="planSignup" data-plan="${p.id}" aria-label="Sign up for ${esc(p.name)}">Sign up</a>`;
     if ((S.chosenPlan || "basic") === p.id) return `<span class="btn tier-current" aria-current="true">Your current plan</span>`;
     if (billed() && ["active", "past_due"].includes(S.billing.status)) return `<a class="btn" href="#account">Change in My Account</a>`;
-    if (billed() && !p.free) return (S.billing.plans || []).includes(p.id) ? `<button type="button" class="${cls}" data-act="checkoutPlan" data-plan="${p.id}">Subscribe to ${esc(p.name)}</button>` : `<a class="btn" href="#contact">Talk to us</a>`;
-    return `<button type="button" class="${cls}" data-act="choosePlan" data-plan="${p.id}">Choose ${esc(p.name)}</button>`;
+    if (billed() && !p.free) return (S.billing.plans || []).includes(p.id) ? `<button type="button" class="${cls}" data-act="checkoutPlan" data-plan="${p.id}" aria-label="Sign up for ${esc(p.name)}">Sign up</button>` : `<a class="btn" href="#contact">Talk to us</a>`;
+    return `<button type="button" class="${cls}" data-act="choosePlan" data-plan="${p.id}" aria-label="Sign up for ${esc(p.name)}">Sign up</button>`;
   }
   function tierCard(p, team) {
     const btn = p.id === "enterprise" ? `<a class="btn" href="#contact">Talk to us</a>` : !team && !PAYMENTS ? planButton(p) : `<a class="btn${p.badge ? " gold" : ""}" href="#create">${PAYMENTS && !p.free ? "Sign up" : "Start free"}</a>`;
@@ -4079,7 +4095,8 @@ ${richSummary(st, rows)}`;
     const key = o.key || type;
     if (S.enqSent[key]) return `<section class="card enq-done"><span class="eyebrow gold">Message sent</span><h2>${type === "contact" ? "Thank you for contacting Rigelco. We’ve received your enquiry." : "Thank you. We'll be in touch."}</h2><p class="muted">We aim to reply within two working days${S.settings.email ? `. You can also email us at ${esc(S.settings.email)}` : ""}.</p><div><button class="btn" data-act="enqAgain" data-t="${key}">${type === "mailing" ? "Sign up another address" : "Send another message"}</button></div></section>`;
     const u = S.user || {}, f = (k) => `eq-${type}-${k}`;
-    const sel = (k, label, list) => `<label for="${f(k)}">${label}<select id="${f(k)}"><option value="">Choose…</option>${list.map((x) => `<option>${esc(x)}</option>`).join("")}</select></label>`;
+    const pick = (k) => (k === "service" && type === "contact" ? S.preService || "" : "");
+    const sel = (k, label, list) => `<label for="${f(k)}">${label}<select id="${f(k)}"><option value="">Choose…</option>${list.map((x) => `<option${pick(k) === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select></label>`;
     return `<form class="card enq" data-enq="${type}" data-key="${esc(key)}" novalidate><div><h2>${esc(o.title || "Send an enquiry")}</h2>${o.intro ? `<p class="muted" style="margin-top:6px">${esc(o.intro)}</p>` : ""}</div>
       <div class="grid2">
         <label for="${f("name")}">Your name<input id="${f("name")}" maxlength="80" autocomplete="name" value="${esc(u.name || "")}"></label>
@@ -4313,7 +4330,7 @@ ${richSummary(st, rows)}`;
         <div class="stack"><div class="section-head"><h2 id="svcH-${s.id}" class="h2xl">${esc(s.name)}</h2><p class="lede-sm"><b>${esc(s.q)}</b></p></div>
           ${s.body.map((b) => `<p>${esc(b)}</p>`).join("")}
           <p class="card statement"><span class="eyebrow gold">What you receive</span>${esc(s.out)}</p>
-          <div class="row wrap"><a class="btn primary" href="#contact">Discuss your project</a>${s.id === "data-training" ? `<a class="btn" href="#training">See our training courses</a>` : ""}</div></div>
+          <div class="row wrap"><a class="btn primary" href="#contact" data-act="requestService" data-service="${esc(s.name)}" aria-label="Request ${esc(s.name.toLowerCase())}">Request this service</a>${s.id === "data-training" ? `<a class="btn" href="#training">See our training courses</a>` : ""}</div></div>
         ${svcPhoto(s.photo)}</section>`).join("")}
       ${africaSection()}
       <section class="stack" aria-labelledby="wwH"><h2 id="wwH">Who we work with</h2><p style="max-width:75ch">${esc(WHO_WE_WORK_WITH)}</p></section>
@@ -6935,6 +6952,9 @@ ${richSummary(st, rows)}`;
       case "approve": await save(() => backend.patchResponse(id, { status: "approved" }), "Response approved. The participant will be paid."); break;
       case "reject": await save(() => backend.patchResponse(id, { status: "rejected" }), "Response rejected. The place is open again."); break;
       case "csv": exportCsv(); break;
+      case "requestService": e.preventDefault(); S.preService = b.dataset.service || ""; go("contact"); setTimeout(() => { const s = $("#eq-contact-service"), n = $("#eq-contact-name"); if (s) s.closest("form").scrollIntoView({ block: "start" }); if (n) n.focus({ preventScroll: true }); }, 80); break;
+      case "planClear": setPendingPlan(""); go("pricing"); break;
+      case "planSignup": e.preventDefault(); setPendingPlan(b.dataset.plan); S.returnTo = "create"; S.authMode = "signup"; S.authError = ""; go("signin"); break;
       case "goSignin": e.preventDefault(); { const h = routeKey(); if (h && h !== "signin") S.returnTo = h; } S.authMode = b.dataset.m || "signin"; S.authError = ""; go("signin"); break;
       case "authMode": { const em = $("#au-email") || $("#fp-email"); if (em && em.value) S.forgotEmail = em.value.trim(); } S.authMode = b.dataset.m; S.authError = ""; render(); break;
       case "signout": signOut(); break;
