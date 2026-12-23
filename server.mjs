@@ -108,16 +108,16 @@ const SNAPSHOTS = (() => {
   } catch {}
   return new Map();
 })();
-const PUBLIC_SECTIONS = /^\/(about|services|practices|training|surveys|analytics|consultancy|resources|contact|privacy|terms|pricing|paper-survey)(\/[a-z0-9-]+)*$/;
+const PUBLIC_SECTIONS = /^\/(about|services|face-to-face-surveys|practices|training|surveys|analytics|consultancy|resources|contact|privacy|terms|pricing|paper-survey)(\/[a-z0-9-]+)*$/;
 // NOINDEX=1 marks a staging copy: robots.txt blocks everything and every page says noindex. Read per request.
 const staging = () => process.env.NOINDEX === "1";
 // Merged pages (see docs/navigation-audit.md): old address → the page that replaced it.
-const HIDDEN_SECTIONS = /^\/(practices|analytics|consultancy|resources|paper-survey|paper-to-pen|library)(\/.*)?$/;
-const MERGED_PAGES = { "/analytics": "/practices/data-intelligence", "/resources/articles": "/resources", "/resources/case-studies": "/resources", "/resources/videos": "/resources",
+const HIDDEN_SECTIONS = /^\/(practices|consultancy|resources|paper-survey|paper-to-pen|library)(\/.*)?$/;
+const MERGED_PAGES = { "/resources/articles": "/resources", "/resources/case-studies": "/resources", "/resources/videos": "/resources",
   // Folded into the About overview; testimonials return to the menu once there are real ones.
   "/about/mission": "/about", "/about/vision": "/about", "/about/organisation": "/about", "/resources/testimonials": "/resources",
   // One Monitoring and evaluation service (under Research & Evaluation); units with their own top menu.
-  "/analytics/service/mel": "/consultancy/service/mel", "/consultancy/service/evaluations": "/consultancy/service/mel",
+  "/analytics/service/mel": "/analytics", "/consultancy/service/evaluations": "/consultancy/service/mel",
   "/practices/executive-education": "/training", "/practices/digital-solutions": "/surveys",
   // /training/courses/<course> has no list page of its own: the course finder is the list.
   "/training/courses": "/training/finder",

@@ -7,7 +7,7 @@ import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright"); // the pre-installed Playwright
 
-export const PUBLIC = new Set(["home", "about", "services", "practices", "training", "surveys", "analytics", "consultancy", "resources", "contact", "privacy", "terms", "pricing", "paper-survey"]);
+export const PUBLIC = new Set(["home", "about", "services", "face-to-face-surveys", "practices", "training", "surveys", "analytics", "consultancy", "resources", "contact", "privacy", "terms", "pricing", "paper-survey"]);
 const base = process.argv[2] || "http://localhost:10000";
 const keyOf = (href) => {
   const h = href.replace(/^.*?#/, "").replace(/^\//, "").replace(/\/+$/, "");

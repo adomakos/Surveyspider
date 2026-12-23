@@ -37,6 +37,240 @@
   ]
  },
  {
+  "path": "/analytics",
+  "title": "Market research and data analysis you can rely on | Rigelco",
+  "description": "Send us your data and your questions. Our analysts clean it, analyse it with the right methods and give governments, businesses, development institutions and civil society organisations results they can explain, defend and act on.",
+  "h1": "Market research and data analysis you can rely on"
+ },
+ {
+  "path": "/analytics/data-security",
+  "title": "How we protect your data | Rigelco",
+  "description": "Your data stays yours. We handle it carefully and in line with data protection law, including Ghana's Data Protection Act, 2012 (Act 843).",
+  "h1": "How we protect your data",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/how-we-work",
+  "title": "From your questions to clear answers | Rigelco",
+  "description": "From your questions to clear answers: A fixed-price project for a specific question or report.",
+  "h1": "From your questions to clear answers",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/request",
+  "title": "Tell us about your data | Rigelco",
+  "description": "Describe your data and what you need to know. We'll reply with an approach, a timeline and a quote. Please don't attach or paste the data itself yet.",
+  "h1": "Tell us about your data",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/sector/agriculture",
+  "title": "Data analysis for agriculture and food security | Rigelco",
+  "description": "Evidence on production, markets and household welfare.",
+  "h1": "Data analysis for agriculture and food security",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/sector/consumer",
+  "title": "Data analysis for retail, consumer goods and telecoms | Rigelco",
+  "description": "Customer and market insight to grow sales and loyalty.",
+  "h1": "Data analysis for retail, consumer goods and telecoms",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/sector/education",
+  "title": "Data analysis for education | Rigelco",
+  "description": "Evidence on learning, access and school performance.",
+  "h1": "Data analysis for education",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/sector/energy",
+  "title": "Data analysis for energy and utilities | Rigelco",
+  "description": "Data for planning, operations and customers.",
+  "h1": "Data analysis for energy and utilities",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/sector/finance",
+  "title": "Data analysis for banking and financial services | Rigelco",
+  "description": "Analytics for customers, risk and growth.",
+  "h1": "Data analysis for banking and financial services",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/sector/government",
+  "title": "Data analysis for government and the public sector | Rigelco",
+  "description": "Evidence for policy, planning and public services.",
+  "h1": "Data analysis for government and the public sector",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/sector/health",
+  "title": "Data analysis for health | Rigelco",
+  "description": "Data for better health services and programmes.",
+  "h1": "Data analysis for health",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/sector/ngos",
+  "title": "Data analysis for NGOs and development partners | Rigelco",
+  "description": "Analysis that shows results to funders and helps programmes improve.",
+  "h1": "Data analysis for NGOs and development partners",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/service/dashboards",
+  "title": "Dashboards and business intelligence | Rigelco",
+  "description": "Interactive dashboards that keep leaders and teams up to date with the numbers that matter.",
+  "h1": "Dashboards and business intelligence",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/service/data",
+  "title": "Data management and cleaning | Rigelco",
+  "description": "Make messy data analysis-ready: entry, cleaning, coding, merging and documentation.",
+  "h1": "Data management and cleaning",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/service/market",
+  "title": "Market and customer analytics | Rigelco",
+  "description": "Understand customers and markets: satisfaction, segments, demand and competitors.",
+  "h1": "Market and customer analytics",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/service/predictive",
+  "title": "Predictive analytics, machine learning and AI | Rigelco",
+  "description": "Use your data to forecast, classify and spot risk early, with models you can understand and check.",
+  "h1": "Predictive analytics, machine learning and AI",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/service/qualitative",
+  "title": "Qualitative and text analysis | Rigelco",
+  "description": "Make sense of interviews, focus groups and written answers, systematically and transparently.",
+  "h1": "Qualitative and text analysis",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/service/statistics",
+  "title": "Statistical analysis and modelling | Rigelco",
+  "description": "Rigorous analysis that answers your questions with the right tests and models, written up so non-specialists can act on it.",
+  "h1": "Statistical analysis and modelling",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/service/survey",
+  "title": "Survey data analysis and weighting | Rigelco",
+  "description": "Turn survey responses into reliable estimates for your population, with the right weights and margins of error.",
+  "h1": "Survey data analysis and weighting",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/tools",
+  "title": "Tools we use | Rigelco",
+  "description": "We work in the software that suits your data and your team, and hand over files your staff can open, check and reuse.",
+  "h1": "Tools we use",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
   "path": "/contact",
   "title": "Discuss your project | Rigelco",
   "description": "What do you need to decide, and whose views matter? Tell us about your audience, the countries or communities you have in mind and your timing. We can help you choose a survey method, analyse existing data or plan training.",
@@ -77,6 +311,12 @@
     "/contact"
    ]
   ]
+ },
+ {
+  "path": "/face-to-face-surveys",
+  "title": "Face-to-face surveys across Africa | Rigelco",
+  "description": "Hear from people an online survey may miss. We agree on sites, languages and participant selection for each country.",
+  "h1": "Face-to-face surveys across Africa"
  },
  {
   "path": "/pricing",

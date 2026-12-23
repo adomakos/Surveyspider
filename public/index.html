@@ -1084,7 +1084,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
       <span class="brand-mark"><img class="logo-header" src="/photos/logo-rigelco-sun3-header.webp" width="177" height="56" alt="Rigelco: Data, Research, Training"><span class="brand-tag" aria-hidden="true"><span>Data</span><i></i><span>Research</span><i></i><span>Training</span></span></span>
     </a>
     <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="tabs"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
-    <nav class="tabs" id="tabs" aria-label="Main"><a href="/about">About</a><a href="/services">Services</a><a href="/surveys">Online Survey Tool</a><a href="/training">Training</a><a href="/training" class="tabs-sub">Courses</a><a href="/training/calendar" class="tabs-sub">Calendar</a><a href="/training/venues" class="tabs-sub">Venues</a><a href="/training/in-house-training" class="tabs-sub">In-house</a><a href="/contact">Contact</a></nav>
+    <nav class="tabs" id="tabs" aria-label="Main"><a href="/about">About</a><a href="/face-to-face-surveys">Face-to-Face Surveys</a><a href="/surveys">Online Survey Tool</a><a href="/analytics">Market Research</a><a href="/training">Training</a><a href="/training" class="tabs-sub">Courses</a><a href="/training/calendar" class="tabs-sub">Calendar</a><a href="/training/venues" class="tabs-sub">Venues</a><a href="/training/in-house-training" class="tabs-sub">In-house</a><a href="/contact">Contact</a></nav>
     <div class="acct" id="acct"></div>
   </div>
   <div id="navDrop" class="nav-drop" hidden></div>
@@ -1587,7 +1587,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     if (k === "about") return [["About Rigelco", ABOUT_MENU.map(([x, l]) => L(`#about${x ? "/" + x : ""}`, l))]];
     if (k === "training") return [["Training", TRAINING_NAV.map(([x, l]) => L(`#${x}`, l))], ["Ways to learn", [L("#training/classroom-courses", "Classroom courses"), L("#training/online-courses", "Live online courses"), L("#training/3-day-courses", "3-day courses"), L("#training/5-day-courses", "5-day courses"), L("#training/new-courses", "New courses"), L("#training/finder", "Course finder"), L("#training/sectors", "Sectors"), L("#training/certificates", "Certificates")]], ["Subject areas", GROUPS.filter(([g]) => g !== "sector").map(([g, n]) => L(`#training/${areaSlug(g)}`, n))]];
     if (k === "surveys") return [["Rigelco Surveys", SURVEY_NAV.map(([x, l]) => L(`#${x}`, x === "pricing" ? "Plans & pricing" : l))]];
-    if (k === "analytics") return [["Services", AN_SERVICES.map((x) => L(`#analytics/service/${x.id}`, x.name))], ["Sectors", AN_SECTORS.map((x) => L(`#analytics/sector/${x.id}`, x.name))], ["More", [L("#analytics", "Overview"), L("#analytics/tools", "Tools we use"), L("#analytics/how-we-work", "How we work"), L("#analytics/data-security", "Data security"), L("#analytics/request", "Request analysis")]]];
+    if (k === "analytics") return [["Services", [...AN_SERVICES].sort((a, b) => (b.id === "market") - (a.id === "market")).map((x) => L(`#analytics/service/${x.id}`, x.name))], ["Sectors", AN_SECTORS.map((x) => L(`#analytics/sector/${x.id}`, x.name))], ["More", [L("#analytics", "Overview"), L("#analytics/tools", "Tools we use"), L("#analytics/how-we-work", "How we work"), L("#analytics/data-security", "Data security"), L("#analytics/request", "Request analysis")]]];
     if (k === "consultancy") return [["Services", CO_SERVICES.map((x) => L(`#consultancy/service/${x.id}`, x.name))], ["Sectors", CO_SECTORS.map((x) => L(`#consultancy/sector/${x.id}`, x.name))], ["More", [L("#consultancy", "Overview"), L("#consultancy/approach", "Our approach"), L("#paper-survey", "Fieldwork quote"), L("#consultancy/work-with-us", "Work with us"), L("#consultancy/request", "Request a proposal")]]];
     if (k === "practices") return [["What We Do", [L("#practices", "Overview"), ...PRACTICES.filter((x) => !OWN_SECTION[x.id]).map((x) => L(`#practices/${x.id}`, x.name))]], ["Services", [L("#practices/data-intelligence", "Data analysis services"), L("#consultancy", "Research and advisory services"), L("#paper-survey", "Fieldwork quote")]]];
     if (k === "resources") return [["Insights", RES_MENU.map(([x, l]) => L(`#resources${x ? "/" + x : ""}`, l))]];
@@ -1618,7 +1618,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     const avail = S.profile ? openStudies().filter((s) => eligible(s, S.profile)).length : 0;
     renderAcct();
     const inSurveys = SURVEY_NAV.some(([k]) => k === S.view) || !!SURVEY_EXTRA[S.view], navOn = SURVEY_EXTRA[S.view] || S.view;
-    const top = inSurveys ? "surveys" : S.view === "business" || S.view === "signin" ? "account" : S.view === "analytics" || S.view === "consultancy" ? "practices" : S.view;
+    const top = inSurveys ? "surveys" : S.view === "business" || S.view === "signin" ? "account" : S.view === "consultancy" ? "practices" : S.view;
     const tr = S.tr || "", trTop = tr === "calendar" ? "training/calendar" : tr === "venues" || tr.startsWith("venue") ? "training/venues" : tr.startsWith("in-house-training") ? "training/in-house-training" : "training";
     $("#tabs").innerHTML = TOPNAV.map(([k, v]) => `<a href="#${k}"${top === k ? ' aria-current="page"' : ""}${navDropGroups(k) ? ` data-drop="${k}"` : ""}>${v}</a>`
       + (k === "training" ? TRAINING_NAV.map(([x, l]) => `<a class="tabs-sub" href="#${x}"${top === "training" && trTop === x ? ' aria-current="page"' : ""}>${l}</a>`).join("") : "")).join("")
@@ -1668,7 +1668,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   function render() {
     pending = false;
     renderTabs();
-    const v = { privacy: viewPrivacy, terms: viewTerms, signin: viewSignin, home: viewHome, about: viewAbout, services: viewServices, training: viewTraining, surveys: viewSurveys, practices: viewPractices, analytics: viewAnalyticsSvc, consultancy: viewConsult, resources: viewResources, contact: viewContact, account: viewAccount, pricing: viewPricing, import: viewImport, "paper-survey": viewF2F, create: viewCreate, studies: viewStudies, panel: viewPanel, respond: viewRespond, results: viewResults, business: viewBusiness }[S.view] || viewHome;
+    const v = { privacy: viewPrivacy, terms: viewTerms, signin: viewSignin, home: viewHome, about: viewAbout, services: viewServices, "face-to-face-surveys": viewF2fSurveys, training: viewTraining, surveys: viewSurveys, practices: viewPractices, analytics: viewAnalyticsSvc, consultancy: viewConsult, resources: viewResources, contact: viewContact, account: viewAccount, pricing: viewPricing, import: viewImport, "paper-survey": viewF2F, create: viewCreate, studies: viewStudies, panel: viewPanel, respond: viewRespond, results: viewResults, business: viewBusiness }[S.view] || viewHome;
     const body = v();
     $("#main").innerHTML = notFoundPanel() + body;
     if (S.view === "respond") restoreAnswers();
@@ -1677,7 +1677,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   }
   // Public pages have real addresses (/training/courses/x) so search engines can list each one; old #links still work.
   // App pages (create, my surveys, account...) keep #addresses. public/pages.json lists the public pages for the server.
-  const CLEAN = new Set(["home", "about", "services", "practices", "training", "surveys", "analytics", "consultancy", "resources", "contact", "privacy", "terms", "pricing", "paper-survey"]);
+  const CLEAN = new Set(["home", "about", "services", "face-to-face-surveys", "practices", "training", "surveys", "analytics", "consultancy", "resources", "contact", "privacy", "terms", "pricing", "paper-survey"]);
   const cleanPath = (k) => (CLEAN.has(k.split("/")[0]) ? "/" + (k === "home" ? "" : k) : null);
   function routeKey() {
     const h = location.hash.replace("#", ""), first = h.split("/")[0];
@@ -1697,13 +1697,13 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   const notFoundPanel = () => (notFound ? `<section class="card notfound" role="alert"><h2>We couldn't find that page</h2><p class="muted">The address ${esc(location.pathname)} doesn't exist on this site. It may have been mistyped or moved. Here is the closest section instead.</p><div class="row wrap"><a class="btn small primary" href="#home">Home</a><a class="btn small" href="#training/finder">Find a course</a><a class="btn small" href="#contact">Contact us</a></div></section>` : "");
   function onNavigate() { notFound = false; closeNavDrop(true); if (typeof setMenu === "function") setMenu(false); route(); render(); window.scrollTo(0, 0); focusPageStart(); if (API) refreshServer().then(() => { const onH1 = document.activeElement && document.activeElement.matches("#main h1"); softRender(); if (onH1) focusPageStart(); }).catch(() => {}); }
   // Pages merged into others (the server also answers these addresses with a permanent redirect).
-  const MERGED = { analytics: "practices/data-intelligence", "resources/articles": "resources", "training/courses": "training/finder" };
+  const MERGED = { "resources/articles": "resources", "training/courses": "training/finder" };
   function route() {
     let h = routeKey(); S.previewing = false;
     if (MERGED[h]) { h = MERGED[h]; history.replaceState(history.state, "", "/" + h + location.search); }
     // Training-only site: the survey, consultancy, data and Insights pages are hidden (their code and data stay); their addresses open the training pages.
     // Signed-in people keep the survey tools (#surveys and the app pages) so existing survey owners can still reach their work.
-    { const f = h.split("/")[0], hid = h === "about/approach" ? "about" : ["practices", "analytics", "consultancy", "resources", "paper-survey", "paper-to-pen", "library"].includes(f) ? "training" : "";
+    { const f = h.split("/")[0], hid = h === "about/approach" ? "about" : ["practices", "consultancy", "resources", "paper-survey", "paper-to-pen", "library"].includes(f) ? "training" : "";
       if (hid) { h = hid; history.replaceState(history.state, "", "/" + hid); } }
     { const c = cleanPath(h === "paper-to-pen" ? "paper-survey" : h === "library" ? "resources" : h); if (c && location.hash) history.replaceState(history.state, "", c + location.search); }
     // An app page (#studies, #results...) opened from a public page's address: show its own address, not the old page's.
@@ -3875,14 +3875,14 @@ ${richSummary(st, rows)}`;
   // Main menu. Analytics and Consultancy pages keep their addresses and sit under Practices (Data & Intelligence,
   // Research & Evaluation, Strategy & Advisory); Training is the Executive Education practice; Resources is Insights.
   // Training-only site: every top item is a training page, About or Contact. Surveys, consultancy, data and Insights are hidden (their code stays).
-  const TOPNAV = [["about", "About"], ["services", "Services"], ["surveys", "Online Survey Tool"], ["training", "Training"], ["contact", "Contact"]];
+  const TOPNAV = [["about", "About"], ["face-to-face-surveys", "Face-to-Face Surveys"], ["surveys", "Online Survey Tool"], ["analytics", "Market Research"], ["training", "Training"], ["contact", "Contact"]];
   // Training's own pages: under Training in its dropdown, and listed beneath it in the phone menu.
   const TRAINING_NAV = [["training", "Courses"], ["training/calendar", "Calendar"], ["training/venues", "Venues"], ["training/in-house-training", "In-house"]];
   // The Surveys menu (owner's wording). Upload (#import) is reached from Create Online Surveys and counts as part of it.
   const SURVEY_NAV = [["surveys", "Overview"], ["create", "Create a survey"], ["studies", "My Surveys"], ["results", "Analyse"], ["pricing", "Plans"]];
   // Taking surveys (respondents) sits in the account area, not in the buyers' Surveys menu.
   const SURVEY_EXTRA = { import: "create" };
-  const ROUTES = new Set([...TOPNAV.map(([k]) => k.split("/")[0]), "home", "account", "panel", ...SURVEY_NAV.map(([k]) => k), ...Object.keys(SURVEY_EXTRA), "analytics", "consultancy", "signin", "business", "privacy", "terms", "respond"]);
+  const ROUTES = new Set([...TOPNAV.map(([k]) => k.split("/")[0]), "home", "services", "account", "panel", ...SURVEY_NAV.map(([k]) => k), ...Object.keys(SURVEY_EXTRA), "analytics", "consultancy", "signin", "business", "privacy", "terms", "respond"]);
   const CUR = { USD: "US$", GHS: "GH₵", GBP: "£", EUR: "€" };
   const fee = (x, c) => (+x > 0 ? (CUR[c] || "") + (+x).toLocaleString("en-US", { maximumFractionDigits: 2 }) : "Free");
   // ---- Course dates (the schedule): one record per dated run of a course. Course content lives on the course;
@@ -4325,6 +4325,20 @@ ${richSummary(st, rows)}`;
       ${regionBand()}
       <p style="max-width:75ch">We welcome projects in North, West, Central, East and Southern Africa, including island nations. You may need to understand one community, compare branches in a single country or study several markets.</p>
       <p style="max-width:75ch">Tell us where you work and who you need to hear from. We confirm the sites, languages and interview options for each country. When you need to compare results, we agree on common questions and test the wording locally.</p></section>`;
+  // Face-to-Face Surveys (its own menu item): the service from SERVICES, with Africa coverage and the next steps.
+  function viewF2fSurveys() {
+    const s = SERVICES.find((x) => x.id === "face-to-face-surveys");
+    return `<div class="page-head"><div><span class="eyebrow gold">Face-to-Face Surveys</span><h1>${esc(s.name)} across Africa</h1><p class="muted" style="max-width:72ch">${esc(s.short)}</p></div></div>
+      <section class="split svc" aria-labelledby="f2fH">
+        <div class="stack"><div class="section-head"><h2 id="f2fH" class="h2xl">${esc(s.q)}</h2></div>
+          ${s.body.map((b) => `<p>${esc(b)}</p>`).join("")}
+          <p class="card statement"><span class="eyebrow gold">What you receive</span>${esc(s.out)}</p>
+          <div class="row wrap"><a class="btn primary" href="#contact" data-act="requestService" data-service="${esc(s.name)}">Request face-to-face surveys</a><a class="btn" href="#analytics">Market research and analysis</a></div></div>
+        ${svcPhoto(s.photo)}</section>
+      ${africaSection()}
+      <section class="stack" aria-labelledby="f2fMoreH"><h2 id="f2fMoreH">Combine with</h2><div class="area-grid"><a class="card area-card" href="#surveys"><b>Online Survey Tool</b><span class="hint">Reach people online alongside your interviews, and see every answer in one place.</span></a><a class="card area-card" href="#analytics"><b>Market Research</b><span class="hint">Weighting, statistical analysis and a plain-language report on what the data shows.</span></a><a class="card area-card" href="#training"><b>Training</b><span class="hint">Courses for your team in survey design, fieldwork and analysis.</span></a></div></section>
+      ${projectBand()}`;
+  }
   function viewServices() {
     return `<div class="page-head"><div><span class="eyebrow gold">What we do</span><h1>Surveys, data analytics and training</h1><p class="muted" style="max-width:72ch">Clients can book one service or combine several. A survey across two markets, for example, could end with a workshop where both teams build and explain their own charts.</p></div></div>
       <nav class="units" aria-label="Our services">${SERVICES.map((s) => `<button type="button" class="card unit unit-link svc-jump" data-act="jump" data-to="svc-${s.id}"><b class="h3">${esc(s.name)}</b><span class="muted">${esc(s.short)}</span></button>`).join("")}</nav>
@@ -5793,18 +5807,18 @@ ${richSummary(st, rows)}`;
     const t = S.an || "", m = S.trMenu;
     const cur = (k) => (t === k || t.startsWith(k + "/") ? ' aria-current="page"' : "");
     const menu = (k, label, active) => `<button type="button" class="tr-menu-btn" data-act="trMenu" data-k="${k}" aria-expanded="${m === k}" aria-controls="trPanel"${active ? ' aria-current="page"' : ""}>${label} <span aria-hidden="true">▾</span></button>`;
-    const links = `<a href="#practices/data-intelligence"${t === "" ? ' aria-current="page"' : ""}>Overview</a>${menu("an-services", "Services", t.startsWith("service/"))}${menu("an-sectors", "Sectors", t.startsWith("sector/"))}<a href="#analytics/tools"${cur("tools")}>Tools we use</a><a href="#analytics/how-we-work"${cur("how-we-work")}>How we work</a><a href="#analytics/data-security"${cur("data-security")}>Data security</a><a href="#analytics/request"${cur("request")}><span class="new-badge cta-badge">Request analysis</span></a>`;
+    const links = `<a href="#analytics"${t === "" ? ' aria-current="page"' : ""}>Overview</a>${menu("an-services", "Services", t.startsWith("service/"))}${menu("an-sectors", "Sectors", t.startsWith("sector/"))}<a href="#analytics/tools"${cur("tools")}>Tools we use</a><a href="#analytics/how-we-work"${cur("how-we-work")}>How we work</a><a href="#analytics/data-security"${cur("data-security")}>Data security</a><a href="#analytics/request"${cur("request")}><span class="new-badge cta-badge">Request analysis</span></a>`;
     let panel = "";
     if (m === "an-services") panel = `<div class="tr-panel-grid">${AN_SERVICES.map((x) => `<a href="#analytics/service/${x.id}"><b>${esc(x.name)}</b><span>${esc(x.summary)}</span></a>`).join("")}</div>`;
     if (m === "an-sectors") panel = `<div class="tr-panel-grid">${AN_SECTORS.map((x) => `<a href="#analytics/sector/${x.id}"><b>${esc(x.name)}</b><span>${esc(x.summary)}</span></a>`).join("")}</div>`;
-    return `<div class="subnav-inner"><span class="subnav-label">Data &amp; Intelligence</span><div class="subnav-links tr-links">${links}</div></div>${panel ? `<div class="tr-panel" id="trPanel" role="region" aria-label="${m === "an-services" ? "Analytics services" : "Sectors"}"><div class="tr-panel-inner">${panel}</div></div>` : ""}`;
+    return `<div class="subnav-inner"><span class="subnav-label">Market Research</span><div class="subnav-links tr-links">${links}</div></div>${panel ? `<div class="tr-panel" id="trPanel" role="region" aria-label="${m === "an-services" ? "Analytics services" : "Sectors"}"><div class="tr-panel-inner">${panel}</div></div>` : ""}`;
   }
-  const anCrumbs = (...items) => `<nav class="crumbs" aria-label="Breadcrumb"><a href="#practices">What We Do</a> › <a href="#practices/data-intelligence">Data &amp; Intelligence</a>${items.map(([href, label]) => (href ? ` › <a href="${href}">${esc(label)}</a>` : ` › <span>${esc(label)}</span>`)).join("")}</nav>`;
+  const anCrumbs = (...items) => `<nav class="crumbs" aria-label="Breadcrumb"><a href="#analytics">Market Research</a>${items.map(([href, label]) => (href ? ` › <a href="${href}">${esc(label)}</a>` : ` › <span>${esc(label)}</span>`)).join("")}</nav>`;
   const anServiceCards = (ids) => `<div class="area-grid">${(ids || AN_SERVICES.map((x) => x.id)).map(anService).filter(Boolean).map((x) => `<a class="card area-card" href="#analytics/service/${x.id}"><b>${esc(x.name)}</b><span class="hint">${esc(x.summary)}</span></a>`).join("")}</div>`;
   const anForm = (title, message) => enquiryForm("analytics", { title, intro: "Describe your data and what you need to know. We'll reply with an approach, a timeline and a quote.", services: ANALYTICS_SERVICES, budget: true, messageLabel: "Your data and questions", placeholder: "e.g. 1,200 household survey responses in Excel; we need prevalence estimates by region and a regression on food security.", message });
   const anSteps = `<ol class="steps"><li>You tell us your questions and describe your data. Share it securely when we're ready to start.</li><li>We agree an analysis plan, a timeline and a fixed price.</li><li>We clean and analyse the data and check the results.</li><li>You receive tables, charts and a plain-language summary, and we walk you through them.</li></ol>`;
   function anLanding() {
-    return `<div class="page-head"><div><span class="eyebrow gold">Data &amp; Intelligence</span><h1>Data analysis you can rely on</h1><p class="muted" style="max-width:70ch">Send us your data and your questions. Our analysts clean it, analyse it with the right methods and give governments, businesses, development institutions and civil society organisations results they can explain, defend and act on.</p></div></div>
+    return `<div class="page-head"><div><span class="eyebrow gold">Market Research</span><h1>Market research and data analysis you can rely on</h1><p class="muted" style="max-width:70ch">Send us your data and your questions. Our analysts clean it, analyse it with the right methods and give governments, businesses, development institutions and civil society organisations results they can explain, defend and act on.</p></div></div>
       <section class="stack" aria-labelledby="anSvcH"><div class="section-head"><span class="eyebrow gold">Services</span><h2 id="anSvcH" class="h2xl">What we can do with your data</h2></div>${anServiceCards()}</section>
       <div class="feature">${sidePhoto("analyticsTeam")}<section class="stack" aria-labelledby="anSecH"><div class="section-head"><span class="eyebrow gold">Sectors</span><h2 id="anSecH" class="h2xl">Analysis for your sector</h2></div><nav class="sub-jump" aria-label="Sectors">${AN_SECTORS.map((x) => `<a href="#analytics/sector/${x.id}">${esc(x.name)}</a>`).join("")}</nav></section></div>
       <div class="split">${anForm("Request an analysis", "")}
@@ -5814,7 +5828,7 @@ ${richSummary(st, rows)}`;
   }
   function anServicePage(x) {
     const courses = x.courses.map(catCourse).filter(Boolean);
-    return `${anCrumbs(["", x.name])}<div class="page-head"><div><span class="eyebrow gold">Data &amp; Intelligence</span><h1>${esc(x.name)}</h1><p class="muted" style="max-width:70ch">${esc(x.summary)}</p><p class="hint">Part of our <a href="#practices/data-intelligence">Data &amp; Intelligence</a> business unit.</p></div></div>
+    return `${anCrumbs(["", x.name])}<div class="page-head"><div><span class="eyebrow gold">Market Research</span><h1>${esc(x.name)}</h1><p class="muted" style="max-width:70ch">${esc(x.summary)}</p></div></div>
       <div class="split">
         <section class="card"><h2>Questions we help you answer</h2><ul class="ticks small">${x.questions.map((q) => `<li><div><span>${esc(q)}</span></div></li>`).join("")}</ul><h3>Methods</h3><p class="muted">${esc(x.methods)}</p></section>
         <section class="card"><h2>What you receive</h2><ul class="ticks small">${x.deliverables.map((q) => `<li><div><span>${esc(q)}</span></div></li>`).join("")}</ul><h3>How it works</h3>${anSteps}</section>
