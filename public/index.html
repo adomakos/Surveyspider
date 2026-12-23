@@ -1642,7 +1642,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     // Contact details come from Admin → Settings, so the footer shows only what the owner has confirmed.
     const liLink = (label = "LinkedIn") => `<a href="${esc(linkedinUrl())}" target="_blank" rel="noopener">${label}</a>`;
     const footContact = () => { const c = S.settings || {}, bits = [c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "", c.phone ? esc(c.phone) : ""].filter(Boolean); return bits.length ? `<span class="hint">Contact: ${bits.join(" · ")}</span><br>` : ""; };
-    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-rigelco-sun3-full.webp" width="640" height="217" loading="lazy" decoding="async" alt="Rigelco: Data, Research, Training"><br><span class="hint">Rigelco provides face-to-face and online surveys, data analytics and practical training for organisations working across Africa.</span><br><span class="hint"><a href="#services">Services</a> · <a href="#training">Training courses</a> · <a href="#training/calendar">Training calendar</a> · <a href="#training/venues">Training venues</a> · <a href="#training/online-courses">Live online</a> · <a href="#training/in-house-training">In-house training</a> · <a href="#training/certificates">Certificates</a> · <a href="#contact/hotel">Hotel reservation</a> · <a href="#contact/mailing-list">Mailing list</a></span><br>${footContact()}<span class="hint"><a href="#about">About Us</a> · <a href="#about/team">Our people</a> · <a href="#contact">Contact</a> · ${liLink()} · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">${PAYMENTS ? `Rigelco Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "" : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
+    $("#foot").innerHTML = `<div class="foot-inner"><div><img class="foot-logo" src="/photos/logo-rigelco-sun3-full.webp" width="640" height="217" loading="lazy" decoding="async" alt="Rigelco: Data, Research, Training"><br><span class="hint">Rigelco provides face-to-face and online surveys, data analytics and practical training for organisations working across Africa.</span><br><span class="hint"><a href="#services">Services</a> · <a href="#training">Training courses</a> · <a href="#training/calendar">Training calendar</a> · <a href="#training/venues">Training venues</a> · <a href="#training/online-courses">Live online</a> · <a href="#training/in-house-training">In-house training</a> · <a href="#training/certificates">Certificates</a> · <a href="#contact/hotel">Hotel reservation</a> · <a href="#contact/mailing-list">Mailing list</a></span><br>${footContact()}<span class="hint"><a href="#about">About Us</a> · <a href="#about/team">Our people</a> · <a href="#contact">Contact</a> · ${liLink()} · <a href="#privacy">Privacy notice</a> · <a href="#terms">Terms of use</a></span></div><div class="hint">Some images on this site are AI-generated illustrations. ${PAYMENTS ? `Rigelco Surveys platform fee ${Math.round(FEE * 100)}% of participant rewards. ` : ""}${S.mode === "live" ? (API ? "" : "Data is shared with everyone who can open this page.") : S.mode === "demo" ? "Demo data stays in this browser." : "Connecting…"}</div></div>`;
   }
   // Each page gets its own browser-tab title and description (used when people bookmark or share it).
   const SITE_TITLE = "Rigelco | Surveys, Data Analytics and Training in Africa";
@@ -3973,9 +3973,9 @@ ${richSummary(st, rows)}`;
   };
   // The slideshow that stands in for each photo placed beside a section.
   const SIDE_SET = { trainingExec: "trainingSide", venuesCity: "venues", analyticsTeam: "dataIntelSide", coWorkshop: "consultancySide", research: "fieldwork" };
-  // AI illustrations carry a visible "AI-generated illustration" caption (website update guide, December 2026);
+  // AI illustrations are not captioned one by one (owner's decision, December 2026); the footer says some images are AI-generated;
   // screenshots say they show sample data.
-  const slideNote = (k) => (PHOTO[k][3].startsWith("Screenshot") ? "Rigelco Surveys, shown with sample data" : /^AI/.test(PHOTO[k][3]) ? "AI-generated illustration" : "");
+  const slideNote = (k) => (PHOTO[k][3].startsWith("Screenshot") ? "Rigelco Surveys, shown with sample data" : "");
   // Each slideshow keeps its own position and its own Pause/Play button. They play by themselves (every 5 seconds), except for
   // visitors who ask their device for reduced motion; they also hold still while the pointer is over them or a control in them has focus.
   const reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -4300,7 +4300,7 @@ ${richSummary(st, rows)}`;
 
   // ================= SERVICES (Rigelco website update guide, December 2026) =================
   // Copy from the guide's pages 3-7. Images: until the guide's photographs (R01-R20) are cleared, each service uses the
-  // matching AI illustration the guide allows as a fallback, with a visible "AI-generated illustration" caption.
+  // matching AI illustration the guide allows as a fallback (see the footer note on AI images).
   const SERVICES = [
     { id: "face-to-face-surveys", name: "Face-to-face surveys", photo: "research", short: "Hear from people an online survey may miss. We agree on sites, languages and participant selection for each country.",
       q: "Whose views are missing from your research?",
@@ -4321,9 +4321,9 @@ ${richSummary(st, rows)}`;
   ];
   const REGIONS = ["North Africa", "West Africa", "Central Africa", "East Africa", "Southern Africa"];
   const WHO_WE_WORK_WITH = "We work with businesses, research agencies, development organisations, public institutions and universities on projects in one country or across several African markets.";
-  // One picture beside a section, with its caption (AI illustrations are labelled, as the website guide asks).
+  // One picture beside a section, with a caption only for product screenshots.
   const svcPhoto = (k) => { const [f, alt, pos, , small] = PHOTO[k], src = `/photos/${f}`;
-    return `<figure class="side-photo"><img src="${src}"${small ? ` srcset="${src.replace(".webp", "-640.webp")} 640w, ${src} 1200w" sizes="(max-width: 860px) calc(100vw - 32px), 600px"` : ""} alt="${esc(alt)}" width="1200" height="900" loading="lazy" decoding="async" style="object-position:${pos || "center"}"><figcaption class="img-note">${esc(slideNote(k))}</figcaption></figure>`; };
+    return `<figure class="side-photo"><img src="${src}"${small ? ` srcset="${src.replace(".webp", "-640.webp")} 640w, ${src} 1200w" sizes="(max-width: 860px) calc(100vw - 32px), 600px"` : ""} alt="${esc(alt)}" width="1200" height="900" loading="lazy" decoding="async" style="object-position:${pos || "center"}">${slideNote(k) ? `<figcaption class="img-note">${esc(slideNote(k))}</figcaption>` : ""}</figure>`; };
   const regionBand = () => `<ul class="region-band" aria-label="Regions we work in">${REGIONS.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>`;
   const africaSection = (h = "h2") => `<section class="stack" aria-labelledby="afH"><div class="section-head"><span class="eyebrow gold">African context</span><${h} id="afH" class="h2xl">Research across Africa</${h}></div>
       ${regionBand()}
