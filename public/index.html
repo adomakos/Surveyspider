@@ -767,9 +767,13 @@ button.svc-jump .h3 { font-family: var(--font-display); font-size: 1.08rem; }
 .acct .btn.ghost:hover { border-color: #fff; }
 .tabs a.nav-cta-m { display: none; }
 .tabs a.tabs-sub { display: none; }
+@media (min-width: 721px) and (max-width: 940px) { .tabs { gap: 0; } .tabs a { padding-inline: 7px; font-size: 0.84rem; } }
+.link-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.link-list a { display: inline-block; padding-block: 4px; }
+.area-card .more { margin-top: auto; font-weight: 600; color: var(--ink); }
 .plan-pick { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--gold-soft, #fdf3d8); color: var(--ink); }
 @media (max-width: 720px) { .topbar.menu-open .tabs a.tabs-sub { display: block; padding-left: 30px; font-size: .95rem; } }
-@media (max-width: 860px) { .acct .nav-cta { display: none; } .tabs a.nav-cta-m { display: block; color: var(--gold-hi, #e9c46a); font-weight: 700; } }
+@media (max-width: 720px) { .acct .nav-cta { display: none; } .tabs a.nav-cta-m { display: block; color: var(--gold-hi, #e9c46a); font-weight: 700; } }
 .hero-who { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; }
 .hero-who li { font-size: 0.85rem; font-weight: 600; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
 .hero-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
@@ -1084,7 +1088,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
       <span class="brand-mark"><img class="logo-header" src="/photos/logo-rigelco-sun3-header.webp" width="177" height="56" alt="Rigelco: Data, Research, Training"><span class="brand-tag" aria-hidden="true"><span>Data</span><i></i><span>Research</span><i></i><span>Training</span></span></span>
     </a>
     <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="tabs"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
-    <nav class="tabs" id="tabs" aria-label="Main"><a href="/about">About</a><a href="/face-to-face-surveys">Face-to-Face Surveys</a><a href="/surveys">Online Survey Tool</a><a href="/analytics">Market Research</a><a href="/training">Training</a><a href="/training" class="tabs-sub">Courses</a><a href="/training/calendar" class="tabs-sub">Calendar</a><a href="/training/venues" class="tabs-sub">Venues</a><a href="/training/in-house-training" class="tabs-sub">In-house</a><a href="/contact">Contact</a></nav>
+    <nav class="tabs" id="tabs" aria-label="Main"><a href="/about">About</a><a href="/face-to-face-surveys">Face-to-Face Surveys</a><a href="/surveys">Online Survey Tool</a><a href="/analytics">Market Research</a><a href="/training">Professional Training</a><a href="/training" class="tabs-sub">Courses</a><a href="/training/calendar" class="tabs-sub">Calendar</a><a href="/training/venues" class="tabs-sub">Venues</a><a href="/training/in-house-training" class="tabs-sub">In-house</a><a href="/contact">Contact</a></nav>
     <div class="acct" id="acct"></div>
   </div>
   <div id="navDrop" class="nav-drop" hidden></div>
@@ -1587,7 +1591,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     if (k === "about") return [["About Rigelco", ABOUT_MENU.map(([x, l]) => L(`#about${x ? "/" + x : ""}`, l))]];
     if (k === "training") return [["Training", TRAINING_NAV.map(([x, l]) => L(`#${x}`, l))], ["Ways to learn", [L("#training/classroom-courses", "Classroom courses"), L("#training/online-courses", "Live online courses"), L("#training/3-day-courses", "3-day courses"), L("#training/5-day-courses", "5-day courses"), L("#training/new-courses", "New courses"), L("#training/finder", "Course finder"), L("#training/sectors", "Sectors"), L("#training/certificates", "Certificates")]], ["Subject areas", GROUPS.filter(([g]) => g !== "sector").map(([g, n]) => L(`#training/${areaSlug(g)}`, n))]];
     if (k === "surveys") return [["Rigelco Surveys", SURVEY_NAV.map(([x, l]) => L(`#${x}`, x === "pricing" ? "Plans & pricing" : l))]];
-    if (k === "analytics") return [["Services", [...AN_SERVICES].sort((a, b) => (b.id === "market") - (a.id === "market")).map((x) => L(`#analytics/service/${x.id}`, x.name))], ["Sectors", AN_SECTORS.map((x) => L(`#analytics/sector/${x.id}`, x.name))], ["More", [L("#analytics", "Overview"), L("#analytics/tools", "Tools we use"), L("#analytics/how-we-work", "How we work"), L("#analytics/data-security", "Data security"), L("#analytics/request", "Request analysis")]]];
+    if (k === "analytics") return [["Market Research", [L("#analytics", "Overview"), L("#analytics/objectives", "Research objectives"), L("#analytics/who-we-help", "Who we help"), L("#face-to-face-surveys", "Fieldwork"), L("#analytics/sample-size", "Sample size calculator"), L("#analytics/how-we-work", "How we work"), L("#analytics/request", "Submit an enquiry")]], ["Services", [...AN_SERVICES].sort((a, b) => (b.id === "market") - (a.id === "market")).map((x) => L(`#analytics/service/${x.id}`, x.name))], ["Sectors", AN_SECTORS.map((x) => L(`#analytics/sector/${x.id}`, x.name))]];
     if (k === "consultancy") return [["Services", CO_SERVICES.map((x) => L(`#consultancy/service/${x.id}`, x.name))], ["Sectors", CO_SECTORS.map((x) => L(`#consultancy/sector/${x.id}`, x.name))], ["More", [L("#consultancy", "Overview"), L("#consultancy/approach", "Our approach"), L("#paper-survey", "Fieldwork quote"), L("#consultancy/work-with-us", "Work with us"), L("#consultancy/request", "Request a proposal")]]];
     if (k === "practices") return [["What We Do", [L("#practices", "Overview"), ...PRACTICES.filter((x) => !OWN_SECTION[x.id]).map((x) => L(`#practices/${x.id}`, x.name))]], ["Services", [L("#practices/data-intelligence", "Data analysis services"), L("#consultancy", "Research and advisory services"), L("#paper-survey", "Fieldwork quote")]]];
     if (k === "resources") return [["Insights", RES_MENU.map(([x, l]) => L(`#resources${x ? "/" + x : ""}`, l))]];
@@ -3875,7 +3879,7 @@ ${richSummary(st, rows)}`;
   // Main menu. Analytics and Consultancy pages keep their addresses and sit under Practices (Data & Intelligence,
   // Research & Evaluation, Strategy & Advisory); Training is the Executive Education practice; Resources is Insights.
   // Training-only site: every top item is a training page, About or Contact. Surveys, consultancy, data and Insights are hidden (their code stays).
-  const TOPNAV = [["about", "About"], ["face-to-face-surveys", "Face-to-Face Surveys"], ["surveys", "Online Survey Tool"], ["analytics", "Market Research"], ["training", "Training"], ["contact", "Contact"]];
+  const TOPNAV = [["about", "About"], ["face-to-face-surveys", "Face-to-Face Surveys"], ["surveys", "Online Survey Tool"], ["analytics", "Market Research"], ["training", "Professional Training"], ["contact", "Contact"]];
   // Training's own pages: under Training in its dropdown, and listed beneath it in the phone menu.
   const TRAINING_NAV = [["training", "Courses"], ["training/calendar", "Calendar"], ["training/venues", "Venues"], ["training/in-house-training", "In-house"]];
   // The Surveys menu (owner's wording). Upload (#import) is reached from Create Online Surveys and counts as part of it.
@@ -5796,6 +5800,26 @@ ${richSummary(st, rows)}`;
     ["energy", "Energy and utilities", "Data for planning, operations and customers.", ["Where is demand growing?", "Where are losses and outages highest?", "How do customers rate the service?"], ["dashboards", "predictive", "market", "data"]],
     ["consumer", "Retail, consumer goods and telecoms", "Customer and market insight to grow sales and loyalty.", ["Who buys from us, and why?", "Which promotions and channels work?", "Where should we expand?"], ["market", "predictive", "dashboards", "survey"]],
   ].map(([id, name, summary, questions, services]) => ({ id, name, summary, questions, services }));
+  // Market Research › Objectives: what clients want to find out, each linked to the services that answer it.
+  const AN_OBJECTIVES = [
+    ["customers", "Understand your customers", "Who buys from you, what they need and why they choose you or a competitor.", ["market", "survey", "qualitative"]],
+    ["satisfaction", "Measure satisfaction and loyalty", "Track how satisfied customers, staff or service users are, and find what drives it.", ["market", "statistics", "dashboards"]],
+    ["market-size", "Size a market or opportunity", "Estimate demand, market size and where growth is most likely, by region or segment.", ["market", "survey", "predictive"]],
+    ["concepts", "Test products, prices and messages", "Find out which idea, price or message works best before you commit to it.", ["market", "statistics", "qualitative"]],
+    ["brand", "Track your brand and reputation", "See how awareness and perceptions change over time and against competitors.", ["market", "survey", "dashboards"]],
+    ["programmes", "Evaluate a programme or policy", "Show whether a programme reached the right people and what changed as a result.", ["survey", "statistics", "qualitative"]],
+  ].map(([id, name, summary, services]) => ({ id, name, summary, services }));
+  // Market Research › Who we help › by organisation type: each points to the sector page or service that fits best.
+  const AN_ORG_TYPES = [
+    ["Businesses and consumer brands", "Customer, market and brand research to grow sales and loyalty.", "#analytics/sector/consumer"],
+    ["Start-ups and small businesses", "Affordable research to test an idea, find customers and size a market.", "#analytics/service/market"],
+    ["Banks, insurers and fintechs", "Insight on customers, products and risk.", "#analytics/sector/finance"],
+    ["Government and public agencies", "Evidence for policy, planning and public services.", "#analytics/sector/government"],
+    ["NGOs, charities and development partners", "Baselines, evaluations and evidence for funders.", "#analytics/sector/ngos"],
+    ["Health providers and pharmaceutical companies", "Patient, provider and service research.", "#analytics/sector/health"],
+    ["Universities, researchers and PhD students", "Survey design, data collection support and analysis for academic studies.", "#analytics/sector/education"],
+    ["Marketing, media and research agencies", "Fieldwork, data processing and analysis support for your own clients.", "#face-to-face-surveys"],
+  ];
   const AN_TOOLS = [
     ["SPSS", "Statistical analysis and survey tables"], ["Stata", "Survey, econometric and evaluation analysis"], ["R", "Statistics, modelling and reproducible reports"],
     ["Python", "Data processing, automation and machine learning"], ["Power BI", "Interactive dashboards and business intelligence"], ["Excel", "Tables, models and dashboards your team can maintain"],
@@ -5807,7 +5831,7 @@ ${richSummary(st, rows)}`;
     const t = S.an || "", m = S.trMenu;
     const cur = (k) => (t === k || t.startsWith(k + "/") ? ' aria-current="page"' : "");
     const menu = (k, label, active) => `<button type="button" class="tr-menu-btn" data-act="trMenu" data-k="${k}" aria-expanded="${m === k}" aria-controls="trPanel"${active ? ' aria-current="page"' : ""}>${label} <span aria-hidden="true">▾</span></button>`;
-    const links = `<a href="#analytics"${t === "" ? ' aria-current="page"' : ""}>Overview</a>${menu("an-services", "Services", t.startsWith("service/"))}${menu("an-sectors", "Sectors", t.startsWith("sector/"))}<a href="#analytics/tools"${cur("tools")}>Tools we use</a><a href="#analytics/how-we-work"${cur("how-we-work")}>How we work</a><a href="#analytics/data-security"${cur("data-security")}>Data security</a><a href="#analytics/request"${cur("request")}><span class="new-badge cta-badge">Request analysis</span></a>`;
+    const links = `<a href="#analytics"${t === "" ? ' aria-current="page"' : ""}>Overview</a><a href="#analytics/objectives"${cur("objectives")}>Objectives</a>${menu("an-services", "Services", t.startsWith("service/"))}<a href="#analytics/who-we-help"${cur("who-we-help") || (t.startsWith("sector/") ? ' aria-current="page"' : "")}>Who we help</a><a href="#face-to-face-surveys">Fieldwork</a><a href="#analytics/sample-size"${cur("sample-size")}>Sample size calculator</a><a href="#analytics/how-we-work"${cur("how-we-work")}>How we work</a><a href="#analytics/request"${cur("request")}><span class="new-badge cta-badge">Submit an enquiry</span></a>`;
     let panel = "";
     if (m === "an-services") panel = `<div class="tr-panel-grid">${AN_SERVICES.map((x) => `<a href="#analytics/service/${x.id}"><b>${esc(x.name)}</b><span>${esc(x.summary)}</span></a>`).join("")}</div>`;
     if (m === "an-sectors") panel = `<div class="tr-panel-grid">${AN_SECTORS.map((x) => `<a href="#analytics/sector/${x.id}"><b>${esc(x.name)}</b><span>${esc(x.summary)}</span></a>`).join("")}</div>`;
@@ -5819,6 +5843,7 @@ ${richSummary(st, rows)}`;
   const anSteps = `<ol class="steps"><li>You tell us your questions and describe your data. Share it securely when we're ready to start.</li><li>We agree an analysis plan, a timeline and a fixed price.</li><li>We clean and analyse the data and check the results.</li><li>You receive tables, charts and a plain-language summary, and we walk you through them.</li></ol>`;
   function anLanding() {
     return `<div class="page-head"><div><span class="eyebrow gold">Market Research</span><h1>Market research and data analysis you can rely on</h1><p class="muted" style="max-width:70ch">Send us your data and your questions. Our analysts clean it, analyse it with the right methods and give governments, businesses, development institutions and civil society organisations results they can explain, defend and act on.</p></div></div>
+      <nav class="units" aria-label="Start here"><a class="card unit unit-link" href="#analytics/objectives"><b class="h3">Research objectives</b><span class="muted">Start from what you need to find out.</span></a><a class="card unit unit-link" href="#analytics/who-we-help"><b class="h3">Who we help</b><span class="muted">By organisation type and by research sector.</span></a><a class="card unit unit-link" href="#face-to-face-surveys"><b class="h3">Fieldwork</b><span class="muted">Face-to-face interviews across Africa.</span></a><a class="card unit unit-link" href="#analytics/sample-size"><b class="h3">Sample size calculator</b><span class="muted">How many responses you need.</span></a></nav>
       <section class="stack" aria-labelledby="anSvcH"><div class="section-head"><span class="eyebrow gold">Services</span><h2 id="anSvcH" class="h2xl">What we can do with your data</h2></div>${anServiceCards()}</section>
       <div class="feature">${sidePhoto("analyticsTeam")}<section class="stack" aria-labelledby="anSecH"><div class="section-head"><span class="eyebrow gold">Sectors</span><h2 id="anSecH" class="h2xl">Analysis for your sector</h2></div><nav class="sub-jump" aria-label="Sectors">${AN_SECTORS.map((x) => `<a href="#analytics/sector/${x.id}">${esc(x.name)}</a>`).join("")}</nav></section></div>
       <div class="split">${anForm("Request an analysis", "")}
@@ -5864,8 +5889,24 @@ ${richSummary(st, rows)}`;
       </div>`;
   }
   function anRequest() {
-    return `${anCrumbs(["", "Request analysis"])}<div class="page-head"><div><span class="eyebrow gold">Request analysis</span><h1>Tell us about your data</h1><p class="muted" style="max-width:70ch">Describe your data and what you need to know. We'll reply with an approach, a timeline and a quote. Please don't attach or paste the data itself yet.</p></div></div>
+    return `${anCrumbs(["", "Submit an enquiry"])}<div class="page-head"><div><span class="eyebrow gold">Submit an enquiry</span><h1>Tell us about your data</h1><p class="muted" style="max-width:70ch">Describe your data and what you need to know. We'll reply with an approach, a timeline and a quote. Please don't attach or paste the data itself yet.</p></div></div>
       <div class="split">${anForm("Request an analysis", "")}<section class="card"><h2>How it works</h2>${anSteps}<p><a href="#analytics/data-security">How we protect your data</a></p></section></div>`;
+  }
+  function anObjectives() {
+    return `${anCrumbs(["", "Research objectives"])}<div class="page-head"><div><span class="eyebrow gold">Research objectives</span><h1>What do you need to find out?</h1><p class="muted" style="max-width:70ch">Start from your question. Each objective below shows the research services that answer it; we'll recommend the mix that fits your budget and timeline.</p></div></div>
+      <div class="area-grid">${AN_OBJECTIVES.map((o) => `<section class="card area-card"><h2 class="h3">${esc(o.name)}</h2><span class="hint">${esc(o.summary)}</span><ul class="link-list small">${o.services.map(anService).filter(Boolean).map((x) => `<li><a href="#analytics/service/${x.id}">${esc(x.name)}</a></li>`).join("")}</ul></section>`).join("")}</div>
+      <div class="split">${anForm("Tell us your research objective", "Our objective: \nWho we need to hear from: \nTimeline: ")}<section class="card"><h2>How it works</h2>${anSteps}</section></div>`;
+  }
+  function anWhoWeHelp() {
+    return `${anCrumbs(["", "Who we help"])}<div class="page-head"><div><span class="eyebrow gold">Who we help</span><h1>Research shaped around your organisation and sector</h1><p class="muted" style="max-width:70ch">Whether you run a business, a public agency, a programme or a study, we plan the research around the decisions you need to make.</p><p class="link-row"><a href="#orgTypes" data-act="jump" data-to="orgTypes">By organisation type</a> · <a href="#sectorsH" data-act="jump" data-to="sectorsH">By research sector</a></p></div></div>
+      <section class="stack" aria-labelledby="orgTypes"><h2 id="orgTypes">By organisation type</h2><div class="area-grid">${AN_ORG_TYPES.map(([name, summary, href]) => `<a class="card area-card" href="${href}"><b>${esc(name)}</b><span class="hint">${esc(summary)}</span><span class="more">Find out more <span aria-hidden="true">→</span></span></a>`).join("")}</div></section>
+      <section class="stack" aria-labelledby="sectorsH"><h2 id="sectorsH">By research sector</h2><div class="area-grid">${AN_SECTORS.map((x) => `<a class="card area-card" href="#analytics/sector/${x.id}"><b>${esc(x.name)}</b><span class="hint">${esc(x.summary)}</span><span class="more">Find out more <span aria-hidden="true">→</span></span></a>`).join("")}</div></section>
+      <section class="band"><div class="stack" style="gap:10px"><h2>Start a brief</h2><p>Tell us who you need to hear from and what you need to decide. We'll reply with an approach, a timeline and a quote.</p></div><div><a class="btn primary big" href="#analytics/request">Submit an enquiry</a></div></section>`;
+  }
+  function anSampleSize() {
+    return `${anCrumbs(["", "Sample size calculator"])}<div class="page-head"><div><span class="eyebrow gold">Tools</span><h1>Sample size calculator</h1><p class="muted" style="max-width:70ch">Work out how many completed interviews or responses you need for a given margin of error. For quotas, weighting or small groups, ask us and we'll plan the sample with you.</p></div></div>
+      ${sampleCalcCard()}
+      <p><a class="btn primary" href="#analytics/request">Submit an enquiry</a> <a class="btn" href="#face-to-face-surveys">Fieldwork</a></p>`;
   }
   function viewAnalyticsSvc() {
     const [part, arg] = (S.an || "").split("/");
@@ -5875,6 +5916,9 @@ ${richSummary(st, rows)}`;
     if (part === "how-we-work") return anHowWeWork();
     if (part === "data-security") return anSecurity();
     if (part === "request") return anRequest();
+    if (part === "objectives") return anObjectives();
+    if (part === "who-we-help") return anWhoWeHelp();
+    if (part === "sample-size") return anSampleSize();
     return anLanding();
   }
   // ---- Consultancy section: its own menu and pages (#consultancy/<part>[/<id>]) ----
@@ -6253,16 +6297,17 @@ ${richSummary(st, rows)}`;
     const tpl = Object.entries(TEMPLATES);
     return `${introMedia(`<div class="stack intro-text"><div class="page-head"><div><span class="eyebrow gold">Rigelco Insights</span><h1>Insights for better research</h1><p class="muted" style="max-width:66ch">Free guides, a sample size calculator, ready-made survey templates, published findings and links to open data.</p></div></div><div class="stack" style="gap:8px"><h2 class="h-small">On this page</h2><div class="row wrap">${[["Sample size calculator", "sampleCalc"], ["Survey templates", "resTemplates"], [S.studies.some((s) => s.library) ? "Published findings and open data" : "Open data and academic papers", "resLibrary"]].map(([l, id], n) => `<button class="btn${n ? "" : " primary"}" data-act="scrollToId" data-t="${id}">${l}</button>`).join("")}</div></div>
       <section class="stack" id="resGuides" style="gap:10px"><h2 class="h-small">Guides</h2>${GUIDES.map((g) => `<a class="card guide-link" href="#resources/articles/${g.id}"><b>${esc(g.title)}</b><span class="hint">${esc(g.summary)} · ${g.minutes} min read</span></a>`).join("")}</section></div>`, "insights")}
-      <section class="card" id="sampleCalc"><div><h2>Sample size calculator</h2><p class="muted">How many completed responses you need for a given margin of error.</p></div>
-        <div class="grid4"><label for="sc-conf">Confidence<select id="sc-conf"><option value="1.645">90%</option><option value="1.96" selected>95%</option><option value="2.576">99%</option></select></label>
-        <label for="sc-moe">Margin of error (±%)<input id="sc-moe" type="number" min="1" max="20" step="0.5" value="5"></label>
-        <label for="sc-pop">Population (blank = large)<input id="sc-pop" type="number" min="1" step="1" placeholder="e.g. 3000"></label>
-        <label for="sc-rr">Expected response rate (%)<input id="sc-rr" type="number" min="1" max="100" step="1" value="100"></label></div>
-        <div class="calc-out" id="sc-out" aria-live="polite">${calcSample()}</div></section>
+      ${sampleCalcCard()}
       <section class="stack" id="resTemplates"><h2>Survey templates</h2><p class="muted">Download as Excel to adapt offline, or open directly in Rigelco Surveys.</p>
         <div class="course-grid">${tpl.map(([k, t]) => `<article class="card"><h3>${esc(t.name)}</h3><p class="muted">${esc(t.blurb)}</p><span class="hint">${t.questions.length} questions</span><div class="row wrap"><button class="btn small" data-act="tplXl" data-key="${k}">Download Excel</button><button class="btn small ghost" data-act="tpl" data-key="${k}">Use in Rigelco Surveys</button></div></article>`).join("")}</div></section>
       <section class="stack" id="resLibrary"><h2>${S.studies.some((s) => s.library) ? "Published findings and open data" : "Open data and academic papers"}</h2>${libraryBody()}</section>`;
   }
+  const sampleCalcCard = () => `<section class="card" id="sampleCalc"><div><h2>Sample size calculator</h2><p class="muted">How many completed responses you need for a given margin of error.</p></div>
+        <div class="grid4"><label for="sc-conf">Confidence<select id="sc-conf"><option value="1.645">90%</option><option value="1.96" selected>95%</option><option value="2.576">99%</option></select></label>
+        <label for="sc-moe">Margin of error (±%)<input id="sc-moe" type="number" min="1" max="20" step="0.5" value="5"></label>
+        <label for="sc-pop">Population (blank = large)<input id="sc-pop" type="number" min="1" step="1" placeholder="e.g. 3000"></label>
+        <label for="sc-rr">Expected response rate (%)<input id="sc-rr" type="number" min="1" max="100" step="1" value="100"></label></div>
+        <div class="calc-out" id="sc-out" aria-live="polite">${calcSample()}</div></section>`;
   function calcSample() {
     const g = (id, d) => { const el = $(id); return el ? el.value : d; };
     const z = +g("#sc-conf", 1.96), e = (+g("#sc-moe", 5) || 5) / 100, N = Math.floor(+g("#sc-pop", 0) || 0), rr = Math.min(100, Math.max(1, +g("#sc-rr", 100) || 100)) / 100;

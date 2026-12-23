@@ -67,10 +67,34 @@
   ]
  },
  {
+  "path": "/analytics/objectives",
+  "title": "What do you need to find out? | Rigelco",
+  "description": "Start from your question. Each objective below shows the research services that answer it; we'll recommend the mix that fits your budget and timeline.",
+  "h1": "What do you need to find out?",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
   "path": "/analytics/request",
   "title": "Tell us about your data | Rigelco",
   "description": "Describe your data and what you need to know. We'll reply with an approach, a timeline and a quote. Please don't attach or paste the data itself yet.",
   "h1": "Tell us about your data",
+  "crumbs": [
+   [
+    "Market Research",
+    "/analytics"
+   ]
+  ]
+ },
+ {
+  "path": "/analytics/sample-size",
+  "title": "Sample size calculator | Rigelco",
+  "description": "Work out how many completed interviews or responses you need for a given margin of error. For quotas, weighting or small groups, ask us and we'll plan the sample with you.",
+  "h1": "Sample size calculator",
   "crumbs": [
    [
     "Market Research",
@@ -259,10 +283,10 @@
   ]
  },
  {
-  "path": "/analytics/tools",
-  "title": "Tools we use | Rigelco",
-  "description": "We work in the software that suits your data and your team, and hand over files your staff can open, check and reuse.",
-  "h1": "Tools we use",
+  "path": "/analytics/who-we-help",
+  "title": "Research shaped around your organisation and sector | Rigelco",
+  "description": "Whether you run a business, a public agency, a programme or a study, we plan the research around the decisions you need to make.",
+  "h1": "Research shaped around your organisation and sector",
   "crumbs": [
    [
     "Market Research",
