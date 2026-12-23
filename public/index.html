@@ -4235,12 +4235,12 @@ ${richSummary(st, rows)}`;
   const TRAINING_ROLES = ["Chief Executive Officer", "Director, Professional Training"];
   const LEADERSHIP = [
     { role: "Chief Executive Officer", abbr: "CEO", group: "leadership", name: "", photo: "", bio: "", practices: [] },
-    { role: "Partner, Market Research & Training", abbr: "MRT", group: "leadership", name: "Emmanuel Amoah, MBA, FCCA", photo: "team-emmanuel-amoah.webp",
-      bio: "Emmanuel Amoah, MBA, FCCA, is Partner, Market Research & Training at Rigelco. He brings more than 20 years' commercial experience with multinational companies, including Coca-Cola Beverages Africa and Promasidor. He helps companies turn market data into route-to-market strategy and has trained more than 1,000 delegates in route-to-market strategy and market surveys.", practices: ["data-intelligence"] },
+    { role: "Director, Data & Market Research", abbr: "DMR", group: "leadership", name: "Emmanuel Amoah, MBA, FCCA", photo: "team-emmanuel-amoah.webp",
+      bio: "Emmanuel Amoah, MBA, FCCA, is Director, Data & Market Research at Rigelco. He brings more than 20 years' commercial experience with multinational companies, including Coca-Cola Beverages Africa and Promasidor. He helps companies turn market data into route-to-market strategy and has trained more than 1,000 delegates in route-to-market strategy and market surveys.", practices: ["data-intelligence"] },
     { role: "Partner, Research & Evaluation", abbr: "R&E", group: "leadership", name: "", photo: "", bio: "", practices: ["research-evaluation"] },
-    { role: "Partner, Strategy & Communications", abbr: "SC", group: "leadership", name: "Nana Yaw Kesse, MBA, MCIM, MCIMG", photo: "team-nana-yaw-kesse.webp",
-      bio: "Nana Yaw Kesse, MBA, MCIM, MCIMG, is Partner, Strategy & Communications at Rigelco. He brings over 15 years' marketing communications leadership in Ghanaian banking, as Marketing Communications Manager at GCB Bank, Head of Communications and Public Relations at Capital Bank Ghana, and Head of Marketing and Corporate Affairs at First Capital Plus. His expertise spans brand strategy, stakeholder communication, marketing campaign management and corporate affairs, helping organisations build consistent, visible and trusted brands across every channel.", practices: ["strategy-advisory"] },
-    { role: "Director, Professional Training", abbr: "PT", group: "directors", name: "", photo: "", bio: "", practices: ["executive-education"] },
+    { role: "Director, Strategy & Communications", abbr: "SC", group: "leadership", name: "Nana Yaw Kesse, MBA, MCIM, MCIMG", photo: "team-nana-yaw-kesse.webp",
+      bio: "Nana Yaw Kesse, MBA, MCIM, MCIMG, is Director, Strategy & Communications at Rigelco. He brings over 15 years' marketing communications leadership in Ghanaian banking, as Marketing Communications Manager at GCB Bank, Head of Communications and Public Relations at Capital Bank Ghana, and Head of Marketing and Corporate Affairs at First Capital Plus. His expertise spans brand strategy, stakeholder communication, marketing campaign management and corporate affairs, helping organisations build consistent, visible and trusted brands across every channel.", practices: ["strategy-advisory"] },
+    { role: "Director, Professional Training", abbr: "PT", group: "leadership", name: "", photo: "", bio: "", practices: ["executive-education"] },
     { role: "Director, Digital Solutions", abbr: "DS", group: "directors", name: "", photo: "", bio: "", practices: ["digital-solutions"] },
   ];
   const PEOPLE_GROUPS = [
@@ -4258,8 +4258,8 @@ ${richSummary(st, rows)}`;
   const teamCard = (t) => `<article class="person" id="team-${t.id}">${t.photo ? `<img src="/photos/${t.photo}" alt="Portrait of ${esc(personName(t.name))}" width="150" height="150" loading="lazy" decoding="async">` : `<div class="person-initials" aria-hidden="true">${esc(initials(t.name))}</div>`}<div><h3>${esc(t.name)}</h3><p class="person-role">${esc(t.title)}</p>${t.affiliation || (t.practices || []).length ? `<p class="person-meta">${t.affiliation ? `<span class="pill">${esc(AFFILIATION[t.affiliation] || "")}</span>` : ""}${(t.practices || []).map((id) => practice(id)).filter(Boolean).map((x) => (x.id === "executive-education" ? `<a class="pill" href="#training">${esc(x.name)}</a>` : `<span class="pill">${esc(x.name)}</span>`)).join("")}</p>` : ""}<p class="muted">${esc(t.bio)}</p></div></article>`;
   const personOrRole = (t) => (t.name ? teamCard(t) : roleCard(t));
   // Organisation chart: the Chief Executive Officer at the top, the partners below, then the Director, Professional
-  // Training, all joined by gold lines. Other groups use the usual grid.
-  const ORG_ROW = ["Partner, Research & Evaluation", "Partner, Market Research & Training", "Partner, Strategy & Communications"];
+  // Training side by side in one row, all joined by gold lines. Other groups use the usual grid.
+  const ORG_ROW = ["Director, Data & Market Research", "Director, Strategy & Communications", "Director, Professional Training"];
   const orgLayout = (g, list, shown = []) => {
     const byRole = (r) => list.find((t) => t.role === r);
     if (g === "leadership") {
