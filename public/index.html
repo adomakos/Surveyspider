@@ -766,6 +766,8 @@ button.svc-jump .h3 { font-family: var(--font-display); font-size: 1.08rem; }
 .acct .btn.ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.5); }
 .acct .btn.ghost:hover { border-color: #fff; }
 .tabs a.nav-cta-m { display: none; }
+.tabs a.tabs-sub { display: none; }
+@media (max-width: 720px) { .topbar.menu-open .tabs a.tabs-sub { display: block; padding-left: 30px; font-size: .95rem; } }
 @media (max-width: 860px) { .acct .nav-cta { display: none; } .tabs a.nav-cta-m { display: block; color: var(--gold-hi, #e9c46a); font-weight: 700; } }
 .hero-who { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; padding: 0; }
 .hero-who li { font-size: 0.85rem; font-weight: 600; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
@@ -1081,7 +1083,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
       <span class="brand-mark"><img class="logo-header" src="/photos/logo-rigelco-sun3-header.webp" width="177" height="56" alt="Rigelco: Data, Research, Training"><span class="brand-tag" aria-hidden="true"><span>Data</span><i></i><span>Research</span><i></i><span>Training</span></span></span>
     </a>
     <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="tabs"><span class="menu-icon" aria-hidden="true"></span>Menu</button>
-    <nav class="tabs" id="tabs" aria-label="Main"><a href="/about">About Us</a><a href="/services">Services</a><a href="/surveys">Surveys</a><a href="/training">Training Courses</a><a href="/training/calendar">Training Calendar</a><a href="/training/venues">Training Venues</a><a href="/training/in-house-training">In-House Training</a><a href="/contact">Contact</a></nav>
+    <nav class="tabs" id="tabs" aria-label="Main"><a href="/about">About</a><a href="/services">Services</a><a href="/surveys">Survey Tool</a><a href="/training">Training</a><a href="/training" class="tabs-sub">Courses</a><a href="/training/calendar" class="tabs-sub">Calendar</a><a href="/training/venues" class="tabs-sub">Venues</a><a href="/training/in-house-training" class="tabs-sub">In-house</a><a href="/contact">Contact</a></nav>
     <div class="acct" id="acct"></div>
   </div>
   <div id="navDrop" class="nav-drop" hidden></div>
@@ -1441,7 +1443,7 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     const cta = `<a class="btn small primary nav-cta" href="#contact">Discuss your project</a>`;
     if (!S.user) { el.innerHTML = cta + (S.view === "signin" ? "" : `<a class="btn small ghost" href="#signin" data-act="goSignin" data-m="signin">Sign in</a>`); return; }
     const u = S.user, ini = ((u.name || u.email).trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2) || "?").toUpperCase();
-    el.innerHTML = `<details class="acct-menu"><summary><span class="avatar" aria-hidden="true">${esc(ini)}</span><span class="acct-name">${esc(firstName(u))}</span><span class="sr-only">: account menu</span></summary>
+    el.innerHTML = cta + `<details class="acct-menu"><summary><span class="avatar" aria-hidden="true">${esc(ini)}</span><span class="acct-name">${esc(firstName(u))}</span><span class="sr-only">: account menu</span></summary>
       <div class="acct-pop"><b>${esc(u.name || "Your account")}</b><span class="hint">${esc(u.email)}</span><span class="hint">${u.google ? "Signed in with Google" : "Email and password"}${S.isOwner ? " · site owner" : ""}</span>${unverified() ? `<span class="hint warn">Email not confirmed yet</span>` : ""}<a class="btn small ghost" href="#account">My Account</a>${S.isOwner ? `<a class="btn small ghost" href="#business">Admin area</a>` : ""}<button class="btn small" data-act="signout">Sign out</button></div></details>`;
   }
   const GOOGLE_G = `<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>`;
@@ -1567,8 +1569,8 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
   function navDropGroups(k) {
     const L = (href, label) => [href, label];
     if (k === "about") return [["About Rigelco", ABOUT_MENU.map(([x, l]) => L(`#about${x ? "/" + x : ""}`, l))]];
-    if (k === "training") return [["Explore", [L("#training", "Training home"), L("#training/new-courses", "New courses"), L("#training/finder", "Course finder"), L("#training/venues", "Training venues"), L("#training/sectors", "Training sectors"), L("#training/certificates", "Certificates")]], ["Ways to learn", [L("#training/calendar", "Training calendar"), L("#training/classroom-courses", "Classroom courses"), L("#training/online-courses", "Live online courses"), L("#training/in-house-training", "In-house training"), L("#training/3-day-courses", "3-day courses"), L("#training/5-day-courses", "5-day courses")]], ["Subject areas", GROUPS.filter(([g]) => g !== "sector").map(([g, n]) => L(`#training/${areaSlug(g)}`, n))]];
-    if (k === "surveys") return [["Rigelco Surveys", SURVEY_NAV.map(([x, l]) => L(`#${x}`, l))]];
+    if (k === "training") return [["Training", TRAINING_NAV.map(([x, l]) => L(`#${x}`, l))], ["Ways to learn", [L("#training/classroom-courses", "Classroom courses"), L("#training/online-courses", "Live online courses"), L("#training/3-day-courses", "3-day courses"), L("#training/5-day-courses", "5-day courses"), L("#training/new-courses", "New courses"), L("#training/finder", "Course finder"), L("#training/sectors", "Sectors"), L("#training/certificates", "Certificates")]], ["Subject areas", GROUPS.filter(([g]) => g !== "sector").map(([g, n]) => L(`#training/${areaSlug(g)}`, n))]];
+    if (k === "surveys") return [["Rigelco Surveys", SURVEY_NAV.map(([x, l]) => L(`#${x}`, x === "pricing" ? "Plans & pricing" : l))]];
     if (k === "analytics") return [["Services", AN_SERVICES.map((x) => L(`#analytics/service/${x.id}`, x.name))], ["Sectors", AN_SECTORS.map((x) => L(`#analytics/sector/${x.id}`, x.name))], ["More", [L("#analytics", "Overview"), L("#analytics/tools", "Tools we use"), L("#analytics/how-we-work", "How we work"), L("#analytics/data-security", "Data security"), L("#analytics/request", "Request analysis")]]];
     if (k === "consultancy") return [["Services", CO_SERVICES.map((x) => L(`#consultancy/service/${x.id}`, x.name))], ["Sectors", CO_SECTORS.map((x) => L(`#consultancy/sector/${x.id}`, x.name))], ["More", [L("#consultancy", "Overview"), L("#consultancy/approach", "Our approach"), L("#paper-survey", "Fieldwork quote"), L("#consultancy/work-with-us", "Work with us"), L("#consultancy/request", "Request a proposal")]]];
     if (k === "practices") return [["What We Do", [L("#practices", "Overview"), ...PRACTICES.filter((x) => !OWN_SECTION[x.id]).map((x) => L(`#practices/${x.id}`, x.name))]], ["Services", [L("#practices/data-intelligence", "Data analysis services"), L("#consultancy", "Research and advisory services"), L("#paper-survey", "Fieldwork quote")]]];
@@ -1602,9 +1604,9 @@ tr.imp-bad td { background: color-mix(in srgb, #a32020 6%, transparent); }
     const inSurveys = SURVEY_NAV.some(([k]) => k === S.view) || !!SURVEY_EXTRA[S.view], navOn = SURVEY_EXTRA[S.view] || S.view;
     const top = inSurveys ? "surveys" : S.view === "business" || S.view === "signin" ? "account" : S.view === "analytics" || S.view === "consultancy" ? "practices" : S.view;
     const tr = S.tr || "", trTop = tr === "calendar" ? "training/calendar" : tr === "venues" || tr.startsWith("venue") ? "training/venues" : tr.startsWith("in-house-training") ? "training/in-house-training" : "training";
-    const curTop = top === "training" ? trTop : top;
-    $("#tabs").innerHTML = TOPNAV.map(([k, v]) => `<a href="#${k}"${curTop === k ? ' aria-current="page"' : ""}${navDropGroups(k) ? ` data-drop="${k}"` : ""}>${v}</a>`).join("")
-      + (() => { const em = (S.settings && S.settings.email) || "info@therigelco.com"; return `<a class="nav-mail" href="mailto:${esc(em)}" aria-label="Email us at ${esc(em)}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(em)}</a><a class="nav-cta-m" href="#contact">Discuss your project</a>`; })();
+    $("#tabs").innerHTML = TOPNAV.map(([k, v]) => `<a href="#${k}"${top === k ? ' aria-current="page"' : ""}${navDropGroups(k) ? ` data-drop="${k}"` : ""}>${v}</a>`
+      + (k === "training" ? TRAINING_NAV.map(([x, l]) => `<a class="tabs-sub" href="#${x}"${top === "training" && trTop === x ? ' aria-current="page"' : ""}>${l}</a>`).join("") : "")).join("")
+      + `<a class="nav-cta-m" href="#contact">Discuss your project</a>`;
     const sub = $("#subnav");
     const sectionNav = { account: accNav, about: abNav, practices: prNav, training: trNav, analytics: anNav, consultancy: coNav, resources: resNav, contact: ctNav }[S.view];
     if (sectionNav) { sub.hidden = false; sub.innerHTML = sectionNav(); sub.setAttribute("aria-label", `${(sub.querySelector(".subnav-label") || {}).textContent || "Section"} pages`); }
@@ -3857,7 +3859,9 @@ ${richSummary(st, rows)}`;
   // Main menu. Analytics and Consultancy pages keep their addresses and sit under Practices (Data & Intelligence,
   // Research & Evaluation, Strategy & Advisory); Training is the Executive Education practice; Resources is Insights.
   // Training-only site: every top item is a training page, About or Contact. Surveys, consultancy, data and Insights are hidden (their code stays).
-  const TOPNAV = [["about", "About Us"], ["services", "Services"], ["surveys", "Surveys"], ["training", "Training Courses"], ["training/calendar", "Training Calendar"], ["training/venues", "Training Venues"], ["training/in-house-training", "In-House Training"], ["contact", "Contact"]];
+  const TOPNAV = [["about", "About"], ["services", "Services"], ["surveys", "Survey Tool"], ["training", "Training"], ["contact", "Contact"]];
+  // Training's own pages: under Training in its dropdown, and listed beneath it in the phone menu.
+  const TRAINING_NAV = [["training", "Courses"], ["training/calendar", "Calendar"], ["training/venues", "Venues"], ["training/in-house-training", "In-house"]];
   // The Surveys menu (owner's wording). Upload (#import) is reached from Create Online Surveys and counts as part of it.
   const SURVEY_NAV = [["surveys", "Overview"], ["create", "Create a survey"], ["studies", "My Surveys"], ["results", "Analyse"], ["pricing", "Plans"]];
   // Taking surveys (respondents) sits in the account area, not in the buyers' Surveys menu.
