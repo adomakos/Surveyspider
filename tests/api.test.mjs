@@ -149,6 +149,7 @@ check("merged and hidden pages are not in the sitemap", !smText.includes("<loc>h
   // Our people content model: every profile has a confirmed title, a group, an affiliation and a practices list;
   // only approved leadership titles are used; no equity wording.
   const people = [...pageSrc.matchAll(/\{ id: "[a-z-]+", name: "[^"]+", title: "[^"]+", group: "(leadership|directors|professional|fellows|research|network|industry)", affiliation: "(permanent|project|visiting|industry)", practices: \[[^\]]*\]/g)];
+  check("LinkedIn links on profiles are https linkedin.com/in addresses and open in a new tab", (() => { const ls = [...pageSrc.matchAll(/linkedin: "([^"]+)"/g)].map((m) => m[1]); return ls.length >= 4 && ls.every((u) => /^https:\/\/www\.linkedin\.com\/in\/[a-z0-9-]+\/$/.test(u)) && pageSrc.includes('class="person-li" href="${esc(t.linkedin)}" target="_blank" rel="noopener"'); })());
   check("every person has a title, group, affiliation and practices in the people data", people.length === 13 && !/\bconst TEAM\b/.test(pageSrc));
   check("partner and director titles appear only as the approved leadership roles", (pageSrc.match(/role: "(Chief Executive Officer|Partner, [^"]+|Director, [^"]+)"/g) || []).length === 6 && !/(Associate Partner|Principal Consultant|equity|shareholder)/i.test(pageSrc.slice(pageSrc.indexOf("const PEOPLE = ["), pageSrc.indexOf("function abTeam"))));
 }
