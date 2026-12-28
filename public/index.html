@@ -4445,6 +4445,21 @@ ${richSummary(st, rows)}`;
     ["sector", "Sector-Specific Courses", ["realestate", "future", "oilgas", "refining", "chemical", "energy", "power", "hydrogen", "manufacturing", "legal", "urban", "public", "health", "hospitality", "pensions", "policing", "traffic", "defence", "ports", "agri"]],
   ];
   const CAT_FORMATS = ["Classroom", "Live online", "In-house"];
+  // Extra content for individual courses (optional): formats offered if not all three, what delegates need before the course,
+  // software used, and frequently asked questions. Shown on the course page and in its brochure.
+  const COURSE_EXTRA = {
+    "st-python": {
+      formats: ["Classroom", "In-house"],
+      formatNote: "Taught face to face: in a classroom in one of our venues, or in-house at your organisation.",
+      before: ["No programming experience is needed, but you should be comfortable using a computer and working with spreadsheets such as Excel.", "A basic understanding of averages, percentages and tables helps.", "Bring a laptop (Windows, Mac or Linux) you can install software on. Tell us when you book if you need us to arrange one.", "If you can, bring a dataset from your own work to use in the final project. Remove names and other personal details first."],
+      tools: ["Python 3 with Jupyter notebooks", "pandas for data handling", "matplotlib and seaborn for charts", "openpyxl for reading and writing Excel files"],
+      toolsNote: "All the software is free and open source. We send installation instructions before the course and help everyone set up on the first morning.",
+      faqs: [["Do I need to know how to programme?", "No. Day 1 starts from the basics. The course suits people who already analyse data in Excel, SPSS or Stata and want to work faster and more reliably."], ["What will I have at the end?", "Your own notebooks from every session, a worked project you can reuse at work, and a certificate of completion."], ["Is the course available online?", "This course is taught face to face, in a classroom or in-house. Ask us if you need another arrangement."], ["Can you run it for our team?", "Yes. We can run it in-house at your organisation, using your own data and examples."]],
+    },
+  };
+  const courseExtra = (c) => COURSE_EXTRA[c.id] || null;
+  const courseFormats = (c) => (courseExtra(c) && courseExtra(c).formats) || CAT_FORMATS;
+  const formatsText = (c) => { const f = courseFormats(c).map((x) => x.toLowerCase()); return f.length > 1 ? f.slice(0, -1).join(", ") + " or " + f[f.length - 1] : f[0]; };
   const AREA_ICON = {
     research: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
     leadership: '<path d="M5 21V4h11l-2.5 4L16 12H5"/>',
@@ -4571,7 +4586,7 @@ ${richSummary(st, rows)}`;
     ["st-python", "stats", "Python for Data Analysis", 5, "Intermediate", "Analyse and visualise data in Python with pandas, and automate repetitive work.",
       ["Load and clean data with pandas", "Summarise, group and reshape data", "Visualise data with matplotlib and seaborn", "Automate routine analysis and reporting", "Write clear, reusable functions", "Read data from files, databases and APIs", "Organise a small analysis project"],
       "Analysts, researchers, M&E officers, finance and operations staff who want to programme their analysis.",
-      [["Python basics", "Notebooks; data types; functions; installing Python; lists, dictionaries and loops; reading errors"], ["pandas", "Reading files; selecting; cleaning; dates and text; missing values; data types; checking data"], ["Analysis", "Grouping; pivoting; merging; statistics; time series basics; descriptive statistics; simple statistical tests"], ["Visualisation", "matplotlib; seaborn; charts for reports; chart choice; labelling; exporting charts"], ["Automation", "Scripts; scheduled reports; a worked project; reading from APIs and databases; exporting to Excel; project structure"]]],
+      [["Python basics", "Setting up Python and Jupyter notebooks; data types; variables; lists, dictionaries and loops; writing functions; reading error messages"], ["Working with data in pandas", "Reading Excel, CSV and survey exports; selecting and filtering; cleaning; dates and text; missing values; data types; checking data quality"], ["Analysis", "Grouping and pivot tables; merging datasets; descriptive statistics; cross-tabulations; time series basics; simple statistical tests"], ["Visualisation and reporting", "matplotlib and seaborn; choosing the right chart; labelling for reports; exporting charts and tables to Excel and Word"], ["Automation and final project", "Scripts and reusable functions; reading from APIs and databases; automating a routine report; a final project on a dataset from your own work, presented to the group"]]],
     ["st-regression", "stats", "Regression and Multivariate Analysis", 5, "Advanced", "Model relationships between many variables and explain the results to non-specialists.",
       ["Fit and diagnose multiple regression models", "Use logistic regression for binary outcomes", "Apply factor and cluster analysis", "Present multivariate results clearly", "Choose and compare models", "Handle missing data sensibly", "Check model assumptions and robustness"],
       "Analysts, researchers, economists, M&E specialists and postgraduate students with a basic statistics background.",
@@ -5560,28 +5575,33 @@ ${richSummary(st, rows)}`;
     const f = S.catFilter, [g, gname] = groupsOfSubject(c.cat)[0] || ["", ""], dates = upcomingDates(c.id), nx = dates.find((x) => x.status !== "full") || null;
     const unit = c.days < 1 ? "Session" : "Day";
     const secs = [["c-overview", "Overview"], ["c-dates", "Dates and fees"], ["c-objectives", "Objectives"], ["c-audience", "Who should attend"], ["c-outline", "Daily outline"], ["c-method", "Methodology"], ["c-outcomes", "Outcomes"], ["c-certificate", "Certificate"]];
+    const ex = courseExtra(c);
+    if (ex && ex.before) secs.splice(6, 0, ["c-before", "Before you attend"]);
+    if (ex && ex.faqs) secs.push(["c-faq", "FAQs"]);
     const related = [...CATALOGUE.filter((x) => x.cat === c.cat && x.id !== c.id), ...CATALOGUE.filter((x) => x.cat !== c.cat && x.id !== c.id && g && groupOf(g)[2].includes(x.cat))].slice(0, 4);
     const regBtn = (x, cls = "btn small primary") => (x.status === "full" ? '<span class="hint">Full</span>' : `<button class="${cls}" data-act="dateRegister" data-id="${esc(x.id)}">Register<span class="sr-only"> for ${esc(dateRange(x))}, ${esc(schedVenue(x))}</span></button>`);
     return `${crumbs(...(g ? [[`#training/${areaSlug(g)}`, gname]] : []), [`#training/${subjectPub(c.cat)}`, catName(c.cat)], ["", c.title])}
       <div class="page-head" data-page-key="course/${esc(c.id)}" data-title="${esc(`${c.title} | ${c.days >= 1 ? c.days + "-day" : daysLabel(c)} course | Rigelco`)}"><div><span class="eyebrow gold">${esc(catName(c.cat))}</span><h1>${esc(c.title)}</h1><p class="lede-sm" style="max-width:70ch;margin:6px 0 10px">${esc(c.summary)}</p>
-        <div class="row wrap" style="gap:6px"><span class="pill">${daysLabel(c)}</span><span class="pill">${esc(c.level)}</span>${CAT_FORMATS.map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</div></div></div>
+        <div class="row wrap" style="gap:6px"><span class="pill">${daysLabel(c)}</span><span class="pill">${esc(c.level)}</span>${courseFormats(c).map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</div></div></div>
       <nav class="page-toc" aria-label="On this page">${secs.map(([id, l]) => `<button type="button" class="linkbtn" data-act="jump" data-to="${id}">${l}</button>`).join("")}</nav>
       <div class="cat-detail course-layout">
         <div class="stack">
           <section class="card" id="c-overview" aria-labelledby="c-overview-h"><h2 id="c-overview-h">Overview</h2>
-            <dl class="facts"><div><dt>Length</dt><dd>${esc(daysLabel(c))}</dd></div><div><dt>Level</dt><dd>${esc(c.level)}</dd></div><div><dt>Subject</dt><dd><a href="#training/${subjectPub(c.cat)}">${esc(catName(c.cat))}</a></dd></div><div><dt>Formats</dt><dd>Classroom, live online or in-house</dd></div><div><dt>Next date</dt><dd>${nx ? esc(fmtDay(nx.start)) + ", " + esc(schedVenue(nx)) : "None scheduled yet"}</dd></div></dl></section>
+            <dl class="facts"><div><dt>Length</dt><dd>${esc(daysLabel(c))}</dd></div><div><dt>Level</dt><dd>${esc(c.level)}</dd></div><div><dt>Subject</dt><dd><a href="#training/${subjectPub(c.cat)}">${esc(catName(c.cat))}</a></dd></div><div><dt>Formats</dt><dd>${esc(formatsText(c).replace(/^./, (m) => m.toUpperCase()))}</dd></div><div><dt>Next date</dt><dd>${nx ? esc(fmtDay(nx.start)) + ", " + esc(schedVenue(nx)) : "None scheduled yet"}</dd></div></dl></section>
           <section class="card" id="c-dates" aria-labelledby="c-dates-h"><div class="row-between"><h2 id="c-dates-h">Dates and fees</h2><button class="btn small" data-act="catInhouse" data-id="${esc(c.id)}">Request in-house</button></div>
             ${dates.length ? `<div class="table-wrap dates-wrap" tabindex="0"><table class="dates-table"><caption class="sr-only">Scheduled dates for ${esc(c.title)}</caption><thead><tr><th scope="col">Dates</th><th scope="col">Where</th><th scope="col">Fee</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Register</span></th></tr></thead><tbody>${dates.map((x) => `<tr><td class="n" data-label="Dates"><div>${esc(dateRange(x))}${timeLine(x)}${x.notes ? `<span class="hint" style="display:block">${esc(x.notes)}</span>` : ""}</div></td><td data-label="Where">${esc(schedVenue(x))}</td><td class="n" data-label="Fee">${esc(schedFee(x))}</td><td data-label="Status">${esc((SCHED_STATUS.find(([k]) => k === x.status) || ["", x.status])[1])}</td><td class="dt-act">${regBtn(x)}</td></tr>`).join("")}</tbody></table></div>
               <p class="hint">Dates and times are in each venue's local time; online dates name their time zone. Need another date, city or format? <button class="linkbtn" data-act="catRequest" data-id="${esc(c.id)}">Ask for other dates</button>.</p>`
-              : `<p><b>No dates scheduled yet.</b></p><p class="muted">This course can run as a classroom course in any of our venues, live online, or in-house, on dates that suit you. Tell us where and when, and we'll reply with dates and fees.</p>
+              : `<p><b>No dates scheduled yet.</b></p><p class="muted">${ex && ex.formats ? "This course can run as a classroom course in any of our venues, or in-house, on dates that suit you." : "This course can run as a classroom course in any of our venues, live online, or in-house, on dates that suit you."} Tell us where and when, and we'll reply with dates and fees.</p>
               <div class="row wrap" style="align-items:flex-end"><label for="catReqVenue" style="flex:1 1 220px">Preferred venue<select id="catReqVenue"><option value="">Live online</option>${VENUE_CITIES.map((v) => `<option${v === f.venue ? " selected" : ""}>${esc(v)}</option>`).join("")}</select></label><button class="btn primary" data-act="catRequest" data-id="${esc(c.id)}">Request dates and fees</button></div>`}</section>
           <section class="card" id="c-objectives" aria-labelledby="c-objectives-h"><h2 id="c-objectives-h">What you will be able to do</h2><ul class="ticks small">${c.objectives.map((o) => `<li><div><span>${esc(o)}</span></div></li>`).join("")}</ul></section>
           <section class="card" id="c-audience" aria-labelledby="c-audience-h"><h2 id="c-audience-h">Who should attend</h2><p>${esc(c.audience)}</p></section>
           <section class="card" id="c-outline" aria-labelledby="c-outline-h"><h2 id="c-outline-h">${unit === "Day" ? "Daily outline" : "Session outline"}</h2><ol class="outline">${c.outline.map(([tt, topics], i) => `<li><span class="eyebrow gold">${unit} ${i + 1}</span><b>${esc(tt)}</b><span class="muted">${esc(topics)}</span></li>`).join("")}</ol></section>
           <section class="card" id="c-method" aria-labelledby="c-method-h"><h2 id="c-method-h">How the course is taught</h2>${teachingMethods()}
-            <p class="muted">Software courses are taught hands-on: bring a laptop, or ask us about equipment.</p></section>
+            <p class="muted">${ex && ex.formatNote ? esc(ex.formatNote) + " " : ""}Software courses are taught hands-on: bring a laptop, or ask us about equipment.</p></section>
+          ${ex && ex.before ? `<section class="card" id="c-before" aria-labelledby="c-before-h"><h2 id="c-before-h">Before you attend</h2><ul class="ticks small">${ex.before.map((o) => `<li><div><span>${esc(o)}</span></div></li>`).join("")}</ul>${ex.tools ? `<h3>Software you will use</h3><ul class="ticks small">${ex.tools.map((o) => `<li><div><span>${esc(o)}</span></div></li>`).join("")}</ul>${ex.toolsNote ? `<p class="muted">${esc(ex.toolsNote)}</p>` : ""}` : ""}</section>` : ""}
           <section class="card" id="c-outcomes" aria-labelledby="c-outcomes-h"><h2 id="c-outcomes-h">What you take away</h2><ul class="ticks small">${TAKEAWAYS.map(([h, d]) => `<li><div><b>${esc(h)}</b><span>${esc(d)}</span></div></li>`).join("")}</ul></section>
           <section class="card" id="c-certificate" aria-labelledby="c-certificate-h"><h2 id="c-certificate-h">Certificate</h2><p class="muted">Delegates who attend and complete the course receive a Rigelco certificate of completion. It is not an accredited academic qualification. <a href="#training/certificates">About our certificates</a>.</p></section>
+          ${ex && ex.faqs ? `<section class="card" id="c-faq" aria-labelledby="c-faq-h"><h2 id="c-faq-h">Frequently asked questions</h2>${ex.faqs.map(([q, a]) => `<details class="faq"><summary>${esc(q)}</summary><p class="muted">${esc(a)}</p></details>`).join("")}</section>` : ""}
         </div>
         <aside class="stack course-side" aria-label="Book this course">
           <section class="card">${nx ? `<span class="eyebrow gold">Next date</span><p class="side-date"><b>${esc(dateRange(nx))}</b>${nx.startTime ? `<span>${esc(schedTime(nx))}</span>` : ""}<span>${esc(schedVenue(nx))}</span><span class="side-fee">${esc(schedFee(nx))}</span></p>${regBtn(nx, "btn primary")}${dates.length > 1 ? `<button class="linkbtn" data-act="jump" data-to="c-dates">All ${dates.length} dates</button>` : ""}`
@@ -5655,16 +5675,20 @@ ${richSummary(st, rows)}`;
     d.banner();
     para(c.title, { size: 21, bold: true, color: navy, after: 8, lead: 1.22 });
     para(c.summary, { size: 11.5, color: muted, after: 10 });
-    para(`${daysLabel(c)} · ${c.level} · ${catName(c.cat)} · Classroom, live online or in-house`, { size: 10, bold: true, color: ink, after: 4 });
+    para(`${daysLabel(c)} · ${c.level} · ${catName(c.cat)} · ${formatsText(c).replace(/^./, (m) => m.toUpperCase())}`, { size: 10, bold: true, color: ink, after: 4 });
     heading("Scheduled dates");
     if (dates.length) for (const x of dates) bullet(`${dateRange(x)}${x.startTime ? ", " + schedTime(x) : ""}, ${schedVenue(x)}, ${schedFee(x)}${x.status === "guaranteed" ? " (guaranteed to run)" : x.status === "full" ? " (full)" : ""}`);
-    else para("No dates are scheduled yet. The course can run in the classroom, live online or in-house on dates that suit you: ask us for dates and fees.");
+    else para(`No dates are scheduled yet. The course can run ${formatsText(c) === "classroom or in-house" ? "in the classroom or in-house" : "in the classroom, live online or in-house"} on dates that suit you: ask us for dates and fees.`);
     heading("What you will be able to do"); c.objectives.forEach((o) => bullet(o));
     heading("Who should attend"); para(c.audience);
     heading(c.days < 1 ? "Session outline" : "Daily outline");
     c.outline.forEach(([tt, topics], i) => { d.keep(30); para(`${c.days < 1 ? "Session" : "Day"} ${i + 1}: ${tt}`, { size: 11, bold: true, after: 1 }); para(topics, { size: 10, color: muted, after: 6 }); });
     heading("How the course is taught"); para(TEACH_INTRO); TEACH_POINTS.forEach(([h, dd]) => bullet(dd, h));
     heading("What you take away"); TAKEAWAYS.forEach(([h, dd]) => bullet(dd, h));
+    const bx = courseExtra(c);
+    if (bx && bx.before) { heading("Before you attend"); bx.before.forEach((o) => bullet(o)); }
+    if (bx && bx.tools) { heading("Software you will use"); bx.tools.forEach((o) => bullet(o)); if (bx.toolsNote) para(bx.toolsNote); }
+    if (bx && bx.faqs) { heading("Frequently asked questions"); bx.faqs.forEach(([q, a]) => bullet(a, q)); }
     heading("Book or ask a question");
     para(`Course page: www.therigelco.com/training/courses/${courseSlug(c.id)}`); para(`Email: ${(S.settings && S.settings.email) || "info@therigelco.com"}${S.settings && S.settings.phone ? "  ·  Phone: " + S.settings.phone : ""}`);
     para(`Brochure created ${fmtDay(todayISO())}. Dates and fees can change; the course page always has the latest.`, { size: 8.5, color: muted });
