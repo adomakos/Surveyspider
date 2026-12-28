@@ -67,3 +67,4 @@ Corrected 24 December 2026 (owner): Francis Donbesuur's LinkedIn address is link
 
 Added 28 December 2026 (owner's request): Margaret Worgbah, BSc, MPhil, appointed Marketing & Client Relations Manager (reporting to the Director, Strategy & Communications). Name, title and qualifications as the owner supplied them ("WORGBAH MARGARET", surname first). 60-word bio rewritten from her supplied profile plus what the role covers at Rigelco; no employers or years invented. Photo supplied by the owner, cropped to head and shoulders.
 Updated 28 December 2026 (owner): Margaret Worgbah's bio adds over eight years' combined experience in market research and work with many multinational marketing companies across Africa (facts supplied by the owner).
+LinkedIn link for Margaret Worgbah supplied by the owner (28 December 2026).
